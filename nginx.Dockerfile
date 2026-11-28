@@ -15,7 +15,8 @@ FROM nginx:1.27.4-alpine3.21 AS nginx
 
 ENV TARGET_HOST=127.0.0.1 \
     TARGET_PORT=9000 \
-    LISTEN_PORT=80
+    LISTEN_PORT=80 \
+    METRICS_PORT=9145
 
 COPY .docker/nginx/nginx_template_local.conf /etc/nginx/conf.d/default.conf.template
 

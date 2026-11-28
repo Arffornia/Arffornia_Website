@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 
@@ -20,9 +21,15 @@ return Application::configure(basePath: dirname(__DIR__))
             RateLimiter::for('api', function (Request $request) {
                 return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
             });
+
+            // Reached only through the internal nginx listener (METRICS_LISTENER), never the public one.
+            Route::get('/_internal/metrics', \App\Http\Controllers\MetricsController::class)
+                ->middleware(\App\Http\Middleware\MetricsListenerOnly::class);
         }
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(\App\Http\Middleware\RecordHttpMetrics::class);
+
         $middleware->group('api', [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             'throttle:api',

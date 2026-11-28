@@ -141,6 +141,8 @@ spec:
               value: {{ .Values.images.backend.port | default 9000 | quote }}
             - name: LISTEN_PORT
               value: {{ .Values.images.frontend.port | quote }}
+            - name: METRICS_PORT
+              value: {{ .Values.metrics.port | quote }}
             {{- with .Values.frontendEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -148,6 +150,9 @@ spec:
           ports:
             - name: http
               containerPort: {{ .Values.images.frontend.port }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
               protocol: TCP
 
           {{- if .Values.liveness.enabled }}

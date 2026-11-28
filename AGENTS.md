@@ -108,6 +108,7 @@ php artisan route:list --path=api
   (display-name files, `sync_textures.sh`) is the old export still read through milestone `image_path`; drop it once
   nothing reads `image_path`.
 - Launcher images are stored on the php container's local disk (not shared with nginx, not persistent).
+- Metrics (`app/Metrics`): `/_internal/metrics` is served only by the second nginx listener (`METRICS_PORT`, Service port `metrics`), never by the gateway-routed `http` port: the route 404s without the FastCGI parameter `METRICS_LISTENER`. HTTP counters and latency buckets are upserted into `metric_counters` after the response (`RecordHttpMetrics`), by route group (`HttpMetrics::groupFor`); reward, vote and progression figures are counted from their tables at scrape time. Add a route prefix to `groupFor` when a new area needs its own series.
 - phpstan currently reports many errors; do not add new ones.
 
 ## Related repos
