@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const img = document.createElement('img');
                 img.src = imageData.path;
                 img.className = 'slide';
+                img.addEventListener('error', () => img.remove());
                 slideshowContainer.appendChild(img);
             });
 

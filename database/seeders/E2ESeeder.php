@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\LauncherImage;
 use App\Models\News;
 use App\Models\Progression;
 use App\Models\ShopItem;
@@ -65,6 +66,10 @@ class E2ESeeder extends Seeder
             'content' => '<p>E2E news content</p>',
             'imgUrl' => 'images/screenshots1920x1080/old_spawn.png',
         ])->save();
+
+        foreach (['old_spawn.png', 'caveBg1920x1080.jpg'] as $file) {
+            LauncherImage::create(['path' => 'images/screenshots1920x1080/' . $file, 'in_prod' => true, 'player_name' => 'E2E_Gold']);
+        }
 
         ShopItem::create([
             'name' => 'E2E Diamond pack',
