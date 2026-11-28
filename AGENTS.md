@@ -73,7 +73,7 @@ php artisan route:list --path=api
 
 - Never commit secrets or `.env` files. Config values come from env vars (ConfigMap + Vault in prod).
 - Never replace the owner's libraries (Nexus_*, launcher modules) with third-party ones.
-- Never merge, tag, release or push to `main`. Open PRs.
+- Agents may merge their own PRs (squash) after CI is green and an agent review found no blocking issue. Agents never tag, release, push to main directly, or change production.
 - Never put exploit details for unfixed weaknesses in public issues or PRs.
 - Do not change the JSON shape of API responses used by the mod, proxy or launcher without a ticket.
 
