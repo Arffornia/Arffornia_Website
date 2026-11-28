@@ -117,6 +117,11 @@ service:
   # This sets the ports more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
   port: 80
 
+# Internal Prometheus endpoint (/metrics on this port, served by the frontend container). Keep it out of
+# every HTTPRoute: the gateway must only route the `http` port.
+metrics:
+  port: 9145
+
 # This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
 ingress:
   enabled: false
