@@ -15,14 +15,16 @@ class VoteRepository
      * @param User $user
      * @param string $siteKey
      * @param string $ipAddress
+     * @param string|null $idempotencyKey
      * @return Vote
      */
-    public function recordVote(User $user, string $siteKey, string $ipAddress): Vote
+    public function recordVote(User $user, string $siteKey, string $ipAddress, ?string $idempotencyKey = null): Vote
     {
         return Vote::create([
             'user_id' => $user->id,
             'site' => $siteKey,
             'ip_address' => $ipAddress,
+            'idempotency_key' => $idempotencyKey,
         ]);
     }
 
