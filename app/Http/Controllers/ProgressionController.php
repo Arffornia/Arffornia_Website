@@ -29,17 +29,13 @@ class ProgressionController extends Controller
         $this->teamRepository = $teamRepository;
     }
 
-    private function getUserFromRequest(Request $request)
+    private function getUserFromRequest(Request $request): ?User
     {
         $uuid = $request->input('player_uuid');
 
-        $validator = Validator::make(['player_uuid' => $uuid], [
+        Validator::make(['player_uuid' => $uuid], [
             'player_uuid' => 'required|string|size:32'
-        ]);
-
-        if ($validator->fails()) {
-            return $validator->errors();
-        }
+        ])->validate();
 
         return $this->userService->getUserByUuid($uuid);
     }
