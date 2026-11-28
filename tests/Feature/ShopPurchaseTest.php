@@ -57,6 +57,18 @@ class ShopPurchaseTest extends TestCase
         $this->assertSame('shop', $reward->source);
     }
 
+    public function test_purchase_marks_the_reward_for_announcement_with_the_item_name_in_both_languages(): void
+    {
+        $user = $this->makeUser(150);
+        $item = $this->makeItem();
+
+        $this->actingAs($user)->postJson("/shop/buy/{$item->id}")->assertOk();
+
+        $reward = PendingReward::where('user_id', $user->id)->sole();
+        $this->assertTrue($reward->announce);
+        $this->assertSame(['en' => 'Diamond pack', 'fr' => 'Diamond pack'], $reward->label);
+    }
+
     public function test_promo_price_is_used_when_set(): void
     {
         $user = $this->makeUser(100);
