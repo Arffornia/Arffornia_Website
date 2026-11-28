@@ -1,0 +1,20 @@
+{
+  "block.arffornia.crafter_block": "Crafter Block",
+  "block.arffornia.crate": "Crate",
+  "block.arffornia.energy_input_port": "Energy Input Port",
+  "block.arffornia.item_input_port": "Item Input Port",
+  "block.arffornia.item_output_port": "Item Output Port",
+  "block.arffornia.machine_casing": "Machine Casing",
+  "block.arffornia.multiblock_part": "Machine Part",
+  "block.arffornia.smelter": "Smelter",
+  "block.arffornia.smelter_controller": "Smelter Controller",
+  "block.arffornia.space_elevator": "Space Elevator",
+  "item.arffornia.crate_key": "Crate Key",
+  "item.arffornia.crate_key.blank": "This key opens no crate.",
+  "item.arffornia.crate_key.hint": "Use it on its crate, at spawn.",
+  "item.arffornia.crate_key.named": "%s Key",
+  "item.arffornia.crate_key.opens": "Opens: %s",
+  "item.arffornia.crate_key.owner": "Bound to %s",
+  "item.arffornia.crate_key.unknown_crate": "an unknown crate",
+  "item.arffornia.wrench": "Wrench"
+}

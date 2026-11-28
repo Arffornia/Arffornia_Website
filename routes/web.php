@@ -14,6 +14,7 @@ use App\Http\Controllers\ProgressionEditorController;
 use App\Http\Controllers\ProgressionStatsController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\ShopItemsController;
+use App\Http\Controllers\WikiController;
 
 // Language switcher (EN/FR), stores the choice in a cookie
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
@@ -38,6 +39,9 @@ Route::view('/terms', 'pages.legal', ['page' => 'terms', 'updated' => '2026-10-3
 
 // Player FAQ (text in lang/{en,fr}/faq.php)
 Route::view('/faq', 'pages.faq')->name('faq');
+
+// Guide wiki (spec 021), the same Markdown as the in-game guide
+Route::get('wiki/{path?}', [WikiController::class, 'show'])->where('path', '[a-z0-9_/-]+')->name('wiki');
 
 // Stages
 Route::get('stages', [StagesController::class, 'loadStagesView']);

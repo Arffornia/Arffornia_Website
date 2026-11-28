@@ -40,6 +40,7 @@
             <a href="/shop">{{ __('nav.shop') }}</a>
             <a href="/reglement">{{ __('nav.rules') }}</a>
             <a href="/stages">{{ __('nav.stages') }}</a>
+            <a href="/wiki">{{ __('nav.wiki') }}</a>
             @if (in_array(config('progression.viewer'), ['fixture', 'api'], true))
                 <a href="{{ route('progression') }}">{{ __('nav.progression') }}</a>
             @endif
