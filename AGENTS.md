@@ -101,7 +101,7 @@ php artisan route:list --path=api
 - The admin editor (`/admin/progression`, spec 019, `app/Progression/Editor`) edits its own draft document (`progression_drafts`), not the tables: nothing it does is live before a publish. Every action carries the draft `revision`; a stale one gets 409. Undo and redo replay the entity changes stored per action (`progression_draft_entries`, also the audit log). Publishing an editor draft writes it into the tables and freezes the snapshot in one transaction; errors refuse it, warnings need `confirm_warnings`.
 - Playwright logs in through `/_e2e/login/{name}`, registered only when `APP_ENV=testing` and `E2E_LOGIN=true` (`e2e/serve.sh`). The seeded admin is `E2E_Admin`.
 - `arffornia/minecraft-oauth` is required as `dev-main` (fork of an abandoned package).
-- Mojang's `/user/profiles/{uuid}/names` endpoint no longer exists; code using it is dead.
+- Mojang's `/user/profiles/{uuid}/names` endpoint no longer exists; the `checkNewPlayer` route that used it was removed (no consumer). Players are created at Microsoft login.
 - `public/css/tokens.css` is a copy of `Arffornia_Assets/ui/tokens/dist/tokens.css` (spec 018): never edit it, refresh it with `make tokens`; CI (`make tokens-check`) fails when it drifts from Assets main. Use `var(--arf-*)` for brand colours and fonts.
 - Item icons by registry id are not in this repo: `/icons/{size}/{ns}/{path}.png` and `/icons/manifest.json` come from
   the `item-icons` Garage bucket (contract and refresh in `scripts/icons/README.md`). `public/images/item_textures/`
