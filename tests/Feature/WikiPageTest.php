@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Wiki\WikiRenderer;
+use App\Wiki\WikiRepository;
+use Tests\TestCase;
+
+class WikiPageTest extends TestCase
+{
+    public function test_the_index_lists_the_sections(): void
+    {
+        $this->get('/wiki')
+            ->assertOk()
+            ->assertSee('href="' . url('/wiki/machines/crafter') . '"', false)
+            ->assertSee('href="' . url('/wiki/multiblocks/smelter') . '"', false);
+    }
+
+    public function test_a_multiblock_page_shows_block_counts_and_one_grid_per_layer(): void
+    {
+        $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/multiblocks/smelter')->assertOk();
+
+        $response->assertSee('<h1 class="title">Smelter</h1>', false)
+            ->assertSee('src="' . url('/icons/128/arffornia/machine_casing.png') . '"', false)
+            ->assertSee('Layer 3');
+        $this->assertSame(3 + 3, substr_count($response->getContent(), 'class="wiki-layer"'));
+    }
+
+    public function test_a_machine_page_draws_the_crafting_grid_of_its_recipe(): void
+    {
+        $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/machines/crafter')->assertOk();
+
+        $response->assertSee('src="' . url('/icons/128/minecraft/lava_bucket.png') . '"', false)
+            ->assertSee('class="wiki-recipe"', false);
+    }
+
+    public function test_an_item_link_points_to_the_page_that_owns_the_item(): void
+    {
+        $this->withUnencryptedCookie('locale', 'en')->get('/wiki/machines/crafter')
+            ->assertSee('<a class="wiki-item" href="' . url('/wiki/machines/crafter') . '">', false);
+    }
+
+    public function test_the_french_page_is_served_to_a_french_visitor(): void
+    {
+        $this->withUnencryptedCookie('locale', 'fr')->get('/wiki/multiblocks/smelter')
+            ->assertOk()
+            ->assertSee('<h1 class="title">Fonderie</h1>', false)
+            ->assertSee('Couche 2');
+    }
+
+    public function test_an_unknown_page_is_a_404(): void
+    {
+        $this->get('/wiki/multiblocks/nothing')->assertNotFound();
+    }
+
+    public function test_a_path_with_dots_never_reaches_the_filesystem(): void
+    {
+        $this->get('/wiki/..%2F..%2F.env')->assertNotFound();
+    }
+
+    public function test_every_shipped_page_renders_with_tags_from_the_subset_only(): void
+    {
+        $repository = WikiRepository::fromConfig();
+        $renderer = new WikiRenderer($repository, config('wiki.icon_base'));
+
+        foreach (['en', 'fr'] as $locale) {
+            foreach ($repository->pages($locale) as $page) {
+                $renderer->render($page, $locale);
+                $this->assertSame([], $renderer->errors, "$locale/{$page->path}");
+            }
+        }
+    }
+
+    public function test_raw_html_and_unknown_tags_in_a_page_are_not_rendered(): void
+    {
+        $root = sys_get_temp_dir() . '/wiki-' . bin2hex(random_bytes(4));
+        mkdir("$root/guide", 0777, true);
+        file_put_contents("$root/guide/index.md", "# Home\n\n<script>alert(1)</script>\n\n<Video id=\"x\" />\n");
+        $repository = new WikiRepository($root, []);
+        $renderer = new WikiRenderer($repository, '/icons/128');
+
+        $html = $renderer->render($repository->page('index', 'en'), 'en');
+
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertSame(['unsupported tag Video'], $renderer->errors);
+    }
+}

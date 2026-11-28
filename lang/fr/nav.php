@@ -6,6 +6,7 @@ return [
     'vote' => 'Vote',
     'shop' => 'Boutique',
     'rules' => 'Règlement',
+    'wiki' => 'Guide',
     'stages' => 'Paliers',
     'progression' => 'Progression',
     'admin_panel' => 'Panel admin',

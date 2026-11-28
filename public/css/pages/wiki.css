@@ -1,0 +1,149 @@
+.wiki {
+    display: flex;
+    gap: 24px;
+}
+
+.wiki-nav {
+    flex: 0 0 200px;
+    padding: 5% 0 5% 24px;
+    color: white;
+}
+
+.wiki-nav a {
+    display: block;
+    padding: 4px 0;
+    color: inherit;
+}
+
+.wiki-nav ul {
+    margin: 0 0 8px 12px;
+    padding: 0;
+    list-style: none;
+    opacity: 0.85;
+}
+
+.wiki-page {
+    flex: 1;
+    min-width: 0;
+}
+
+.wiki-page h2 {
+    padding-top: 24px;
+    font-size: 150%;
+    font-weight: 650;
+}
+
+.wiki-page h3 {
+    padding-top: 16px;
+    font-size: 120%;
+    font-weight: 600;
+}
+
+.wiki-page p,
+.wiki-page li {
+    padding-top: 8px;
+}
+
+.wiki-page ol,
+.wiki-page ul {
+    padding-left: 24px;
+}
+
+.wiki-page table {
+    margin-top: 12px;
+    border-collapse: collapse;
+}
+
+.wiki-page th,
+.wiki-page td {
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--arf-border);
+    text-align: left;
+}
+
+.wiki-page a {
+    color: var(--arf-color-brand-orange);
+}
+
+.wiki-icon {
+    image-rendering: pixelated;
+    vertical-align: middle;
+}
+
+.wiki-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wiki-subpages {
+    list-style: none;
+    padding-left: 0;
+}
+
+.wiki-subpages a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wiki-recipe,
+.wiki-scene {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.wiki-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 44px);
+    gap: 2px;
+}
+
+.wiki-slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--arf-border);
+    border-radius: var(--arf-size-radius-sm);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.wiki-count {
+    position: absolute;
+    right: 3px;
+    bottom: 1px;
+    font-size: 80%;
+    font-weight: 700;
+}
+
+.wiki-layer {
+    margin: 0;
+}
+
+.wiki-layer figcaption {
+    padding-bottom: 4px;
+    font-weight: 600;
+}
+
+.wiki-error {
+    color: var(--arf-color-state-danger);
+    font-weight: 700;
+}
+
+@media (max-width: 800px) {
+    .wiki {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .wiki-nav {
+        flex: none;
+        padding: 5% 5% 0;
+    }
+}

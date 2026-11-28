@@ -1,0 +1,20 @@
+{
+  "block.arffornia.crafter_block": "Bloc de fabrication",
+  "block.arffornia.crate": "Coffre",
+  "block.arffornia.energy_input_port": "Port d'entrée d'énergie",
+  "block.arffornia.item_input_port": "Port d'entrée d'objets",
+  "block.arffornia.item_output_port": "Port de sortie d'objets",
+  "block.arffornia.machine_casing": "Carcasse de machine",
+  "block.arffornia.multiblock_part": "Pièce de machine",
+  "block.arffornia.smelter": "Fonderie",
+  "block.arffornia.smelter_controller": "Contrôleur de fonderie",
+  "block.arffornia.space_elevator": "Ascenseur spatial",
+  "item.arffornia.crate_key": "Clé de coffre",
+  "item.arffornia.crate_key.blank": "Cette clé n'ouvre aucun coffre.",
+  "item.arffornia.crate_key.hint": "Utilisez-la sur son coffre, au spawn.",
+  "item.arffornia.crate_key.named": "Clé : %s",
+  "item.arffornia.crate_key.opens": "Ouvre : %s",
+  "item.arffornia.crate_key.owner": "Liée à %s",
+  "item.arffornia.crate_key.unknown_crate": "un coffre inconnu",
+  "item.arffornia.wrench": "Clé à molette"
+}
