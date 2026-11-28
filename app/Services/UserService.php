@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\UserRepository;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,32 +21,6 @@ class UserService
         $this->repository = $repository;
     }
 
-
-    /*
-        Mojang api
-    */
-
-    /**
-     * Get player name by uuid from mojang api
-     *
-     * @param string $uuid
-     * @return string|null
-     */
-    public function getPlayerNameFromUuid(string $uuid)
-    {
-        $url = 'https://api.mojang.com/user/profiles/' . $uuid . '/names';
-        $response = Http::get($url);
-
-        if ($response->successful()) {
-            $names = $response->json();
-            if (is_array($names) && count($names) > 0) {
-                $pseudo = end($names)['name'];
-                return $pseudo;
-            }
-        }
-
-        return null;
-    }
 
     /**
      * Format the player uuid

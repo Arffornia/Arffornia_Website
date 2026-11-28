@@ -86,27 +86,6 @@ class UserController extends Controller
     }
 
     /**
-     * Check new player
-     * Update the player name if it change
-     *
-     * @param string $playerUuid
-     * @return void
-     */
-    public function checkNewPlayer(string $playerUuid)
-    {
-        $playerUuid = $this->userService->getCleanPlayerUuid($playerUuid);
-        $user = $this->userService->getUserByUuid($playerUuid);
-
-        if (!$user) {
-            // check if name and uuid is valid
-            $pseudo = $this->userService->getPlayerNameFromUuid($playerUuid);
-            if ($pseudo) {
-                $this->userService->createUser($pseudo, $playerUuid);
-            }
-        }
-    }
-
-    /**
      * Log out the user and redirect the user to the home page
      *
      * @param Request $request

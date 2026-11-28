@@ -27,7 +27,6 @@ Route::get('best_player_vote/all-time/{size}', [VoteController::class, 'bestPlay
 
 Route::get('profile/{playerName}', [UserController::class, 'playerProfile']);
 Route::get('profile/uuid/{playerUuid}/', [UserController::class, 'playerProfileByUuid']);
-Route::get('checkNewPlayer/{playerUuid}', [UserController::class, 'checkNewPlayer']);
 
 Route::get('stages', [StagesController::class, 'stagesJson']);
 Route::get('stages/player/get/{playerUuid}', [StagesController::class, 'playerStagesJson']);
