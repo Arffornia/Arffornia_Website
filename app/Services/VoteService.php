@@ -8,6 +8,7 @@ use App\Repositories\VoteRepository;
 use App\Rewards\LegacyCommandConverter;
 use App\Rewards\RewardCatalog;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -41,7 +42,7 @@ class VoteService
         if ($lastVote) {
             $cooldownEndsAt = $lastVote->created_at->addHours($siteConfig['cooldown_hours']);
             if (Carbon::now()->isBefore($cooldownEndsAt)) {
-                $timeLeft = Carbon::now()->diffForHumans($cooldownEndsAt, true);
+                $timeLeft = Carbon::now()->diffForHumans($cooldownEndsAt, syntax: CarbonInterface::DIFF_ABSOLUTE);
                 return ['success' => false, 'message' => __('messages.vote.cooldown', ['time' => $timeLeft])];
             }
         }
