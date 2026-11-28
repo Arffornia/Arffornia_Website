@@ -50,6 +50,21 @@ class RewardApiTest extends ApiTestCase
             ->assertJsonStructure(['rewards' => [['id', 'source', 'created_at', 'contents']]]);
     }
 
+    public function test_pending_exposes_announce_and_label_and_defaults_to_not_announced(): void
+    {
+        $player = $this->player();
+        $this->reward($player, ['announce' => true, 'label' => ['en' => 'Pack', 'fr' => 'Pack FR']]);
+        $this->reward($player, ['source' => PendingReward::SOURCE_VOTE]);
+
+        $response = $this->asService('reward_service')->getJson('/api/rewards/pending?player_uuid=' . $player->uuid);
+
+        $response->assertOk()
+            ->assertJsonPath('rewards.0.announce', true)
+            ->assertJsonPath('rewards.0.label', ['en' => 'Pack', 'fr' => 'Pack FR'])
+            ->assertJsonPath('rewards.1.announce', false)
+            ->assertJsonPath('rewards.1.label', null);
+    }
+
     public function test_pending_for_an_unknown_player_is_404(): void
     {
         $uuid = str_replace('-', '', (string) Str::uuid());

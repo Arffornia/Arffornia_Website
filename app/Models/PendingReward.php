@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $claim_key
  * @property \Illuminate\Support\Carbon|null $claimed_at
  * @property string|null $hold_reason
+ * @property bool $announce
+ * @property array{en: string, fr: string}|null $label
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PendingReward newModelQuery()
@@ -59,11 +61,15 @@ class PendingReward extends Model
         'claim_key',
         'claimed_at',
         'hold_reason',
+        'announce',
+        'label',
     ];
 
     protected $casts = [
         'commands' => 'array',
         'contents' => 'array',
+        'announce' => 'boolean',
+        'label' => 'array',
         'claimed_at' => 'datetime',
     ];
 

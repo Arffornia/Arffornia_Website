@@ -151,6 +151,8 @@ class ShopItemsService
                     'commands' => $item->commands ?? LegacyCommandConverter::toLegacyCommands($contents),
                     'status' => PendingReward::STATUS_PENDING,
                     'source' => PendingReward::SOURCE_SHOP,
+                    'announce' => true,
+                    'label' => ['en' => $item->name, 'fr' => $item->name],
                 ]);
 
                 return null;
