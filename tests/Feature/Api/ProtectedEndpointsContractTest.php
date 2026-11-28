@@ -202,6 +202,59 @@ class ProtectedEndpointsContractTest extends ApiTestCase
         $this->assertSame([['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 1]], $reward->contents);
     }
 
+    public function test_nuvotifier_vote_replayed_with_the_same_key_returns_the_original_response_without_a_second_vote_or_reward(): void
+    {
+        $player = $this->player(['name' => 'Voter_02']);
+        $payload = ['username' => $player->name, 'service_name' => 'serveurs-minecraft.org', 'idempotency_key' => Str::uuid()->toString()];
+
+        $first = $this->asService('nuvotifier_service')->postJson('/api/vote/nuvotifier', $payload)->assertOk();
+        $replay = $this->asService('nuvotifier_service')->postJson('/api/vote/nuvotifier', $payload)->assertOk();
+
+        $this->assertSame($first->json(), $replay->json());
+        $this->assertSame(1, Vote::where('user_id', $player->id)->count());
+        $this->assertSame(1, PendingReward::where('user_id', $player->id)->count());
+    }
+
+    public function test_nuvotifier_vote_accepts_the_key_from_the_idempotency_key_header(): void
+    {
+        $player = $this->player(['name' => 'Voter_03']);
+        $key = Str::uuid()->toString();
+        $payload = ['username' => $player->name, 'service_name' => 'serveurs-minecraft.org'];
+
+        $this->asService('nuvotifier_service')->postJson('/api/vote/nuvotifier', $payload, ['Idempotency-Key' => $key])->assertOk();
+        $this->asService('nuvotifier_service')->postJson('/api/vote/nuvotifier', $payload, ['Idempotency-Key' => $key])->assertOk();
+
+        $this->assertSame($key, Vote::where('user_id', $player->id)->sole()->idempotency_key);
+        $this->assertSame(1, PendingReward::where('user_id', $player->id)->count());
+    }
+
+    public function test_nuvotifier_vote_losing_the_unique_key_race_returns_success_without_a_second_reward(): void
+    {
+        $player = $this->player(['name' => 'Voter_04']);
+        $key = Str::uuid()->toString();
+        Vote::create(['user_id' => $player->id, 'site' => 'serveurs-minecraft.org', 'ip_address' => '203.0.113.7', 'idempotency_key' => $key]);
+
+        $this->asService('nuvotifier_service')
+            ->postJson('/api/vote/nuvotifier', ['username' => $player->name, 'service_name' => 'serveurs-minecraft.org', 'idempotency_key' => $key])
+            ->assertOk()
+            ->assertExactJson(['success' => true, 'message' => 'Vote recorded successfully.']);
+
+        $this->assertSame(1, Vote::where('user_id', $player->id)->count());
+        $this->assertSame(0, PendingReward::where('user_id', $player->id)->count());
+    }
+
+    public function test_nuvotifier_votes_without_a_key_are_each_recorded(): void
+    {
+        $player = $this->player(['name' => 'Voter_05']);
+        $payload = ['username' => $player->name, 'service_name' => 'serveurs-minecraft.org'];
+
+        $this->asService('nuvotifier_service')->postJson('/api/vote/nuvotifier', $payload)->assertOk();
+        $this->asService('nuvotifier_service')->postJson('/api/vote/nuvotifier', $payload)->assertOk();
+
+        $this->assertSame(2, Vote::where('user_id', $player->id)->count());
+        $this->assertSame(2, PendingReward::where('user_id', $player->id)->count());
+    }
+
     public function test_nuvotifier_vote_for_unknown_player_is_ignored_with_200(): void
     {
         $this->asService('nuvotifier_service')

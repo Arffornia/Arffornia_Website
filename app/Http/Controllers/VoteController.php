@@ -52,6 +52,7 @@ class VoteController extends Controller
             'username' => 'required|string|max:16',
             'service_name' => 'required|string|max:255',
             'ip_address' => 'nullable|ip',
+            'idempotency_key' => 'nullable|string|max:64',
         ]);
 
         if ($validator->fails()) {
@@ -59,6 +60,7 @@ class VoteController extends Controller
         }
 
         $validated = $validator->validated();
+        $idempotencyKey = $validated['idempotency_key'] ?? $request->header('Idempotency-Key');
         $user = $this->userService->getUserByName($validated['username']);
 
         if (!$user) {
@@ -69,7 +71,8 @@ class VoteController extends Controller
         $result = $this->voteService->recordTrustedVoteAndReward(
             $user,
             $validated['service_name'],
-            $validated['ip_address'] ?? $request->ip()
+            $validated['ip_address'] ?? $request->ip(),
+            $idempotencyKey !== null && $idempotencyKey !== '' ? substr($idempotencyKey, 0, 64) : null
         );
 
         return response()->json($result, $result['success'] ? Response::HTTP_OK : Response::HTTP_INTERNAL_SERVER_ERROR);
