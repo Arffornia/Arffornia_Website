@@ -162,6 +162,10 @@ php artisan route:list --path=api
   A new home section needs a `ROLES` entry to animate; `e2e/tests/home-motion.spec.ts` guards the rules.
 - Home boards (milestones, score, best streak, deliveries, current streaks) and the vote ranking leave out
   players with `users.show_in_rankings` false ("appear in rankings" on their profile, `PUT /profile/rankings`).
+  Every milestone count and rank (stats page, team page, home board, admin stats, home tree counts) reads
+  `ProgressionStateService::countedCompletions()`: completions whose key is in the published snapshot. Rows keyed to
+  an older tree stay in `progression_milestones` but do not count; the legacy `completed_milestones` list is never
+  counted. A board with fewer than three players shows the empty spots as "free spot" columns.
 - Profile (`App\Services\ProfileService`): "last seen" and "online" come from `users.last_connexion`, which the
   playtime report of the game server (every 5 minutes while on) updates; online means seen in the last 7 minutes.
   `users.show_online` false ("show when I'm online", `PUT /profile/online`) hides both from everyone but the
