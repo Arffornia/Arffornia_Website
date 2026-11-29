@@ -180,7 +180,7 @@
                                                 </div>
                                                 <a class="home-pl__plate" href="{{ url('/profile/' . rawurlencode($entry['name'])) }}">
                                                     <x-ui.hex as="span" size="sm" :on="$rank === 0" aria-label="{{ __('home.hall.rank', ['rank' => $rank + 1]) }}">{{ $rank + 1 }}</x-ui.hex>
-                                                    <span><b data-podium-name>{{ $entry['name'] }}</b><small>{{ trans_choice('home.hall.units.' . $board['key'], $entry['value'], ['count' => \Illuminate\Support\Number::format($entry['value'], locale: app()->getLocale())]) }}</small></span>
+                                                    <span><b data-podium-name>{{ $entry['name'] }}</b><small>{{ trans_choice('home.hall.units.' . $board['key'], $entry['value'], ['count' => number_format($entry['value'], 0, __('common.number.decimal'), __('common.number.thousands'))]) }}</small></span>
                                                 </a>
                                             </div>
                                         @endif

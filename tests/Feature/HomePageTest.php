@@ -69,7 +69,7 @@ class HomePageTest extends TestCase
             ['progression_id' => $progression->id, 'milestone_key' => 'c', 'completed_at' => now(), 'completed_by' => $bob->uuid],
         ]);
         DB::table('progression_events')->insert([
-            ['progression_id' => $progression->id, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => 'e1', 'actor' => $bob->uuid, 'payload' => json_encode(['item' => 'x', 'count' => 64]), 'occurred_at' => now()],
+            ['progression_id' => $progression->id, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => 'e1', 'actor' => $bob->uuid, 'payload' => json_encode(['item' => 'x', 'count' => 6400]), 'occurred_at' => now()],
             ['progression_id' => $progression->id, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => 'e2', 'actor' => $bob->uuid, 'payload' => json_encode(['item' => 'y', 'count' => 6]), 'occurred_at' => now()],
         ]);
 
@@ -77,7 +77,7 @@ class HomePageTest extends TestCase
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/');
 
         // Assert
-        $response->assertSeeInOrder(['data-board="milestones"', 'Alice', '2 milestones', 'data-board="deliveries"', 'Bob', '70 items'], false);
+        $response->assertSeeInOrder(['data-board="milestones"', 'Alice', '2 milestones', 'data-board="deliveries"', 'Bob', '6,406 items'], false);
     }
 
     public function test_the_stats_come_from_the_pack_and_the_progression_tables(): void
