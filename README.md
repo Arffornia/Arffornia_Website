@@ -96,6 +96,21 @@ shop item without `contents`, so it cannot be bought). Each held reward is logge
 `php artisan rewards:release <id> '<contents JSON>'`. The legacy `commands` column is still written for game
 servers on a mod version that reads it over JDBC; it goes away once they are updated.
 
+## Importing a generated progression
+
+The generator of Arffornia/docs (`make progression-generate DUMP=<dump dir>`) writes a draft snapshot to
+`/tmp/arffornia-proposal.json`. Load it into the admin editor's draft, without publishing:
+
+```bash
+php artisan progression:import-draft /tmp/arffornia-proposal.json [--user=<admin id or email>]
+```
+
+It replaces the open draft (or opens one), prints the editor checks (errors, warnings, notes) and touches only
+`progression_drafts`: the live tables, the mod and the published model change when an admin publishes from
+`/admin/progression` (Review and publish). The editor's **Import JSON** button does the same from a browser.
+`tests/Feature/Progression/GeneratedSnapshotImportTest.php` imports a real generated snapshot; refresh its
+fixture and `resources/schemas/progression-model.schema.json` when the docs schema changes.
+
 Streak and vote rewards are set in `config/rewards.php` (`REWARDS_STREAK_TIMEZONE`, default `Europe/Paris`).
 
 ## Configuration

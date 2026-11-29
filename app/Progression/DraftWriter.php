@@ -93,6 +93,7 @@ class DraftWriter
                 'name_fr' => $graph['name']['fr'] ?? null,
                 'mod_id' => $graph['mod_id'] ?? null,
                 'branch' => $graph['branch'],
+                'tags' => $graph['tags'] ?? null,
                 'icon_item_id' => $graph['icon_item'] ?? 'minecraft:book',
             ]);
             $row->save();
