@@ -23,6 +23,8 @@ export interface Graph {
   name: Text;
   mod_id?: string | null;
   branch: 'tech' | 'magic' | 'neutral';
+  /** Mod tags (tech, magic, farming...), for the tag filter. */
+  tags?: string[];
   icon_item?: string;
 }
 

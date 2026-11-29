@@ -1,6 +1,7 @@
 import { translator, type Translator } from './i18n.ts';
 import { dependents, lineage, moduleProgress, nodeStates, pathTo, splitLinks, stageProgress, targetKey } from './state.ts';
 import { rank } from './search.ts';
+import { graphTags, graphsTagged } from './tags.ts';
 import type { Graph, GraphLayout, ItemCount, Locale, Milestone, NodeState, PlayerState, Point, Snapshot } from './types.ts';
 
 export interface ViewOptions {
@@ -213,6 +214,11 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     root.classList.add('arf-pg--no-top');
   }
 
+  const tagCounts = graphTags(snapshot.graphs.filter((g) => layout.graphs[g.key]?.height));
+  const tagbar = tagCounts.length ? html('div', 'arf-pg__tagbar', root) : null;
+  if (tagbar) root.classList.add('arf-pg--tags');
+  tagbar?.setAttribute('role', 'group');
+  tagbar?.setAttribute('aria-label', tr.t('tags_label'));
   const toolbar = html('div', 'arf-pg__toolbar', root);
   const chips = html('div', 'arf-pg__chips', toolbar);
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -287,6 +293,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   const allChip = html('button', 'arf-pg__chip is-on', chips, tr.t('all'));
   allChip.type = 'button';
   allChip.addEventListener('click', () => {
+    activeTag = null;
     if (hidden.size === 0) snapshot.graphs.forEach((g) => hidden.add(g.key));
     else hidden.clear();
     syncChips();
@@ -308,6 +315,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     }
     chip.append(tr.text(g.name));
     chip.addEventListener('click', () => {
+      activeTag = null;
       if (hidden.has(g.key)) hidden.delete(g.key);
       else hidden.add(g.key);
       syncChips();
@@ -316,7 +324,31 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     });
     chipByGraph.set(g.key, chip);
   }
+  let activeTag: string | null = null;
+  const chipByTag = new Map<string, HTMLButtonElement>();
+  for (const { tag, count } of tagCounts) {
+    const chip = html('button', 'arf-pg__chip arf-pg__chip--tag', tagbar!, tr.tag(tag));
+    chip.type = 'button';
+    chip.dataset.tag = tag;
+    html('small', '', chip, String(count));
+    chip.addEventListener('click', () => {
+      activeTag = activeTag === tag ? null : tag;
+      const keys = activeTag ? graphsTagged(snapshot.graphs, activeTag) : null;
+      hidden.clear();
+      if (keys) snapshot.graphs.forEach((g) => !keys.includes(g.key) && hidden.add(g.key));
+      syncChips();
+      draw();
+      // A fit across every stage would be too small to read: start like the page does.
+      if (activeTag) home();
+      else fit();
+    });
+    chipByTag.set(tag, chip);
+  }
   function syncChips() {
+    for (const [tag, chip] of chipByTag) {
+      chip.classList.toggle('is-on', tag === activeTag);
+      chip.setAttribute('aria-pressed', String(tag === activeTag));
+    }
     allChip.classList.toggle('is-on', hidden.size === 0);
     for (const [key, chip] of chipByGraph) {
       chip.classList.toggle('is-on', !hidden.has(key));
@@ -712,7 +744,10 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     view.k = 0.85;
     if (worldWidth * view.k <= v.w) view.x = (v.w - worldWidth * view.k) / 2;
     else view.x = Math.min(16, Math.max(v.w - worldWidth * view.k - 16, v.w / 2 - (col.x + col.width / 2) * view.k));
-    view.y = 12;
+    // A generated tree has dozens of graphs and only a few on the open stage: start on the first row
+    // that has something there, not on empty rows above it.
+    const firstRow = [...rowTop].find(([key]) => snapshot.milestones.some((m) => m.graph === key && m.stage === col.stage));
+    view.y = firstRow && firstRow[1] > STAGE_HEAD ? 12 - (firstRow[1] - STAGE_HEAD) * view.k : 12;
     applyView();
   }
 
@@ -1036,6 +1071,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     closePalette();
     if (entry.kind === 'milestone' || entry.kind === 'item') focus(entry.key);
     else if (entry.kind === 'graph') {
+      activeTag = null;
       hidden.clear();
       for (const g of snapshot.graphs) if (g.key !== entry.graph) hidden.add(g.key);
       syncChips();
@@ -1122,6 +1158,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       applyView();
     },
     showGraphs(keys: string[] | null) {
+      activeTag = null;
       hidden.clear();
       if (keys) snapshot.graphs.forEach((g) => !keys.includes(g.key) && hidden.add(g.key));
       syncChips();
