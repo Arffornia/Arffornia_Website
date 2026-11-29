@@ -197,6 +197,7 @@ class DraftWriter
             Recipe::where('type', $recipe['type'])->where('milestone_unlock_id', '!=', $row->id)->delete();
             Recipe::updateOrCreate(['milestone_unlock_id' => $row->id], [
                 'type' => $recipe['type'],
+                'machine' => $recipe['machine'] ?? null,
                 'ingredients' => $recipe['ingredients'],
                 'result' => $recipe['result'],
                 'energy' => $recipe['energy'] ?? null,

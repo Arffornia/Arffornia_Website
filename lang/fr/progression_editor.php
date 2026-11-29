@@ -145,6 +145,7 @@ return [
         'key_optional' => 'Clé (facultative, sinon tirée du nom)',
         'link_pick_target' => 'Cliquez maintenant sur le jalon qui requiert :title.',
         'load_failed' => 'L’éditeur n’a pas pu charger le brouillon.',
+        'machine' => 'Id de la machine (vide = Crafter)',
         'machine_recipe' => 'Recette de machine',
         'mod_id' => 'Id du mod',
         'mode.add' => 'Ajouter',

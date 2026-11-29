@@ -145,6 +145,7 @@ class ModelSerializer
                 'recipes_to_ban' => array_values(array_map('strval', $unlock->recipes_to_ban ?? [])),
                 'recipe' => $recipe ? array_filter([
                     'type' => $recipe->type,
+                    'machine' => $recipe->machine,
                     'ingredients' => $recipe->ingredients,
                     'result' => $recipe->result,
                     'energy' => $recipe->energy,

@@ -11,6 +11,7 @@ class Recipe extends Model
 
     protected $fillable = [
         'type',
+        'machine',
         'ingredients',
         'result',
         'energy',
