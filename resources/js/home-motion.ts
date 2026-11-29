@@ -203,6 +203,7 @@ export function initHomeMotion(root: HTMLElement): void {
     try { ENTRANCES[el.dataset.motion as Role](el, 0); } finally { armed.set(el, collecting); collecting = null; }
   };
   const showNow = (el: HTMLElement): void => {
+    seen.add(el);
     const entry = armed.get(el);
     armed.delete(el);
     entry?.animations.forEach((a) => a.finish());

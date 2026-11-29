@@ -109,8 +109,13 @@ test('a section that comes on screen without a scroll still shows up', async ({ 
   await page.waitForTimeout(1300);
 
   expect(await tree.evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
-  expect(await pendingReveals(page)).toBe(0);
-  expect(await hiddenTargets(page)).toEqual([]);
+  // only the tree: the taller screen may arm the next section just below it, which is expected
+  expect(
+    await tree.evaluate((el) =>
+      el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation || a instanceof CSSTransition) && a.playState !== 'finished').length,
+    ),
+  ).toBe(0);
+  expect(await tree.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });
 
 test('with reduced motion nothing on the home page animates', async ({ browser }) => {
