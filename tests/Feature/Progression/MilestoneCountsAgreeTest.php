@@ -153,6 +153,18 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
         $this->assertSame(['c', null], [$published, $outside]);
     }
 
+    public function test_a_placeholder_stage_name_is_not_repeated_next_to_the_french_badge(): void
+    {
+        $this->stage->update(['name' => 'Stage 1', 'name_fr' => null]);
+        $this->publish()->assertCreated();
+        $this->flushHeaders();
+
+        $html = $this->withUnencryptedCookie('locale', 'fr')->get('/progression/Ghost/stats')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Palier 1', $html);
+        $this->assertStringNotContainsString('Stage 1', $html);
+    }
+
     private function oldTreeCompletions(User $player, array $keys): void
     {
         DB::table('progression_milestones')->insert(array_map(fn (string $key) => [

@@ -29,7 +29,8 @@
                 $playtimeTracked = collect($stats['playtime_days'])->sum('seconds') > 0 || $playtimeTotal > 0;
                 $teamTotal = max(1, collect($stats['members'])->sum('completed'));
                 $isRanked = $stats['done'] > 0;
-                $stageName = fn (array $stage) => $stage['name'] !== __('progression_stats.stage_badge', ['number' => $stage['number']]) && $stage['name'] !== (string) $stage['number'] ? $stage['name'] : null;
+                // A placeholder name ("Stage 2", untranslated) repeats the badge: only a real name is shown.
+                $stageName = fn (array $stage) => in_array($stage['name'], [(string) $stage['number'], __('progression_stats.stage_badge', ['number' => $stage['number']], 'en'), __('progression_stats.stage_badge', ['number' => $stage['number']], 'fr')], true) ? null : $stage['name'];
                 $tags = array_values(array_filter([
                     __('progression_stats.stage_badge', ['number' => $stats['open_stage']]),
                     $current ? $stageName($current) : null,
@@ -61,7 +62,7 @@
                 <div class="ui-panel ui-tile">
                     <div class="ui-tile__label"><x-ui.px-icon name="cube" /><span>{{ __('progression_stats.open_stage') }}</span></div>
                     <b class="ui-tile__value" data-stat="open-stage">{{ $stats['open_stage'] }}</b>
-                    <span class="ui-tile__unit">{{ $current['name'] ?? '' }}</span>
+                    <span class="ui-tile__unit">{{ $current ? $stageName($current) : '' }}</span>
                 </div>
                 <div class="ui-panel ui-tile">
                     <div class="ui-tile__label"><x-ui.px-icon name="trophy" /><span>{{ __('progression_stats.rank') }}</span></div>
