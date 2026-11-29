@@ -59,4 +59,12 @@ class NewsService {
     public function getNews(int $id) {
         return $this->repository->getNews($id)->inLocale();
     }
+
+    /**
+     * @return array{newer: News|null, older: News|null}
+     */
+    public function neighbours(News $news): array
+    {
+        return array_map(fn (?News $item) => $item?->inLocale(), $this->repository->neighbours($news));
+    }
 }

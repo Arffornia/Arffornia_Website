@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Concerns\HasFrenchText;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * 
@@ -30,10 +31,35 @@ class News extends Model
 {
     use HasFactory, HasFrenchText;
 
-    protected $fillable = ['title', 'title_fr', 'content', 'content_fr', 'imgUrl'];
+    protected $fillable = ['slug', 'title', 'title_fr', 'content', 'content_fr', 'imgUrl'];
 
     protected $hidden = ['title_fr', 'content_fr'];
 
     /** @var list<string> */
     protected array $frenchText = ['title', 'content'];
+
+    /** Plain text of the current `content` attribute: call it on an {@see inLocale()} copy. */
+    public function plainText(): string
+    {
+        $text = html_entity_decode(strip_tags(preg_replace('/<(\/p|\/h[1-6]|\/li|br\s*\/?)>/i', '$0 ', (string) $this->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /** The first paragraph, so a heading never runs into the teaser; the whole text when there is none. */
+    public function excerpt(int $limit): string
+    {
+        $source = preg_match('/<p\b[^>]*>(.*?)<\/p>/is', (string) $this->content, $match) ? $match[1] : (string) $this->content;
+        $text = html_entity_decode(strip_tags($source), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', $text)), $limit);
+    }
+
+    /** At 200 words a minute, never less than one. */
+    public function readingMinutes(): int
+    {
+        $words = preg_split('/\s+/u', $this->plainText(), -1, PREG_SPLIT_NO_EMPTY);
+
+        return max(1, (int) round(count($words) / 200));
+    }
 }
