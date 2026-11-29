@@ -31,6 +31,8 @@
 }
 
 .ui-admin-nav a .ui-px { width: 18px; height: 18px; }
+.ui-admin-nav a:focus-visible,
+.ui-admin-card:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--arf-focus); }
 .ui-admin-nav a:hover { color: var(--ui-text); background: var(--ui-s2); }
 
 .ui-admin-nav a[aria-current="page"] {

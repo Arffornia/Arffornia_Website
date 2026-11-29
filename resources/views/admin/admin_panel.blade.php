@@ -21,7 +21,7 @@
                     <a class="ui-panel ui-panel--lines ui-admin-card" href="{{ route($card['route']) }}">
                         <x-ui.hex as="span" size="lg"><x-ui.px-icon :name="$card['icon']" /></x-ui.hex>
                         <span class="ui-admin-card__text">
-                            <b class="ui-h3">{{ __('admin.nav.' . $card['key']) }}</b>
+                            <h2 class="ui-h3">{{ __('admin.nav.' . $card['key']) }}</h2>
                             <span>{{ __('admin.dashboard.' . $card['key']) }}</span>
                         </span>
                         <span class="ui-more" aria-hidden="true">{{ __('admin.dashboard.open') }} →</span>

@@ -16,7 +16,8 @@
 
     @yield('extraHead')
 
-    <title>{{ (View::hasSection('title') ? View::getSection('title') . ' · ' : '') . __('admin.eyebrow') . ' · Arffornia' }}</title>
+    {{-- The title section is already escaped by @section. --}}
+    <title>{!! (View::hasSection('title') ? View::getSection('title') . ' · ' : '') . e(__('admin.eyebrow')) . ' · Arffornia' !!}</title>
 </head>
 
 @php

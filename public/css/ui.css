@@ -195,14 +195,12 @@ body > main, .ui-main {
 
 .ui-btn--ghost:hover { background: var(--ui-s3); }
 
-.ui-btn--danger {
-    color: #fff;
-    background: linear-gradient(180deg, #e5484d, #c42d33);
-}
-
-.ui-btn--danger:hover { filter: brightness(1.1); }
 .ui-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
 .ui-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The clip-path cuts the global outline off, so clipped controls draw their focus ring inside. */
+.ui-btn:focus-visible,
+.ui-switch:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--arf-focus); }
 
 .ui-btn--sm {
     height: 36px;
@@ -835,7 +833,6 @@ input[type="file"].ui-input::file-selector-button {
 }
 
 .ui-flash--error { --ui-flash: var(--ui-danger); }
-.ui-flash ul { margin: 0; padding-left: 18px; }
 .ui-flash p { margin: 0; }
 
 /* Empty state: a dim hexagon with an icon above one line of text. */

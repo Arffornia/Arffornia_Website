@@ -21,9 +21,11 @@ body > footer {
     font: 14px/1.45 var(--ui-body);
 }
 
-.pe *,
-.pe *::before,
-.pe *::after {
+/* Not inside .pe-canvas: the shared graph component keeps its own box model. */
+.pe :is(.pe-side, .pe-main, .pe-bar, .pe-status, .pe-panel),
+.pe :is(.pe-side, .pe-bar, .pe-panel) *,
+.pe :is(.pe-side, .pe-bar, .pe-panel) *::before,
+.pe :is(.pe-side, .pe-bar, .pe-panel) *::after {
     box-sizing: border-box;
 }
 
@@ -86,12 +88,6 @@ body > footer {
     opacity: 0.4;
     cursor: default;
     filter: none;
-}
-
-.pe :is(.pe-side, .pe-bar, .pe-panel) button:focus-visible,
-.pe .pe-button:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--arf-focus);
 }
 
 /* The edit (✎), delete and unlink (×) buttons of the lists: small hexagons. */
@@ -630,4 +626,12 @@ body > footer {
     .pe-actions {
         margin-left: 0;
     }
+}
+
+/* Last, so the hex, link and selected-graph rules above cannot take the focus ring away. */
+.pe :is(.pe-side, .pe-bar, .pe-panel) button:focus-visible,
+.pe .pe-bar .pe-button:focus-visible,
+.pe .pe-graphs li > button:first-child:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--arf-focus);
 }
