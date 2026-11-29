@@ -29,8 +29,11 @@ class PlaytimeController extends Controller
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 
-        // The game reports every few minutes while the player is on, so this is their "last seen" and online signal.
-        $user->forceFill(['last_connexion' => now()])->save();
+        // The game reports every few minutes while the player is on, so today's report is their "last seen" and
+        // online signal; a late report for an earlier (UTC) day says nothing about now.
+        if ($validated['day'] === now('UTC')->toDateString()) {
+            $user->forceFill(['last_connexion' => now()])->save();
+        }
 
         $row = ['user_id' => $user->id, 'day' => $validated['day']];
         DB::transaction(function () use ($row, $validated) {

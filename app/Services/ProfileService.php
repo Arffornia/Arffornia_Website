@@ -60,7 +60,7 @@ class ProfileService
             'objective' => $progressVisible ? $progression?->currentTargetedMilestone?->localized('name') : null,
             'streak' => $this->week($this->rewards->streakCalendar($user)),
             'keys_waiting' => $this->keysWaiting($user),
-            'heatmap' => $progressVisible ? $this->heatmap($user) : null,
+            'heatmap' => $progressVisible ? $this->heatmap($user, $presenceVisible) : null,
             'next' => $state === null ? [] : $this->next($state, $snapshot),
             'module' => $state === null ? null : $this->module($state),
             'recent' => $state === null ? [] : $this->recent($user, $progression->id, $snapshot),
@@ -104,13 +104,14 @@ class ProfileService
 
     /**
      * Playtime of the last 26 weeks as Monday-first columns. Levels: 0 none, 1 under 30 min, 2 under 2 h, 3 more;
-     * days after today are null.
+     * days after today are null. Playtime days are UTC days (the game reports them so). Today stays blank
+     * when the player hides their presence, since it would say they are playing now.
      *
      * @return array{weeks: list<list<?array{date: string, level: int, minutes: int}>>, days_played: int}
      */
-    private function heatmap(User $user): array
+    private function heatmap(User $user, bool $presenceVisible): array
     {
-        $today = Carbon::today();
+        $today = Carbon::today('UTC');
         $from = $today->copy()->startOfWeek(Carbon::MONDAY)->subWeeks(self::HEATMAP_WEEKS - 1);
         $seconds = DB::table('player_playtime')->where('user_id', $user->id)
             ->where('day', '>=', $from->toDateString())->where('day', '<=', $today->toDateString())
@@ -127,7 +128,7 @@ class ProfileService
 
                     continue;
                 }
-                $total = $seconds[$date->toDateString()] ?? 0;
+                $total = $date->eq($today) && ! $presenceVisible ? 0 : ($seconds[$date->toDateString()] ?? 0);
                 $played += $total > 0 ? 1 : 0;
                 $column[] = [
                     'date' => $date->toDateString(),

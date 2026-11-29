@@ -128,4 +128,20 @@ class ProfilePageTest extends ApiTestCase
             ->assertSee('This progression is private.');
         $this->actingAs($this->player)->get('/profile/Gold')->assertSee('profile-heat', false);
     }
+
+    public function test_a_late_playtime_report_for_an_earlier_day_does_not_mark_the_player_as_seen(): void
+    {
+        $this->asService('progression_editor')->postJson('/api/players/playtime', ['player_uuid' => $this->player->uuid, 'day' => '2026-11-28', 'seconds' => 600])->assertOk();
+
+        $this->assertNull($this->player->fresh()->last_connexion);
+    }
+
+    public function test_hiding_online_also_blanks_todays_heatmap_cell_for_others(): void
+    {
+        $this->player->forceFill(['show_online' => false])->save();
+        DB::table('player_playtime')->insert(['user_id' => $this->player->id, 'day' => '2026-11-30', 'seconds' => 9000]);
+
+        $this->get('/profile/Gold')->assertDontSee('profile-heat__day--l3" title=', false);
+        $this->actingAs($this->player)->get('/profile/Gold')->assertSee('profile-heat__day--l3" title=', false);
+    }
 }

@@ -135,7 +135,8 @@ class E2ESeeder extends Seeder
     private function profile(Stage $stage, Team $team): void
     {
         // Published, then taken back out of the editable tables: the editor journeys start from empty tables.
-        $module = $stage->module;
+        $stage->refresh();
+        [$module, $threshold] = [$stage->module, $stage->threshold];
         $stage->forceFill(['threshold' => 0.8, 'module' => [['item' => 'arffornia:machine_casing', 'count' => 64]]])->save();
         $milestones = [];
         foreach ([
@@ -153,10 +154,12 @@ class E2ESeeder extends Seeder
             }
             $milestones[$name] = $milestone->key;
         }
-        app(ModelService::class)->publish(null, 'E2E seed', true);
+        if (app(ModelService::class)->publish(null, 'E2E seed', true)['snapshot'] === null) {
+            throw new \RuntimeException('E2E seed: the profile snapshot did not publish');
+        }
         MilestoneRequirement::query()->delete();
         Milestone::query()->delete();
-        $stage->forceFill(['module' => $module])->save();
+        $stage->forceFill(['module' => $module, 'threshold' => $threshold])->save();
 
         $gold = User::where('name', 'E2E_Gold')->first();
         $progressionId = $gold->active_progression_id;
