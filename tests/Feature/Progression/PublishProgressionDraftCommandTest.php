@@ -57,14 +57,23 @@ class PublishProgressionDraftCommandTest extends ProgressionTestCase
         ])->assertOk()->json();
     }
 
-    /** @return array<string, list<array<string, mixed>>> */
+    /**
+     * Row ids and foreign keys are dropped: Postgres sequences do not roll back, so a second publish gets
+     * new ids. The snapshot document, compared in full, keeps the structure by key.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
     private function publishedState(): array
     {
         $tables = ['stages', 'progression_graphs', 'milestones', 'milestone_requirements', 'milestone_unlocks', 'recipes', 'milestone_closure', 'model_snapshots'];
         $volatile = ['created_at', 'updated_at', 'published_at'];
 
         return collect($tables)->mapWithKeys(fn (string $table) => [$table => DB::table($table)->orderBy('id')->get()
-            ->map(fn ($row) => array_diff_key((array) $row, array_flip($volatile)))->all()])->all();
+            ->map(fn ($row) => array_filter(
+                array_diff_key((array) $row, array_flip($volatile)),
+                fn (string $column) => $column !== 'id' && !str_ends_with($column, '_id'),
+                ARRAY_FILTER_USE_KEY,
+            ))->all()])->all();
     }
 
     public function test_publish_succeeds_and_freezes_a_version(): void
