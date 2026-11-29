@@ -1,13 +1,33 @@
 @extends('admin.layout')
 
-@section('extraHead')
-@endsection
+@section('title', __('admin.dashboard.title'))
 
 @section('content')
-    <div class="standart-page">
-        <h1>{{ __('admin.welcome') }}</h1>
-    </div>
-@endsection
+    @php
+        $cards = [
+            ['route' => 'admin.news.index', 'key' => 'news', 'icon' => 'scroll'],
+            ['route' => 'admin.shop.index', 'key' => 'shop', 'icon' => 'crate'],
+            ['route' => 'launcherImages', 'key' => 'launcher_images', 'icon' => 'image'],
+            ['route' => 'admin.progression', 'key' => 'progression_editor', 'icon' => 'tree'],
+            ['route' => 'admin.progression.stats', 'key' => 'progression_stats', 'icon' => 'chart'],
+        ];
+    @endphp
+    <div class="ui-wrap ui-page ui-admin-page">
+        <x-ui.page-head :eyebrow="__('admin.eyebrow')" :title="__('admin.dashboard.title')" :lead="__('admin.dashboard.lead')" />
 
-@section('script')
+        <ul class="ui-admin-cards">
+            @foreach ($cards as $card)
+                <li>
+                    <a class="ui-panel ui-panel--lines ui-admin-card" href="{{ route($card['route']) }}">
+                        <x-ui.hex as="span" size="lg"><x-ui.px-icon :name="$card['icon']" /></x-ui.hex>
+                        <span class="ui-admin-card__text">
+                            <b class="ui-h3">{{ __('admin.nav.' . $card['key']) }}</b>
+                            <span>{{ __('admin.dashboard.' . $card['key']) }}</span>
+                        </span>
+                        <span class="ui-more" aria-hidden="true">{{ __('admin.dashboard.open') }} →</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </div>
 @endsection

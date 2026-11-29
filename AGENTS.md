@@ -122,6 +122,9 @@ php artisan route:list --path=api
   `x-ui.hex`, `x-ui.chip`, `x-ui.tag`, `x-ui.panel`, `x-ui.stat-tile`, `x-ui.eyebrow`, `x-ui.progress`,
   `x-ui.section-head`, `x-ui.px-icon` from `App\View\PixelIcons`). Shapes are hexagonal or chamfered, never
   pill-round; text pages use `x-ui.panel class="ui-prose"`. Reuse these rather than adding page CSS.
+  Dense pages also have `.ui-table` (in `.ui-table-wrap`), `.ui-field` with `.ui-input` and `.ui-field__error`,
+  `.ui-flash` and `.ui-empty`. Admin pages extend `admin/layout` (site header plus the admin section bar) and
+  open with `x-admin.head`; their layout CSS is `public/css/pages/admin.css`.
 - Error pages (`resources/views/errors`): 4xx pages extend `errors/layout` (full site chrome); 5xx use
   `errors/minimal` (static CSS and translations only: no auth, no `@vite`, no database). An unmatched URL never runs
   the `web` group, so `bootstrap/app.php` picks the locale with `SetLocale::resolve` when SetLocale has not run, and

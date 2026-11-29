@@ -34,7 +34,6 @@ return [
     'former_members' => 'Former members and older records',
     'back_to_tree' => 'Back to the tree',
     'player_eyebrow' => 'Progression statistics',
-    'admin_eyebrow' => 'Admin dashboard',
     'stage_badge' => 'Stage :number',
     'ring_label' => ':done of :total milestones done, :percent percent',
     'ring_caption' => 'of the tree done',

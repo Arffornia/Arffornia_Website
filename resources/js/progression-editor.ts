@@ -107,19 +107,19 @@ function field(label: string, input: HTMLElement): HTMLLabelElement {
 }
 
 function input(name: string, value: string | number | undefined, attrs: Record<string, string | boolean | undefined> = {}): HTMLInputElement {
-  const el = h('input', { name, ...attrs });
+  const el = h('input', { name, class: 'ui-input', ...attrs });
   el.value = value === undefined || value === null ? '' : String(value);
   return el;
 }
 
 function textarea(name: string, value: string, rows = 3): HTMLTextAreaElement {
-  const el = h('textarea', { name, rows: String(rows) });
+  const el = h('textarea', { name, class: 'ui-input', rows: String(rows) });
   el.value = value;
   return el;
 }
 
 function select(name: string, options: [string, string][], value: string): HTMLSelectElement {
-  const el = h('select', { name });
+  const el = h('select', { name, class: 'ui-input' });
   for (const [v, label] of options) el.append(h('option', { value: v, selected: v === value }, label));
   return el;
 }
