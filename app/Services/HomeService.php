@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class HomeService
 {
-    public const RANKINGS_CACHE_KEY = 'home:rankings';
+    public const RANKINGS_CACHE_KEY = 'home:rankings:v2';
 
     public function __construct(
         private HomeRepository $repository,
@@ -51,13 +51,14 @@ class HomeService
      * The podium boards and the streak list, cached for five minutes; UserController forgets the cache when a
      * player changes "appear in rankings".
      *
-     * @return array{boards: list<array{key: string, entries: list<array{name: string, team: ?string, value: int}>}>, streaks: list<array{name: string, team: ?string, value: int}>}
+     * @return array{boards: list<array{key: string, entries: list<array{name: string, uuid: ?string, team: ?string, value: int}>}>, streaks: list<array{name: string, uuid: ?string, team: ?string, value: int}>}
      */
     public function rankings(): array
     {
         return Cache::remember(self::RANKINGS_CACHE_KEY, 300, function () {
             $plain = fn ($rows) => $rows->map(fn (array $row) => [
                 'name' => $row['user']->name,
+                'uuid' => $row['user']->uuid,
                 'team' => $row['user']->team?->name,
                 'value' => $row['value'],
             ])->values()->all();

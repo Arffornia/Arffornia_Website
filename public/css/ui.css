@@ -355,7 +355,25 @@ body > main, .ui-main {
 
 .ui-tile__unit { font-size: 13px; color: var(--ui-dim); }
 
-/* Progress: a hex-ended well, a gold-to-orange gradient under a moving hazard zebra. */
+/*
+    Progress: a caption (what is measured, then the reading) over a hex-ended well. The fill is a still gold-to-orange
+    gradient with a faint hazard texture at the eyebrow's angle; ui.ts fills it in once on first view.
+*/
+.ui-meter { min-width: 0; }
+
+.ui-meter__cap {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--ui-muted);
+}
+
+.ui-meter__cap span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-meter__cap b { flex: none; font: 600 13px var(--ui-display); color: var(--ui-text); font-variant-numeric: tabular-nums; }
+
 .ui-bar {
     height: 12px;
     background: var(--ui-well);
@@ -366,25 +384,16 @@ body > main, .ui-main {
 .ui-bar > i {
     display: block;
     height: 100%;
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(90deg, var(--ui-hot), var(--ui-gold) 25%, var(--ui-orange) 70%, var(--ui-deep));
+    background:
+        repeating-linear-gradient(-45deg, rgba(60, 20, 0, 0.16) 0 5px, transparent 5px 10px),
+        linear-gradient(90deg, var(--ui-gold), var(--ui-orange));
     clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%);
+    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ui-bar > i::after {
-    content: "";
-    position: absolute;
-    inset: 0 -17px 0 0;
-    background: repeating-linear-gradient(-45deg, rgba(40, 12, 0, 0.38) 0 6px, transparent 6px 12px);
-    animation: ui-zebra 1.2s linear infinite;
-}
+.ui-bar.is-pending > i { width: 0 !important; transition: none; }
 
-.ui-bar--sm { height: 8px; }
-
-@keyframes ui-zebra {
-    to { transform: translateX(17px); }
-}
+.ui-meter--sm .ui-bar { height: 8px; }
 
 /* Switch: a hex-ended track and a hexagonal knob, lit when on. */
 .ui-switch {
@@ -568,7 +577,89 @@ body > main, .ui-main {
 [data-theme="dark"] .ui-theme .ui-theme__moon { display: none; }
 .ui-theme svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-.ui-avatar img { image-rendering: pixelated; }
+/* The signed-in player's own head: no frame, it lifts and glows under the pointer. */
+.ui-nav__me {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    transition: transform 0.15s ease, filter 0.15s ease;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+}
+
+.ui-nav__me:hover,
+.ui-nav__me:focus-visible {
+    transform: translateY(-3px);
+    filter: drop-shadow(0 0 7px rgba(255, 140, 60, 0.75)) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.3));
+}
+
+/* "Server" menu: a hexagon-ended button, a chamfered panel with the hazard mark on top. */
+.ui-nav__group { position: relative; display: flex; }
+
+.ui-nav__group-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px 7px 14px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    clip-path: var(--ui-hexend);
+}
+
+.ui-nav__group-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+.ui-nav__group-btn:hover, .ui-nav__group-btn[data-current], .ui-nav__group[data-open] .ui-nav__group-btn { color: var(--ui-text); background: var(--ui-s2); }
+.ui-nav__group[data-open] .ui-nav__group-btn svg { transform: rotate(180deg); }
+.ui-nav__group-btn:focus-visible { clip-path: none; }
+
+.ui-nav__menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: -10px;
+    width: 300px;
+    padding-top: 12px;
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.35));
+}
+
+.ui-nav__group[data-open] .ui-nav__menu { display: block; animation: ui-menu-in 0.14s ease-out; }
+
+@keyframes ui-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+
+.ui-nav__menu::before {
+    content: "";
+    display: block;
+    height: 4px;
+    margin: 0 14px;
+    background: var(--ui-hazard);
+}
+
+.ui-nav__menu > a {
+    --ui-cut: 8px;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+    clip-path: none;
+    white-space: normal;
+    background: var(--ui-s1);
+    color: var(--ui-text);
+}
+
+.ui-nav__menu > a:first-of-type { padding-top: 14px; clip-path: polygon(var(--ui-cut) 0, calc(100% - var(--ui-cut)) 0, 100% var(--ui-cut), 100% 100%, 0 100%, 0 var(--ui-cut)); }
+.ui-nav__menu > a:last-of-type { padding-bottom: 14px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ui-cut)), calc(100% - var(--ui-cut)) 100%, var(--ui-cut) 100%, 0 calc(100% - var(--ui-cut))); }
+.ui-nav__menu > a:not(:last-of-type) { margin-bottom: -1px; }
+.ui-nav__menu > a:hover, .ui-nav__menu > a:focus-visible { background: var(--ui-s2); }
+.ui-nav__menu > a[aria-current="page"] b { color: var(--ui-accent); }
+.ui-nav__menu > a:focus-visible { outline-offset: -3px; }
+.ui-nav__menu .ui-px { width: 28px; height: 28px; }
+.ui-nav__menu b { display: block; font: 600 14px/1.3 var(--ui-display); }
+.ui-nav__menu small { display: block; font-size: 12px; line-height: 1.35; color: var(--ui-dim); }
+.ui-nav__ext { margin-left: 4px; color: var(--ui-dim); font-weight: 400; }
 
 .ui-nav__burger { display: none; }
 .ui-nav__links .ui-nav__menu-only { display: none; }
@@ -595,6 +686,18 @@ body > main, .ui-main {
 
     [data-nav-open] .ui-nav__links a.ui-nav__menu-only { display: block; color: var(--ui-accent); }
     [data-nav-open] .ui-nav__links a { padding: 12px 16px; clip-path: var(--ui-chamfer); --ui-cut: 8px; background: var(--ui-s1); }
+    [data-nav-open] .ui-nav__links { max-height: calc(100vh - 72px); overflow-y: auto; }
+
+    /* In the phone menu the "Server" group folds open in place, its links indented under it. */
+    .ui-nav__group { flex-direction: column; gap: 4px; }
+    .ui-nav__group-btn { justify-content: space-between; padding: 12px 16px; clip-path: var(--ui-chamfer); --ui-cut: 8px; background: var(--ui-s1); }
+    .ui-nav__group-btn svg { width: 14px; height: 14px; }
+    .ui-nav__menu { position: static; width: auto; padding: 0 0 0 14px; filter: none; }
+    .ui-nav__group[data-open] .ui-nav__menu { display: flex; flex-direction: column; gap: 4px; animation: none; }
+    .ui-nav__menu::before { display: none; }
+    [data-nav-open] .ui-nav__links .ui-nav__menu > a { grid-template-columns: 24px 1fr; padding: 10px 14px; clip-path: var(--ui-chamfer); }
+    .ui-nav__menu .ui-px { width: 24px; height: 24px; }
+    .ui-nav__menu small { display: none; }
 }
 
 @media (max-width: 860px) {
@@ -850,5 +953,95 @@ input[type="file"].ui-input::file-selector-button {
 .ui-empty p { margin: 0; max-width: 420px; }
 
 @media (prefers-reduced-motion: reduce) {
-    .ui-bar > i::after { animation: none; }
+    .ui-nav__group[data-open] .ui-nav__menu { animation: none; }
+    .ui-nav__me, .ui-nav__group-btn svg { transition: none; }
 }
+
+/*
+    Minecraft player in CSS 3D (x-ui.mc-player): cuboids of six faces cut from the skin texture, seen at the
+    angle of the game's inventory blocks. Sizes are in skin pixels times --px; keep --px a whole number of CSS
+    pixels so the texture stays sharp.
+*/
+.ui-mc {
+    --px: 3px;
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: calc(13 * var(--px));
+    height: calc(14 * var(--px));
+    pointer-events: none;
+}
+
+.ui-mc--body { width: calc(20 * var(--px)); height: calc(38 * var(--px)); }
+
+.ui-mc__rig {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-style: preserve-3d;
+    transform: rotateX(-30deg) rotateY(-40deg);
+}
+
+.ui-mc--body .ui-mc__rig { top: calc(100% - 4 * var(--px)); }
+
+.ui-mc__box {
+    --W: calc(var(--w) * var(--px));
+    --H: calc(var(--h) * var(--px));
+    --D: calc(var(--d) * var(--px));
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--W);
+    height: var(--H);
+    margin: calc(var(--H) / -2) 0 0 calc(var(--W) / -2);
+    transform-style: preserve-3d;
+    transform: translate3d(calc(var(--x, 0) * var(--px)), calc(var(--y, 0) * var(--px)), 0) scale3d(var(--s, 1), var(--s, 1), var(--s, 1));
+}
+
+.ui-mc__box > i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--W);
+    height: var(--H);
+    background-image: var(--skin);
+    background-repeat: no-repeat;
+    background-size: calc(64 * var(--px)) auto;
+    image-rendering: pixelated;
+    backface-visibility: hidden;
+}
+
+/* Texture layout of a cuboid at (u, v): top and bottom above, then right, front, left and back side by side. */
+.ui-mc__f { background-position: calc((var(--u) + var(--d)) * var(--px) * -1) calc((var(--v) + var(--d)) * var(--px) * -1); transform: translateZ(calc(var(--D) / 2)); }
+.ui-mc__k { background-position: calc((var(--u) + var(--d) * 2 + var(--w)) * var(--px) * -1) calc((var(--v) + var(--d)) * var(--px) * -1); transform: rotateY(180deg) translateZ(calc(var(--D) / 2)); }
+.ui-mc__box > .ui-mc__r, .ui-mc__box > .ui-mc__l { width: var(--D); left: calc((var(--W) - var(--D)) / 2); }
+.ui-mc__r { background-position: calc(var(--u) * var(--px) * -1) calc((var(--v) + var(--d)) * var(--px) * -1); transform: rotateY(-90deg) translateZ(calc(var(--W) / 2)); }
+.ui-mc__l { background-position: calc((var(--u) + var(--d) + var(--w)) * var(--px) * -1) calc((var(--v) + var(--d)) * var(--px) * -1); transform: rotateY(90deg) translateZ(calc(var(--W) / 2)); }
+.ui-mc__box > .ui-mc__t, .ui-mc__box > .ui-mc__b { height: var(--D); top: calc((var(--H) - var(--D)) / 2); }
+.ui-mc__t { background-position: calc((var(--u) + var(--d)) * var(--px) * -1) calc(var(--v) * var(--px) * -1); transform: rotateX(90deg) translateZ(calc(var(--H) / 2)); }
+.ui-mc__b { background-position: calc((var(--u) + var(--d) + var(--w)) * var(--px) * -1) calc(var(--v) * var(--px) * -1); transform: rotateX(-90deg) translateZ(calc(var(--H) / 2)); }
+
+.ui-mc__box--head { --w: 8; --h: 8; --d: 8; --u: 0; --v: 0; }
+.ui-mc__box--head.is-outer { --u: 32; --s: 1.125; }
+.ui-mc--body .ui-mc__box--head { --y: -28; }
+.ui-mc__box--body { --w: 8; --h: 12; --d: 4; --u: 16; --v: 16; --y: -18; }
+.ui-mc__box--body.is-outer { --v: 32; }
+.ui-mc__box--rarm { --w: 4; --h: 12; --d: 4; --u: 40; --v: 16; --x: -6; --y: -18; }
+.ui-mc__box--rarm.is-outer { --v: 32; }
+.ui-mc__box--larm { --w: 4; --h: 12; --d: 4; --u: 32; --v: 48; --x: 6; --y: -18; }
+.ui-mc__box--larm.is-outer { --u: 48; }
+.ui-mc__box--rleg { --w: 4; --h: 12; --d: 4; --u: 0; --v: 16; --x: -2; --y: -6; }
+.ui-mc__box--rleg.is-outer { --v: 32; }
+.ui-mc__box--lleg { --w: 4; --h: 12; --d: 4; --u: 16; --v: 48; --x: 2; --y: -6; }
+.ui-mc__box--lleg.is-outer { --u: 0; }
+.ui-mc__box.is-outer:not(.ui-mc__box--head) { --s: 1.0625; }
+
+/* Slim ("Alex") arms are three pixels wide. */
+.ui-mc.is-slim .ui-mc__box--rarm { --w: 3; --x: -5.5; }
+.ui-mc.is-slim .ui-mc__box--larm { --w: 3; --x: 5.5; }
+
+/* 64x32 skins: no left limbs (the game reuses the right ones) and no outer layer but the hat. */
+.ui-mc.is-legacy .ui-mc__box--larm { --u: 40; --v: 16; }
+.ui-mc.is-legacy .ui-mc__box--lleg { --u: 0; --v: 16; }
+.ui-mc.is-legacy .ui-mc__box.is-outer:not(.ui-mc__box--head),
+.ui-mc.is-nohat .ui-mc__box--head.is-outer { display: none; }

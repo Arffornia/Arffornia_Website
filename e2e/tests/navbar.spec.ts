@@ -61,6 +61,7 @@ test('the phone menu opens every link inside the screen', async ({ page, baseURL
   await page.locator('[data-nav-toggle]').click();
 
   await expect(page.locator('[data-nav-toggle]')).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#site-nav .ui-nav__group-btn').click();
   const links = page.locator('#site-nav a');
   await expect(links).toHaveCount(9);
   for (const link of await links.all()) {
@@ -96,4 +97,68 @@ test('the language buttons switch the site language', async ({ page, baseURL }) 
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.ui-nav__actions .ui-lang button[value="fr"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the Server menu opens with the keyboard, walks its links and closes on Escape', async ({ page, baseURL }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, baseURL!, 'guest', 'en');
+  await page.goto('/mods');
+  const button = page.locator('.ui-nav__group-btn');
+  const menu = page.locator('#nav-server');
+
+  await button.focus();
+  await page.keyboard.press('Enter');
+
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).toBeVisible();
+  await expect(button).toHaveAttribute('data-current', '');
+  await page.keyboard.press('Tab');
+  await expect(menu.locator('a').first()).toBeFocused();
+  await proof(page.locator('body > header'), testInfo, 'navbar-server-menu-keyboard');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('the Server menu opens on hover, stays open on click and closes from outside', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, baseURL!, 'guest', 'fr');
+  await page.goto('/');
+  const button = page.locator('.ui-nav__group-btn');
+  const menu = page.locator('#nav-server');
+
+  await button.hover();
+  await expect(menu).toBeVisible();
+  await button.click();
+  await page.mouse.move(700, 600);
+  await page.waitForTimeout(300);
+  await expect(menu).toBeVisible();
+
+  await page.mouse.click(700, 600);
+
+  await expect(menu).toBeHidden();
+  await expect(menu.locator('a')).toHaveText([/Actualités|News/, /Mods/, /Règlement/, /Carte/]);
+});
+
+test('leaving the Server menu with the mouse closes it when the hover opened it', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, baseURL!, 'guest', 'en');
+  await page.goto('/');
+
+  await page.locator('.ui-nav__group-btn').hover();
+  await page.mouse.move(700, 600);
+
+  await expect(page.locator('#nav-server')).toBeHidden();
+});
+
+test('the signed-in player reaches their profile through their own 3D head', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'user', 'en');
+  await page.goto('/mods');
+  const me = page.getByRole('link', { name: 'My profile (E2E_Gold)' });
+
+  await expect(me.locator('.ui-mc--head')).toHaveAttribute('data-mc-skin', 'https://minotar.net/skin/00000000000000000000000000000001');
+  await me.click();
+
+  await expect(page).toHaveURL(/\/profile/);
 });

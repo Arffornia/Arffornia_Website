@@ -75,6 +75,7 @@ return [
         'stage' => 'Stage :number',
         'module' => 'Space Elevator, stage :number',
         'module_hint' => 'Deliver these to open the next stage',
+        'delivered' => ':done / :total delivered',
         'none' => 'Nothing to show yet: the progression is not published or every milestone is done.',
         'hidden' => 'This progression is private.',
     ],

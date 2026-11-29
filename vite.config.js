@@ -13,7 +13,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            input: [ 'resources/css/app.css', 'public/css/components/notification.css', 'resources/js/app.js', 'resources/js/skinviewer.js', 'resources/js/profile.ts', 'resources/js/shop.js', 'resources/js/vote.js', 'resources/js/notification.js', 'resources/js/progression.ts', 'resources/js/progression-editor.ts', 'resources/js/progression-embed.ts', 'resources/js/home.ts', 'resources/js/mods.ts' ],
+            input: [ 'resources/css/app.css', 'public/css/components/notification.css', 'resources/js/app.js', 'resources/js/ui.ts', 'resources/js/skinviewer.js', 'resources/js/profile.ts', 'resources/js/shop.js', 'resources/js/vote.js', 'resources/js/notification.js', 'resources/js/progression.ts', 'resources/js/progression-editor.ts', 'resources/js/progression-embed.ts', 'resources/js/home.ts', 'resources/js/mods.ts' ],
             refresh: true,
         }),
     ],

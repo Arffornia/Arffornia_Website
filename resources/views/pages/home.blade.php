@@ -10,7 +10,7 @@
     $sceneData = array_map(fn (string $key) => ['key' => $key, 'name' => __('home.hero.scenes.' . $key), 'base' => $heroBase($key), 'wide' => $heroSrcset($key, 'wide'), 'tall' => $heroSrcset($key, 'tall')], $heroScenes);
     $boards = array_values(array_filter($rankings['boards'], fn (array $board) => $board['entries'] !== []));
     $towers = [0 => ['n' => 3, 'block' => 'create_brass_casing', 'class' => 'r1'], 1 => ['n' => 2, 'block' => 'create_andesite_casing', 'class' => 'r2'], 2 => ['n' => 1, 'block' => 'create_copper_casing', 'class' => 'r3']];
-    $maxStreak = max(1, $rankings['streaks'][0]['value'] ?? 1);
+    $tips = __('home.tips');
 @endphp
 
 @section('extraHead')
@@ -37,6 +37,9 @@
                 <x-ui.button :href="config('site.launcher_url')">{{ __('home.hero.download') }}</x-ui.button>
                 <x-ui.button :href="config('site.discord_url')" variant="ghost">{{ __('home.hero.discord') }}</x-ui.button>
             </div>
+            @if ($tips !== [])
+                <p class="home-tip" data-tip data-tips="{{ json_encode($tips) }}"><x-ui.px-icon name="star" /><span data-tip-text>{{ \Illuminate\Support\Arr::random($tips) }}</span></p>
+            @endif
             @if ($stats['online'] !== null)
                 <p class="home-hero__live"><i></i>{{ trans_choice('home.hero.online', $stats['online'], ['count' => $stats['online']]) }}</p>
             @endif
@@ -180,12 +183,12 @@
                                         @if ($entry)
                                             @php($tower = $towers[$rank])
                                             <div class="home-pl {{ $tower['class'] }}" style="--n: {{ $tower['n'] }}" data-rank="{{ $rank + 1 }}">
-                                                <i class="home-pl__beam"></i><i class="home-pl__pool"></i>
                                                 <div class="home-pl__tower">
+                                                    <i class="home-pl__beam"></i><i class="home-pl__pool"></i>
                                                     @for ($i = 0; $i < $tower['n']; $i++)
                                                         <img class="home-pl__block" style="--i: {{ $i }}" src="{{ asset('images/ui/' . $tower['block'] . '.png') }}" alt="">
                                                     @endfor
-                                                    <img class="home-pl__skin" src="https://mc-heads.net/body/{{ rawurlencode($entry['name']) }}/150" alt="" loading="lazy">
+                                                    <x-ui.mc-player class="home-pl__skin" pose="body" :uuid="$entry['uuid'] ?? null" :name="$entry['name']" />
                                                 </div>
                                                 <a class="home-pl__plate" href="{{ url('/profile/' . rawurlencode($entry['name'])) }}">
                                                     <x-ui.hex as="span" size="sm" :on="$rank === 0" aria-label="{{ __('home.hall.rank', ['rank' => $rank + 1]) }}">{{ $rank + 1 }}</x-ui.hex>
@@ -205,12 +208,11 @@
                     @forelse ($rankings['streaks'] as $index => $entry)
                         <a class="home-streak" href="{{ url('/profile/' . rawurlencode($entry['name'])) }}">
                             <span class="home-streak__rank">{{ $index + 1 }}</span>
-                            <img src="https://minotar.net/helm/{{ rawurlencode($entry['name']) }}/48" alt="" width="38" height="38" loading="lazy">
+                            <x-ui.mc-player :uuid="$entry['uuid'] ?? null" :name="$entry['name']" />
                             <span class="home-streak__who">
                                 <b>{{ $entry['name'] }}</b><small>{{ $entry['team'] ?? __('home.hall.solo') }}</small>
-                                <x-ui.progress :value="$entry['value'] / $maxStreak * 100" size="sm" :label="trans_choice('home.hall.days', $entry['value'], ['count' => $entry['value']])" />
                             </span>
-                            <span class="home-streak__days"><x-ui.px-icon name="flame" />{{ $entry['value'] }}</span>
+                            <span class="home-streak__days" title="{{ trans_choice('home.hall.days', $entry['value'], ['count' => $entry['value']]) }}"><x-ui.px-icon name="flame" /><span aria-hidden="true">{{ $entry['value'] }}</span><span class="ui-visually-hidden">{{ trans_choice('home.hall.days', $entry['value'], ['count' => $entry['value']]) }}</span></span>
                         </a>
                     @empty
                         <p class="home-empty">{{ __('home.hall.streaks_empty') }}</p>

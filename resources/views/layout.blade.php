@@ -11,7 +11,7 @@
 
     <link rel="icon" type="image/png" href="{{ asset('images/ui/logo.png') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'public/css/components/notification.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/ui.ts', 'public/css/components/notification.css'])
 
     @yield('extraHead')
 

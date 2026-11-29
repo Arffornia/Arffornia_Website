@@ -43,7 +43,10 @@ test('the profile shows the week, the heatmap, the next milestones and recent ev
   await expect(page.locator('.profile-day--today')).toHaveCount(1);
   await expect(page.locator('.profile-heat__week')).toHaveCount(26);
   await expect(page.locator('[data-profile-next] [data-milestone]').first()).toContainText('Hot Metal');
-  await expect(page.locator('[data-profile-next] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '63');
+  const bar = page.locator('[data-profile-next] [role="progressbar"]');
+  await expect(bar).toHaveAttribute('aria-valuenow', '40');
+  await expect(bar).toHaveAttribute('aria-valuemax', '64');
+  await expect(page.locator('[data-profile-next] .ui-meter__cap')).toHaveText(/Machine Casing\s*40 \/ 64 delivered/);
   await expect(page.locator('[data-profile-recent]')).toContainText('Delivered 40 Machine Casing');
 });
 
