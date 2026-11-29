@@ -120,6 +120,9 @@ class ModelSerializer
             'mod_id' => $graph->mod_id ?? self::dominantNamespace($milestones),
             'branch' => $graph->branch ?? 'neutral',
         ];
+        if (!empty($graph->tags)) {
+            $result['tags'] = array_values($graph->tags);
+        }
         if ($graph->icon_item_id && preg_match(Keys::ITEM_PATTERN, $graph->icon_item_id)) {
             $result['icon_item'] = $graph->icon_item_id;
         }

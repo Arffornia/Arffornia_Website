@@ -13,6 +13,7 @@ const STRINGS = {
     module_hint: 'Delivered with the stage threshold, it opens stage :next',
     catalog: 'All milestones, without a player',
     all: 'All',
+    tags_label: 'Filter mods by tag',
     done: 'Done',
     available: 'Available',
     locked: 'Locked',
@@ -66,6 +67,7 @@ const STRINGS = {
     module_hint: 'Livré avec le seuil du stage, il ouvre le stage :next',
     catalog: 'Toutes les milestones, sans joueur',
     all: 'Tout',
+    tags_label: 'Filtrer les mods par thème',
     done: 'Fait',
     available: 'Disponible',
     locked: 'Verrouillé',
@@ -109,6 +111,19 @@ const STRINGS = {
   },
 } as const;
 
+const TAGS = {
+  en: {
+    tech: 'Tech', magic: 'Magic', farming: 'Farming', food: 'Food', storage: 'Storage', logistics: 'Logistics',
+    power: 'Power', processing: 'Processing', automation: 'Automation', tools: 'Tools', mobility: 'Mobility',
+    combat: 'Combat', building: 'Building', exploration: 'Exploration', decoration: 'Decoration',
+  },
+  fr: {
+    tech: 'Tech', magic: 'Magie', farming: 'Agriculture', food: 'Nourriture', storage: 'Stockage', logistics: 'Logistique',
+    power: 'Énergie', processing: 'Traitement', automation: 'Automatisation', tools: 'Outils', mobility: 'Mobilité',
+    combat: 'Combat', building: 'Construction', exploration: 'Exploration', decoration: 'Décoration',
+  },
+} as const satisfies Record<Locale, Record<string, string>>;
+
 export type MessageKey = keyof (typeof STRINGS)['en'];
 
 export function translator(locale: Locale) {
@@ -123,6 +138,10 @@ export function translator(locale: Locale) {
     text(value: Text | undefined): string {
       if (!value) return '';
       return (locale === 'fr' && value.fr) || value.en;
+    },
+    tag(tag: string): string {
+      const names: Record<string, string> = TAGS[locale] ?? TAGS.en;
+      return names[tag] ?? tag.charAt(0).toUpperCase() + tag.slice(1).replace(/_/g, ' ');
     },
     number: (n: number) => fmt.format(n),
   };

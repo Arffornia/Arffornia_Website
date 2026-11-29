@@ -98,7 +98,14 @@ body > footer {
 
 .pe-graphs li > button:first-child {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     text-align: left;
+}
+
+.pe-graphs li > button:not(:first-child),
+.pe-stages li > button {
+    flex: none;
 }
 
 .pe-stages li > span,

@@ -88,6 +88,10 @@
 .arf-pg__chips { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: thin; padding-bottom: 2px; }
 .arf-pg__chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--pg-line); background: transparent; color: var(--pg-muted); font: 600 12px var(--pg-body); cursor: pointer; }
 .arf-pg__chip img { width: 18px; height: 18px; }
+.arf-pg__tagbar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px 0; background: var(--pg-surface); scrollbar-width: thin; }
+.arf-pg__chip--tag { height: 26px; padding: 0 10px; }
+.arf-pg__chip--tag small { font: 600 11px var(--pg-body); color: var(--pg-faint); font-variant-numeric: tabular-nums; }
+.arf-pg__chip--tag.is-on { border-color: var(--pg-orange); color: var(--pg-orange); }
 .arf-pg__chip.is-on { background: var(--pg-raised); color: var(--pg-text); border-color: var(--pg-faint); }
 .arf-pg__chip:focus-visible, .arf-pg__tool:focus-visible, .arf-pg__link:focus-visible, .arf-pg__close:focus-visible { outline: 2px solid var(--pg-orange); outline-offset: 2px; }
 .arf-pg__search { flex: 0 1 300px; min-width: 160px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid var(--pg-line); background: var(--pg-raised); color: var(--pg-faint); font: 13px var(--pg-body); cursor: text; text-align: left; }
@@ -170,6 +174,8 @@
 .arf-pg__legend-item--back::before { content: "!"; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--pg-danger); color: #fff; font: 800 10px var(--pg-display); }
 
 .arf-pg--no-top { grid-template-rows: auto 1fr; }
+.arf-pg--tags { grid-template-rows: auto auto auto 1fr; }
+.arf-pg--tags.arf-pg--no-top { grid-template-rows: auto auto 1fr; }
 .arf-pg__notice { position: absolute; right: 12px; bottom: 62px; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100% - 24px)); padding: 8px 8px 8px 14px; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 12px; box-shadow: var(--pg-shadow); color: var(--pg-muted); font: 13px var(--pg-body); animation: arf-pg-notice-in 240ms ease-out; }
 .arf-pg__notice p { margin: 0; flex: 1; min-width: 0; }
 .arf-pg__notice-action { flex: none; padding: 5px 10px; border-radius: 8px; background: var(--pg-orange); color: #fff; font-weight: 650; text-decoration: none; }
