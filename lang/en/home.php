@@ -69,6 +69,7 @@ return [
         'eyebrow' => 'The boards',
         'title' => 'Hall of builders',
         'previous' => 'Previous board',
+        'pause' => 'Pause the boards',
         'next' => 'Next board',
         'boards' => [
             'milestones' => 'Most milestones',

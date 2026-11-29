@@ -69,6 +69,7 @@ return [
         'eyebrow' => 'Les classements',
         'title' => 'Le panthéon des bâtisseurs',
         'previous' => 'Classement précédent',
+        'pause' => 'Mettre les classements en pause',
         'next' => 'Classement suivant',
         'boards' => [
             'milestones' => 'Le plus de jalons',

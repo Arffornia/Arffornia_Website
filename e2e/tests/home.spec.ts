@@ -190,3 +190,23 @@ test('the tree counts sit under the tree image, not over it', async ({ page }) =
 
   expect(counts!.y).toBeGreaterThanOrEqual(image!.y + image!.height - 1);
 });
+
+test('the pause button stops the podium on touch screens and starts it again', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  const pause = page.locator('[data-podium-pause]');
+  const board = () => page.locator('[data-podium-slide]:not([hidden])').getAttribute('data-board');
+
+  await pause.tap().catch(() => pause.dispatchEvent('click'));
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.mouse.move(0, 0);
+  const paused = await board();
+  await page.clock.runFor(10_000);
+
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
+  expect(await board()).toBe(paused);
+  await pause.dispatchEvent('click');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.clock.runFor(3600);
+  expect(await board()).not.toBe(paused);
+});

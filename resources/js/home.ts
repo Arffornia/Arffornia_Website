@@ -94,6 +94,14 @@ if (podium && slides.length > 1) {
   podium.querySelector('[data-podium-prev]')?.addEventListener('click', () => carousel.show(carousel.current - 1));
   podium.querySelector('[data-podium-next]')?.addEventListener('click', () => carousel.show(carousel.current + 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => carousel.show(i)));
+  // Touch screens have no hover: this button is their way to stop the boards (WCAG 2.2.2).
+  podium.querySelector('[data-podium-pause]')?.addEventListener('click', (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const paused = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(paused));
+    if (paused) carousel.pause('user');
+    else carousel.resume('user');
+  });
   pauseOnInteraction(podium, carousel);
 }
 

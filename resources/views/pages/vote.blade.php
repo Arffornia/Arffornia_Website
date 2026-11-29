@@ -50,7 +50,7 @@
                             @foreach ($monthlyTop as $user)
                                 <li>
                                     <x-ui.hex as="span" size="sm" :on="$loop->first" aria-label="{{ __('vote.rank', ['rank' => $loop->iteration]) }}">{{ $loop->iteration }}</x-ui.hex>
-                                    <img src="https://minotar.net/helm/{{ rawurlencode($user->name) }}/48" alt="" width="28" height="28" loading="lazy">
+                                    <x-ui.mc-player :uuid="$user->uuid" :name="$user->name" />
                                     <a class="player-name" href="{{ url('/profile/' . rawurlencode($user->name)) }}">{{ $user->name }}</a>
                                     <span class="vote-count">{{ __('common.votes', ['count' => $user->votes_count]) }}</span>
                                 </li>
@@ -67,7 +67,7 @@
                             @foreach ($allTimeTop as $user)
                                 <li>
                                     <x-ui.hex as="span" size="sm" :on="$loop->first" aria-label="{{ __('vote.rank', ['rank' => $loop->iteration]) }}">{{ $loop->iteration }}</x-ui.hex>
-                                    <img src="https://minotar.net/helm/{{ rawurlencode($user->name) }}/48" alt="" width="28" height="28" loading="lazy">
+                                    <x-ui.mc-player :uuid="$user->uuid" :name="$user->name" />
                                     <a class="player-name" href="{{ url('/profile/' . rawurlencode($user->name)) }}">{{ $user->name }}</a>
                                     <span class="vote-count">{{ __('common.votes', ['count' => $user->votes_count]) }}</span>
                                 </li>

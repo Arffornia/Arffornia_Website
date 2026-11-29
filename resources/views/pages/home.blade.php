@@ -171,6 +171,9 @@
                                         @endforeach
                                     </div>
                                     <x-ui.hex size="sm" data-podium-next aria-label="{{ __('home.hall.next') }}">›</x-ui.hex>
+                                    <x-ui.hex size="sm" class="home-podium__pause" data-podium-pause aria-pressed="false" aria-label="{{ __('home.hall.pause') }}">
+                                        <svg viewBox="0 0 12 12" aria-hidden="true"><path class="home-podium__bars" d="M3 2h2v8H3zM7 2h2v8H7z"/><path class="home-podium__play" d="M3 2l7 4-7 4z"/></svg>
+                                    </x-ui.hex>
                                 </div>
                             @endif
                         </div>

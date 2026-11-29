@@ -67,7 +67,7 @@ class ProgressionStatsController extends Controller
         $viewer = auth()->user();
 
         return [
-            'uuids' => User::where('active_progression_id', $progression->id)->pluck('uuid', 'name')->all(),
+            'uuids' => $this->users->uuidsByNameInProgression($progression->id),
             'settings' => $viewer !== null && ($viewer->id === $player->id || ProgressionVisibility::switchFor($player, $viewer) !== null),
         ];
     }

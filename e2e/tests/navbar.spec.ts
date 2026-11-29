@@ -162,3 +162,13 @@ test('the signed-in player reaches their profile through their own 3D head', asy
 
   await expect(page).toHaveURL(/\/profile/);
 });
+
+test('on a phone, the menu opens the Server group when the current page is in it', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, baseURL!, 'guest', 'en');
+  await page.goto('/mods');
+
+  await page.locator('[data-nav-toggle]').click();
+
+  await expect(page.locator('#nav-server a[aria-current="page"]')).toBeVisible();
+});

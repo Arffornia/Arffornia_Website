@@ -10,6 +10,9 @@ export interface SkinTraits {
 
 type Alpha = (x: number, y: number) => number;
 
+// Steve, for a texture that cannot load (minotar answers 404 for an unknown name).
+const FALLBACK = 'https://minotar.net/skin/MHF_Steve';
+
 export function skinTraits(width: number, height: number, alpha: Alpha): SkinTraits {
   const legacy = height * 2 === width;
   const scale = width / 64;
@@ -55,7 +58,7 @@ export function adaptPlayers(root: ParentNode = document): void {
     const traits = await readTraits(url);
     for (const element of elements) {
       if (!traits) {
-        element.classList.add('is-missing');
+        element.style.setProperty('--skin', `url('${FALLBACK}')`);
         continue;
       }
       element.classList.toggle('is-legacy', traits.legacy);

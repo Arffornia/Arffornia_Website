@@ -43,6 +43,12 @@ class UserService
         return $this->repository->getUserByName($name);
     }
 
+    /** @return array<string, string> */
+    public function uuidsByNameInProgression(int $progressionId): array
+    {
+        return $this->repository->uuidsByNameInProgression($progressionId);
+    }
+
     /**
      * Get user by uuid
      *

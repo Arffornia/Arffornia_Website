@@ -133,6 +133,7 @@
                 byHover = false;
             });
             group.addEventListener('pointerenter', function (e) {
+                clearTimeout(closeTimer);
                 if (e.pointerType !== 'mouse' || !hoverable.matches || button.getAttribute('aria-expanded') === 'true') return;
                 set(true);
                 byHover = true;
@@ -148,13 +149,21 @@
                 }
             });
             group.addEventListener('focusout', function (e) { if (!group.contains(e.relatedTarget)) set(false); });
-            document.addEventListener('click', function (e) { if (!group.contains(e.target)) set(false); });
+            document.addEventListener('click', function (e) { if (!group.contains(e.target) && !e.target.closest('[data-nav-toggle]')) set(false); });
         });
 
         var burger = header.querySelector('[data-nav-toggle]');
         burger.addEventListener('click', function () {
             var open = header.toggleAttribute('data-nav-open');
             burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            // In the phone menu, the group holding the current page starts open so its link shows.
+            header.querySelectorAll('[data-nav-group]').forEach(function (group) {
+                var button = group.querySelector('button');
+                if (open && button.hasAttribute('data-current')) {
+                    group.setAttribute('data-open', '');
+                    button.setAttribute('aria-expanded', 'true');
+                }
+            });
         });
     })();
 </script>
