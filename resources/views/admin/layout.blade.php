@@ -30,6 +30,8 @@
         <nav class="contentContainer" id="site-nav" aria-label="{{ __('nav.menu') }}">
             <a href="{{ route('adminPanel') }}">{{ __('nav.admin_panel') }}</a>
             <a href="{{ route('launcherImages') }}">{{ __('nav.launcher_images') }}</a>
+            <a href="{{ route('admin.news.index') }}">{{ __('nav.news_admin') }}</a>
+            <a href="{{ route('admin.shop.index') }}">{{ __('nav.shop_admin') }}</a>
             <a href="{{ route('admin.progression') }}">{{ __('nav.progression_editor') }}</a>
             <a href="{{ route('admin.progression.stats') }}">{{ __('nav.progression_stats') }}</a>
         </nav>

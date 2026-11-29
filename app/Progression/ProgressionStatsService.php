@@ -65,7 +65,7 @@ class ProgressionStatsService
             $count = (int) ($completions[$key] ?? 0);
             $milestones[] = [
                 'key' => $key,
-                'title' => $milestone['title']['en'] ?? $key,
+                'title' => $milestone['title'][app()->getLocale()] ?? $milestone['title']['en'] ?? $key,
                 'graph' => $milestone['graph'],
                 'stage' => $milestone['stage'],
                 'completed' => $count,

@@ -18,4 +18,6 @@ return [
     'login' => 'Log in',
     'theme_dark' => 'Switch to dark theme',
     'theme_light' => 'Switch to light theme',
+    'news_admin' => 'News',
+    'shop_admin' => 'Shop items',
 ];

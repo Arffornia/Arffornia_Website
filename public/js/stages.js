@@ -386,7 +386,7 @@ function setupAdminEventListeners() {
     // Edit/Save/Cancel buttons in the info panel
     document
         .getElementById("editBtn")
-        .addEventListener("click", () => setEditMode(true));
+        .addEventListener("click", startEditing);
     document
         .getElementById("cancelBtn")
         .addEventListener("click", () => setEditMode(false));
@@ -1292,8 +1292,15 @@ function setEditMode(editing) {
         : "none";
 
     if (editing) {
-        titleContainer.innerHTML = `<input type="text" class="title-input" value="${window.currentMilestoneData.name}">`;
-        descriptionContainer.innerHTML = `<textarea class="description-input">${window.currentMilestoneData.description}</textarea>`;
+        const source = window.currentMilestoneSource;
+        titleContainer.replaceChildren(
+            localeField("input", "title-input", "EN", source.name),
+            localeField("input", "title-fr-input", "FR", source.name_fr),
+        );
+        descriptionContainer.replaceChildren(
+            localeField("textarea", "description-input", "EN", source.description),
+            localeField("textarea", "description-fr-input", "FR", source.description_fr),
+        );
         pointsContainer.innerHTML = `<input type="number" class="points-input" value="${window.currentMilestoneData.reward_progress_points}">`;
         stageContainer.innerHTML = `<input type="number" class="stage-input" value="${window.currentMilestoneData.stage_id}">`;
     } else if (window.currentMilestoneData) {
@@ -1320,6 +1327,34 @@ function setEditMode(editing) {
 }
 
 /**
+ * The panel shows the visitor's locale; editing needs the stored English text, so fetch it in English.
+ */
+async function startEditing() {
+    try {
+        const response = await fetch(
+            `${baseUrl}/api/milestone/get/${window.currentMilestoneData.id}?locale=en`,
+        );
+        if (!response.ok) throw new Error(response.statusText);
+        window.currentMilestoneSource = await response.json();
+    } catch (error) {
+        alert(t("save_failed", { message: error.message }));
+        return;
+    }
+    setEditMode(true);
+}
+
+function localeField(tag, className, locale, value) {
+    const field = document.createElement(tag);
+    field.className = className;
+    field.lang = locale.toLowerCase();
+    field.placeholder = locale;
+    field.title = locale;
+    if (tag === "input") field.type = "text";
+    field.value = value ?? "";
+    return field;
+}
+
+/**
  * Saves the edited milestone data via an API call.
  */
 async function handleSave() {
@@ -1328,7 +1363,10 @@ async function handleSave() {
 
     const updatedData = {
         name: milestoneInfo.querySelector(".title-input").value,
+        name_fr: milestoneInfo.querySelector(".title-fr-input").value || null,
         description: milestoneInfo.querySelector(".description-input").value,
+        description_fr:
+            milestoneInfo.querySelector(".description-fr-input").value || null,
         reward_progress_points: parseInt(
             milestoneInfo.querySelector(".points-input").value,
             10,
