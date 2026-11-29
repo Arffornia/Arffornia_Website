@@ -22,8 +22,8 @@ return [
     'embed' => [
         'no_session' => 'Ouvre cette page depuis le jeu pour voir ta progression.',
         'target_set' => 'Cibler ce jalon',
-        'target_clear' => 'Ciblée : clique pour retirer',
-        'target_done' => 'Déjà faite',
+        'target_clear' => 'Ciblé : clique pour retirer',
+        'target_done' => 'Déjà fait',
         'target_locked' => 'Pas encore disponible',
         'target_pending' => 'Envoi…',
         'target_refused' => 'Le serveur a refusé la cible. Réessaie.',

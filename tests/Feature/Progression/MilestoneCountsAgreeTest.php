@@ -5,6 +5,8 @@ namespace Tests\Feature\Progression;
 use App\Models\Milestone;
 use App\Models\Progression;
 use App\Models\User;
+use App\Services\HomeService;
+use App\Services\ProfileService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -114,6 +116,41 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
         $this->asService('admin')->getJson('/api/stats/progression')
             ->assertOk()
             ->assertJsonPath('active_progressions', 2);
+    }
+
+    public function test_a_publish_refreshes_the_cached_podium_at_once(): void
+    {
+        $this->get('/')->assertOk();
+        $this->oldTreeCompletions($this->stale, ['arffornia/c']);
+
+        $this->publish()->assertCreated();
+        $this->flushHeaders();
+        $html = $this->withUnencryptedCookie('locale', 'en')->get('/')->getContent();
+
+        $this->assertSame(1, preg_match('#data-board="milestones".*?(?=data-board="score")#s', $html, $slide));
+        $this->assertStringContainsString('Stale', $slide[0]);
+    }
+
+    public function test_the_home_tree_counts_come_from_the_published_snapshot_not_the_draft(): void
+    {
+        $this->milestone(['name' => 'draft only']);
+
+        $stats = app(HomeService::class)->stats();
+
+        $this->assertSame(3, $stats['milestones']);
+    }
+
+    public function test_the_profile_objective_is_named_from_the_snapshot_and_empty_outside_it(): void
+    {
+        $progression = Progression::find($this->ghost->active_progression_id);
+        $draftOnly = $this->milestone(['name' => 'draft only']);
+
+        $progression->update(['current_milestone_id' => Milestone::where('name', 'c')->value('id')]);
+        $published = app(ProfileService::class)->profile($this->ghost->fresh(), null)['objective'];
+        $progression->update(['current_milestone_id' => $draftOnly->id]);
+        $outside = app(ProfileService::class)->profile($this->ghost->fresh(), null)['objective'];
+
+        $this->assertSame(['c', null], [$published, $outside]);
     }
 
     private function oldTreeCompletions(User $player, array $keys): void

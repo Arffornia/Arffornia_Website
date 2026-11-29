@@ -165,7 +165,9 @@ php artisan route:list --path=api
   Every milestone count and rank (stats page, team page, home board, admin stats, home tree counts) reads
   `ProgressionStateService::countedCompletions()`: completions whose key is in the published snapshot. Rows keyed to
   an older tree stay in `progression_milestones` but do not count; the legacy `completed_milestones` list is never
-  counted. A board with fewer than three players shows the empty spots as "free spot" columns.
+  counted. Exception: the Prometheus counter `arffornia_progression_milestones_completed_total` counts every row, since
+  a counter must never drop after a publish. The stats rank is per progression (ties share a rank); the home board
+  is per player (`completed_by`). A board with fewer than three players shows the empty spots as "free spot" columns.
 - Profile (`App\Services\ProfileService`): "last seen" and "online" come from `users.last_connexion`, which the
   playtime report of the game server (every 5 minutes while on) updates; online means seen in the last 7 minutes.
   `users.show_online` false ("show when I'm online", `PUT /profile/online`) hides both from everyone but the

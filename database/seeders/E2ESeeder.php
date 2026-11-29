@@ -36,7 +36,7 @@ class E2ESeeder extends Seeder
         $players = [
             // milestones (of the 4 published ones) and delivered are what each one did themselves, for the home page boards.
             ['name' => 'E2E_Gold', 'uuid' => '00000000000000000000000000000001', 'progress_point' => 3000, 'day_streak' => 12, 'best_streak' => 21, 'milestones' => 2, 'delivered' => 640],
-            ['name' => 'E2E_Silver', 'uuid' => '00000000000000000000000000000002', 'progress_point' => 2000, 'day_streak' => 7, 'best_streak' => 9, 'milestones' => 4, 'delivered' => 128],
+            ['name' => 'E2E_Silver', 'uuid' => '00000000000000000000000000000002', 'progress_point' => 2000, 'day_streak' => 7, 'best_streak' => 9, 'milestones' => 3, 'delivered' => 128],
             ['name' => 'E2E_Bronze', 'uuid' => '00000000000000000000000000000003', 'progress_point' => 1000, 'day_streak' => 2, 'best_streak' => 4, 'milestones' => 1, 'delivered' => 0],
             // Turned "appear in rankings" off: tops every board, shown on none.
             ['name' => 'E2E_Hidden', 'uuid' => '00000000000000000000000000000004', 'progress_point' => 0, 'day_streak' => 40, 'best_streak' => 40, 'milestones' => 4, 'delivered' => 9000, 'show_in_rankings' => false],

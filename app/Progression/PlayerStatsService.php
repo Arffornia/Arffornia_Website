@@ -194,8 +194,10 @@ class PlayerStatsService
      */
     private function rank(int $done, Snapshot $snapshot): int
     {
-        return 1 + $this->states->countedCompletions($snapshot)->select('progression_id')->groupBy('progression_id')
-            ->havingRaw('count(*) > ?', [$done])->get()->count();
+        $ahead = $this->states->countedCompletions($snapshot)->select('progression_id')->groupBy('progression_id')
+            ->havingRaw('count(*) > ?', [$done]);
+
+        return 1 + DB::query()->fromSub($ahead, 'ahead')->count();
     }
 
     /** @return list<array{name: ?string, completed: int}> milestones done per member, most first */

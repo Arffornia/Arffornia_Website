@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\News;
 use App\Mods\ModCatalog;
 use App\Progression\ProgressionStateService;
+use App\Progression\Snapshot;
 use App\Repositories\HomeRepository;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +27,7 @@ class HomeService
     {
         return [
             'mods' => $this->mods->packCount(),
-            ...$this->repository->progressionCounts(),
+            ...$this->repository->progressionCounts($this->states->snapshot()),
             'online' => $this->minecraft->onlineCount(),
             'season' => config('site.season'),
         ];
@@ -58,18 +59,19 @@ class HomeService
      */
     public function rankings(): array
     {
-        $version = $this->states->snapshot()?->version;
+        $snapshot = $this->states->snapshot();
+        $version = $snapshot?->version;
         $cached = Cache::get(self::RANKINGS_CACHE_KEY);
         if (is_array($cached) && array_key_exists('snapshot', $cached) && $cached['snapshot'] === $version) {
             return $cached['rankings'];
         }
-        $rankings = $this->computeRankings();
+        $rankings = $this->computeRankings($snapshot);
         Cache::put(self::RANKINGS_CACHE_KEY, ['snapshot' => $version, 'rankings' => $rankings], 300);
 
         return $rankings;
     }
 
-    private function computeRankings(): array
+    private function computeRankings(?Snapshot $snapshot): array
     {
         $plain = fn ($rows) => $rows->map(fn (array $row) => [
             'name' => $row['user']->name,
@@ -80,7 +82,7 @@ class HomeService
 
         return [
             'boards' => [
-                ['key' => 'milestones', 'entries' => $plain($this->repository->topByMilestones(3))],
+                ['key' => 'milestones', 'entries' => $plain($this->repository->topByMilestones(3, $snapshot))],
                 ['key' => 'score', 'entries' => $plain($this->repository->topByColumn('progress_point', 3))],
                 ['key' => 'streak', 'entries' => $plain($this->repository->topByColumn('best_streak', 3))],
                 ['key' => 'deliveries', 'entries' => $plain($this->repository->topByDeliveries(3))],
