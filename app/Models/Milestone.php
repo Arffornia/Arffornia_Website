@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFrenchText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,7 +40,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  */
 class Milestone extends Model
 {
-    use HasFactory;
+    use HasFactory, HasFrenchText;
+
+    /** @var list<string> */
+    protected array $frenchText = ['name', 'description'];
 
     public $timestamps = false;
 

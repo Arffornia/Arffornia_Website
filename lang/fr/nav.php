@@ -18,4 +18,6 @@ return [
     'login' => 'Se connecter',
     'theme_dark' => 'Passer au thème sombre',
     'theme_light' => 'Passer au thème clair',
+    'news_admin' => 'Actualités',
+    'shop_admin' => 'Articles de la boutique',
 ];

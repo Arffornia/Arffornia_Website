@@ -63,7 +63,9 @@ class E2ESeeder extends Seeder
         $news = new News();
         $news->forceFill([
             'title' => 'E2E news title',
+            'title_fr' => 'Titre de l\'actualité E2E',
             'content' => '<p>E2E news content</p>',
+            'content_fr' => '<p>Contenu de l\'actualité E2E</p>',
             'imgUrl' => 'images/screenshots1920x1080/old_spawn.png',
         ])->save();
 
@@ -73,7 +75,9 @@ class E2ESeeder extends Seeder
 
         ShopItem::create([
             'name' => 'E2E Diamond pack',
+            'name_fr' => 'Pack de diamants E2E',
             'description' => 'Some diamonds',
+            'description_fr' => 'Quelques diamants',
             'img_url' => 'images/shop_items/meka_icon.png',
             'category_id' => 1,
             'real_price' => 100,

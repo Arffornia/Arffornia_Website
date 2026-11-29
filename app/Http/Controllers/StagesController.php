@@ -56,7 +56,7 @@ class StagesController extends Controller
                 $firstUnlock = $milestone->unlocks->first();
                 return [
                     'id' => $milestone->id,
-                    'name' => $milestone->name,
+                    'name' => $milestone->localized('name'),
                     'stage_id' => $milestone->stage_id,
                     'graph_id' => $milestone->graph_id,
                     'icon_type' => $milestone->icon_type,
@@ -72,7 +72,7 @@ class StagesController extends Controller
             'graphs' => \App\Models\ProgressionGraph::all()->map(function ($graph) {
                 return [
                     'id' => $graph->id,
-                    'name' => $graph->name,
+                    'name' => $graph->localized('name'),
                     'icon_item_id' => $graph->icon_item_id,
                     'categories' => $graph->categories ?? [],
                 ];
@@ -293,7 +293,7 @@ class StagesController extends Controller
             'graphs' => \App\Models\ProgressionGraph::all()->map(function ($graph) {
                 return [
                     'id' => $graph->id,
-                    'name' => $graph->name,
+                    'name' => $graph->localized('name'),
                     'icon_item_id' => $graph->icon_item_id,
                     'categories' => $graph->categories ?? [],
                 ];
@@ -352,6 +352,7 @@ class StagesController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
+            'name_fr' => 'nullable|string|max:255',
             'icon_item_id' => 'required|string|max:255',
             'categories' => 'nullable|array'
         ]);
@@ -364,6 +365,7 @@ class StagesController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
+            'name_fr' => 'nullable|string|max:255',
             'icon_item_id' => 'required|string|max:255',
             'categories' => 'nullable|array'
         ]);
@@ -390,7 +392,11 @@ class StagesController extends Controller
     public function getMilestoneById(Milestone $milestone): JsonResponse
     {
         $milestone->load(['unlocks.recipe', 'requirements', 'stage']);
-        $responseData = $milestone->toArray();
+        $localized = $milestone->inLocale();
+        if ($milestone->stage) {
+            $localized->setRelation('stage', $milestone->stage->inLocale());
+        }
+        $responseData = $localized->toArray();
 
         if ($milestone->stage) {
             $responseData['stage_number'] = $milestone->stage->number;
@@ -410,7 +416,9 @@ class StagesController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
+            'name_fr' => 'nullable|string|max:255',
             'description' => 'required|string',
+            'description_fr' => 'nullable|string',
             'reward_progress_points' => 'required|integer|min:0',
             'stage_id' => 'sometimes|required|integer|exists:stages,id',
             'graph_id' => 'sometimes|required|integer|exists:progression_graphs,id'
@@ -422,7 +430,7 @@ class StagesController extends Controller
 
         $milestone->update($validator->validated());
 
-        return response()->json($milestone);
+        return response()->json($milestone->inLocale());
     }
 
     /**
@@ -473,7 +481,9 @@ class StagesController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
+            'name_fr' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'description_fr' => 'nullable|string',
             'stage_id' => 'required|integer|exists:stages,id',
             'graph_id' => 'required|integer|exists:progression_graphs,id',
             'icon_type' => 'required|string|in:tech,pipe,magic,default',
@@ -599,7 +609,7 @@ class StagesController extends Controller
 
         $milestone->update($validator->validated());
 
-        return response()->json($milestone);
+        return response()->json($milestone->inLocale());
     }
 
     public function storeUnlock(Request $request, Milestone $milestone): JsonResponse
@@ -680,7 +690,9 @@ class StagesController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
+            'name_fr' => 'nullable|string|max:255',
             'description' => 'required|string',
+            'description_fr' => 'nullable|string',
             'reward_progress_points' => 'required|integer|min:0',
         ]);
 

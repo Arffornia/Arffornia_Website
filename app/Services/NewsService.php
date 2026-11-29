@@ -21,7 +21,7 @@ class NewsService {
      * @return Collection<News>
      */
     public function getNewestNews(int $size) {
-        return $this->repository->getNewestNews($size);
+        return $this->repository->getNewestNews($size)->map->inLocale();
     }
 
     /**
@@ -30,7 +30,7 @@ class NewsService {
      * @return Collection<News>
      */
     public function getAllNewestNews() {
-        return $this->repository->getAllNewestNews();
+        return $this->repository->getAllNewestNews()->map->inLocale();
     }
 
     /**
@@ -39,7 +39,24 @@ class NewsService {
      * @param integer $id
      * @return News
      */
+    /**
+     * The English columns are NOT NULL: a news written only in French stores '' there and falls back to French.
+     *
+     * @param array<string, string|null> $data
+     */
+    public function save(News $news, array $data): News {
+        $news->fill([
+            'title' => $data['title'] ?? '',
+            'title_fr' => $data['title_fr'] ?? null,
+            'content' => $data['content'] ?? '',
+            'content_fr' => $data['content_fr'] ?? null,
+            'imgUrl' => $data['imgUrl'],
+        ])->save();
+
+        return $news;
+    }
+
     public function getNews(int $id) {
-        return $this->repository->getNews($id);
+        return $this->repository->getNews($id)->inLocale();
     }
 }

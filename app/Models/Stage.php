@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\HasFrenchText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -27,7 +28,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Stage extends Model
 {
-    use HasFactory;
+    use HasFactory, HasFrenchText;
+
+    /** @var list<string> */
+    protected array $frenchText = ['name', 'description'];
 
     public $timestamps = false;
     protected $fillable = ['id', 'number', 'name', 'description', 'reward_progress_points', 'threshold', 'module', 'name_fr', 'description_fr'];

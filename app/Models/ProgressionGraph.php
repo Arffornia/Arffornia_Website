@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFrenchText;
 use Illuminate\Database\Eloquent\Model;
 
 class ProgressionGraph extends Model
 {
+    use HasFrenchText;
+
+    /** @var list<string> */
+    protected array $frenchText = ['name'];
     protected $fillable = ['id', 'name', 'icon_item_id', 'categories', 'key', 'mod_id', 'branch', 'name_fr', 'tags'];
     protected $casts = ['categories' => 'array', 'tags' => 'array'];
 

@@ -95,6 +95,7 @@ class ShopItemsController extends Controller
      */
     public function itemDetailsJson(ShopItem $item): JsonResponse
     {
+        $item = $item->inLocale();
         $item->img_url = url($item->img_url);
         return response()->json($item);
     }

@@ -13,6 +13,7 @@ use App\Http\Controllers\ProgressionEmbedController;
 use App\Http\Controllers\ProgressionEditorController;
 use App\Http\Controllers\ProgressionStatsController;
 use App\Http\Controllers\AdminPanelManager;
+use App\Http\Controllers\AdminContentController;
 use App\Http\Controllers\ShopItemsController;
 use App\Http\Controllers\WikiController;
 
@@ -86,6 +87,15 @@ Route::middleware(['auth', "anyRole:admin"])->group(callback: function () {
 
     Route::get('/admin/launcherImages', [AdminPanelManager::class, 'launcherImagesView'])->name("launcherImages");
     Route::post('/admin/launcherImages', [AdminPanelManager::class, 'uploadNewLauncherImage'])->name("launcherImages.upload");
+
+    Route::get('/admin/news', [AdminContentController::class, 'newsIndex'])->name('admin.news.index');
+    Route::get('/admin/news/create', [AdminContentController::class, 'newsCreate'])->name('admin.news.create');
+    Route::post('/admin/news', [AdminContentController::class, 'newsStore'])->name('admin.news.store');
+    Route::get('/admin/news/{news}/edit', [AdminContentController::class, 'newsEdit'])->name('admin.news.edit');
+    Route::put('/admin/news/{news}', [AdminContentController::class, 'newsUpdate'])->name('admin.news.update');
+    Route::get('/admin/shop', [AdminContentController::class, 'shopIndex'])->name('admin.shop.index');
+    Route::get('/admin/shop/{item}/edit', [AdminContentController::class, 'shopEdit'])->name('admin.shop.edit');
+    Route::put('/admin/shop/{item}', [AdminContentController::class, 'shopUpdate'])->name('admin.shop.update');
 });
 
 // Playwright only (e2e/serve.sh sets APP_ENV=testing and E2E_LOGIN=true): log in as a seeded user.

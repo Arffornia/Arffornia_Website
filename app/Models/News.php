@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\HasFrenchText;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -27,5 +28,12 @@ use Illuminate\Database\Eloquent\Model;
  */
 class News extends Model
 {
-    use HasFactory;
+    use HasFactory, HasFrenchText;
+
+    protected $fillable = ['title', 'title_fr', 'content', 'content_fr', 'imgUrl'];
+
+    protected $hidden = ['title_fr', 'content_fr'];
+
+    /** @var list<string> */
+    protected array $frenchText = ['title', 'content'];
 }

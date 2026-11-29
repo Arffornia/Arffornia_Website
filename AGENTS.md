@@ -64,7 +64,12 @@ php artisan route:list --path=api
   live in `lang/{en,fr}/api.php`; keep the English lines stable (the mod and proxy send no locale).
 - JS: Blade renders the strings as JSON (`window.AppData.i18n = @json(__('shop.js'))`,
   `window.ArfforniaI18n.widgets` in the layout); `resources/js/i18n.js` has a `t()` helper.
-- Database content (news, shop items, milestones) is not translated yet (see #100).
+- Database content (#100): each player-facing text column has a `<column>_fr` twin (`news`, `shop_items`,
+  `stages`, `milestones`, `progression_graphs`); the plain column is English. Models use
+  `App\Models\Concerns\HasFrenchText`: `localized('name')` or `inLocale()` (a copy for views and API responses),
+  fallback requested locale > English > French (`App\Support\LocalizedText`). API responses keep their shape:
+  the plain field holds the resolved text. Item display names and graph categories are not translated in the
+  database (ADR 0009). Admin content forms are `/admin/news` and `/admin/shop`, EN and FR side by side.
 - `make lint` runs `scripts/lint-i18n.php`, which flags bare text in Blade and literal `'message'`/`'error'`
   values or `abort()` texts in controllers, middleware and services. Justified exceptions go in
   `.i18n-lint-ignore`.

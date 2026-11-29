@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\HasFrenchText;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -40,13 +41,21 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ShopItem extends Model
 {
-    use HasFactory;
+    use HasFactory, HasFrenchText;
+
+    /** @var list<string> */
+    protected array $frenchText = ['name', 'description'];
+
+    // Public API responses keep their pre-#100 shape: `name`/`description` already hold the requested locale.
+    protected $hidden = ['name_fr', 'description_fr'];
 
     protected $table = 'shop_items';
 
     protected $fillable = [
         'name',
+        'name_fr',
         'description',
+        'description_fr',
         'img_url',
         'category_id',
         'real_price',
