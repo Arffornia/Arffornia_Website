@@ -65,6 +65,8 @@ class ProgressionStatsService
             $count = (int) ($completions[$key] ?? 0);
             $milestones[] = [
                 'key' => $key,
+                'title' => $milestone['title']['en'] ?? $key,
+                'graph' => $milestone['graph'],
                 'stage' => $milestone['stage'],
                 'completed' => $count,
                 'rate' => $active === 0 ? 0.0 : round($count / $active, 4),
@@ -75,7 +77,6 @@ class ProgressionStatsService
         // Stalls: available to many active progressions, done by few of them.
         $stalls = collect($milestones)->filter(fn (array $m) => $m['waiting'] > 0)
             ->sortBy([['waiting', 'desc'], ['completed', 'asc'], ['key', 'asc']])->take(10)
-            ->map(fn (array $m) => [...$m, 'title' => $snapshot->milestones[$m['key']]['title']['en'] ?? $m['key']])
             ->values()->all();
 
         $reached = 0;
