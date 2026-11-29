@@ -35,5 +35,7 @@ return [
             'perk' => 'Un avantage',
         ],
     ],
-    'privacy_title' => 'Visibilité de la progression',
+    'privacy_title' => 'Confidentialité',
+    'rankings_label' => 'Apparaître dans les classements',
+    'rankings_hint' => 'Affiche ton nom sur les podiums de l’accueil, le tableau des séries et le classement des votes.',
 ];

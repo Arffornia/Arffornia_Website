@@ -6,9 +6,9 @@
 @endsection
 
 @section('content')
-    <main id="progression-editor" class="pe" aria-label="{{ __('progression_editor.title') }}">
+    <div id="progression-editor" class="pe" aria-label="{{ __('progression_editor.title') }}">
         <p class="pe-hint">{{ __('progression_editor.loading') }}</p>
-    </main>
+    </div>
     <script>
         window.ArfforniaEditor = @json($config);
     </script>

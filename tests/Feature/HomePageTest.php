@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\News;
+use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\User;
+use App\Progression\ProgressionStateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -12,33 +16,104 @@ class HomePageTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Stage::factory()->create();
+    }
+
     public static function playerCounts(): array
     {
-        return [
-            'no players' => [0],
-            'one player' => [1],
-            'two players' => [2],
-            'three players' => [3],
-            'more than three players' => [5],
-        ];
+        return ['no players' => [0], 'one player' => [1], 'three players' => [3], 'more than three players' => [5]];
     }
 
     #[DataProvider('playerCounts')]
-    public function test_home_page_renders_whatever_the_number_of_players(int $count): void
+    public function test_the_score_podium_shows_at_most_the_three_best_players(int $count): void
     {
-        Stage::factory()->create();
-        $players = User::factory($count)->create();
+        // Arrange
+        $players = User::factory($count)->sequence(fn ($sequence) => ['progress_point' => 100 * ($sequence->index + 1)])->create();
 
+        // Act
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // Assert
+        $start = strpos($html, 'data-board="score"');
+        $board = $start === false ? '' : substr($html, $start, strpos($html, 'home-streaks') - $start);
+        $shown = $players->sortByDesc('progress_point')->take(3)->pluck('name')->sort()->values()->all();
+        preg_match_all('/data-podium-name>([^<]+)</', $board, $names);
+        $this->assertSame($shown, collect($names[1])->map(fn ($name) => html_entity_decode($name, ENT_QUOTES))->sort()->values()->all());
+    }
+
+    public function test_a_player_who_left_the_rankings_is_on_no_board(): void
+    {
+        // Arrange
+        User::factory()->create(['name' => 'Visible', 'progress_point' => 10, 'best_streak' => 3, 'day_streak' => 3]);
+        User::factory()->create(['name' => 'Hidden', 'progress_point' => 999, 'best_streak' => 9, 'day_streak' => 9, 'show_in_rankings' => false]);
+
+        // Act
         $response = $this->get('/');
 
-        $response->assertOk();
+        // Assert
+        $response->assertOk()->assertSee('Visible')->assertDontSee('Hidden');
+    }
 
-        // The podium shows at most the 3 best players, ranked by progress points
-        $best = $players->sortByDesc('progress_point')->values()->take(3);
-        foreach ($best as $index => $player) {
-            $response->assertSee('#' . ($index + 1), false);
-            $response->assertSee('data-username="' . e($player->name) . '"', false);
-        }
-        $this->assertSame(min($count, 3), substr_count($response->getContent(), 'class="skin_viewer"'));
+    public function test_the_milestone_and_delivery_boards_count_what_each_player_did_themselves(): void
+    {
+        // Arrange
+        $progression = Progression::create(['max_stage_id' => Stage::first()->id, 'completed_milestones' => []]);
+        $alice = User::factory()->create(['name' => 'Alice', 'progress_point' => 0]);
+        $bob = User::factory()->create(['name' => 'Bob', 'progress_point' => 0]);
+        DB::table('progression_milestones')->insert([
+            ['progression_id' => $progression->id, 'milestone_key' => 'a', 'completed_at' => now(), 'completed_by' => $alice->uuid],
+            ['progression_id' => $progression->id, 'milestone_key' => 'b', 'completed_at' => now(), 'completed_by' => $alice->uuid],
+            ['progression_id' => $progression->id, 'milestone_key' => 'c', 'completed_at' => now(), 'completed_by' => $bob->uuid],
+        ]);
+        DB::table('progression_events')->insert([
+            ['progression_id' => $progression->id, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => 'e1', 'actor' => $bob->uuid, 'payload' => json_encode(['item' => 'x', 'count' => 64]), 'occurred_at' => now()],
+            ['progression_id' => $progression->id, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => 'e2', 'actor' => $bob->uuid, 'payload' => json_encode(['item' => 'y', 'count' => 6]), 'occurred_at' => now()],
+        ]);
+
+        // Act
+        $response = $this->withUnencryptedCookie('locale', 'en')->get('/');
+
+        // Assert
+        $response->assertSeeInOrder(['data-board="milestones"', 'Alice', '2 milestones', 'data-board="deliveries"', 'Bob', '70 items'], false);
+    }
+
+    public function test_the_stats_come_from_the_pack_and_the_progression_tables(): void
+    {
+        // Arrange
+        Stage::factory(2)->create();
+
+        // Act
+        $response = $this->withUnencryptedCookie('locale', 'en')->get('/');
+
+        // Assert
+        $packCount = json_decode(file_get_contents(resource_path('mods.json')), true)['pack_count'];
+        $response->assertSeeInOrder(['Mods', (string) $packCount, 'in the pack', 'Stages', '3'], false);
+    }
+
+    public function test_the_online_tile_says_so_when_the_server_status_is_unknown(): void
+    {
+        config(['site.minecraft_status_address' => null]);
+
+        $this->withUnencryptedCookie('locale', 'en')->get('/')->assertSee('server status unavailable');
+    }
+
+    public function test_news_are_shown_in_the_visitor_language(): void
+    {
+        // Arrange
+        News::factory()->create(['title' => 'Season news', 'title_fr' => 'Nouvelles de saison', 'content' => '<p>Hello <b>all</b></p>', 'content_fr' => '<p>Bonjour</p>']);
+
+        // Act
+        $french = $this->withUnencryptedCookie('locale', 'fr')->get('/');
+
+        // Assert
+        $french->assertSee('Nouvelles de saison')->assertSee('Bonjour')->assertDontSee('Season news');
+    }
+
+    public function test_the_hero_keeps_a_still_image_for_reduced_motion(): void
+    {
+        $this->get('/')->assertSee('media="(prefers-reduced-motion: reduce)"', false)->assertSee('-still.webp', false);
     }
 }

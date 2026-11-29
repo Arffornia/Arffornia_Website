@@ -114,6 +114,22 @@ php artisan route:list --path=api
   nothing reads `image_path`.
 - Launcher images are stored on the php container's local disk (not shared with nginx, not persistent).
 - Metrics (`app/Metrics`): `/_internal/metrics` is served only by the second nginx listener (`METRICS_PORT`, Service port `metrics`), never by the gateway-routed `http` port: the route 404s without the FastCGI parameter `METRICS_LISTENER`. HTTP counters and latency buckets are upserted into `metric_counters` after the response (`RecordHttpMetrics`), by route group (`HttpMetrics::groupFor`); reward, vote and progression figures are counted from their tables at scrape time. Add a route prefix to `groupFor` when a new area needs its own series.
+- Site design (direction 6): `public/css/ui.css` holds the palette (`--ui-*`, dark and light), base, navbar,
+  footer and the shared pieces; `resources/views/components/ui/*` are their Blade components (`x-ui.button`,
+  `x-ui.hex`, `x-ui.chip`, `x-ui.tag`, `x-ui.panel`, `x-ui.stat-tile`, `x-ui.eyebrow`, `x-ui.progress`,
+  `x-ui.section-head`, `x-ui.px-icon` from `App\View\PixelIcons`). Shapes are hexagonal or chamfered, never
+  pill-round; text pages use `x-ui.panel class="ui-prose"`. Reuse these rather than adding page CSS.
+- `/mods` and the home featured mods read `resources/mods.json`, a snapshot of Arffornia_Provisioning
+  `config/launcher/modList.json` (the pack, for the count and the untagged list) and Arffornia/docs
+  `docs/specs/017-progression-model/mod-tags.json` (tags). Refresh it with
+  `php artisan mods:refresh <modList.json> <mod-tags.json>`; it keeps the hand-written name, logo
+  (`public/images/mods/`) and EN/FR description of each mod and warns about tagged mods without one.
+- Home hero loops are `public/images/hero/<key>.webp` with `<key>-still.webp` for reduced motion; the keys are
+  `config('site.hero_scenes')`. Replace both files to update a scene. Season, Discord and launcher links are
+  in `config/site.php`. The online count pings `MINECRAFT_STATUS_ADDRESS` (Server List Ping, cached 60 s);
+  unset, the tile says the status is unavailable.
+- Home boards (milestones, score, best streak, deliveries, current streaks) and the vote ranking leave out
+  players with `users.show_in_rankings` false ("appear in rankings" on their profile, `PUT /profile/rankings`).
 - phpstan currently reports many errors; do not add new ones.
 
 ## Related repos

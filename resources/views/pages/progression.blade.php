@@ -14,7 +14,7 @@
 @endsection
 
 @section('content')
-    <main class="progression-page">
+    <div class="progression-page">
         <div id="progression-root" aria-label="{{ $playerName ? __('progression.player_title', ['name' => $playerName]) : __('progression.title') }}">
             <p data-loading>{{ __('progression.loading') }}</p>
             <p data-error hidden>{{ __('progression.error') }}</p>
@@ -34,7 +34,7 @@
                 </div>
             </aside>
         @endif
-    </main>
+    </div>
     <script>
         window.ArfforniaProgression = @json($config);
     </script>

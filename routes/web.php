@@ -23,6 +23,9 @@ Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch
 // Home
 Route::get('/', [HomeController::class, 'homeView']);
 
+// Mod catalogue of the pack (resources/data/mods.json)
+Route::get('/mods', [HomeController::class, 'modsView'])->name('mods');
+
 // Profile
 Route::get('/profile', [UserController::class, 'profileView']);
 Route::get('/profile/{playerName}', [UserController::class, 'profileViewByName']);
@@ -77,6 +80,7 @@ Route::get('/login', [UserController::class, 'msAuth'])->name('login');
 
 Route::middleware(['auth', "anyRole:user"])->group(callback: function () {
     Route::post('/profile/logout', [UserController::class, 'logoutUser']);
+    Route::put('/profile/rankings', [UserController::class, 'updateRankings'])->name('profile.rankings');
 });
 
 // Admin

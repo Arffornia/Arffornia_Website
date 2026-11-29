@@ -2,38 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\News;
-use App\Models\User;
+use App\Mods\ModCatalog;
 use App\Services\HomeService;
-use App\Services\NewsService;
-use App\Services\UserService;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
-    private HomeService $homeService;
-    private UserService $userService;
-    private NewsService $newsService;
+    public function __construct(private HomeService $homeService) {}
 
-    public function __construct(HomeService $homeService,
-                                UserService $userService,
-                                NewsService $newsService)
+    public function homeView(): View
     {
-        $this->homeService = $homeService;
-        $this->userService = $userService;
-        $this->newsService = $newsService;
+        return view('pages.home', [
+            'stats' => $this->homeService->stats(),
+            'featuredMods' => $this->homeService->featuredMods(),
+            'news' => $this->homeService->news(3),
+            'rankings' => $this->homeService->rankings(),
+            'heroScenes' => config('site.hero_scenes'),
+            'treeUrl' => in_array(config('progression.viewer'), ['fixture', 'api'], true) ? route('progression') : url('/stages'),
+        ]);
     }
 
-    /**
-     * Load the home view
-     *
-     * @return View
-     */
-    public function homeView() {
-        return view('pages.home',
-            [
-                'bestAllTimePlayers' => $this->userService->getBestUsersByProgressPoints(3),
-                'newsList' => $this->newsService->getNewestNews(3),
-            ]);
+    public function modsView(ModCatalog $catalog): View
+    {
+        return view('pages.mods', [
+            'mods' => $catalog->mods(),
+            'tagCounts' => $catalog->tagCounts(),
+            'packCount' => $catalog->packCount(),
+            'others' => $catalog->others(),
+        ]);
     }
 }

@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <main class="standart-page ac-page">
+    <div class="standart-page ac-page">
         <div class="ac-header">
             <h1>{{ $news->exists ? __('admin.content.news_edit') : __('admin.content.news_new') }}</h1>
             <a href="{{ route('admin.news.index') }}">{{ __('admin.content.back') }}</a>
@@ -30,5 +30,5 @@
             </div>
             <button class="ac-button" type="submit">{{ __('admin.content.save') }}</button>
         </form>
-    </main>
+    </div>
 @endsection

@@ -21,6 +21,7 @@ test('the toggle switches the theme and the choice is kept on the next page', as
   await page.goto('/news');
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(9, 7, 10)');
+  // Warm plum, never near-black (direction 6).
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 16, 23)');
   await context.close();
 });

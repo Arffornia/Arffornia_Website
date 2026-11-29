@@ -91,6 +91,14 @@ class UserController extends Controller
      * @param Request $request
      * @return void
      */
+    /** "Appear in rankings" switch of the profile (components/privacy-switch), for the signed-in player. */
+    public function updateRankings(Request $request): JsonResponse
+    {
+        $wanted = $request->validate(['public' => ['required', 'boolean']])['public'];
+
+        return response()->json(['public' => $this->userService->setShowInRankings($request->user(), (bool) $wanted)]);
+    }
+
     public function logoutUser(Request $request)
     {
         auth()->logout();
@@ -126,6 +134,9 @@ class UserController extends Controller
             'current_milestone_name' => $visible ? ($user->activeProgression->currentTargetedMilestone->name ?? __('common.none')) : __('profile.private'),
             'streak' => $this->rewardService->streakCalendar($user),
             'privacy' => \App\Progression\ProgressionVisibility::switchFor($user, auth()->user()),
+            'rankings' => auth()->id() === $user->id
+                ? ['url' => route('profile.rankings'), 'public' => $user->show_in_rankings]
+                : null,
         ]);
     }
 

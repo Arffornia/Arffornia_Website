@@ -35,5 +35,7 @@ return [
             'perk' => 'A perk',
         ],
     ],
-    'privacy_title' => 'Progress visibility',
+    'privacy_title' => 'Privacy',
+    'rankings_label' => 'Appear in rankings',
+    'rankings_hint' => 'Shows your name on the home page podiums, the streak board and the vote ranking.',
 ];

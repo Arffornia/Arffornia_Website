@@ -48,10 +48,15 @@
             </div>
         </div>
 
-        @if ($privacy)
+        @if ($privacy || $rankings)
             <section class="profile-privacy" aria-labelledby="profile-privacy-title">
                 <h2 id="profile-privacy-title" class="sectionTitle">{{ __('profile.privacy_title') }}</h2>
-                <x-privacy-switch :privacy="$privacy" />
+                @if ($privacy)
+                    <x-privacy-switch :privacy="$privacy" />
+                @endif
+                @if ($rankings)
+                    <x-privacy-switch :privacy="$rankings" :label="__('profile.rankings_label')" :hint="__('profile.rankings_hint')" data-rankings-switch />
+                @endif
             </section>
         @endif
 

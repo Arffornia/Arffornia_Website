@@ -1,0 +1,1237 @@
+{
+    "_about": "Mod catalogue of /mods and the home page. Refresh with `php artisan mods:refresh <modList.json> <mod-tags.json>` (see app/Console/Commands/RefreshModCatalog.php). name, pack_name, logo and description are hand-written and kept; tags, pack_count and others are rewritten.",
+    "pack_count": 329,
+    "featured": [
+        "create",
+        "ae2",
+        "mekanism",
+        "oritech",
+        "immersiveengineering",
+        "ars_nouveau"
+    ],
+    "tags": [
+        "tech",
+        "magic",
+        "farming",
+        "food",
+        "storage",
+        "logistics",
+        "power",
+        "processing",
+        "automation",
+        "tools",
+        "mobility",
+        "combat",
+        "building",
+        "exploration",
+        "decoration"
+    ],
+    "mods": [
+        {
+            "id": "advanced_ae",
+            "name": "AdvancedAE",
+            "pack_name": "AdvancedAE",
+            "tags": [
+                "tech",
+                "storage",
+                "automation"
+            ],
+            "logo": "images/mods/advanced_ae.png",
+            "description": {
+                "en": "Quantum computers, bigger crafting CPUs and handy tools for AE2.",
+                "fr": "Ordinateurs quantiques, gros CPU de craft et outils pratiques pour AE2."
+            }
+        },
+        {
+            "id": "ae2things",
+            "name": "AE2 Things",
+            "pack_name": "AE2 Things [Forge]",
+            "tags": [
+                "tech",
+                "storage"
+            ],
+            "logo": "images/mods/ae2things.png",
+            "description": {
+                "en": "Extra drives and helpers for Applied Energistics 2.",
+                "fr": "Des disques et des aides en plus pour Applied Energistics 2."
+            }
+        },
+        {
+            "id": "alshanex_familiars",
+            "name": "Alshanex's Familiars",
+            "pack_name": "Alshanex's Familiars",
+            "tags": [
+                "magic",
+                "combat"
+            ],
+            "logo": "images/mods/alshanex_familiars.png",
+            "description": {
+                "en": "Magical familiars that follow you and fight at your side.",
+                "fr": "Des familiers magiques qui te suivent et combattent à tes côtés."
+            }
+        },
+        {
+            "id": "apothic_enchanting",
+            "name": "Apothic Enchanting",
+            "pack_name": "Apothic Enchanting",
+            "tags": [
+                "magic",
+                "tools"
+            ],
+            "logo": "images/mods/apothic_enchanting.webp",
+            "description": {
+                "en": "A much deeper enchanting table, with new stats and enchantments.",
+                "fr": "Une table d’enchantement bien plus riche, avec de nouvelles stats et enchantements."
+            }
+        },
+        {
+            "id": "ae2",
+            "name": "Applied Energistics 2",
+            "pack_name": "Applied Energistics 2",
+            "tags": [
+                "tech",
+                "storage",
+                "logistics",
+                "automation"
+            ],
+            "logo": "images/mods/ae2.webp",
+            "description": {
+                "en": "Store your items on drives and autocraft through digital networks.",
+                "fr": "Range tes objets sur des disques et automatise le craft via des réseaux numériques."
+            }
+        },
+        {
+            "id": "appflux",
+            "name": "Applied Flux",
+            "pack_name": "Applied Flux",
+            "tags": [
+                "tech",
+                "storage",
+                "power"
+            ],
+            "logo": "images/mods/appflux.png",
+            "description": {
+                "en": "Store and move energy through your ME network.",
+                "fr": "Stocke et transporte de l’énergie dans ton réseau ME."
+            }
+        },
+        {
+            "id": "appmek",
+            "name": "Applied Mekanistics",
+            "pack_name": "Applied Mekanistics",
+            "tags": [
+                "tech",
+                "storage"
+            ],
+            "logo": "images/mods/appmek.webp",
+            "description": {
+                "en": "Keep Mekanism chemicals in your ME network.",
+                "fr": "Range les produits chimiques de Mekanism dans ton réseau ME."
+            }
+        },
+        {
+            "id": "ars_elemental",
+            "name": "Ars Elemental",
+            "pack_name": "Ars Elemental",
+            "tags": [
+                "magic",
+                "combat"
+            ],
+            "logo": "images/mods/ars_elemental.webp",
+            "description": {
+                "en": "Elemental armours and foci for Ars Nouveau.",
+                "fr": "Armures et focalisateurs élémentaires pour Ars Nouveau."
+            }
+        },
+        {
+            "id": "ars_nouveau",
+            "name": "Ars Nouveau",
+            "pack_name": "Ars Nouveau",
+            "tags": [
+                "magic",
+                "automation",
+                "combat"
+            ],
+            "logo": "images/mods/ars_nouveau.webp",
+            "description": {
+                "en": "Write your own spells and build magical automation.",
+                "fr": "Compose tes propres sorts et construis une automatisation magique."
+            }
+        },
+        {
+            "id": "arsdelight",
+            "name": "Ars Nouveau's Flavors & Delight",
+            "pack_name": "Ars Nouveau's Flavors & Delight",
+            "tags": [
+                "magic",
+                "food"
+            ],
+            "logo": "images/mods/arsdelight.png",
+            "description": {
+                "en": "Ars Nouveau ingredients turned into dishes, some with magic effects.",
+                "fr": "Les ingrédients d’Ars Nouveau en plats, certains aux effets magiques."
+            }
+        },
+        {
+            "id": "computercraft",
+            "name": "ComputerCraft",
+            "pack_name": "CC: Tweaked",
+            "tags": [
+                "tech",
+                "automation"
+            ],
+            "logo": "images/mods/computercraft.webp",
+            "description": {
+                "en": "Computers and turtle robots you program in Lua.",
+                "fr": "Des ordinateurs et des robots tortues programmables en Lua."
+            }
+        },
+        {
+            "id": "create",
+            "name": "Create",
+            "pack_name": "Create",
+            "tags": [
+                "tech",
+                "power",
+                "processing",
+                "logistics",
+                "automation"
+            ],
+            "logo": "images/mods/create.webp",
+            "description": {
+                "en": "Gears, belts and contraptions: kinetic machines you can watch work.",
+                "fr": "Engrenages, tapis et machines cinétiques qu’on voit tourner."
+            }
+        },
+        {
+            "id": "createrailwaysnavigator",
+            "name": "Create Railways Navigator",
+            "pack_name": "Create Railways Navigator",
+            "tags": [
+                "tech",
+                "logistics"
+            ],
+            "logo": "images/mods/createrailwaysnavigator.webp",
+            "description": {
+                "en": "Route planning and station displays for Create trains.",
+                "fr": "Itinéraires et écrans de gare pour les trains de Create."
+            }
+        },
+        {
+            "id": "bellsandwhistles",
+            "name": "Create: Bells & Whistles",
+            "pack_name": "Create: Bells & Whistles",
+            "tags": [
+                "decoration",
+                "logistics"
+            ],
+            "logo": "images/mods/bellsandwhistles.webp",
+            "description": {
+                "en": "Decorative parts for Create trains and contraptions.",
+                "fr": "Des pièces décoratives pour les trains et machines de Create."
+            }
+        },
+        {
+            "id": "enderio",
+            "name": "Ender IO",
+            "pack_name": "Ender IO",
+            "tags": [
+                "tech",
+                "power",
+                "processing",
+                "logistics"
+            ],
+            "logo": "images/mods/enderio.png",
+            "description": {
+                "en": "Machines, conduits and capacitors for a classic tech base.",
+                "fr": "Machines, conduits et condensateurs pour une base tech classique."
+            }
+        },
+        {
+            "id": "evilcraft",
+            "name": "EvilCraft",
+            "pack_name": "EvilCraft",
+            "tags": [
+                "magic"
+            ],
+            "logo": "images/mods/evilcraft.webp",
+            "description": {
+                "en": "Dark magic built on blood, spirits and cursed tools.",
+                "fr": "Une magie sombre faite de sang, d’esprits et d’outils maudits."
+            }
+        },
+        {
+            "id": "extendedae",
+            "name": "ExtendedAE",
+            "pack_name": "ExtendedAE",
+            "tags": [
+                "tech",
+                "storage",
+                "automation"
+            ],
+            "logo": "images/mods/extendedae.png",
+            "description": {
+                "en": "More buses, patterns and handy blocks for AE2.",
+                "fr": "Plus de bus, de patrons et de blocs pratiques pour AE2."
+            }
+        },
+        {
+            "id": "extrastorage",
+            "name": "ExtraStorage",
+            "pack_name": "ExtraStorage",
+            "tags": [
+                "tech",
+                "storage"
+            ],
+            "logo": "images/mods/extrastorage.webp",
+            "description": {
+                "en": "Bigger disks and faster crafters for Refined Storage.",
+                "fr": "Des disques plus grands et des crafteurs plus rapides pour Refined Storage."
+            }
+        },
+        {
+            "id": "bigreactors",
+            "name": "Extreme Reactors",
+            "pack_name": "Extreme Reactors",
+            "tags": [
+                "tech",
+                "power"
+            ],
+            "logo": "images/mods/bigreactors.png",
+            "description": {
+                "en": "Large reactors and turbines you build block by block.",
+                "fr": "De grands réacteurs et turbines construits bloc par bloc."
+            }
+        },
+        {
+            "id": "fargostalismans",
+            "name": "Fargo's Talismans",
+            "pack_name": "Fargo's Talismans",
+            "tags": [
+                "tools",
+                "combat"
+            ],
+            "logo": "images/mods/fargostalismans.webp",
+            "description": {
+                "en": "Talismans with special abilities, inspired by Terraria.",
+                "fr": "Des talismans aux pouvoirs spéciaux, inspirés de Terraria."
+            }
+        },
+        {
+            "id": "farmersdelight",
+            "name": "Farmer's Delight",
+            "pack_name": "Farmer's Delight",
+            "tags": [
+                "farming",
+                "food"
+            ],
+            "logo": "images/mods/farmersdelight.png",
+            "description": {
+                "en": "A cosy take on farming and cooking.",
+                "fr": "L’agriculture et la cuisine, version douillette."
+            }
+        },
+        {
+            "id": "forbidden_arcanus",
+            "name": "Forbidden and Arcanus",
+            "pack_name": "Forbidden and Arcanus",
+            "tags": [
+                "magic"
+            ],
+            "logo": "images/mods/forbidden_arcanus.png",
+            "description": {
+                "en": "Dark magic items, rituals and building blocks.",
+                "fr": "Objets de magie noire, rituels et blocs de construction."
+            }
+        },
+        {
+            "id": "immersiveengineering",
+            "name": "Immersive Engineering",
+            "pack_name": "Immersive Engineering",
+            "tags": [
+                "tech",
+                "power",
+                "processing"
+            ],
+            "logo": "images/mods/immersiveengineering.png",
+            "description": {
+                "en": "Retro industrial multiblocks: presses, furnaces and power lines.",
+                "fr": "Des multiblocs industriels rétro : presses, fours et lignes électriques."
+            }
+        },
+        {
+            "id": "industrialforegoing",
+            "name": "Industrial Foregoing",
+            "pack_name": "Industrial Foregoing",
+            "tags": [
+                "tech",
+                "farming",
+                "processing",
+                "automation"
+            ],
+            "logo": "images/mods/industrialforegoing.webp",
+            "description": {
+                "en": "Machines that automate farms, mobs and resources.",
+                "fr": "Des machines qui automatisent fermes, mobs et ressources."
+            }
+        },
+        {
+            "id": "integrateddynamics",
+            "name": "Integrated Dynamics",
+            "pack_name": "Integrated Dynamics",
+            "tags": [
+                "tech",
+                "logistics",
+                "automation"
+            ],
+            "logo": "images/mods/integrateddynamics.png",
+            "description": {
+                "en": "Read, reason and act on your base with logic networks.",
+                "fr": "Lis, calcule et agis sur ta base avec des réseaux logiques."
+            }
+        },
+        {
+            "id": "ironjetpacks",
+            "name": "Iron Jetpacks",
+            "pack_name": "Iron Jetpacks",
+            "tags": [
+                "tech",
+                "mobility"
+            ],
+            "logo": "images/mods/ironjetpacks.webp",
+            "description": {
+                "en": "Jetpacks in many tiers, powered by energy.",
+                "fr": "Des jetpacks de plusieurs niveaux, alimentés en énergie."
+            }
+        },
+        {
+            "id": "irons_spellbooks",
+            "name": "Iron's Spells 'n Spellbooks",
+            "pack_name": "Iron's Spells 'n Spellbooks",
+            "tags": [
+                "magic",
+                "combat"
+            ],
+            "logo": "images/mods/irons_spellbooks.png",
+            "description": {
+                "en": "Spellbooks, schools of magic and tough bosses.",
+                "fr": "Grimoires, écoles de magie et boss coriaces."
+            }
+        },
+        {
+            "id": "justdirethings",
+            "name": "Just Dire Things",
+            "pack_name": "Just Dire Things",
+            "tags": [
+                "tech",
+                "tools",
+                "automation"
+            ],
+            "logo": "images/mods/justdirethings.webp",
+            "description": {
+                "en": "Odd blocks and tools that help with automation.",
+                "fr": "Des blocs et outils curieux qui aident à automatiser."
+            }
+        },
+        {
+            "id": "laserio",
+            "name": "LaserIO",
+            "pack_name": "LaserIO",
+            "tags": [
+                "tech",
+                "logistics"
+            ],
+            "logo": "images/mods/laserio.webp",
+            "description": {
+                "en": "Wireless item, fluid and energy transport with laser nodes.",
+                "fr": "Transport sans fil d’objets, fluides et énergie par nœuds laser."
+            }
+        },
+        {
+            "id": "megacells",
+            "name": "MEGA Cells",
+            "pack_name": "MEGA Cells",
+            "tags": [
+                "tech",
+                "storage"
+            ],
+            "logo": "images/mods/megacells.png",
+            "description": {
+                "en": "Much bigger storage cells for AE2.",
+                "fr": "Des cellules de stockage bien plus grandes pour AE2."
+            }
+        },
+        {
+            "id": "mekanism",
+            "name": "Mekanism",
+            "pack_name": "Mekanism",
+            "tags": [
+                "tech",
+                "processing",
+                "power",
+                "storage",
+                "logistics"
+            ],
+            "logo": "images/mods/mekanism.webp",
+            "description": {
+                "en": "High-tech ore processing, energy and gadgets.",
+                "fr": "Traitement de minerai high-tech, énergie et gadgets."
+            }
+        },
+        {
+            "id": "mekanismgenerators",
+            "name": "Mekanism Generators",
+            "pack_name": "Mekanism Generators",
+            "tags": [
+                "tech",
+                "power"
+            ],
+            "logo": "images/mods/mekanismgenerators.webp",
+            "description": {
+                "en": "Power generation for Mekanism, up to fusion.",
+                "fr": "La production d’énergie de Mekanism, jusqu’à la fusion."
+            }
+        },
+        {
+            "id": "mekanism_lasers",
+            "name": "Mekanism Lasers",
+            "pack_name": "Mekanism Lasers",
+            "tags": [
+                "tech",
+                "processing"
+            ],
+            "logo": "images/mods/mekanism_lasers.webp",
+            "description": {
+                "en": "More laser blocks and uses for Mekanism.",
+                "fr": "Plus de blocs et d’usages laser pour Mekanism."
+            }
+        },
+        {
+            "id": "mekanism_turrets",
+            "name": "Mekanism Turrets",
+            "pack_name": "Mekanism Turrets & Fences",
+            "tags": [
+                "tech",
+                "combat"
+            ],
+            "logo": "images/mods/mekanism_turrets.webp",
+            "description": {
+                "en": "Turrets and fences to keep your factory safe.",
+                "fr": "Tourelles et clôtures pour protéger ton usine."
+            }
+        },
+        {
+            "id": "minecolonies",
+            "name": "MineColonies",
+            "pack_name": "MineColonies",
+            "tags": [
+                "building"
+            ],
+            "logo": "images/mods/minecolonies.png",
+            "description": {
+                "en": "Build a colony and let your citizens work.",
+                "fr": "Bâtis une colonie et laisse tes habitants travailler."
+            }
+        },
+        {
+            "id": "mob_grinding_utils",
+            "name": "Mob Grinding Utils",
+            "pack_name": "Mob Grinding Utils",
+            "tags": [
+                "farming",
+                "combat"
+            ],
+            "logo": "images/mods/mob_grinding_utils.gif",
+            "description": {
+                "en": "Spikes, fans and absorption hoppers for mob farms.",
+                "fr": "Pics, ventilateurs et entonnoirs d’absorption pour fermes à mobs."
+            }
+        },
+        {
+            "id": "morered",
+            "name": "More Red",
+            "pack_name": "More Red",
+            "tags": [
+                "tech",
+                "logistics"
+            ],
+            "logo": "images/mods/morered.webp",
+            "description": {
+                "en": "Redstone wires and logic gates.",
+                "fr": "Câbles de redstone et portes logiques."
+            }
+        },
+        {
+            "id": "mysticalagriculture",
+            "name": "Mystical Agriculture",
+            "pack_name": "Mystical Agriculture",
+            "tags": [
+                "farming",
+                "magic"
+            ],
+            "logo": "images/mods/mysticalagriculture.webp",
+            "description": {
+                "en": "Crops that grow resources, from coal to modded metals.",
+                "fr": "Des cultures qui produisent des ressources, du charbon aux métaux moddés."
+            }
+        },
+        {
+            "id": "occultism",
+            "name": "Occultism",
+            "pack_name": "Occultism",
+            "tags": [
+                "magic",
+                "storage",
+                "automation"
+            ],
+            "logo": "images/mods/occultism.webp",
+            "description": {
+                "en": "Summon spirits to sort storage, mine and craft for you.",
+                "fr": "Invoque des esprits qui rangent, minent et fabriquent pour toi."
+            }
+        },
+        {
+            "id": "oritech",
+            "name": "Oritech",
+            "pack_name": "Oritech",
+            "tags": [
+                "tech",
+                "power",
+                "processing"
+            ],
+            "logo": "images/mods/oritech.webp",
+            "description": {
+                "en": "Animated heavy machinery with many processing steps.",
+                "fr": "Des machines lourdes animées, avec de nombreuses étapes de traitement."
+            }
+        },
+        {
+            "id": "pipez",
+            "name": "Pipez",
+            "pack_name": "Pipez",
+            "tags": [
+                "logistics"
+            ],
+            "logo": "images/mods/pipez.png",
+            "description": {
+                "en": "Simple, efficient pipes for items, fluids and energy.",
+                "fr": "Des tuyaux simples et efficaces pour objets, fluides et énergie."
+            }
+        },
+        {
+            "id": "pneumaticcraft",
+            "name": "PneumaticCraft: Repressurized",
+            "pack_name": "PneumaticCraft: Repressurized",
+            "tags": [
+                "tech",
+                "power",
+                "processing",
+                "automation"
+            ],
+            "logo": "images/mods/pneumaticcraft.png",
+            "description": {
+                "en": "Machines, drones and tools that run on compressed air.",
+                "fr": "Machines, drones et outils à air comprimé."
+            }
+        },
+        {
+            "id": "powah",
+            "name": "Powah!",
+            "pack_name": "Powah! (Rearchitected)",
+            "tags": [
+                "tech",
+                "power"
+            ],
+            "logo": "images/mods/powah.webp",
+            "description": {
+                "en": "Generate, store and send energy in many ways.",
+                "fr": "Produis, stocke et transmets de l’énergie de mille façons."
+            }
+        },
+        {
+            "id": "projectred_core",
+            "name": "Project Red - Core",
+            "pack_name": "Project Red - Core",
+            "tags": [
+                "tech",
+                "automation"
+            ],
+            "logo": "images/mods/projectred_core.png",
+            "description": {
+                "en": "Wiring, logic gates and integrated circuits for redstone.",
+                "fr": "Câblage, portes logiques et circuits intégrés pour la redstone."
+            }
+        },
+        {
+            "id": "railcraft",
+            "name": "Railcraft Reborn",
+            "pack_name": "Railcraft Reborn",
+            "tags": [
+                "tech",
+                "logistics",
+                "power"
+            ],
+            "logo": "images/mods/railcraft.png",
+            "description": {
+                "en": "Tracks, locomotives and industrial rail logistics.",
+                "fr": "Voies, locomotives et logistique ferroviaire industrielle."
+            }
+        },
+        {
+            "id": "refinedstorage",
+            "name": "Refined Storage",
+            "pack_name": "Refined Storage",
+            "tags": [
+                "tech",
+                "storage",
+                "automation"
+            ],
+            "logo": "images/mods/refinedstorage.webp",
+            "description": {
+                "en": "A tidy, networked storage system for all your items.",
+                "fr": "Un stockage en réseau bien rangé pour tous tes objets."
+            }
+        },
+        {
+            "id": "refinedstorage_mekanism_integration",
+            "name": "Refined Storage - Mekanism Integration",
+            "pack_name": "Refined Storage - Mekanism Integration",
+            "tags": [
+                "tech",
+                "storage"
+            ],
+            "logo": "images/mods/refinedstorage_mekanism_integration.webp",
+            "description": {
+                "en": "Store and autocraft Mekanism chemicals in Refined Storage.",
+                "fr": "Stocke et automatise les produits chimiques de Mekanism dans Refined Storage."
+            }
+        },
+        {
+            "id": "rftoolsbase",
+            "name": "RFTools Base",
+            "pack_name": "RFTools Base",
+            "tags": [
+                "tech"
+            ],
+            "logo": "images/mods/rftoolsbase.webp",
+            "description": {
+                "en": "The shared base of the RFTools mods.",
+                "fr": "La base commune des mods RFTools."
+            }
+        },
+        {
+            "id": "rftoolspower",
+            "name": "RFTools Power",
+            "pack_name": "RFTools Power",
+            "tags": [
+                "tech",
+                "power"
+            ],
+            "logo": "images/mods/rftoolspower.webp",
+            "description": {
+                "en": "Power generation and storage for RFTools.",
+                "fr": "Production et stockage d’énergie pour RFTools."
+            }
+        },
+        {
+            "id": "rftoolsutility",
+            "name": "RFTools Utility",
+            "pack_name": "RFTools Utility",
+            "tags": [
+                "tech",
+                "logistics",
+                "tools"
+            ],
+            "logo": "images/mods/rftoolsutility.webp",
+            "description": {
+                "en": "Handy RFTools blocks: teleporters, screens and more.",
+                "fr": "Des blocs RFTools pratiques : téléporteurs, écrans et plus."
+            }
+        },
+        {
+            "id": "simplemagnets",
+            "name": "Simple Magnets",
+            "pack_name": "Simple Magnets",
+            "tags": [
+                "tools"
+            ],
+            "logo": "images/mods/simplemagnets.png",
+            "description": {
+                "en": "Magnets that pull nearby items to you.",
+                "fr": "Des aimants qui attirent les objets proches."
+            }
+        },
+        {
+            "id": "solargeneration",
+            "name": "SolarGeneration",
+            "pack_name": "SolarGeneration",
+            "tags": [
+                "tech",
+                "power"
+            ],
+            "logo": "images/mods/solargeneration.webp",
+            "description": {
+                "en": "Solar panels, including a helmet that charges your gear.",
+                "fr": "Des panneaux solaires, dont un casque qui recharge ton équipement."
+            }
+        },
+        {
+            "id": "sophisticatedbackpacks",
+            "name": "Sophisticated Backpacks",
+            "pack_name": "Sophisticated Backpacks",
+            "tags": [
+                "storage",
+                "tools"
+            ],
+            "logo": "images/mods/sophisticatedbackpacks.webp",
+            "description": {
+                "en": "Backpacks you can upgrade, dye and place in the world.",
+                "fr": "Des sacs à dos améliorables, teintables et posables."
+            }
+        },
+        {
+            "id": "sophisticatedstorage",
+            "name": "Sophisticated Storage",
+            "pack_name": "Sophisticated Storage",
+            "tags": [
+                "storage"
+            ],
+            "logo": "images/mods/sophisticatedstorage.webp",
+            "description": {
+                "en": "Chests and barrels in tiers, with useful upgrades.",
+                "fr": "Coffres et tonneaux par niveaux, avec des améliorations utiles."
+            }
+        },
+        {
+            "id": "stellaris",
+            "name": "Stellaris",
+            "pack_name": "Stellaris",
+            "tags": [
+                "tech",
+                "exploration"
+            ],
+            "logo": "images/mods/stellaris.webp",
+            "description": {
+                "en": "Rockets, planets and space stations.",
+                "fr": "Fusées, planètes et stations spatiales."
+            }
+        },
+        {
+            "id": "stevescarts",
+            "name": "Steve's Carts",
+            "pack_name": "CreeperHost Presents Steve's Carts",
+            "tags": [
+                "tech",
+                "logistics",
+                "farming"
+            ],
+            "logo": "images/mods/stevescarts.png",
+            "description": {
+                "en": "Modular minecarts that farm, mine and build.",
+                "fr": "Des wagonnets modulaires qui cultivent, minent et construisent."
+            }
+        },
+        {
+            "id": "structurize",
+            "name": "Structurize",
+            "pack_name": "Structurize",
+            "tags": [
+                "building"
+            ],
+            "logo": "images/mods/structurize.png",
+            "description": {
+                "en": "Build tools and schematics, shared with MineColonies.",
+                "fr": "Outils de construction et plans, partagés avec MineColonies."
+            }
+        },
+        {
+            "id": "sushigocrafting",
+            "name": "Sushi Go Crafting",
+            "pack_name": "Sushi Go Crafting",
+            "tags": [
+                "food",
+                "farming"
+            ],
+            "logo": "images/mods/sushigocrafting.webp",
+            "description": {
+                "en": "Roll your own sushi.",
+                "fr": "Prépare tes propres sushis."
+            }
+        },
+        {
+            "id": "twilightforest",
+            "name": "The Twilight Forest",
+            "pack_name": "The Twilight Forest",
+            "tags": [
+                "exploration",
+                "combat"
+            ],
+            "logo": "images/mods/twilightforest.png",
+            "description": {
+                "en": "An enchanted dimension of forests, mazes and bosses.",
+                "fr": "Une dimension enchantée de forêts, de labyrinthes et de boss."
+            }
+        },
+        {
+            "id": "theurgy",
+            "name": "Theurgy",
+            "pack_name": "Theurgy",
+            "tags": [
+                "magic",
+                "processing"
+            ],
+            "logo": "images/mods/theurgy.png",
+            "description": {
+                "en": "Alchemy that breaks matter down and transmutes it.",
+                "fr": "Une alchimie qui décompose la matière et la transmute."
+            }
+        },
+        {
+            "id": "trashcans",
+            "name": "Trash Cans",
+            "pack_name": "Trash Cans",
+            "tags": [
+                "logistics"
+            ],
+            "logo": "images/mods/trashcans.webp",
+            "description": {
+                "en": "Trash cans that void items, fluids and energy.",
+                "fr": "Des poubelles qui détruisent objets, fluides et énergie."
+            }
+        },
+        {
+            "id": "waterframes",
+            "name": "WATERFrAMES: Multimedia Displays",
+            "pack_name": "WATERFrAMES: Multimedia Displays",
+            "tags": [
+                "decoration"
+            ],
+            "logo": "images/mods/waterframes.webp",
+            "description": {
+                "en": "Frames and projectors that show images and videos.",
+                "fr": "Des cadres et projecteurs qui affichent images et vidéos."
+            }
+        },
+        {
+            "id": "waystones",
+            "name": "Waystones",
+            "pack_name": "Waystones",
+            "tags": [
+                "mobility",
+                "exploration"
+            ],
+            "logo": "images/mods/waystones.webp",
+            "description": {
+                "en": "Teleport between waystones or with warp scrolls.",
+                "fr": "Téléporte-toi entre pierres de passage ou avec des parchemins."
+            }
+        },
+        {
+            "id": "xnet",
+            "name": "XNet",
+            "pack_name": "XNet",
+            "tags": [
+                "tech",
+                "logistics"
+            ],
+            "logo": "images/mods/xnet.webp",
+            "description": {
+                "en": "Compact cables for items, energy, fluids and signals.",
+                "fr": "Des câbles compacts pour objets, énergie, fluides et signaux."
+            }
+        },
+        {
+            "id": "xycraft_machines",
+            "name": "XyCraft: Machines",
+            "pack_name": "XyCraft: Machines",
+            "tags": [
+                "tech",
+                "processing"
+            ],
+            "logo": "images/mods/xycraft_machines.png",
+            "description": {
+                "en": "Compact machines in the XyCraft family.",
+                "fr": "Des machines compactes de la famille XyCraft."
+            }
+        },
+        {
+            "id": "xycraft_world",
+            "name": "XyCraft: World",
+            "pack_name": "XyCraft: World",
+            "tags": [
+                "tech",
+                "building"
+            ],
+            "logo": "images/mods/xycraft_world.png",
+            "description": {
+                "en": "Crystals, ores and decorative stone.",
+                "fr": "Cristaux, minerais et pierre décorative."
+            }
+        }
+    ],
+    "others": [
+        "Accelerated Decay",
+        "Actually Harvest (right click and XP)",
+        "AE2 JEI Integration",
+        "AE2 Network Analyser",
+        "AE2: Crafting Tree",
+        "Almost Unified",
+        "Apothic Attributes",
+        "Apothic Spawners",
+        "AppleSkin",
+        "Applied Energistics 2 Wireless Terminals",
+        "Architectury API",
+        "Arffornia Early Window",
+        "Arffornia Mod",
+        "Armor Poser",
+        "Bag of Yurting",
+        "Bagus Lib",
+        "Balm",
+        "Bank Storage",
+        "Better Advancements",
+        "Better Villages",
+        "Biomes O' Plenty",
+        "BlockUI",
+        "Bookshelf",
+        "Brandon's Core",
+        "Building Gadgets",
+        "Cable Facades",
+        "Caelus API",
+        "Carbon Config",
+        "CB Multipart",
+        "Chalk",
+        "Charging Gadgets",
+        "Chest With Legs",
+        "Chipped",
+        "Clean Swing Through Grass",
+        "CleanView",
+        "Cloth Config API",
+        "Clumps",
+        "CodeChicken Lib",
+        "Collective",
+        "Colorful Hearts",
+        "Comforts",
+        "Common Capabilities",
+        "Common Network",
+        "Construction Sticks",
+        "Controlling",
+        "Cooking for Blockheads",
+        "CoroUtil",
+        "Cosmetic Armor Reworked",
+        "Cottonly",
+        "Crafting Tweaks",
+        "Create Encased",
+        "Create: Central Kitchen",
+        "Create: Dragons Plus",
+        "Create: Integrated Farming",
+        "CreativeCore",
+        "Cristel Lib",
+        "Cucumber Library",
+        "Cupboard",
+        "Curios API",
+        "Cyclops Core",
+        "Deimos Lib",
+        "Domum Ornamentum",
+        "Dungeon Crawl",
+        "Easy Piglins",
+        "Easy Villagers",
+        "EdivadLib",
+        "Emojiful",
+        "Enchantable Blocks",
+        "Entangled",
+        "EventsLib",
+        "Extreme sound muffler",
+        "FamiliarsLib",
+        "Farming for Blockheads",
+        "FastSuite",
+        "FerriteCore",
+        "FindMe",
+        "fix GPU memory leak",
+        "Flower Patch",
+        "Forge Config API Port",
+        "Formations (Structure Library)",
+        "Formations Nether",
+        "FramedBlocks",
+        "FTB Chunks",
+        "FTB Essentials",
+        "FTB JEI Extras",
+        "FTB Library",
+        "FTB Pack Companion",
+        "FTB Teams",
+        "FTB XMod Compat",
+        "Functional Storage",
+        "Fusion (Connected Textures)",
+        "Fzzy Config",
+        "Gadgets Against Grind",
+        "Gateways to Eternity",
+        "GeckoLib",
+        "GeOre",
+        "GeOre Nouveau",
+        "Glassential Renewed",
+        "GlitchCore",
+        "Glodium",
+        "GraveStone Mod",
+        "GuideME",
+        "Handcrafted",
+        "Hostile Neural Networks",
+        "Hyperbox",
+        "Industrial Foregoing Souls",
+        "Integrated Crafting",
+        "Integrated Terminals",
+        "Integrated Tunnels",
+        "Inventory Sorter",
+        "Iris Shaders",
+        "Iron Furnaces",
+        "Jade 🔍",
+        "JAMD",
+        "JAOPCA",
+        "Jumbo Furnace",
+        "Jump Over Fences",
+        "Just Another Void Dimension",
+        "Just Enough Breeding (JEBr)",
+        "Just Enough Items (JEI)",
+        "Just Enough Mekanism Multiblocks",
+        "Just Enough Professions (JEP)",
+        "Just Zoom",
+        "Konkrete",
+        "Kotlin for Forge",
+        "KubeJS",
+        "L_Ender 's Cataclysm",
+        "Laser Bridges & Doors",
+        "Library Ferret",
+        "Light Overlay",
+        "Lionfish API",
+        "Lithosphere",
+        "Lithostitched",
+        "LittleTiles",
+        "Log Begone",
+        "Loot Integrations",
+        "Lootr",
+        "McJtyLib",
+        "ME Requester",
+        "Measurements",
+        "Mekanism Additions",
+        "Mekanism Tools",
+        "Mining Gadgets",
+        "Modern Dynamics",
+        "ModernFix",
+        "Modonomicon",
+        "Modular Routers",
+        "More Red x CC:Tweaked Compat",
+        "Mouse Tweaks",
+        "Multi-Piston",
+        "NaNny (Fix NaN Health / Absorption)",
+        "Nature's Compass",
+        "Nature's Spirit",
+        "Neat",
+        "NetherPortalFix",
+        "Not Enough Glyphs",
+        "Not Enough Recipe Book [NERB]",
+        "Notable Bubble Text (NBT)",
+        "OctoLib",
+        "OpenBlocks Elevator",
+        "OpenBlocks Trophies",
+        "Overloaded Armor Bar",
+        "oωo (owo-lib)",
+        "Particle Core",
+        "Patchouli",
+        "Pipe Connector",
+        "Placebo",
+        "playerAnimator",
+        "Pocket Storage",
+        "PolyLib",
+        "Potentials",
+        "Prickle",
+        "Productive Trees",
+        "Project Red - Expansion",
+        "Project Red - Exploration",
+        "Project Red - Fabrication",
+        "Project Red - Illumination",
+        "Project Red - Integration",
+        "Project Red - Transmission",
+        "Project: Vibrant Journeys",
+        "Quick Paths",
+        "Rain Shield",
+        "Rechiseled",
+        "Rechiseled: Chipped",
+        "Redstone Pen",
+        "Refined Storage - Curios Integration",
+        "Refined Storage - JEI Integration",
+        "Refined Storage - Quartz Arsenal",
+        "Regions Unexplored",
+        "Relics",
+        "Repeatable Trial Vaults",
+        "Repurposed Structures",
+        "Repurposed Structures - PneumaticCraft: Repressurized Compat Mod",
+        "Resourceful Lib",
+        "Rhino",
+        "Searchables",
+        "ServerCore",
+        "Shrink.",
+        "Simple Discord Rich Presence",
+        "Simple Teleporters Reforged",
+        "Simple Weather",
+        "Simply Light",
+        "SmartBrainLib",
+        "Sodium",
+        "Sophisticated Core",
+        "spark",
+        "Statues",
+        "Stitch (formerly Athena)",
+        "Structure Compass",
+        "Structure Essentials",
+        "Structure Expansion",
+        "Super Factory Manager ( SFM )",
+        "SuperMartijn642's Config Lib",
+        "SuperMartijn642's Core Lib",
+        "Tectonic",
+        "TerraBlender",
+        "Terralith",
+        "Tesseract",
+        "The Magic Doorknob",
+        "Theurgy KubeJS",
+        "Tiny Dragons",
+        "Titanium",
+        "Toast Control",
+        "Tom's Peripherals",
+        "Tool Kit",
+        "Torchmaster",
+        "Towns and Towers",
+        "TownTalk",
+        "Transfer Labels",
+        "Translocators 1.8.+",
+        "Tree Tap",
+        "Trenzalore",
+        "Useful Slime",
+        "Utilitarian",
+        "Valhelsia Core",
+        "Variants&Ventures",
+        "Village Spawn Point",
+        "WATERMeDIA: Multimedia API",
+        "WebGUI",
+        "What Are They Up To (Watut)",
+        "What The Bucket",
+        "When Dungeons Arise",
+        "When Dungeons Arise - Seven Seas",
+        "Wither Skeleton Tweaks",
+        "WITS (What Is This Structure?)",
+        "WorldEdit",
+        "XNet Gases",
+        "XP Tome",
+        "XyCraft",
+        "XyCraft: Override",
+        "Yeetus Experimentus",
+        "YetAnotherConfigLib",
+        "Yung Structures Addon for Loot Integrations",
+        "YUNG's API",
+        "YUNG's Better Desert Temples",
+        "YUNG's Better Dungeons",
+        "YUNG's Better End Island",
+        "YUNG's Better Jungle Temples",
+        "YUNG's Better Mineshafts",
+        "YUNG's Better Strongholds",
+        "YUNG's Better Witch Huts",
+        "YUNG's Bridges",
+        "ZeroCore 2"
+    ]
+}

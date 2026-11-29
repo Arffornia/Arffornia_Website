@@ -21,7 +21,6 @@ class UserService
         $this->repository = $repository;
     }
 
-
     /**
      * Format the player uuid
      *
@@ -31,17 +30,6 @@ class UserService
     public function getCleanPlayerUuid(string $uuid)
     {
         return str_replace('-', '', $uuid);
-    }
-
-    /**
-     * Get size best user by progress points
-     *
-     * @param int $size
-     * @return Collection<User>
-     */
-    public function getBestUsersByProgressPoints($size)
-    {
-        return $this->repository->getBestUsersByProgressPoints($size);
     }
 
     /**
@@ -176,7 +164,6 @@ class UserService
         return $user;
     }
 
-
     /**
      * Get an User with a MS access token
      *
@@ -211,5 +198,14 @@ class UserService
         }
 
         return $user;
+    }
+
+    /** Whether the player appears on the home page podiums and streak board; returns the stored value. */
+    public function setShowInRankings(User $user, bool $show): bool
+    {
+        $user->forceFill(['show_in_rankings' => $show])->save();
+        \Illuminate\Support\Facades\Cache::forget(HomeService::RANKINGS_CACHE_KEY);
+
+        return $user->show_in_rankings;
     }
 }

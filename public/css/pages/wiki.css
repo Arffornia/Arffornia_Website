@@ -5,8 +5,8 @@
 
 .wiki-nav {
     flex: 0 0 200px;
-    padding: 5% 0 5% 24px;
-    color: white;
+    padding: 40px 0 40px 28px;
+    color: var(--ui-muted);
 }
 
 .wiki-nav a {
@@ -25,28 +25,6 @@
 .wiki-page {
     flex: 1;
     min-width: 0;
-}
-
-.wiki-page h2 {
-    padding-top: 24px;
-    font-size: 150%;
-    font-weight: 650;
-}
-
-.wiki-page h3 {
-    padding-top: 16px;
-    font-size: 120%;
-    font-weight: 600;
-}
-
-.wiki-page p,
-.wiki-page li {
-    padding-top: 8px;
-}
-
-.wiki-page ol,
-.wiki-page ul {
-    padding-left: 24px;
 }
 
 .wiki-page table {

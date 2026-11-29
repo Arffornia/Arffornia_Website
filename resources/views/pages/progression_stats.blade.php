@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <main class="standart-page progression-stats">
+    <div class="standart-page progression-stats">
         @if ($stats === null)
             <section class="ps-hero">
                 <div class="ps-hero__identity">
@@ -213,5 +213,5 @@
                 </section>
             </div>
         @endif
-    </main>
+    </div>
 @endsection

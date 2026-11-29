@@ -2,20 +2,20 @@ import { expect, test } from '@playwright/test';
 
 // Journey 1 of the audit: anonymous browsing. Data comes from Database\Seeders\E2ESeeder.
 
-test('home page shows the podium with the best players', async ({ page }) => {
+test('home page puts the best scores on the podium', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
 
-  const podium = page.locator('.podium');
-  await expect(podium.locator('.p1 .playerName')).toHaveText('E2E_Gold');
-  await expect(podium.locator('.p2 .playerName')).toHaveText('E2E_Silver');
-  await expect(podium.locator('.p3 .playerName')).toHaveText('E2E_Bronze');
+  const score = page.locator('[data-podium-slide][data-board="score"]');
+  await expect(score.locator('[data-rank="1"] [data-podium-name]')).toHaveText('E2E_Gold', { useInnerText: false });
+  await expect(score.locator('[data-rank="2"] [data-podium-name]')).toHaveText('E2E_Silver', { useInnerText: false });
+  await expect(score.locator('[data-rank="3"] [data-podium-name]')).toHaveText('E2E_Bronze', { useInnerText: false });
 });
 
-test('podium links to the player profile', async ({ page }) => {
+test('a podium name links to the player profile', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.podium .p1 a').first().click();
-  await expect(page).toHaveURL(/\/profile\/E2E_Gold$/);
+  await page.locator('[data-podium-slide]:not([hidden]) [data-rank="1"] a').click();
+  await expect(page).toHaveURL(/\/profile\/E2E_Silver$/);
 });
 
 test('news list shows the latest news', async ({ page }) => {
