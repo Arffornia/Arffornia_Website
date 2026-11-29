@@ -119,6 +119,10 @@ php artisan route:list --path=api
   `x-ui.hex`, `x-ui.chip`, `x-ui.tag`, `x-ui.panel`, `x-ui.stat-tile`, `x-ui.eyebrow`, `x-ui.progress`,
   `x-ui.section-head`, `x-ui.px-icon` from `App\View\PixelIcons`). Shapes are hexagonal or chamfered, never
   pill-round; text pages use `x-ui.panel class="ui-prose"`. Reuse these rather than adding page CSS.
+- Error pages (`resources/views/errors`): 4xx pages extend `errors/layout` (full site chrome); 5xx use
+  `errors/minimal` (static CSS and translations only: no auth, no `@vite`, no database). An unmatched URL never runs
+  the `web` group, so `bootstrap/app.php` picks the locale with `SetLocale::resolve` when SetLocale has not run, and
+  the EN/FR switch falls back to a `?locale=` GET form when there is no session.
 - `/mods` and the home featured mods read `resources/mods.json`, a snapshot of Arffornia_Provisioning
   `config/launcher/modList.json` (the pack, for the count and the untagged list) and Arffornia/docs
   `docs/specs/017-progression-model/mod-tags.json` (tags). Refresh it with

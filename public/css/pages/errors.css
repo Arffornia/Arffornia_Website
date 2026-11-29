@@ -1,0 +1,29 @@
+/* Error pages (resources/views/errors): one centred chamfered card. */
+.err { display: grid; place-items: center; padding-top: 72px; }
+.err__card { width: 100%; max-width: 720px; padding: 44px 48px 48px; text-align: center; }
+.err__mark { display: flex; align-items: center; justify-content: center; gap: 22px; margin-bottom: 22px; }
+.err__icon { --s: 92px; cursor: default; }
+.err__icon .ui-px { width: 48px; height: 48px; }
+.err__code {
+    font: 700 96px/1 var(--ui-display);
+    letter-spacing: -0.02em;
+    background: var(--ui-num);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.err__title { margin: 14px 0 12px; font-size: 40px; overflow-wrap: break-word; }
+.err__text { max-width: 520px; margin: 0 auto; font-size: 16px; color: var(--ui-muted); }
+.err__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+@media (max-width: 600px) {
+    .err { padding-top: 32px; }
+    .err__card { padding: 30px 20px 32px; }
+    .err__mark { gap: 14px; margin-bottom: 16px; }
+    .err__icon { --s: 64px; }
+    .err__icon .ui-px { width: 34px; height: 34px; }
+    .err__code { font-size: 64px; }
+    .err__title { font-size: 28px; }
+    .err__text { font-size: 15px; }
+    .err__actions .ui-btn { width: 100%; }
+}

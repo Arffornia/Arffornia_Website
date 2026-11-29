@@ -19,12 +19,16 @@ class SetLocale
 
     public const QUERY = 'locale';
 
+    /** Request attribute set once this middleware has chosen the locale (see the error pages in bootstrap/app.php). */
+    public const RESOLVED = 'locale.resolved';
+
     private const COOKIE_MINUTES = 60 * 24 * 365;
 
     public function handle(Request $request, Closure $next): Response
     {
         $fromQuery = self::fromQuery($request);
         App::setLocale($fromQuery ?? self::resolve($request));
+        $request->attributes->set(self::RESOLVED, true);
 
         /** @var Response $response */
         $response = $next($request);
