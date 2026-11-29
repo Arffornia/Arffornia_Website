@@ -145,6 +145,7 @@ return [
         'key_optional' => 'Key (optional, from the name otherwise)',
         'link_pick_target' => 'Now click the milestone that requires :title.',
         'load_failed' => 'The editor could not load the draft.',
+        'machine' => 'Machine id (empty = Crafter)',
         'machine_recipe' => 'Machine recipe',
         'mod_id' => 'Mod id',
         'mode.add' => 'Add',

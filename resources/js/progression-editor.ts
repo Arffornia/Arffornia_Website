@@ -775,10 +775,11 @@ class Editor {
     const list = h('ul', { class: 'pe-list', 'data-list': 'unlocks' });
     const editor = h('div', {});
     const open = (unlock?: Milestone['unlocks'][number]) => {
-      const recipe = unlock?.recipe as { ingredients?: { item?: string; tag?: string; count?: number }[]; result?: { item: string; count?: number }[]; energy?: number; time?: number } | null | undefined;
+      const recipe = unlock?.recipe as { ingredients?: { item?: string; tag?: string; count?: number }[]; result?: { item: string; count?: number }[]; machine?: string | null; energy?: number; time?: number } | null | undefined;
       const hasRecipe = h('input', { type: 'checkbox', name: 'has_recipe', checked: !!recipe });
       editor.replaceChildren(this.form('unlock', (form) => {
         const ingredients = parseCounts(formValue(form, 'ingredients')).map(({ item, count }) => (item.startsWith('#') ? { tag: item.slice(1), count } : { item, count }));
+        const machine = formValue(form, 'machine').trim();
         const energy = formValue(form, 'energy');
         const time = formValue(form, 'time');
         void this.act('unlock.upsert', {
@@ -787,13 +788,14 @@ class Editor {
           original_item: unlock?.item ?? null,
           gate_mode: formValue(form, 'gate_mode'),
           recipes_to_ban: formValue(form, 'recipes_to_ban').split('\n').map((s) => s.trim()).filter(Boolean),
-          recipe: hasRecipe.checked ? { ingredients, result: parseCounts(formValue(form, 'result')), energy: energy === '' ? null : Number(energy), time: time === '' ? null : Number(time) } : null,
+          recipe: hasRecipe.checked ? { ingredients, machine: machine === '' ? null : machine, result: parseCounts(formValue(form, 'result')), energy: energy === '' ? null : Number(energy), time: time === '' ? null : Number(time) } : null,
         });
       },
         field(t('item'), input('item', unlock?.item ?? '', { placeholder: 'mekanism:steel_casing', required: true })),
         field(t('gate_mode'), select('gate_mode', [['crafting', t('gate.crafting')], ['machine', t('gate.machine')], ['ingredient', t('gate.ingredient')]], unlock?.gate_mode ?? 'crafting')),
         field(t('recipes_to_ban'), textarea('recipes_to_ban', (unlock?.recipes_to_ban ?? []).join('\n'))),
         h('label', { class: 'pe-check' }, hasRecipe, t('machine_recipe')),
+        field(t('machine'), input('machine', recipe?.machine ?? '', { placeholder: 'arffornia:alloy_furnace' })),
         field(t('ingredients'), textarea('ingredients', formatCounts(recipe?.ingredients))),
         field(t('results'), textarea('result', formatCounts(recipe?.result))),
         h('div', { class: 'pe-row' }, field(t('energy'), input('energy', recipe?.energy, { type: 'number', min: '0' })), field(t('time'), input('time', recipe?.time, { type: 'number', min: '0' }))),

@@ -79,6 +79,7 @@ final class DraftEditor
                 'recipe.result' => ['required_with:recipe', 'array', 'min:1'],
                 'recipe.result.*.item' => ['required', 'string', 'max:191'],
                 'recipe.result.*.count' => ['sometimes', 'integer', 'min:1'],
+                'recipe.machine' => ['nullable', 'string', 'max:191'],
                 'recipe.energy' => ['nullable', 'integer', 'min:0'],
                 'recipe.time' => ['nullable', 'integer', 'min:0'],
             ],
@@ -334,6 +335,7 @@ final class DraftEditor
         $recipe = $p['recipe'] ?? null;
         $unlock['recipe'] = $recipe === null ? null : array_filter([
             'type' => 'arffornia:' . str_replace(':', '_', $p['item']) . '_recipe',
+            'machine' => ($recipe['machine'] ?? null) === '' ? null : ($recipe['machine'] ?? null),
             'ingredients' => array_values($recipe['ingredients']),
             'result' => array_values($recipe['result']),
             'energy' => $recipe['energy'] ?? null,

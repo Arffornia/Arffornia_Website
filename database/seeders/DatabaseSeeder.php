@@ -8,6 +8,7 @@ use App\Models\Vote;
 use App\Models\Stage;
 use App\Models\ShopItem;
 use App\Models\Milestone;
+use App\Models\Recipe;
 use App\Models\LauncherImage;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -180,6 +181,30 @@ class DatabaseSeeder extends Seeder
             'shop_price' => 42,
             'image_path' => 'minecraft_iron_ingot.png'
         ]);
+
+        $alloyRecipes = [
+            ['bronze_ingot', [['tag' => 'c:ingots/copper', 'count' => 3], ['tag' => 'c:ingots/tin', 'count' => 1]], 'mekanism:ingot_bronze', 'Bronze Ingot', 4],
+            ['brass_ingot', [['tag' => 'c:ingots/copper', 'count' => 1], ['tag' => 'c:ingots/zinc', 'count' => 1]], 'create:brass_ingot', 'Brass Ingot', 2],
+            ['constantan_ingot', [['tag' => 'c:ingots/copper', 'count' => 1], ['tag' => 'c:ingots/nickel', 'count' => 1]], 'immersiveengineering:ingot_constantan', 'Constantan Ingot', 2],
+            ['electrum_ingot', [['tag' => 'c:ingots/gold', 'count' => 1], ['tag' => 'c:ingots/silver', 'count' => 1]], 'immersiveengineering:ingot_electrum', 'Electrum Ingot', 2],
+        ];
+        foreach ($alloyRecipes as [$name, $ingredients, $resultItem, $displayName, $count]) {
+            $alloyUnlock = MilestoneUnlock::create([
+                'milestone_id' => 2,
+                'item_id' => $resultItem,
+                'display_name' => $displayName,
+                'recipes_to_ban' => [],
+            ]);
+            Recipe::create([
+                'milestone_unlock_id' => $alloyUnlock->id,
+                'type' => "arffornia:alloy_furnace/{$name}",
+                'machine' => 'arffornia:alloy_furnace',
+                'ingredients' => $ingredients,
+                'result' => [['item' => $resultItem, 'count' => $count]],
+                'energy' => 2000,
+                'time' => 200,
+            ]);
+        }
 
         News::create([
             'title' => "A wonderful article 1!",

@@ -746,6 +746,7 @@ class StagesController extends Controller
 
             'ingredients' => 'required|array',
             'result' => 'required|array',
+            'machine' => 'nullable|string|max:191',
             'energy' => 'nullable|integer|min:0',
             'time' => 'nullable|integer|min:0',
         ]);
@@ -776,6 +777,7 @@ class StagesController extends Controller
                 'type' => $recipeType,
                 'ingredients' => $data['ingredients'],
                 'result' => $data['result'],
+                'machine' => $data['machine'] ?? null,
                 'energy' => $data['energy'] ?? 0,
                 'time' => $data['time'] ?? 0,
             ]);
