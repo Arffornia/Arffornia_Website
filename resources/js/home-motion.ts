@@ -1,5 +1,5 @@
 // Home page motion: the scroll reveals of each section ("S4 Mix", chosen on the motion mockups) and the count-up
-// of the stat tiles that play the load entrance. The load entrance itself is CSS (public/css/pages/home.css,
+// of the stat tiles that play the load entrance. The load entrance itself is CSS (public/css/pages/home-motion.css,
 // `.motion-ok`) so it starts with the first paint.
 //
 // Rules: nothing is hidden by CSS, so the page reads the same without JavaScript. An element animates once, when it
@@ -38,7 +38,7 @@ const ROLES: [string, Role][] = [
   ['.home-hi', 'hi'],
 ];
 // Longest span of each role, so the stagger keeps a section within its budget.
-const SPANS: Partial<Record<Role, number>> = { head: 820, podium: 760 };
+const SPANS: Partial<Record<Role, number>> = { head: 820, podium: 760, streaks: 820 };
 
 interface Armed {
   animations: Animation[];
@@ -46,7 +46,8 @@ interface Armed {
 }
 
 export function initHomeMotion(root: HTMLElement): void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('animate' in Element.prototype)) return;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduceMotion.matches || !('animate' in Element.prototype)) return;
   const locale = document.documentElement.lang || 'en';
 
   const targets: HTMLElement[] = [];
@@ -80,9 +81,12 @@ export function initHomeMotion(root: HTMLElement): void {
     if (collecting) collecting.later.push(fn);
     else fn(0);
   };
+  const finalTexts = new WeakMap<Element, string>();
   const countUp = (el: Element | null, delay: number, duration: number): void => {
     if (!el) return;
-    const finalText = el.textContent ?? '';
+    // Read once: a replayed reveal must not take a number caught mid-count for the final one.
+    if (!finalTexts.has(el)) finalTexts.set(el, el.textContent ?? '');
+    const finalText = finalTexts.get(el) ?? '';
     const count = parseCount(finalText, locale);
     if (!count) return;
     later((extra) => {
@@ -142,9 +146,9 @@ export function initHomeMotion(root: HTMLElement): void {
     temporary(tape, delay + 680);
   };
   const bars = (el: Element, delay: number): void => {
-    el.querySelectorAll('.ui-bar > i').forEach((bar, i) => {
-      play(bar, [{ transform: 'scaleX(0)', transformOrigin: 'left' }, { transform: 'scaleX(1)', transformOrigin: 'left' }], 480, delay + 140 + i * 85);
-    });
+    const list = el.querySelectorAll('.ui-bar > i');
+    const step = Math.min(85, 200 / Math.max(1, list.length - 1));
+    list.forEach((bar, i) => play(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 480, delay + 140 + i * step));
   };
   const podiumStack = (el: Element, delay: number): void => {
     const slide = el.querySelector('[data-podium-slide]:not([hidden])') ?? el;
@@ -222,27 +226,33 @@ export function initHomeMotion(root: HTMLElement): void {
         continue;
       }
       if (seen.has(el) || armed.has(el)) continue;
-      if (isFast() || entry.boundingClientRect.top < innerHeight * 0.5) {
+      // Arm only what is still below the screen: something already visible is never hidden again.
+      if (isFast() || entry.boundingClientRect.top < innerHeight) {
         seen.add(el);
+        playObserver.unobserve(el);
+        if (!REPLAY_ON_REENTRY) armObserver.unobserve(el);
         continue;
       }
       arm(el);
+      visibleObserver.observe(el);
     }
   }, { rootMargin: '0px 0px 15% 0px' });
 
   const trigger = (list: HTMLElement[]): void => {
     list.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+    const skip = (el: HTMLElement): boolean => isFast() || el.getBoundingClientRect().top < innerHeight * SKIP_ABOVE;
     const sizes = new Map<Element, number>();
-    list.forEach((el) => sizes.set(sectionOf(el), (sizes.get(sectionOf(el)) ?? 0) + 1));
+    list.filter((el) => armed.has(el) && !skip(el)).forEach((el) => sizes.set(sectionOf(el), (sizes.get(sectionOf(el)) ?? 0) + 1));
     const positions = new Map<Element, number>();
     for (const el of list) {
       seen.add(el);
       playObserver.unobserve(el);
+      visibleObserver.unobserve(el);
       if (!REPLAY_ON_REENTRY) armObserver.unobserve(el);
       const entry = armed.get(el);
       if (!entry) continue;
       // Already high on the screen (passed quickly): show it rather than animate behind the reader.
-      if (isFast() || el.getBoundingClientRect().top < innerHeight * SKIP_ABOVE) { showNow(el); continue; }
+      if (skip(el)) { showNow(el); continue; }
       armed.delete(el);
       const section = sectionOf(el);
       const n = positions.get(section) ?? 0;
@@ -263,14 +273,30 @@ export function initHomeMotion(root: HTMLElement): void {
   const onIdle = (): void => {
     trigger([...armed.keys()].filter((el) => el.getBoundingClientRect().top < innerHeight));
   };
+  const scheduleIdle = (): void => {
+    clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(onIdle, IDLE_MS);
+  };
+  // An armed element can also come on screen without a scroll (resize, a font or an image changing the layout):
+  // the same idle check then plays it.
+  const visibleObserver = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting && armed.has(e.target as HTMLElement))) scheduleIdle();
+  });
+  addEventListener('resize', scheduleIdle, { passive: true });
+  reduceMotion.addEventListener('change', () => {
+    if (!reduceMotion.matches) return;
+    finishAll();
+    armObserver.disconnect();
+    playObserver.disconnect();
+    visibleObserver.disconnect();
+  });
 
   addEventListener('scroll', () => {
     if (speed.sample(performance.now(), scrollY, innerHeight)) {
       if (!isFast()) finishAll();
       fastUntil = performance.now() + FAST_HOLD_MS;
     }
-    clearTimeout(idleTimer);
-    idleTimer = window.setTimeout(onIdle, IDLE_MS);
+    scheduleIdle();
   }, { passive: true });
   addEventListener('keydown', (e) => {
     if (e.key === 'End' || e.key === 'Home') {

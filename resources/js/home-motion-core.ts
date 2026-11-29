@@ -45,7 +45,7 @@ export interface Count {
 /** A stat value that can count up: an integer above 1, written the way the locale formats it. */
 export function parseCount(text: string, locale: string): Count | null {
   const trimmed = text.trim();
-  const target = Number(trimmed.replace(/[\s  .,']/g, ''));
+  const target = Number(trimmed.replace(/[\s.,']/g, ''));
   if (!Number.isInteger(target) || target <= 1) return null;
   const formatter = new Intl.NumberFormat(locale);
   if (formatter.format(target) === trimmed) return { target, format: (n) => formatter.format(n) };

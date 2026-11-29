@@ -42,5 +42,10 @@
     z-index: 2;
     pointer-events: none;
     transform-origin: left;
+    /* invisible at rest: only its animation shows it */
+    opacity: 0;
     background: repeating-linear-gradient(-45deg, var(--ui-orange) 0 6px, #1b1210 6px 12px);
 }
+
+/* The streak bars fill from the left when the board is revealed. */
+.home-streaks .ui-bar > i { transform-origin: left; }
