@@ -19,32 +19,33 @@
 </head>
 
 <header>
-    <div class="headerContainer">
+    <div class="headerContainer" data-site-header>
         <div class="iconContainer">
             <a href="/"><img id=navBarIcon src="{{ asset('images/Crafting_Table100x100.png') }}"
                     alt=""></a>
         </div>
 
-        <div class="contentContainer">
+        <x-navToggle />
+
+        <nav class="contentContainer" id="site-nav" aria-label="{{ __('nav.menu') }}">
             <a href="{{ route('adminPanel') }}">{{ __('nav.admin_panel') }}</a>
             <a href="{{ route('launcherImages') }}">{{ __('nav.launcher_images') }}</a>
             <a href="{{ route('admin.progression') }}">{{ __('nav.progression_editor') }}</a>
             <a href="{{ route('admin.progression.stats') }}">{{ __('nav.progression_stats') }}</a>
-        </div>
+        </nav>
 
         <div class="headerActions">
             <x-themeToggle />
             <x-localeSwitcher />
 
-        <div class="profileImageContainer">
-            @if (auth()->check())
-                <a href="/profile" title="{{ __('nav.profile') }}"><img id=profileImage src="https://minotar.net/avatar/{{ auth()->user()->name }}/50"
-                        alt="{{ __('nav.profile') }}"></a>
-            @else
-                <a href="/login" title="{{ __('nav.login') }}"><img id=profileImage src="https://minotar.net/avatar/Steve/50" alt="{{ __('nav.login') }}"></a>
-            @endif
-
-        </div>
+            <div class="profileImageContainer">
+                @if (auth()->check())
+                    <a href="/profile" title="{{ __('nav.profile') }}"><img id=profileImage src="https://minotar.net/avatar/{{ auth()->user()->name }}/50"
+                            alt="{{ __('nav.profile') }}"></a>
+                @else
+                    <a href="/login" title="{{ __('nav.login') }}"><img id=profileImage src="https://minotar.net/avatar/Steve/50" alt="{{ __('nav.login') }}"></a>
+                @endif
+            </div>
         </div>
     </div>
 </header>

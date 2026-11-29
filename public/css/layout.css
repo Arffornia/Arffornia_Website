@@ -80,39 +80,122 @@ a {
 */
 
 .headerContainer {
-    padding-top: 7px;
+    position: relative;
     display: flex;
     align-items: center;
+    gap: clamp(12px, 1.8vw, 32px);
+    padding: 7px max(16px, min(10%, calc((100% - 1500px) / 2))) 0;
     font-family: var(--arf-font-body);
     font-weight: 650;
-    padding-left: 16%;
-    padding-right: 16%;
 }
 
 .headerContainer .iconContainer {
-    margin-right: 10%;
+    flex: none;
+    display: flex;
+    margin-right: clamp(0px, 2vw, 80px);
 }
 
 #navBarIcon {
     max-width: 50px;
     max-height: 50px;
-
 }
 
 .contentContainer {
     display: flex;
-    justify-content: space-between;
-    gap: 40px;
+    align-items: center;
+    gap: clamp(14px, 1.6vw, 40px);
+    min-width: 0;
     font-size: 100%;
     color: var(--site-text);
     text-decoration: none;
 }
 
+.contentContainer a {
+    white-space: nowrap;
+}
+
 .headerActions {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 10px;
     margin-left: auto;
+}
+
+/* Menu button (components/navToggle.blade.php): only below the width where every link fits. */
+.nav-toggle {
+    display: none;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 2px solid var(--site-line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--site-text);
+    cursor: pointer;
+}
+
+.nav-toggle svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.nav-toggle:focus-visible {
+    outline: 2px solid var(--arf-focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1199px) {
+    .nav-toggle {
+        display: grid;
+    }
+
+    .headerContainer .iconContainer {
+        margin-right: 0;
+    }
+
+    .contentContainer {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 16px;
+        right: 16px;
+        z-index: 200;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 6px 0;
+        border: 2px solid var(--site-line);
+        border-radius: 10px;
+        background: var(--site-bg);
+        box-shadow: 0 8px 24px var(--site-shadow);
+    }
+
+    [data-nav-open] .contentContainer {
+        display: flex;
+    }
+
+    .contentContainer a {
+        padding: 10px 16px;
+        color: var(--site-text);
+        text-shadow: none;
+    }
+
+    header .headerContainer .contentContainer a {
+        color: var(--site-text);
+        text-shadow: none;
+    }
+
+    .contentContainer a:hover,
+    .contentContainer a:focus-visible {
+        background-color: var(--site-hover);
+    }
 }
 
 /* Theme switch (components/themeToggle.blade.php) */
@@ -210,12 +293,57 @@ a {
     cursor: pointer;
 }
 
+.profileImageContainer {
+    display: flex;
+}
+
 .profileImageContainer #profileImage {
-    height: 45px;
-    width: 45px;
+    box-sizing: border-box;
+    height: 51px;
+    width: 51px;
     border-radius: 50%;
     background-color: darkgray;
     border: 3px solid var(--site-line);
+}
+
+@media (max-width: 480px) {
+    .headerContainer {
+        gap: 8px;
+    }
+
+    .headerActions {
+        gap: 6px;
+    }
+
+    #navBarIcon {
+        max-width: 40px;
+        max-height: 40px;
+    }
+
+    .profileImageContainer #profileImage {
+        height: 38px;
+        width: 38px;
+    }
+}
+
+/* Progression privacy switch (components/privacy-switch.blade.php), on the profile and progression pages. */
+.progression-privacy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.progression-privacy input {
+    width: 16px;
+    height: 16px;
+}
+
+.progression-privacy__hint {
+    margin: 4px 0 10px;
+    color: var(--arf-text-muted);
+    font-size: 12px;
 }
 
 /*

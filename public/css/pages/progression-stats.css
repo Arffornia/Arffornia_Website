@@ -239,7 +239,7 @@
 }
 
 .ps-kpi:nth-child(even)::before {
-    background: linear-gradient(var(--arf-color-brand-teal), var(--arf-color-tier-8));
+    background: linear-gradient(var(--arf-color-brand-orange-deep), var(--arf-color-plum-950));
 }
 
 .ps-kpi dt {
@@ -655,6 +655,7 @@
     flex: 1;
     min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--arf-size-space-2);
 }
 
@@ -666,6 +667,7 @@
 }
 
 .ps-stalls__title {
+    min-width: 0;
     font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -702,6 +704,371 @@
 .ps-empty__title {
     color: var(--arf-text);
     font-weight: 700;
+}
+
+/* Admin dashboard (admin/progression_stats.blade.php): global charts first, details below. */
+.ps-section-title {
+    margin: var(--arf-size-space-8) 0 var(--arf-size-space-3) !important;
+}
+
+.ps-grid--overview,
+.ps-grid--detail {
+    align-items: start;
+}
+
+.ps-section {
+    margin-top: var(--ps-gap);
+}
+
+.ps-grid--detail .ps-stalls {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--arf-size-space-4) var(--arf-size-space-6);
+}
+
+/* Column chart with a value axis: the grid lines and the bars share one plot box, so they line up. */
+.ps-plot {
+    --ps-plot-h: 180px;
+    position: relative;
+    margin: var(--arf-size-space-6) 0 0 40px;
+    height: var(--ps-plot-h);
+}
+
+.ps-plot__grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ps-plot__grid > li {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--ps-at) * 100%);
+    border-top: 1px solid var(--ps-track);
+}
+
+.ps-plot__grid > li > span {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: -0.6em;
+    color: var(--arf-text-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.ps-plot__bars {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--ps-columns), minmax(0, 1fr));
+    gap: clamp(2px, 1vw, 10px);
+    height: 100%;
+}
+
+.ps-plot--dense {
+    margin-bottom: 28px;
+}
+
+.ps-plot--dense .ps-plot__bars {
+    gap: 2px;
+}
+
+.ps-plot__bars > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    min-width: 0;
+}
+
+.ps-plot__bar {
+    display: block;
+    width: 100%;
+    height: calc(var(--ps-value, 0) * 100%);
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(0deg, var(--arf-color-brand-orange-deep), var(--arf-color-brand-orange));
+}
+
+.ps-plot__bars > li.is-zero .ps-plot__bar {
+    background: var(--ps-track);
+}
+
+.ps-plot__value {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ps-plot__label {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--arf-text-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.ps-plot--dense .ps-plot__label {
+    visibility: hidden;
+}
+
+.ps-plot--dense .ps-plot__bars > li.is-labeled .ps-plot__label {
+    visibility: visible;
+}
+
+.ps-plot__bars > li:last-child .ps-plot__label {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+.ps-plot__axis-title {
+    margin: 28px 0 0;
+    color: var(--arf-text-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.ps-plot__tip {
+    position: absolute;
+    bottom: calc(var(--ps-value, 0) * 100% + 8px);
+    left: 50%;
+    z-index: 2;
+    padding: 4px 8px;
+    transform: translateX(-50%);
+    border-radius: var(--arf-size-radius-sm);
+    background: var(--arf-color-plum-950);
+    color: var(--arf-color-plum-50);
+    font-size: var(--arf-size-text-xs);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--arf-motion-fast);
+}
+
+.ps-plot__bars > li:hover .ps-plot__tip {
+    opacity: 1;
+}
+
+.ps-plot__bars > li:nth-child(-n + 4) .ps-plot__tip {
+    left: 0;
+    transform: none;
+}
+
+.ps-plot__bars > li:nth-last-child(-n + 4) .ps-plot__tip {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+/* Where players are: one 100 % bar, orange for the first stage down to black for the last. */
+.ps-stack {
+    display: flex;
+    height: 34px;
+    margin-top: var(--arf-size-space-4);
+    border-radius: var(--arf-size-radius-md);
+    overflow: hidden;
+    background: var(--ps-track);
+}
+
+.ps-stack__part,
+.ps-legend__swatch {
+    background: color-mix(in srgb, var(--arf-color-brand-orange) var(--ps-mix), var(--arf-color-plum-950));
+}
+
+.ps-stack__part {
+    display: grid;
+    place-items: center;
+    flex: var(--ps-share) 0 0;
+    min-width: 0;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+.ps-stack__part + .ps-stack__part {
+    border-left: 1px solid var(--ps-card-bg);
+}
+
+.ps-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px var(--arf-size-space-4);
+    margin-top: var(--arf-size-space-4) !important;
+    font-size: 13px;
+}
+
+.ps-legend > li {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto 3.2em;
+    align-items: center;
+    gap: 6px;
+}
+
+.ps-legend__swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.ps-legend__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ps-legend__value {
+    font-weight: 700;
+}
+
+.ps-legend__share {
+    color: var(--arf-text-muted);
+    text-align: right;
+}
+
+.ps-stack__median {
+    margin: var(--arf-size-space-4) 0 0;
+}
+
+/* Completion curve */
+.ps-curve {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: var(--arf-size-space-2);
+    overflow: visible;
+}
+
+.ps-curve__grid {
+    stroke: var(--ps-track);
+    stroke-width: 1;
+}
+
+.ps-curve__axis {
+    fill: var(--arf-text-muted);
+    font-size: 11px;
+}
+
+.ps-curve__line {
+    fill: none;
+    stroke: var(--arf-color-brand-orange);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+.ps-curve__dot {
+    fill: var(--ps-card-bg);
+    stroke: var(--arf-color-brand-orange);
+    stroke-width: 3;
+}
+
+.ps-curve__value {
+    fill: var(--arf-text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ps-curve + .ps-plot__axis-title {
+    margin-top: 4px;
+}
+
+/* Tables */
+.ps-table-wrap {
+    overflow-x: auto;
+}
+
+.ps-table-wrap--scroll {
+    max-height: 640px;
+    overflow-y: auto;
+}
+
+.ps-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.ps-table th,
+.ps-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--ps-track);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.ps-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ps-card-bg);
+    color: var(--arf-text-muted);
+    font-size: var(--arf-size-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ps-table tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ps-table .is-num {
+    text-align: right;
+}
+
+.ps-table td.is-num {
+    white-space: nowrap;
+}
+
+.ps-table tbody th .ps-stage__badge {
+    display: inline-grid;
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.ps-table__name {
+    display: inline-block;
+    max-width: 28ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.ps-table__bar-col {
+    width: 26%;
+    min-width: 140px;
+}
+
+.ps-table__bar {
+    display: grid;
+    grid-template-columns: minmax(60px, 1fr) 3.2em;
+    align-items: center;
+    gap: 8px;
+}
+
+.ps-table__bar small {
+    color: var(--arf-text-muted);
+    text-align: right;
+}
+
+.ps-table__group th {
+    padding-top: 14px;
+    color: var(--arf-accent-text);
+    font-family: var(--arf-font-display);
+    font-size: var(--arf-size-text-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
 }
 
 @media (max-width: 900px) {
@@ -784,4 +1151,9 @@
 
 .ps-member .ps-ranking__name {
     flex: 1;
+}
+@media (max-width: 700px) {
+    .ps-table__name {
+        max-width: 14ch;
+    }
 }

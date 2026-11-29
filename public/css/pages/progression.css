@@ -45,7 +45,8 @@ body > footer {
     display: flex;
     align-items: center;
     gap: 8px;
-    width: 280px;
+    box-sizing: border-box;
+    width: clamp(180px, 16vw, 280px);
     height: 34px;
     padding: 0 8px 0 10px;
     border: 2px solid var(--site-line);
@@ -93,6 +94,19 @@ body > footer {
     font: 600 11px var(--arf-font-body, Montserrat, sans-serif);
 }
 
+@media (max-width: 1199px) {
+    .headerSearch {
+        width: 34px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .headerSearch span,
+    .headerSearch kbd {
+        display: none;
+    }
+}
+
 /* Player view (spec 019): privacy switch and next milestones, floating over the graph bottom left. */
 .progression-page {
     position: relative;
@@ -123,25 +137,6 @@ body > footer {
     margin-bottom: 10px;
     color: var(--arf-color-brand-orange);
     font-weight: 600;
-}
-
-.progression-privacy {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.progression-privacy input {
-    width: 16px;
-    height: 16px;
-}
-
-.progression-privacy__hint {
-    margin: 4px 0 10px;
-    color: var(--arf-text-muted);
-    font-size: 12px;
 }
 
 .progression-side h2 {

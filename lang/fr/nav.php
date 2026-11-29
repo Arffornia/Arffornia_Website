@@ -8,6 +8,7 @@ return [
     'rules' => 'Règlement',
     'wiki' => 'Guide',
     'stages' => 'Paliers',
+    'menu' => 'Menu',
     'progression' => 'Progression',
     'admin_panel' => 'Panel admin',
     'progression_editor' => 'Éditeur de progression',

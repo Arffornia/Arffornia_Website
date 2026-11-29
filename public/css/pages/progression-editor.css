@@ -294,6 +294,48 @@ body > footer {
     border-left-color: var(--arf-color-state-warning);
 }
 
+.pe-findings ul {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pe-findings__summary {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.pe-findings__group {
+    margin-bottom: 6px;
+    border: 1px solid var(--site-line-soft);
+    border-left: 4px solid var(--site-line-soft);
+    border-radius: 6px;
+    padding: 6px 8px;
+}
+
+.pe-findings__group[data-severity="error"] {
+    border-left-color: var(--arf-color-state-danger);
+}
+
+.pe-findings__group[data-severity="warning"] {
+    border-left-color: var(--arf-color-state-warning);
+}
+
+.pe-findings__group summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.pe-findings__count {
+    margin-left: auto;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--site-hover);
+    font-weight: 700;
+}
+
 .pe-diff li[data-kind="added"] {
     border-left-color: var(--arf-color-brand-teal);
 }

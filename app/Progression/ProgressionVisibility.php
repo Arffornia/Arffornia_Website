@@ -32,6 +32,25 @@ class ProgressionVisibility
         return $viewer instanceof User && ($viewer->hasRole('admin') || self::isMember($viewer, $progression));
     }
 
+    /**
+     * The public/private switch for $player's active progression, offered only to the viewers the
+     * visibility route accepts: its members and admins.
+     *
+     * @return array{url: string, public: bool}|null
+     */
+    public static function switchFor(?User $player, mixed $viewer): ?array
+    {
+        $progression = $player?->activeProgression;
+        if ($progression === null || !($viewer instanceof User)) {
+            return null;
+        }
+        if (!$viewer->hasRole('admin') && !self::isMember($viewer, $progression)) {
+            return null;
+        }
+
+        return ['url' => url("/api/progressions/{$progression->id}/visibility"), 'public' => $progression->is_public !== false];
+    }
+
     public static function isMember(User $user, Progression $progression): bool
     {
         return (int) $user->active_progression_id === $progression->id || (int) $user->solo_progression_id === $progression->id;

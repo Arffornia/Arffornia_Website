@@ -27,43 +27,45 @@
 </head>
 
 <header>
-    <div class="headerContainer">
+    <div class="headerContainer" data-site-header>
         <div class="iconContainer">
             <a href="/"><img id=navBarIcon src="{{ asset('images/Crafting_Table100x100.png') }}"
                     alt=""></a>
         </div>
 
-        <div class="contentContainer">
+        <x-navToggle />
+
+        <nav class="contentContainer" id="site-nav" aria-label="{{ __('nav.menu') }}">
             <a href="https://map.arffornia.com/">{{ __('nav.map') }}</a>
             <a href="/news">{{ __('nav.news') }}</a>
             <a href="/vote">{{ __('nav.vote') }}</a>
             <a href="/shop">{{ __('nav.shop') }}</a>
             <a href="/reglement">{{ __('nav.rules') }}</a>
-            <a href="/stages">{{ __('nav.stages') }}</a>
             <a href="/wiki">{{ __('nav.wiki') }}</a>
             @if (in_array(config('progression.viewer'), ['fixture', 'api'], true))
                 <a href="{{ route('progression') }}">{{ __('nav.progression') }}</a>
+            @else
+                <a href="/stages">{{ __('nav.stages') }}</a>
             @endif
 
             @if (auth()->check() && auth()->user()->hasRole('admin'))
                 <a href="{{ route('adminPanel') }}">{{ __('nav.admin_panel') }}</a>
             @endif
-        </div>
+        </nav>
 
         <div class="headerActions">
             @yield('headerSearch')
             <x-themeToggle />
             <x-localeSwitcher />
 
-        <div class="profileImageContainer">
-            @if (auth()->check())
-                <a href="/profile" title="{{ __('nav.profile') }}"><img id=profileImage src="https://minotar.net/avatar/{{ auth()->user()->name }}/50"
-                        alt="{{ __('nav.profile') }}"></a>
-            @else
-                <a href="/login" title="{{ __('nav.login') }}"><img id=profileImage src="https://minotar.net/avatar/Steve/50" alt="{{ __('nav.login') }}"></a>
-            @endif
-
-        </div>
+            <div class="profileImageContainer">
+                @if (auth()->check())
+                    <a href="/profile" title="{{ __('nav.profile') }}"><img id=profileImage src="https://minotar.net/avatar/{{ auth()->user()->name }}/50"
+                            alt="{{ __('nav.profile') }}"></a>
+                @else
+                    <a href="/login" title="{{ __('nav.login') }}"><img id=profileImage src="https://minotar.net/avatar/Steve/50" alt="{{ __('nav.login') }}"></a>
+                @endif
+            </div>
         </div>
     </div>
 </header>

@@ -48,10 +48,17 @@
             </div>
         </div>
 
+        @if ($privacy)
+            <section class="profile-privacy" aria-labelledby="profile-privacy-title">
+                <h2 id="profile-privacy-title" class="sectionTitle">{{ __('profile.privacy_title') }}</h2>
+                <x-privacy-switch :privacy="$privacy" />
+            </section>
+        @endif
+
         <x-streak-calendar :calendar="$streak" />
     </div>
 @endsection
 
 @section('script')
-    @vite(['resources/js/skinviewer.js'])
+    @vite(['resources/js/skinviewer.js', 'resources/js/privacy-switch-page.ts'])
 @endsection

@@ -14,6 +14,7 @@ use App\Services\StagesService;
 use App\Models\MilestoneClosure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 use App\Models\MilestoneRequirement;
 use Illuminate\Support\Facades\Validator;
@@ -429,8 +430,12 @@ class StagesController extends Controller
      *
      * @return View
      */
-    public function loadStagesView()
+    public function loadStagesView(): View|RedirectResponse
     {
+        if (self::viewerEnabled()) {
+            return redirect()->route('progression', status: Response::HTTP_FOUND);
+        }
+
         return view('pages.stages', $this->getStagesInfo());
     }
 
@@ -440,9 +445,22 @@ class StagesController extends Controller
      * @param int $playerUuid
      * @return View
      */
-    public function loadPlayerStageView($playerUuid)
+    public function loadPlayerStageView($playerUuid): View|RedirectResponse
     {
+        if (self::viewerEnabled()) {
+            $user = $this->userService->getUserByUuid($playerUuid);
+            abort_if($user === null, 404, __('api.user.not_found'));
+
+            return redirect()->route('progression.player', ['playerName' => $user->name], Response::HTTP_FOUND);
+        }
+
         return view('pages.stages', $this->playerStagesInfo($playerUuid));
+    }
+
+    /** The graph viewer replaces this page wherever it is on; production keeps the old page until then. */
+    private static function viewerEnabled(): bool
+    {
+        return in_array(config('progression.viewer'), ['fixture', 'api'], true);
     }
 
     /**
