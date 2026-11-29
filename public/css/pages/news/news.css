@@ -74,7 +74,8 @@
     .news-hero { min-height: 300px; }
     .news-hero__text { padding: 22px 18px; }
     .news-hero h1 { font-size: 28px; }
-    .news-byline { font-size: 13px; }
+    .news-byline { flex-direction: column; gap: 2px; font-size: 13px; }
+    .news-byline > * + *::before { content: none; }
     .news-body { padding: 26px 20px; font-size: 16px; }
     .news-body > p:first-child { font-size: 17px; }
     .news-body h2 { font-size: 22px; margin-top: 30px; }

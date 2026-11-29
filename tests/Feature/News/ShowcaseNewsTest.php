@@ -75,6 +75,13 @@ class ShowcaseNewsTest extends TestCase
             ->assertSee('1 min de lecture');
     }
 
+    public function test_excerpt_takes_the_first_paragraph_and_never_cuts_a_word(): void
+    {
+        $news = new News(['content' => '<p>Smelt first, ask questions later.</p><h2>Heading</h2><p>Second</p>']);
+
+        $this->assertSame('Smelt first, ask…', $news->excerpt(20));
+    }
+
     public function test_a_non_numeric_news_id_is_not_found(): void
     {
         $this->get('/news/not-a-number')->assertNotFound();

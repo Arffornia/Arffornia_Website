@@ -52,7 +52,7 @@ class News extends Model
         $source = preg_match('/<p\b[^>]*>(.*?)<\/p>/is', (string) $this->content, $match) ? $match[1] : (string) $this->content;
         $text = html_entity_decode(strip_tags($source), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        return Str::limit(trim(preg_replace('/\s+/u', ' ', $text)), $limit);
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', $text)), $limit, '…', preserveWords: true);
     }
 
     /** At 200 words a minute, never less than one. */
