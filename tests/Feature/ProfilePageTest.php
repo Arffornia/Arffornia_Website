@@ -144,4 +144,11 @@ class ProfilePageTest extends ApiTestCase
         $this->get('/profile/Gold')->assertDontSee('profile-heat__day--l3" title=', false);
         $this->actingAs($this->player)->get('/profile/Gold')->assertSee('profile-heat__day--l3" title=', false);
     }
+
+    public function test_role_labels_ignore_the_case_of_the_stored_roles(): void
+    {
+        $this->player->forceFill(['role' => 'User,admin'])->save();
+
+        $this->withUnencryptedCookie('locale', 'en')->get('/profile/Gold')->assertSeeInOrder(['Player', 'Admin'])->assertDontSee('>User<', false);
+    }
 }
