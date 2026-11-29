@@ -1,0 +1,192 @@
+/*
+    Admin area (direction 6): the section bar under the site header, the page heading with its actions, the
+    dashboard cards and the form layouts. Tables, fields, flash messages and empty states are in ui.css.
+*/
+.ui-admin-nav {
+    position: relative;
+    z-index: 1;
+    border-bottom: 1px solid var(--ui-b1);
+    background: color-mix(in srgb, var(--ui-s1) 70%, transparent);
+}
+
+.ui-admin-nav__bar {
+    display: flex;
+    gap: 4px;
+    padding-top: 14px;
+    padding-bottom: 10px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.ui-admin-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding: 7px 16px;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--ui-muted);
+    clip-path: var(--ui-hexend);
+}
+
+.ui-admin-nav a .ui-px { width: 18px; height: 18px; }
+.ui-admin-nav a:focus-visible,
+.ui-admin-card:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--arf-focus); }
+.ui-admin-nav a:hover { color: var(--ui-text); background: var(--ui-s2); }
+
+.ui-admin-nav a[aria-current="page"] {
+    color: var(--ui-text);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-orange) 22%, var(--ui-s2)), var(--ui-s2));
+    box-shadow: inset 0 -2px 0 var(--ui-orange);
+}
+
+.ui-admin-page { padding-top: 36px; }
+
+.ui-admin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+}
+
+.ui-admin-head .ui-pagehead { margin-bottom: 0; }
+.ui-admin-head .ui-pagehead .ui-h1 { font-size: 40px; }
+.ui-admin-head__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Dashboard */
+.ui-admin-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ui-admin-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 6px 18px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 22px 24px;
+    color: var(--ui-text);
+    transition: transform var(--arf-motion-fast);
+}
+
+.ui-admin-card .ui-hex { grid-row: 1 / 3; cursor: inherit; }
+.ui-admin-card .ui-hex .ui-px { width: 26px; height: 26px; }
+.ui-admin-card__text { display: grid; gap: 6px; align-content: start; }
+.ui-admin-card__text > span { color: var(--ui-muted); font-size: 14px; }
+.ui-admin-card .ui-more { justify-self: start; }
+.ui-admin-card:hover { transform: translateY(-2px); }
+.ui-admin-card:hover .ui-more { text-decoration: underline; }
+
+/* Forms */
+.ui-admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 28px 30px;
+}
+
+.ui-admin-form .ui-h3 { margin-bottom: -4px; }
+.ui-admin-form__actions { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+
+.ui-admin-bilingual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ui-admin-bilingual legend {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 0 0 8px;
+    color: var(--ui-text);
+    font-size: 13px;
+    border-bottom: 1px solid var(--ui-b1);
+}
+
+.ui-admin-lang {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 20px;
+    margin-right: 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ui-text);
+    background: var(--ui-s3);
+    clip-path: var(--ui-hexend);
+}
+
+.ui-admin-missing {
+    color: var(--ui-danger);
+    background: color-mix(in srgb, var(--ui-danger) 12%, var(--ui-s2));
+}
+
+/* Launcher images: the upload form next to the list. */
+.ui-admin-split {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.ui-admin-split > * { min-width: 0; }
+.ui-admin-list { padding: 22px 8px 8px; }
+.ui-admin-list__title { display: flex; align-items: center; gap: 10px; padding: 0 16px 8px; }
+
+.ui-admin-list td.name { min-width: 240px; }
+
+.ui-admin-thumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.ui-admin-thumb img {
+    width: 64px;
+    height: 36px;
+    flex: none;
+    object-fit: cover;
+    background: var(--ui-well);
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+
+@media (max-width: 1100px) {
+    .ui-admin-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+    .ui-admin-page { padding-top: 24px; }
+    .ui-admin-head .ui-pagehead .ui-h1 { font-size: 30px; }
+    .ui-admin-cards { grid-template-columns: 1fr; }
+    .ui-admin-form { padding: 22px 18px; }
+    .ui-admin-bilingual { grid-template-columns: 1fr; }
+}
+
+/* On phones the edit buttons of the lists keep only their icon; the label stays for screen readers. */
+@media (max-width: 600px) {
+    .ui-admin-edit { position: relative; padding: 0 12px; }
+    .ui-admin-edit span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

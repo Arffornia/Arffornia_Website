@@ -1,26 +1,25 @@
 @extends('admin.layout')
 
+@section('title', __('progression_stats.admin_title'))
+
 @section('extraHead')
     <link rel="stylesheet" href="{{ asset('css/pages/progression-stats.css') }}">
 @endsection
 
 @section('content')
-    <div class="standart-page progression-stats">
-        <header class="ps-page-head">
-            <p class="ps-eyebrow">{{ __('progression_stats.admin_eyebrow') }}</p>
-            <h1>{{ __('progression_stats.admin_title') }}</h1>
-            @if ($stats !== null)
-                <p class="ps-meta">{{ __('progression_stats.generated', [
-                    'version' => $stats['snapshot_version'],
-                    'time' => \Illuminate\Support\Carbon::parse($stats['generated_at'])->setTimezone(config('app.timezone'))->locale(app()->getLocale())->isoFormat('lll'),
-                ]) }}</p>
-            @endif
-        </header>
+    <div class="ui-wrap ui-page ui-admin-page progression-stats">
+        <x-admin.head :title="__('progression_stats.admin_title')" :lead="$stats === null ? null : __('progression_stats.generated', [
+            'version' => $stats['snapshot_version'],
+            'time' => \Illuminate\Support\Carbon::parse($stats['generated_at'])->setTimezone(config('app.timezone'))->locale(app()->getLocale())->isoFormat('lll'),
+        ])" />
 
         @if ($stats === null)
-            <div class="ps-empty">
-                <p>{{ __('progression_stats.no_model') }}</p>
-            </div>
+            <x-ui.panel>
+                <div class="ui-empty">
+                    <x-ui.hex as="span"><x-ui.px-icon name="chart" /></x-ui.hex>
+                    <p>{{ __('progression_stats.no_model') }}</p>
+                </div>
+            </x-ui.panel>
         @else
             @php
                 $locale = app()->getLocale();

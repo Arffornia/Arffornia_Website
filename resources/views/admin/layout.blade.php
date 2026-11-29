@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/admin.css') }}">
 
     <link rel="icon" type="image/png" href="{{ asset('images/ui/logo.png') }}">
 
@@ -15,18 +16,33 @@
 
     @yield('extraHead')
 
-    <title>Arffornia</title>
+    {{-- The title section is already escaped by @section. --}}
+    <title>{!! (View::hasSection('title') ? View::getSection('title') . ' · ' : '') . e(__('admin.eyebrow')) . ' · Arffornia' !!}</title>
 </head>
 
-<body>
-    <x-ui.navbar :links="[
-        ['href' => route('adminPanel'), 'label' => __('nav.admin_panel')],
-        ['href' => route('launcherImages'), 'label' => __('nav.launcher_images')],
-        ['href' => route('admin.news.index'), 'label' => __('nav.news_admin')],
-        ['href' => route('admin.shop.index'), 'label' => __('nav.shop_admin')],
-        ['href' => route('admin.progression'), 'label' => __('nav.progression_editor')],
-        ['href' => route('admin.progression.stats'), 'label' => __('nav.progression_stats')],
-    ]" />
+@php
+    $adminSections = [
+        ['route' => 'adminPanel', 'active' => 'adminPanel', 'label' => __('admin.nav.dashboard'), 'icon' => 'cube'],
+        ['route' => 'admin.news.index', 'active' => 'admin.news.*', 'label' => __('admin.nav.news'), 'icon' => 'scroll'],
+        ['route' => 'admin.shop.index', 'active' => 'admin.shop.*', 'label' => __('admin.nav.shop'), 'icon' => 'crate'],
+        ['route' => 'launcherImages', 'active' => 'launcherImages*', 'label' => __('admin.nav.launcher_images'), 'icon' => 'image'],
+        ['route' => 'admin.progression', 'active' => 'admin.progression', 'label' => __('admin.nav.progression_editor'), 'icon' => 'tree'],
+        ['route' => 'admin.progression.stats', 'active' => 'admin.progression.stats', 'label' => __('admin.nav.progression_stats'), 'icon' => 'chart'],
+    ];
+@endphp
+
+<body class="ui-admin">
+    <x-ui.navbar />
+
+    <nav class="ui-admin-nav" aria-label="{{ __('admin.sections') }}">
+        <div class="ui-wrap ui-admin-nav__bar">
+            @foreach ($adminSections as $section)
+                <a href="{{ route($section['route']) }}" @if (request()->routeIs($section['active'])) aria-current="page" @endif>
+                    <x-ui.px-icon :name="$section['icon']" /><span>{{ $section['label'] }}</span>
+                </a>
+            @endforeach
+        </div>
+    </nav>
 
     <main>
         @yield('content')

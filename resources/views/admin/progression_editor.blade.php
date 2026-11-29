@@ -1,5 +1,7 @@
 @extends('admin.layout')
 
+@section('title', __('progression_editor.title'))
+
 @section('extraHead')
     @vite(['resources/js/progression-editor.ts'])
     <link rel="stylesheet" href="{{ asset('css/pages/progression-editor.css') }}">

@@ -23,7 +23,8 @@
         };
     </script>
 
-    <title>{{ View::hasSection('title') ? View::getSection('title') . ' · ' : '' }}Arffornia</title>
+    {{-- The title section is already escaped by @section. --}}
+    <title>{!! View::hasSection('title') ? View::getSection('title') . ' · ' : '' !!}Arffornia</title>
 </head>
 
 <body>
