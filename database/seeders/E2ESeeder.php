@@ -34,15 +34,16 @@ class E2ESeeder extends Seeder
         ]);
 
         $players = [
-            // milestones and delivered are what each one did themselves, for the home page boards.
-            ['name' => 'E2E_Gold', 'uuid' => '00000000000000000000000000000001', 'progress_point' => 3000, 'day_streak' => 12, 'best_streak' => 21, 'milestones' => 3, 'delivered' => 640],
-            ['name' => 'E2E_Silver', 'uuid' => '00000000000000000000000000000002', 'progress_point' => 2000, 'day_streak' => 7, 'best_streak' => 9, 'milestones' => 5, 'delivered' => 128],
+            // milestones (of the 4 published ones) and delivered are what each one did themselves, for the home page boards.
+            ['name' => 'E2E_Gold', 'uuid' => '00000000000000000000000000000001', 'progress_point' => 3000, 'day_streak' => 12, 'best_streak' => 21, 'milestones' => 2, 'delivered' => 640],
+            ['name' => 'E2E_Silver', 'uuid' => '00000000000000000000000000000002', 'progress_point' => 2000, 'day_streak' => 7, 'best_streak' => 9, 'milestones' => 3, 'delivered' => 128],
             ['name' => 'E2E_Bronze', 'uuid' => '00000000000000000000000000000003', 'progress_point' => 1000, 'day_streak' => 2, 'best_streak' => 4, 'milestones' => 1, 'delivered' => 0],
             // Turned "appear in rankings" off: tops every board, shown on none.
-            ['name' => 'E2E_Hidden', 'uuid' => '00000000000000000000000000000004', 'progress_point' => 0, 'day_streak' => 40, 'best_streak' => 40, 'milestones' => 9, 'delivered' => 9000, 'show_in_rankings' => false],
+            ['name' => 'E2E_Hidden', 'uuid' => '00000000000000000000000000000004', 'progress_point' => 0, 'day_streak' => 40, 'best_streak' => 40, 'milestones' => 4, 'delivered' => 9000, 'show_in_rankings' => false],
         ];
 
         $team = null;
+        $boardMilestones = [];
         foreach ($players as $player) {
             $progression = Progression::create(['max_stage_id' => $stage->id, 'completed_milestones' => []]);
             $team ??= Team::create(['id' => '00000000-0000-0000-0000-0000000000aa', 'name' => 'Brass Works', 'progression_id' => $progression->id]);
@@ -64,9 +65,7 @@ class E2ESeeder extends Seeder
                 'show_in_rankings' => $player['show_in_rankings'] ?? true,
             ])->save();
 
-            for ($i = 1; $i <= $player['milestones']; $i++) {
-                DB::table('progression_milestones')->insert(['progression_id' => $progression->id, 'milestone_key' => "e2e:milestone_{$i}", 'completed_at' => '2026-11-20 20:00:00', 'completed_by' => $player['uuid']]);
-            }
+            $boardMilestones[] = [$progression->id, $player['uuid'], $player['milestones']];
             if ($player['delivered'] > 0) {
                 DB::table('progression_events')->insert([
                     'progression_id' => $progression->id, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => "e2e-delivery-{$player['uuid']}",
@@ -124,7 +123,16 @@ class E2ESeeder extends Seeder
             'contents' => [['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 1]],
         ]);
 
-        $this->profile($stage, $team);
+        $keys = $this->profile($stage, $team);
+
+        // Keys of the published tree, since only those count. Gold already did First Crafter and keeps Hot Metal next.
+        $order = [$keys['First Crafter'], $keys['Kinetic Basics'], $keys['Hot Metal'], $keys['Brass Age']];
+        foreach ($boardMilestones as [$progressionId, $uuid, $count]) {
+            $done = DB::table('progression_milestones')->where('progression_id', $progressionId)->pluck('milestone_key')->all();
+            foreach (array_slice(array_values(array_diff($order, $done)), 0, $count - count($done)) as $key) {
+                DB::table('progression_milestones')->insert(['progression_id' => $progressionId, 'milestone_key' => $key, 'completed_at' => '2026-11-20 20:00:00', 'completed_by' => $uuid]);
+            }
+        }
     }
 
     /**
@@ -132,7 +140,8 @@ class E2ESeeder extends Seeder
      * Space Elevator delivery, recent events, six months of playtime, waiting keys and a live streak.
      * E2E_Teammate shares Gold's progression (the team member's view); E2E_Silver hides when it is online.
      */
-    private function profile(Stage $stage, Team $team): void
+    /** @return array<string, string> milestone keys of the published snapshot by English name */
+    private function profile(Stage $stage, Team $team): array
     {
         // Published, then taken back out of the editable tables: the editor journeys start from empty tables.
         $stage->refresh();
@@ -197,5 +206,7 @@ class E2ESeeder extends Seeder
             'day_streak' => 0, 'grade' => 'citizen', 'role' => 'user', 'solo_progression_id' => $progressionId, 'active_progression_id' => $progressionId,
             'team_id' => $team->id, 'show_in_rankings' => false,
         ])->save();
+
+        return $milestones;
     }
 }

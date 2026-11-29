@@ -28,7 +28,7 @@
                 $maxDay = max($axisStep, (int) ceil($peakDay / $axisStep) * $axisStep);
                 $playtimeTracked = collect($stats['playtime_days'])->sum('seconds') > 0 || $playtimeTotal > 0;
                 $teamTotal = max(1, collect($stats['members'])->sum('completed'));
-                $ranked = max($stats['ranked'], $stats['rank']);
+                $isRanked = $stats['done'] > 0;
                 $stageName = fn (array $stage) => $stage['name'] !== __('progression_stats.stage_badge', ['number' => $stage['number']]) && $stage['name'] !== (string) $stage['number'] ? $stage['name'] : null;
                 $tags = array_values(array_filter([
                     __('progression_stats.stage_badge', ['number' => $stats['open_stage']]),
@@ -65,8 +65,8 @@
                 </div>
                 <div class="ui-panel ui-tile">
                     <div class="ui-tile__label"><x-ui.px-icon name="trophy" /><span>{{ __('progression_stats.rank') }}</span></div>
-                    <b class="ui-tile__value" data-stat="rank">{{ __('progression_stats.rank_short', ['rank' => $stats['rank']]) }}</b>
-                    <span class="ui-tile__unit">{{ __('progression_stats.rank_among', ['ranked' => $ranked]) }}</span>
+                    <b class="ui-tile__value" data-stat="rank">@if ($isRanked){{ __('progression_stats.rank_short', ['rank' => $stats['rank']]) }}@else-@endif</b>
+                    <span class="ui-tile__unit">{{ $isRanked ? trans_choice('progression_stats.rank_among', $stats['ranked'], ['ranked' => $stats['ranked']]) : __('progression_stats.rank_none') }}</span>
                 </div>
                 <div class="ui-panel ui-tile">
                     <div class="ui-tile__label"><x-ui.px-icon name="clock" /><span>{{ __('progression_stats.playtime') }}</span></div>

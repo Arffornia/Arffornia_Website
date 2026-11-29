@@ -27,7 +27,7 @@ class ProgressionStatsService
             return null;
         }
 
-        return Cache::remember('progression-stats:s2:v' . $snapshot->version, self::TTL_SECONDS, fn () => $this->compute($snapshot));
+        return Cache::remember('progression-stats:s3:v' . $snapshot->version, self::TTL_SECONDS, fn () => $this->compute($snapshot));
     }
 
     private function compute(Snapshot $snapshot): array
@@ -36,7 +36,7 @@ class ProgressionStatsService
         $since = $since === null ? null : Carbon::parse($since);
         $perStage = [];
         $total = 0;
-        $doneBy = DB::table('progression_milestones')->get(['progression_id', 'milestone_key'])
+        $doneBy = $this->states->countedCompletions($snapshot)->get(['progression_id', 'milestone_key'])
             ->groupBy('progression_id')->map(fn ($rows) => array_flip($rows->pluck('milestone_key')->all()));
         $waiting = [];
         Progression::query()->select(['id', 'open_stage', 'max_stage_id'])->orderBy('id')->chunkById(500, function ($progressions) use ($snapshot, $doneBy, &$perStage, &$total, &$waiting) {
@@ -56,7 +56,7 @@ class ProgressionStatsService
             }
         });
 
-        $active = (int) DB::table('progression_milestones')->distinct()->count('progression_id');
+        $active = (int) $this->states->countedCompletions($snapshot)->distinct()->count('progression_id');
         $completions = DB::table('progression_milestones')->select('milestone_key', DB::raw('count(*) as completed'))
             ->groupBy('milestone_key')->pluck('completed', 'milestone_key');
 
@@ -87,7 +87,7 @@ class ProgressionStatsService
         }
 
         $activitySince = Carbon::now()->subDays(self::ACTIVITY_DAYS - 1)->startOfDay();
-        $activity = DB::table('progression_milestones')->where('completed_at', '>=', $activitySince)
+        $activity = $this->states->countedCompletions($snapshot)->where('completed_at', '>=', $activitySince)
             ->select(DB::raw('date(completed_at) as day'), DB::raw('count(*) as completed'))
             ->groupBy(DB::raw('date(completed_at)'))->orderBy('day')->get()
             ->map(fn ($row) => ['day' => (string) $row->day, 'completed' => (int) $row->completed])->all();

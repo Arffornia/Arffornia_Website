@@ -57,7 +57,7 @@ class ProfileService
             'last_seen' => $presenceVisible ? $lastSeen : null,
             'stage' => $progressVisible ? ($state['open_stage'] ?? $progression?->maxStage?->number ?? 1) : null,
             'stage_total' => $snapshot !== null ? count($snapshot->stages) : Stage::count(),
-            'objective' => $progressVisible ? $progression?->currentTargetedMilestone?->localized('name') : null,
+            'objective' => $progressVisible ? $this->objective($state, $snapshot, $progression) : null,
             'streak' => $this->week($this->rewards->streakCalendar($user)),
             'keys_waiting' => $this->keysWaiting($user),
             'heatmap' => $progressVisible ? $this->heatmap($user, $presenceVisible) : null,
@@ -65,6 +65,17 @@ class ProfileService
             'module' => $state === null ? null : $this->module($state),
             'recent' => $state === null ? [] : $this->recent($user, $progression->id, $snapshot),
         ];
+    }
+
+    /** The targeted milestone as the published tree names it; a target outside that tree is no objective. */
+    private function objective(?array $state, ?Snapshot $snapshot, $progression): ?string
+    {
+        if ($state === null) {
+            return $progression?->currentTargetedMilestone?->localized('name');
+        }
+        $milestone = $state['target'] === null ? null : ($snapshot->milestones[$state['target']] ?? null);
+
+        return $milestone === null ? null : PlayerStatsService::localized($milestone['title'] ?? null) ?? $state['target'];
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Models\Milestone;
 use App\Models\Progression;
 use App\Models\Stage;
 use App\Repositories\TeamRepository;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -31,6 +32,18 @@ class ProgressionStateService
     public function snapshot(): ?Snapshot
     {
         return $this->snapshots->current();
+    }
+
+    /**
+     * The completions every count and ranking reads: only keys of the published snapshot. A completion whose key
+     * left the tree is kept, not counted, and counts again if a later snapshot brings the key back.
+     */
+    public function countedCompletions(?Snapshot $snapshot = null): Builder
+    {
+        $snapshot ??= $this->snapshots->current();
+        $query = DB::table('progression_milestones');
+
+        return $snapshot === null ? $query->whereRaw('1 = 0') : $query->whereIn('milestone_key', array_keys($snapshot->milestones));
     }
 
     /** @return array<string, mixed>|null null while no snapshot is published */

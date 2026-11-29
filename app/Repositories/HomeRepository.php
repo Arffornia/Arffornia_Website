@@ -8,6 +8,7 @@ use App\Models\ProgressionGraph;
 use App\Models\Stage;
 use App\Models\User;
 use App\Progression\ProgressionStateService;
+use App\Progression\Snapshot;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -15,9 +16,17 @@ use Illuminate\Support\Facades\DB;
 /** Queries of the home page. Every ranking leaves out players who turned off "appear in rankings". */
 class HomeRepository
 {
-    /** @return array{stages: int, milestones: int, graphs: int} */
-    public function progressionCounts(): array
+    /** @return array{stages: int, milestones: int, graphs: int} the published tree, else the draft tables */
+    public function progressionCounts(?Snapshot $snapshot): array
     {
+        if ($snapshot !== null) {
+            return [
+                'stages' => count($snapshot->stages),
+                'milestones' => count($snapshot->milestones),
+                'graphs' => count(array_unique(array_column($snapshot->milestones, 'graph'))),
+            ];
+        }
+
         return [
             'stages' => Stage::count(),
             'milestones' => Milestone::count(),
@@ -38,10 +47,13 @@ class HomeRepository
             ->map(fn (User $user) => ['user' => $user, 'value' => (int) $user->{$column}]);
     }
 
-    /** Milestones each player completed themselves (completed_by), not their team's total. */
-    public function topByMilestones(int $limit): Collection
+    /** Milestones of the published tree each player completed themselves (completed_by), not their team's total. */
+    public function topByMilestones(int $limit, ?Snapshot $snapshot): Collection
     {
-        $counts = DB::table('progression_milestones')->whereNotNull('completed_by')
+        if ($snapshot === null) {
+            return collect();
+        }
+        $counts = DB::table('progression_milestones')->whereIn('milestone_key', array_keys($snapshot->milestones))->whereNotNull('completed_by')
             ->select('completed_by', DB::raw('count(*) as completed'))->groupBy('completed_by')
             ->pluck('completed', 'completed_by');
 

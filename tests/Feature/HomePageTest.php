@@ -7,6 +7,7 @@ use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\User;
 use App\Progression\ProgressionStateService;
+use App\Progression\SnapshotStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,6 +61,11 @@ class HomePageTest extends TestCase
     public function test_the_milestone_and_delivery_boards_count_what_each_player_did_themselves(): void
     {
         // Arrange
+        app(SnapshotStore::class)->publish([
+            'schema_version' => 1,
+            'stages' => [['number' => 1, 'threshold' => 0.8, 'module' => []]],
+            'milestones' => array_map(fn (string $key) => ['key' => $key, 'graph' => 'test', 'stage' => 1, 'requires' => []], ['a', 'b', 'c']),
+        ], null, null);
         $progression = Progression::create(['max_stage_id' => Stage::first()->id, 'completed_milestones' => []]);
         $alice = User::factory()->create(['name' => 'Alice', 'progress_point' => 0]);
         $bob = User::factory()->create(['name' => 'Bob', 'progress_point' => 0]);
