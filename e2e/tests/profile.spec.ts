@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { proof, signIn } from './proof';
+import { markOnline, proof, signIn } from './proof';
 
 // The profile banner (direction 6): the skin on the left, the name, roles, stage, team, presence and facts drawn
 // over the banner image, at desktop and phone widths.
@@ -16,6 +16,7 @@ async function expectInside(page: Page, inner: string, outer: string): Promise<v
 for (const width of [1440, 390]) {
   test(`the name, tags and facts are overlaid on the banner at ${width}px`, async ({ page, baseURL }, testInfo) => {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    await markOnline(page, 'E2E_Gold');
     await signIn(page, baseURL!, 'guest', 'en');
     await page.goto('/profile/E2E_Gold');
 

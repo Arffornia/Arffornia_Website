@@ -111,4 +111,11 @@ if (app()->environment('testing') && config('app.e2e_login')) {
 
         return redirect('/');
     })->where('name', 'E2E_[A-Za-z]+');
+
+    // "Online" means seen in the last 7 minutes: the seed's timestamp is stale once the suite runs longer than that.
+    Route::get('/_e2e/seen/{name}', function (string $name) {
+        \App\Models\User::where('name', $name)->firstOrFail()->forceFill(['last_connexion' => now()])->save();
+
+        return response()->noContent();
+    })->where('name', 'E2E_[A-Za-z]+');
 }
