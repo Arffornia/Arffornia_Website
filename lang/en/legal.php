@@ -164,4 +164,5 @@ return [
             ],
         ],
     ],
+    'eyebrow' => 'Legal',
 ];

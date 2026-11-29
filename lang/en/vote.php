@@ -15,4 +15,12 @@ return [
         'unknown_error' => 'Something went wrong.',
         'network_error' => 'Network error. Please try again.',
     ],
+    'eyebrow' => 'Vote',
+    'title' => 'Vote for Arffornia',
+    'lead' => 'Each vote helps new players find the server and gives you a vote crate key in game.',
+    'step_open' => 'Open the site and vote',
+    'step_check' => 'Then check your vote here',
+    'rank' => 'Rank :rank',
+    'vote_button' => 'Vote',
+    'check_button' => 'Check',
 ];

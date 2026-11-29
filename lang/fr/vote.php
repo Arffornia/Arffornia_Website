@@ -15,4 +15,12 @@ return [
         'unknown_error' => 'Une erreur est survenue.',
         'network_error' => 'Erreur réseau. Réessaie dans un instant.',
     ],
+    'eyebrow' => 'Vote',
+    'title' => 'Vote pour Arffornia',
+    'lead' => 'Chaque vote aide de nouveaux joueurs à trouver le serveur et te donne une clé de coffre de vote en jeu.',
+    'step_open' => 'Ouvre le site et vote',
+    'step_check' => 'Puis vérifie ton vote ici',
+    'rank' => 'Rang :rank',
+    'vote_button' => 'Voter',
+    'check_button' => 'Vérifier',
 ];

@@ -96,4 +96,6 @@ return [
             ],
         ],
     ],
+    'eyebrow' => 'Règlement',
+    'lead' => 'Une courte liste pour que chacun construise en paix. Dans le doute, demande à un membre du staff.',
 ];
