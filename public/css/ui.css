@@ -632,13 +632,22 @@ body > main, .ui-main {
 .ui-footer a:hover { color: var(--ui-text); }
 
 /*
-    Text pages (rules, FAQ, legal, wiki): one chamfered panel with readable prose.
+    Text pages (rules, FAQ, legal, news, shop, vote): a page heading, then chamfered panels with readable prose.
 */
 .ui-page { padding-top: 48px; }
+
+.ui-pagehead { margin-bottom: 30px; }
+.ui-pagehead .ui-h1 { margin: 12px 0 10px; font-size: 46px; }
+.ui-pagehead p { max-width: 640px; margin: 0; font-size: 16px; color: var(--ui-muted); }
+
+/* A numbered hexagon in front of a heading (rules sections, steps). */
+.ui-numhead { display: flex; align-items: center; gap: 14px; }
+.ui-numhead .ui-hex { --s: 46px; cursor: default; font-size: 15px; flex: none; }
 
 .ui-prose {
     padding: 40px 44px;
     color: var(--ui-text);
+    overflow-wrap: break-word;
 }
 
 .ui-prose h1 { font: 700 40px/1.1 var(--ui-display); margin: 12px 0 18px; }
@@ -660,6 +669,8 @@ body > main, .ui-main {
     .ui-band::before { top: 24px; bottom: -48px; }
     .ui-prose { padding: 26px 20px; }
     .ui-prose h1 { font-size: 30px; }
+    .ui-pagehead .ui-h1 { font-size: 32px; }
+    .ui-pagehead { margin-bottom: 22px; }
     .ui-page { padding-top: 28px; }
 }
 

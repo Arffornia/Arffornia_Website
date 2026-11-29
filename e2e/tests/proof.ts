@@ -13,7 +13,7 @@ export async function proof(target: Page | Locator, testInfo: TestInfo, name: st
   }
 }
 
-export const accounts = { guest: null, user: 'E2E_Gold', admin: 'E2E_Admin' } as const;
+export const accounts = { guest: null, user: 'E2E_Gold', team: 'E2E_Teammate', admin: 'E2E_Admin' } as const;
 export type Role = keyof typeof accounts;
 
 /** Picks the site language through its cookie, then logs in through the testing-only route. */

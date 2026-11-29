@@ -78,6 +78,35 @@ class WikiRepository
      */
     public function recipeFor(string $itemId): ?array
     {
+        return $this->recipes()[$itemId] ?? null;
+    }
+
+    /**
+     * Recipes that take $itemId as an ingredient, keyed by their result.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function usedIn(string $itemId): array
+    {
+        return array_filter($this->recipes(), fn (array $recipe) => in_array($itemId, self::ingredientItems($recipe), true));
+    }
+
+    /**
+     * @param array<string, mixed> $recipe
+     * @return list<string> distinct ingredient item ids, tags left out
+     */
+    public static function ingredientItems(array $recipe): array
+    {
+        $ingredients = isset($recipe['pattern']) ? array_values($recipe['key'] ?? []) : ($recipe['ingredients'] ?? []);
+
+        return array_values(array_unique(array_filter(array_map(fn ($ingredient) => is_array($ingredient) ? ($ingredient['item'] ?? null) : null, $ingredients))));
+    }
+
+    /**
+     * @return array<string, array<string, mixed>> recipe JSON by result item id
+     */
+    private function recipes(): array
+    {
         if ($this->recipes === null) {
             $this->recipes = [];
             foreach (glob($this->root . '/recipes/*.json') ?: [] as $file) {
@@ -89,7 +118,7 @@ class WikiRepository
             }
         }
 
-        return $this->recipes[$itemId] ?? null;
+        return $this->recipes;
     }
 
     public function itemName(string $itemId, string $locale): string

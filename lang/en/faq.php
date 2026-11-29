@@ -29,4 +29,6 @@ return [
             ],
         ],
     ],
+    'eyebrow' => 'Help',
+    'lead' => 'Quick answers to what new players ask most.',
 ];

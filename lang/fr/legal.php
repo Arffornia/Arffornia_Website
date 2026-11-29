@@ -162,4 +162,5 @@ return [
             ],
         ],
     ],
+    'eyebrow' => 'Mentions',
 ];

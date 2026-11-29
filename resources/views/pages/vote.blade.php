@@ -1,90 +1,82 @@
 @extends('layout')
 
+@section('title', __('vote.eyebrow'))
+
 @section('extraHead')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="stylesheet" href="{{ asset('css/pages/vote.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/components/presentationSection.css') }}">
 @endsection
 
 @section('content')
-    <div class="vote-wrapper">
-        <div class="vote-container">
-            {{-- Left Column: Voting Sites --}}
-            <div class="vote-sites-column">
-                <div class="sites-section">
-                    <div class="info">
-                        <p class="title-midle">{{ __('vote.sites') }}</p>
-                    </div>
-                    <div class="content">
-                        @auth
-                            @forelse ($votingSites as $key => $site)
-                                <div class="site-card">
-                                    <div class="img-container">
-                                        <img src="{{ asset('images/join_us.png') }}" alt="{{ $site['name'] }}"
-                                            class="block-image" />
-                                    </div>
-                                    <div class="block-text">
-                                        <p class="title-mini">{{ $site['name'] }}</p>
-                                        <p class="cooldown-text">{{ __('vote.cooldown', ['hours' => $site['cooldown_hours']]) }}</p>
-                                    </div>
-                                    <div class="actions">
-                                        <a href="{{ str_replace('{player}', auth()->user()->name, $site['url']) }}"
-                                            target="_blank" class="action-btn" title="{{ __('vote.open_site') }}">
-                                            <svg viewBox="0 0 24 24">
-                                                <path d="M10 6v2h2.59L5 15.59 6.41 17 14 9.41V12h2V6h-6z" />
-                                            </svg>
-                                        </a>
-                                        <button class="action-btn verify-btn" data-site-key="{{ $key }}"
-                                            title="{{ __('vote.verify') }}">
-                                            <svg viewBox="0 0 24 24">
-                                                <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
-                            @empty
-                                <p style="color:white;">{{ __('vote.no_sites') }}</p>
-                            @endforelse
-                        @else
-                            <p style="color:white;">{{ __('vote.login_required') }}</p>
-                        @endauth
-                    </div>
-                </div>
-            </div>
+    <div class="ui-wrap ui-page vote-wrapper">
+        <x-ui.page-head :eyebrow="__('vote.eyebrow')" :title="__('vote.title')" :lead="__('vote.lead')" />
 
-            {{-- Right Column: Leaderboards --}}
+        <div class="vote-container">
+            <x-ui.panel as="section" lines class="vote-sites-column">
+                <h2 class="ui-h3">{{ __('vote.sites') }}</h2>
+                <div class="content">
+                    @auth
+                        <ol class="vote-steps">
+                            <li><x-ui.hex as="span" size="sm">1</x-ui.hex>{{ __('vote.step_open') }}</li>
+                            <li><x-ui.hex as="span" size="sm">2</x-ui.hex>{{ __('vote.step_check') }}</li>
+                        </ol>
+                        @forelse ($votingSites as $key => $site)
+                            <div class="site-card">
+                                <x-ui.hex as="span" size="lg"><x-ui.px-icon name="vkey" /></x-ui.hex>
+                                <div class="block-text">
+                                    <p class="title-mini">{{ $site['name'] }}</p>
+                                    <p class="cooldown-text">{{ __('vote.cooldown', ['hours' => $site['cooldown_hours']]) }}</p>
+                                </div>
+                                <div class="actions">
+                                    <x-ui.button :href="str_replace('{player}', auth()->user()->name, $site['url'])" variant="ghost" size="sm" target="_blank" rel="noopener" class="action-btn" title="{{ __('vote.open_site') }}">{{ __('vote.vote_button') }}</x-ui.button>
+                                    <x-ui.button size="sm" class="action-btn verify-btn" data-site-key="{{ $key }}" title="{{ __('vote.verify') }}">{{ __('vote.check_button') }}</x-ui.button>
+                                </div>
+                            </div>
+                        @empty
+                            <p class="vote-empty">{{ __('vote.no_sites') }}</p>
+                        @endforelse
+                    @else
+                        <p class="vote-empty">{{ __('vote.login_required') }}</p>
+                        <x-ui.button :href="route('login')" size="sm">{{ __('nav.login') }}</x-ui.button>
+                    @endauth
+                </div>
+            </x-ui.panel>
+
             <div class="leaderboards-column">
-                <div class="leaderboard">
-                    <h3>{{ __('vote.monthly_leaderboard') }}</h3>
+                <x-ui.panel as="section" class="leaderboard">
+                    <h2 class="ui-h3">{{ __('vote.monthly_leaderboard') }}</h2>
                     @if ($monthlyTop->isNotEmpty())
                         <ol>
                             @foreach ($monthlyTop as $user)
                                 <li>
-                                    <span class="player-name">{{ $loop->iteration }}. {{ $user->name }}</span>
+                                    <x-ui.hex as="span" size="sm" :on="$loop->first" aria-label="{{ __('vote.rank', ['rank' => $loop->iteration]) }}">{{ $loop->iteration }}</x-ui.hex>
+                                    <img src="https://minotar.net/helm/{{ rawurlencode($user->name) }}/48" alt="" width="28" height="28" loading="lazy">
+                                    <a class="player-name" href="{{ url('/profile/' . rawurlencode($user->name)) }}">{{ $user->name }}</a>
                                     <span class="vote-count">{{ __('common.votes', ['count' => $user->votes_count]) }}</span>
                                 </li>
                             @endforeach
                         </ol>
                     @else
-                        <p>{{ __('vote.no_votes_month') }}</p>
+                        <p class="vote-empty">{{ __('vote.no_votes_month') }}</p>
                     @endif
-                </div>
-
-                <div class="leaderboard">
-                    <h3>{{ __('vote.all_time_leaderboard') }}</h3>
+                </x-ui.panel>
+                <x-ui.panel as="section" class="leaderboard">
+                    <h2 class="ui-h3">{{ __('vote.all_time_leaderboard') }}</h2>
                     @if ($allTimeTop->isNotEmpty())
                         <ol>
                             @foreach ($allTimeTop as $user)
                                 <li>
-                                    <span class="player-name">{{ $loop->iteration }}. {{ $user->name }}</span>
+                                    <x-ui.hex as="span" size="sm" :on="$loop->first" aria-label="{{ __('vote.rank', ['rank' => $loop->iteration]) }}">{{ $loop->iteration }}</x-ui.hex>
+                                    <img src="https://minotar.net/helm/{{ rawurlencode($user->name) }}/48" alt="" width="28" height="28" loading="lazy">
+                                    <a class="player-name" href="{{ url('/profile/' . rawurlencode($user->name)) }}">{{ $user->name }}</a>
                                     <span class="vote-count">{{ __('common.votes', ['count' => $user->votes_count]) }}</span>
                                 </li>
                             @endforeach
                         </ol>
                     @else
-                        <p>{{ __('vote.no_votes') }}</p>
+                        <p class="vote-empty">{{ __('vote.no_votes') }}</p>
                     @endif
-                </div>
+                </x-ui.panel>
             </div>
         </div>
     </div>

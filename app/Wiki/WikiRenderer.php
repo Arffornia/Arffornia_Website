@@ -20,6 +20,14 @@ class WikiRenderer
     /** @var array<int, string> */
     private array $tokens = [];
 
+    /** @var list<array{id: string, title: string}> the h2 of the last rendered page, for "on this page" */
+    public array $headings = [];
+
+    /** Width × depth × height of the largest structure of the last rendered page, e.g. "3 × 3 × 3". */
+    public ?string $structureSize = null;
+
+    private int $scenes = 0;
+
     public function __construct(private readonly WikiRepository $repository, private readonly string $iconBase)
     {
     }
@@ -28,6 +36,9 @@ class WikiRenderer
     {
         $this->errors = [];
         $this->tokens = [];
+        $this->headings = [];
+        $this->structureSize = null;
+        $this->scenes = 0;
 
         $body = preg_replace_callback(
             '#<GameScene\b([^>]*)>(.*?)</GameScene>#s',
@@ -53,9 +64,46 @@ class WikiRenderer
         $converter = new GithubFlavoredMarkdownConverter(['html_input' => 'escape', 'allow_unsafe_links' => false]);
         $html = (string) $converter->convert($body);
 
+        $html = preg_replace('#^\s*<h1>.*?</h1>\s*#s', '', $html, 1);
+        $html = $this->anchorHeadings($html);
         $html = preg_replace_callback('#<p>WIKITOKEN(\d+)X</p>#', fn (array $match) => $this->tokens[(int) $match[1]], $html);
 
         return preg_replace_callback('#WIKITOKEN(\d+)X#', fn (array $match) => $this->tokens[(int) $match[1]], $html);
+    }
+
+    /**
+     * The first paragraph of rendered page HTML, shown as the lead of the page head, and the rest.
+     *
+     * @return array{0: ?string, 1: string}
+     */
+    public static function splitLead(string $html): array
+    {
+        if (preg_match('#^\s*<p>(.*?)</p>\s*#s', $html, $match) !== 1 || str_contains($match[1], 'WIKITOKEN')) {
+            return [null, $html];
+        }
+
+        return [$match[1], substr($html, strlen($match[0]))];
+    }
+
+    /** Gives every h2 and h3 an id; the h2 also feed $headings. */
+    private function anchorHeadings(string $html): string
+    {
+        $used = [];
+
+        return preg_replace_callback('#<h([23])>(.*?)</h\1>#s', function (array $match) use (&$used) {
+            $text = trim(html_entity_decode(strip_tags(preg_replace('#WIKITOKEN\d+X#', '', $match[2])), ENT_QUOTES | ENT_HTML5));
+            $base = \Illuminate\Support\Str::slug($text) ?: 'section';
+            $id = $base;
+            for ($n = 2; isset($used[$id]); $n++) {
+                $id = $base . '-' . $n;
+            }
+            $used[$id] = true;
+            if ($match[1] === '2') {
+                $this->headings[] = ['id' => $id, 'title' => $text];
+            }
+
+            return '<h' . $match[1] . ' id="' . e($id) . '">' . $match[2] . '</h' . $match[1] . '>';
+        }, $html);
     }
 
     public function itemIcon(string $itemId, int $size = 32): string
@@ -115,15 +163,15 @@ class WikiRenderer
             : '<a class="wiki-item" href="' . e(url('/wiki/' . $target->path)) . '">' . $inner . '</a>';
     }
 
-    private function recipeFor(string $itemId, string $locale): string
+    public function recipeFor(string $itemId, string $locale): string
     {
         $recipe = $this->repository->recipeFor($itemId);
         if ($recipe === null) {
             return '<p class="wiki-recipe-missing">' . e(__('wiki.recipe_missing')) . '</p>';
         }
 
-        $cells = '';
-        if (isset($recipe['pattern'])) {
+        $shaped = isset($recipe['pattern']);
+        if ($shaped) {
             $width = max(array_map('strlen', $recipe['pattern']));
             $cells = '<div class="wiki-grid" style="--cols:' . $width . '">';
             foreach ($recipe['pattern'] as $row) {
@@ -131,20 +179,35 @@ class WikiRenderer
                     $cells .= $this->ingredient($recipe['key'][$key] ?? null, $locale);
                 }
             }
-            $cells .= '</div>';
         } else {
             $cells = '<div class="wiki-grid" style="--cols:3">';
             foreach ($recipe['ingredients'] ?? [] as $ingredient) {
                 $cells .= $this->ingredient($ingredient, $locale);
             }
-            $cells .= '</div>';
         }
+        $cells .= '</div>';
 
         $count = (int) ($recipe['result']['count'] ?? 1);
+        $station = e(__('wiki.station.' . (str_contains((string) ($recipe['type'] ?? ''), 'crafting') ? 'crafting' : 'machine')));
+        $totals = [];
+        foreach ($shaped ? str_split(implode('', $recipe['pattern'])) : array_keys($recipe['ingredients'] ?? []) as $slot) {
+            $item = $shaped ? ($recipe['key'][$slot]['item'] ?? null) : ($recipe['ingredients'][$slot]['item'] ?? null);
+            if ($item !== null) {
+                $totals[$item] = ($totals[$item] ?? 0) + 1;
+            }
+        }
+        $total = implode(', ', array_map(fn (string $item, int $n) => $n . ' ' . e($this->repository->itemName($item, $locale)), array_keys($totals), $totals));
 
-        return '<div class="wiki-recipe">' . $cells . '<span class="wiki-arrow" aria-hidden="true">&rarr;</span>'
-            . '<div class="wiki-slot" title="' . e($this->repository->itemName($itemId, $locale)) . '">'
-            . $this->itemIcon($itemId, 40) . ($count > 1 ? '<span class="wiki-count">' . $count . '</span>' : '') . '</div></div>';
+        return '<section class="ui-panel wiki-recipe">'
+            . '<header class="wiki-recipe__h"><b>' . $station . '</b><span>' . e(__('wiki.hover_hint')) . '</span></header>'
+            . '<div class="wiki-recipe__body">' . $cells . '<span class="wiki-arrow" aria-hidden="true"></span>'
+            . '<span class="wiki-out" title="' . e($this->repository->itemName($itemId, $locale)) . '">'
+            . $this->itemIcon($itemId, 128) . ($count > 1 ? '<span class="wiki-count">' . $count . '</span>' : '') . '</span>'
+            . '<dl class="wiki-recipe__meta">'
+            . '<div><dt>' . e(__('wiki.recipe.station')) . '</dt><dd>' . $station . '</dd></div>'
+            . '<div><dt>' . e(__('wiki.recipe.shape')) . '</dt><dd>' . e(__('wiki.recipe.' . ($shaped ? 'shaped' : 'shapeless'))) . '</dd></div>'
+            . '<div><dt>' . e(__('wiki.recipe.ingredients')) . '</dt><dd>' . $total . '</dd></div>'
+            . '</dl></div></section>';
     }
 
     /**
@@ -195,21 +258,62 @@ class WikiRenderer
         }
 
         ksort($layers);
-        $html = '<div class="wiki-scene">';
+        $layers = array_values($layers);
+        if (count($layers) === 1) {
+            return '<figure class="ui-panel wiki-layer">' . $this->layerGrid($layers[0], $width, $depth, $locale) . '</figure>';
+        }
+
+        $this->structureSize = $width . ' × ' . $depth . ' × ' . count($layers);
+        $scene = 'wiki-scene-' . (++$this->scenes);
+        $buttons = '';
+        $grids = '';
+        $iso = '';
         foreach ($layers as $y => $rows) {
-            $html .= '<figure class="wiki-layer">';
-            if (count($layers) > 1) {
-                $html .= '<figcaption>' . e(__('wiki.layer', ['number' => $y + 1])) . '</figcaption>';
+            $buttons .= '<input type="radio" name="' . $scene . '" id="' . $scene . '-' . $y . '" data-layer="' . $y . '"' . ($y === 0 ? ' checked' : '') . '>'
+                . '<label class="wiki-scene__btn" for="' . $scene . '-' . $y . '" title="' . e(__('wiki.layer', ['number' => $y + 1])) . '">' . ($y + 1) . '</label>';
+            $grids .= '<div class="wiki-scene__grid" data-layer="' . $y . '">' . $this->layerGrid($rows, $width, $depth, $locale) . '</div>';
+
+            $counts = [];
+            foreach ($rows as $row) {
+                foreach ($row as $block) {
+                    $counts[$block] = ($counts[$block] ?? 0) + 1;
+                }
             }
-            $html .= '<div class="wiki-grid wiki-grid--layer" style="--cols:' . $width . '">';
+            arsort($counts);
+            $grids .= '<ul class="wiki-scene__bom" data-layer="' . $y . '">';
+            foreach ($counts as $block => $n) {
+                $grids .= '<li>' . $this->itemIcon($block, 128) . '<span>' . e($this->repository->itemName($block, $locale)) . '</span><b>' . $n . '</b></li>';
+            }
+            $grids .= '</ul>';
+
             for ($z = 0; $z < $depth; $z++) {
                 for ($x = 0; $x < $width; $x++) {
                     $block = $rows[$z][$x] ?? null;
-                    $html .= '<div class="wiki-slot" ' . ($block === null ? '' : 'title="' . e($this->repository->itemName($block, $locale)) . '"') . '>'
-                        . ($block === null ? '' : $this->itemIcon($block, 40)) . '</div>';
+                    if ($block !== null) {
+                        $iso .= '<img class="wiki-iso__block" data-layer="' . $y . '" style="--x:' . $x . ';--y:' . $y . ';--z:' . $z . '" src="'
+                            . e(url($this->iconBase . '/' . str_replace(':', '/', str_contains($block, ':') ? $block : 'minecraft:' . $block) . '.png')) . '" alt="" loading="lazy">';
+                    }
                 }
             }
-            $html .= '</div></figure>';
+        }
+
+        return '<div class="ui-panel ui-panel--lines wiki-scene">'
+            . '<div class="wiki-scene__pick"><div class="wiki-scene__layers" role="radiogroup" aria-label="' . e(__('wiki.layers_label')) . '">' . $buttons
+            . '<span>' . e(__('wiki.layers_hint')) . '</span></div>' . $grids . '</div>'
+            . '<figure class="wiki-scene__iso" aria-hidden="true"><div class="wiki-iso" style="--cols:' . $width . ';--rows:' . $depth . ';--levels:' . count($layers) . '">' . $iso . '</div>'
+            . '<figcaption>' . e(__('wiki.exploded')) . '</figcaption></figure></div>';
+    }
+
+    /** @param array<int, array<int, string>> $rows z => x => block id */
+    private function layerGrid(array $rows, int $width, int $depth, string $locale): string
+    {
+        $html = '<div class="wiki-grid wiki-grid--layer" style="--cols:' . $width . '">';
+        for ($z = 0; $z < $depth; $z++) {
+            for ($x = 0; $x < $width; $x++) {
+                $block = $rows[$z][$x] ?? null;
+                $html .= '<div class="wiki-slot"' . ($block === null ? '' : ' title="' . e($this->repository->itemName($block, $locale)) . '"') . '>'
+                    . ($block === null ? '' : $this->itemIcon($block, 128)) . '</div>';
+            }
         }
 
         return $html . '</div>';

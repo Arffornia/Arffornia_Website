@@ -97,4 +97,6 @@ return [
             ],
         ],
     ],
+    'eyebrow' => 'Rules',
+    'lead' => 'A short list so everyone builds in peace. When in doubt, ask a staff member.',
 ];

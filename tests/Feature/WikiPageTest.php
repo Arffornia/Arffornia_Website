@@ -4,10 +4,13 @@ namespace Tests\Feature;
 
 use App\Wiki\WikiRenderer;
 use App\Wiki\WikiRepository;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class WikiPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_the_index_lists_the_sections(): void
     {
         $this->get('/wiki')
@@ -23,7 +26,16 @@ class WikiPageTest extends TestCase
         $response->assertSee('<h1>Smelter</h1>', false)
             ->assertSee('src="' . url('/icons/128/arffornia/machine_casing.png') . '"', false)
             ->assertSee('Layer 3');
-        $this->assertSame(3 + 3, substr_count($response->getContent(), 'class="wiki-layer"'));
+        // The whole structure is one widget with a button, a grid and a bill of materials per layer, then
+        // "layer by layer" draws each layer on its own.
+        $html = $response->getContent();
+        $this->assertSame(3, substr_count($html, 'class="wiki-scene__btn"'));
+        $this->assertSame(3, substr_count($html, 'class="wiki-scene__grid"'));
+        $this->assertSame(3, substr_count($html, 'class="ui-panel wiki-layer"'));
+        $response->assertSeeInOrder(['data-layer="1"', 'Smelter Controller', '<b>1</b>'], false)
+            ->assertSee('3 × 3 × 3')
+            ->assertSeeInOrder(['id="recipe"', 'class="ui-panel wiki-recipe"', url('/icons/128/minecraft/blast_furnace.png'), 'href="#recipe"'], false)
+            ->assertSeeInOrder(['On this page', 'href="#blocks-needed"', 'href="#whole-structure"', 'href="#layer-by-layer"'], false);
     }
 
     public function test_a_machine_page_draws_the_crafting_grid_of_its_recipe(): void
@@ -31,7 +43,9 @@ class WikiPageTest extends TestCase
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/machines/crafter')->assertOk();
 
         $response->assertSee('src="' . url('/icons/128/minecraft/lava_bucket.png') . '"', false)
-            ->assertSee('class="wiki-recipe"', false);
+            ->assertSee('class="ui-panel wiki-recipe"', false)
+            ->assertSeeInOrder(['Station', 'Crafting Table', 'Shape', 'Shaped'])
+            ->assertSee('class="wiki-head__lead"', false);
     }
 
     public function test_an_item_link_points_to_the_page_that_owns_the_item(): void

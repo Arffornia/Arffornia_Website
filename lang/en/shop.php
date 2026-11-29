@@ -1,13 +1,13 @@
 <?php
 
 return [
-    'arrivals' => 'New arrivals:',
-    'deals' => 'This week\'s deals:',
-    'best_sellers' => 'Best sellers:',
+    'arrivals' => 'New arrivals',
+    'deals' => 'This week\'s deals',
+    'best_sellers' => 'Best sellers',
     'item_image' => 'Item image',
     'purchase' => 'Buy',
     'crates' => [
-        'title' => 'Crates:',
+        'title' => 'Crates',
         'intro' => 'Open crates with their keys at spawn. Here is what each one can give and the odds.',
         'item' => 'Item',
         'count' => 'Count',
@@ -23,4 +23,8 @@ return [
         'unexpected_error' => 'Something unexpected went wrong.',
         'auth_error' => 'Authentication error. Please refresh the page and try again.',
     ],
+    'eyebrow' => 'Shop',
+    'title' => 'Cosmetics and crates',
+    'lead' => 'Everything here is for looks or comfort: nothing speeds up the progression. Pick an item to see it.',
+    'details' => 'Selected item',
 ];

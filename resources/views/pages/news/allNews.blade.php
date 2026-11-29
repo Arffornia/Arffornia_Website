@@ -1,35 +1,27 @@
 @extends('layout')
 
+@section('title', __('news.all'))
+
 @section('extraHead')
-    <link rel="stylesheet" href="{{ asset('css/pages/news/allNews.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/components/newsSection.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/news/news.css') }}">
 @endsection
 
 @section('content')
-    <div class="standart-page">
-        <div class="news-section">
-            <div class="info">
-                <p class="title-midle">{{ __('news.all') }}</p>
-            </div>
+    <div class="ui-wrap ui-page">
+        <x-ui.page-head :eyebrow="__('news.eyebrow')" :title="__('news.all')" :lead="__('news.lead')" />
 
-            <div class="content">
-                @foreach ($newsList as $news)
-                    <a href="news/{{ $news->id }}" title="{{ __('news.show_news') }}" class="block-link">
-                        <div class="block">
-                            <div class="img-container">
-                                <img src="{{ $news->imgUrl }}" alt="{{ $news->title }}" class="block-image" />
-                            </div>
-                            <div class="block-text">
-                                <p class="title-mini">{{ $news->title }}</p>
-                                <p class="text-less description">{{ Str::limit(strip_tags($news->content), 50) }}</p>
-                            </div>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
+        <div class="news-grid">
+            @foreach ($newsList as $news)
+                <a @class(['ui-panel', 'news-card', 'news-card--lead' => $loop->first]) href="{{ url('news/' . $news->id) }}" title="{{ __('news.show_news') }}">
+                    <img class="news-card__img" src="{{ asset($news->imgUrl) }}" alt="" loading="lazy">
+                    <div class="news-card__body">
+                        <time datetime="{{ $news->created_at->toDateString() }}">{{ $news->created_at->locale(app()->getLocale())->isoFormat('D MMM YYYY') }}</time>
+                        <h2>{{ $news->title }}</h2>
+                        <p>{{ Str::limit(strip_tags($news->content), $loop->first ? 220 : 110) }}</p>
+                        <span class="ui-more">{{ __('news.read') }} →</span>
+                    </div>
+                </a>
+            @endforeach
         </div>
     </div>
-@endsection
-
-@section('script')
 @endsection
