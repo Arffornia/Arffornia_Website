@@ -164,7 +164,7 @@ export function initHomeMotion(root: HTMLElement): void {
       });
       const skinDelay = delay + Math.min(t * 40 + blocks.length * 100 + 85, 405);
       const skin = pl.querySelector('.home-pl__skin');
-      if (skin) play(skin, [{ transform: 'translate(-50%, -22px)', opacity: 0 }, { transform: 'translate(-50%, 0)', opacity: 1 }], 220, skinDelay, 'cubic-bezier(.3,1.4,.5,1)');
+      if (skin) play(skin, [{ transform: 'translateY(-22px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, skinDelay, 'cubic-bezier(.3,1.4,.5,1)');
       const plate = pl.querySelector('.home-pl__plate');
       if (plate) play(plate, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 310, delay + 85 + t * 40);
     });
