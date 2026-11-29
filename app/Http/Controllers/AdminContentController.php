@@ -62,7 +62,7 @@ class AdminContentController extends Controller
             'name' => 'nullable|required_without:name_fr|string|max:255',
             'name_fr' => 'nullable|string|max:255',
             'description' => 'nullable|required_without:description_fr|string|max:255',
-            'description_fr' => 'nullable|string|max:2000',
+            'description_fr' => 'nullable|string|max:255',
         ]));
 
         return redirect()->route('admin.shop.edit', $item)->with('status', __('admin.saved'));

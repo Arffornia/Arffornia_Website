@@ -34,12 +34,6 @@ class NewsService {
     }
 
     /**
-     * Get news by id
-     *
-     * @param integer $id
-     * @return News
-     */
-    /**
      * The English columns are NOT NULL: a news written only in French stores '' there and falls back to French.
      *
      * @param array<string, string|null> $data
@@ -56,6 +50,12 @@ class NewsService {
         return $news;
     }
 
+    /**
+     * Get news by id
+     *
+     * @param integer $id
+     * @return News
+     */
     public function getNews(int $id) {
         return $this->repository->getNews($id)->inLocale();
     }
