@@ -130,6 +130,10 @@ php artisan route:list --path=api
   unset, the tile says the status is unavailable.
 - Home boards (milestones, score, best streak, deliveries, current streaks) and the vote ranking leave out
   players with `users.show_in_rankings` false ("appear in rankings" on their profile, `PUT /profile/rankings`).
+- Profile (`App\Services\ProfileService`): "last seen" and "online" come from `users.last_connexion`, which the
+  playtime report of the game server (every 5 minutes while on) updates; online means seen in the last 7 minutes.
+  `users.show_online` false ("show when I'm online", `PUT /profile/online`) hides both from everyone but the
+  player and admins. Heatmap, next milestones and recent events follow the progression's public/private switch.
 - phpstan currently reports many errors; do not add new ones.
 
 ## Related repos

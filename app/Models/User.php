@@ -49,6 +49,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int $best_streak
  * @property \Illuminate\Support\Carbon|null $last_streak_date
  * @property bool $show_in_rankings
+ * @property bool $show_online
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereDayStreak($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereGrade($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereRole($value)
@@ -96,10 +97,12 @@ class User extends Authenticatable
     protected $hidden = [
         'remember_token',
         'show_in_rankings',
+        'show_online',
     ];
 
     protected $attributes = [
         'show_in_rankings' => true,
+        'show_online' => true,
     ];
 
     /**
@@ -113,6 +116,7 @@ class User extends Authenticatable
             'team_synced_at' => 'datetime',
             'last_streak_date' => 'date:Y-m-d',
             'show_in_rankings' => 'boolean',
+            'show_online' => 'boolean',
         ];
     }
 

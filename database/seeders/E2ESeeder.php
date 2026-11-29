@@ -3,13 +3,18 @@
 namespace Database\Seeders;
 
 use App\Models\LauncherImage;
+use App\Models\Milestone;
+use App\Models\MilestoneRequirement;
+use App\Models\PendingReward;
 use App\Models\News;
 use App\Models\Progression;
 use App\Models\ShopItem;
 use App\Models\Stage;
 use App\Models\Team;
 use App\Models\User;
+use App\Progression\ModelService;
 use App\Progression\ProgressionStateService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
 
@@ -118,5 +123,76 @@ class E2ESeeder extends Seeder
             'commands' => ['give {player} minecraft:diamond 1'],
             'contents' => [['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 1]],
         ]);
+
+        $this->profile($stage, $team);
+    }
+
+    /**
+     * A published progression and a lived-in E2E_Gold for the profile page: next milestones, a
+     * Space Elevator delivery, recent events, six months of playtime, waiting keys and a live streak.
+     * E2E_Teammate shares Gold's progression (the team member's view); E2E_Silver hides when it is online.
+     */
+    private function profile(Stage $stage, Team $team): void
+    {
+        // Published, then taken back out of the editable tables: the editor journeys start from empty tables.
+        $module = $stage->module;
+        $stage->forceFill(['threshold' => 0.8, 'module' => [['item' => 'arffornia:machine_casing', 'count' => 64]]])->save();
+        $milestones = [];
+        foreach ([
+            ['First Crafter', 'Premier crafteur', [['arffornia:crafter_block', 1]]],
+            ['Hot Metal', 'Métal chaud', [['minecraft:bricks', 32], ['minecraft:iron_ingot', 16]]],
+            ['Kinetic Basics', 'Bases cinétiques', [['create:andesite_alloy', 24]]],
+            ['Brass Age', 'L’âge du laiton', [['create:brass_ingot', 32]]],
+        ] as $index => [$name, $nameFr, $requirements]) {
+            $milestone = Milestone::create([
+                'name' => $name, 'name_fr' => $nameFr, 'description' => $name, 'stage_id' => $stage->id,
+                'reward_progress_points' => 10, 'icon_type' => 'tech', 'x' => $index, 'y' => 0,
+            ]);
+            foreach ($requirements as [$item, $amount]) {
+                MilestoneRequirement::create(['milestone_id' => $milestone->id, 'item_id' => $item, 'display_name' => $item, 'amount' => $amount]);
+            }
+            $milestones[$name] = $milestone->key;
+        }
+        app(ModelService::class)->publish(null, 'E2E seed', true);
+        MilestoneRequirement::query()->delete();
+        Milestone::query()->delete();
+        $stage->forceFill(['module' => $module])->save();
+
+        $gold = User::where('name', 'E2E_Gold')->first();
+        $progressionId = $gold->active_progression_id;
+        $at = Carbon::now()->subHours(3);
+        DB::table('progression_milestones')->insert(['progression_id' => $progressionId, 'milestone_key' => $milestones['First Crafter'], 'completed_at' => $at->copy()->subDay(), 'completed_by' => $gold->uuid]);
+        DB::table('progression_deliveries')->insert(['progression_id' => $progressionId, 'stage_number' => 1, 'item' => 'arffornia:machine_casing', 'count' => 40]);
+        DB::table('progression_events')->insert([
+            ['progression_id' => $progressionId, 'type' => ProgressionStateService::EVENT_MILESTONE, 'event_id' => 'e2e-gold-crafter', 'milestone_key' => $milestones['First Crafter'],
+                'payload' => null, 'actor' => $gold->uuid, 'occurred_at' => $at->copy()->subDay()],
+            ['progression_id' => $progressionId, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => 'e2e-gold-casing', 'milestone_key' => null,
+                'payload' => json_encode(['item' => 'arffornia:machine_casing', 'count' => 40]), 'actor' => $gold->uuid, 'occurred_at' => $at],
+        ]);
+
+        $gold->forceFill(['last_connexion' => Carbon::now()->subMinutes(2), 'last_streak_date' => Carbon::now((string) config('rewards.streak.timezone'))->subDay()->toDateString()])->save();
+        User::where('name', 'E2E_Silver')->update(['show_online' => false, 'last_connexion' => Carbon::now()->subMinute()]);
+
+        // A fixed weekly rhythm, so the heatmap looks the same every run.
+        $rows = [];
+        for ($day = 0; $day < 182; $day++) {
+            $minutes = [0, 25, 0, 90, 150, 0, 40][$day % 7] * (($day % 23) < 4 ? 0 : 1) + ($day < 30 ? 30 : 0);
+            if ($minutes > 0) {
+                $rows[] = ['user_id' => $gold->id, 'day' => Carbon::today()->subDays($day)->toDateString(), 'seconds' => $minutes * 60];
+            }
+        }
+        DB::table('player_playtime')->insert($rows);
+
+        PendingReward::create([
+            'user_id' => $gold->id, 'commands' => null, 'status' => PendingReward::STATUS_PENDING, 'source' => PendingReward::SOURCE_STREAK,
+            'contents' => [['type' => 'key', 'crate' => 'arffornia:streak', 'count' => 3]],
+        ]);
+
+        $teammate = new User();
+        $teammate->forceFill([
+            'name' => 'E2E_Teammate', 'uuid' => '00000000000000000000000000000005', 'progress_point' => 0, 'money' => 0, 'stage_id' => $stage->id,
+            'day_streak' => 0, 'grade' => 'citizen', 'role' => 'user', 'solo_progression_id' => $progressionId, 'active_progression_id' => $progressionId,
+            'team_id' => $team->id, 'show_in_rankings' => false,
+        ])->save();
     }
 }

@@ -31,8 +31,8 @@ async function checkMinecraftUsername(username) {
 
         const viewer = new skinview3d.SkinViewer({
             canvas: element,
-            width: 200,
-            height: 300,
+            width: element.clientWidth || 200,
+            height: element.clientHeight || 300,
             skin: `https://mineskin.eu/skin/${username}`,
             enableControls: true
         });

@@ -93,6 +93,14 @@ class UserController extends Controller
         return response()->json(['public' => $this->userService->setShowInRankings($request->user(), (bool) $wanted)]);
     }
 
+    /** "Show when I'm online" switch of the profile, for the signed-in player. */
+    public function updateOnline(Request $request): JsonResponse
+    {
+        $wanted = $request->validate(['public' => ['required', 'boolean']])['public'];
+
+        return response()->json(['public' => $this->userService->setShowOnline($request->user(), (bool) $wanted)]);
+    }
+
     /**
      * Log out the user and redirect the user to the home page
      *
@@ -125,18 +133,14 @@ class UserController extends Controller
             abort(404, __('api.user.not_found'));
         }
 
-        $user->load('activeProgression.maxStage');
-        $visible = app(\App\Progression\ProgressionVisibility::class)->canSee($user->activeProgression);
+        $viewer = auth()->user();
 
         return view('pages.users.profile', [
             'user' => $user,
-            'stage_number' => $visible ? ($user->activeProgression->maxStage->number ?? 1) : __('profile.private'),
-            'current_milestone_name' => $visible ? ($user->activeProgression->currentTargetedMilestone->name ?? __('common.none')) : __('profile.private'),
-            'streak' => $this->rewardService->streakCalendar($user),
-            'privacy' => \App\Progression\ProgressionVisibility::switchFor($user, auth()->user()),
-            'rankings' => auth()->id() === $user->id
-                ? ['url' => route('profile.rankings'), 'public' => $user->show_in_rankings]
-                : null,
+            'profile' => app(\App\Services\ProfileService::class)->profile($user, $viewer),
+            'privacy' => \App\Progression\ProgressionVisibility::switchFor($user, $viewer),
+            'rankings' => $viewer?->id === $user->id ? ['url' => route('profile.rankings'), 'public' => $user->show_in_rankings] : null,
+            'online' => $viewer?->id === $user->id ? ['url' => route('profile.online'), 'public' => $user->show_online] : null,
         ]);
     }
 

@@ -70,7 +70,7 @@ class LocalizationTest extends TestCase
             $this->withUnencryptedCookie('locale', $locale)
                 ->get('/profile/' . $user->name)
                 ->assertOk()
-                ->assertSee(__('profile.username', [], $locale));
+                ->assertSee(__('profile.facts.joined', [], $locale));
         }
         $this->assertSame([], $this->missingKeys);
     }

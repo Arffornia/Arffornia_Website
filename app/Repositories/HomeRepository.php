@@ -51,17 +51,13 @@ class HomeRepository
     /** Items each player delivered to the Space Elevator, from the delivery events they sent. */
     public function topByDeliveries(int $limit): Collection
     {
-        $counts = [];
-        DB::table('progression_events')->where('type', ProgressionStateService::EVENT_MODULE)->whereNotNull('actor')
-            ->select(['id', 'actor', 'payload'])->orderBy('id')
-            ->chunkById(1000, function (Collection $events) use (&$counts) {
-                foreach ($events as $event) {
-                    $count = (int) (json_decode((string) $event->payload, true)['count'] ?? 0);
-                    $counts[$event->actor] = ($counts[$event->actor] ?? 0) + $count;
-                }
-            });
+        $count = 'cast(' . DB::getQueryGrammar()->wrap('payload->count') . ' as bigint)';
+        $counts = DB::table('progression_events')->where('type', ProgressionStateService::EVENT_MODULE)->whereNotNull('actor')
+            ->select('actor', DB::raw("sum({$count}) as delivered"))->groupBy('actor')
+            ->havingRaw("sum({$count}) > 0")
+            ->pluck('delivered', 'actor');
 
-        return $this->topByCounts(array_filter($counts), $limit);
+        return $this->topByCounts($counts->map(fn ($delivered) => (int) $delivered)->all(), $limit);
     }
 
     /** @param array<string, int> $countsByUuid */
