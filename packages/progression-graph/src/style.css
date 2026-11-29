@@ -106,7 +106,9 @@
 .arf-pg__col { fill: transparent; }
 .arf-pg__col.is-odd { fill: var(--pg-col); }
 .arf-pg__col.is-current { fill: var(--pg-col-current); }
-.arf-pg__col-label { font: 700 15px var(--pg-display); letter-spacing: .14em; fill: var(--pg-muted); }
+.arf-pg__band { pointer-events: none; }
+.arf-pg__band-bg { fill: var(--pg-canvas); stroke: var(--pg-line-soft); }
+.arf-pg__col-label { font: 700 13px var(--pg-display); letter-spacing: .14em; fill: var(--pg-muted); }
 .arf-pg__col-label.is-current { fill: var(--pg-orange); }
 .arf-pg__row-rule { stroke: var(--pg-line-soft); stroke-width: 1; }
 .arf-pg__row-label { font: 700 15px var(--pg-display); letter-spacing: .04em; fill: var(--pg-text); }

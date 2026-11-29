@@ -84,6 +84,8 @@ test('a later-stage requirement shows as a badge and its link only on hover', as
   await page.goto('/progression');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('.arf-pg__edge--back')).toHaveCount(0);
+  // The home view starts on the first rows: the milestone with the badge may be further down.
+  await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
 
   await page.locator('.arf-pg__node:has(.arf-pg__warn)').first().hover();
 
