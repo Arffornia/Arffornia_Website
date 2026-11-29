@@ -34,10 +34,9 @@ class NewsController extends Controller
      * @return View
      */
     public function newsView($newsId) {
-        return view('pages.news.news',
-            [
-                'news' => $this->newsService->getNews($newsId),
-            ]);
+        $news = $this->newsService->getNews($newsId);
+
+        return view('pages.news.news', ['news' => $news, ...$this->newsService->neighbours($news)]);
     }
 
     public function latestJson(Request $request): JsonResponse

@@ -61,7 +61,7 @@ Route::get('embed/progression', [ProgressionEmbedController::class, 'page'])->na
 
 // News
 Route::get('news', [NewsController::class, 'allNewsView']);
-Route::get('news/{newsId}', [NewsController::class, 'newsView']);
+Route::get('news/{newsId}', [NewsController::class, 'newsView'])->whereNumber('newsId');
 
 // Shop
 Route::get('shop', [ShopController::class, 'shopView']);

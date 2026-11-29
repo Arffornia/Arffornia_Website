@@ -113,6 +113,9 @@ php artisan route:list --path=api
   (display-name files, `sync_textures.sh`) is the old export still read through milestone `image_path`; drop it once
   nothing reads `image_path`.
 - Launcher images are stored on the php container's local disk (not shared with nginx, not persistent).
+- News images (`news.imgUrl`) are paths under `public/images/news/`, shipped in both images, so they survive restarts.
+  The showcase posts live in `resources/news/` (`showcase.php` plus `<slug>/{en,fr}.html`); `php artisan news:seed-showcase`
+  upserts them by `slug`, so fix the text there and rerun it rather than editing those posts in `/admin/news`.
 - Metrics (`app/Metrics`): `/_internal/metrics` is served only by the second nginx listener (`METRICS_PORT`, Service port `metrics`), never by the gateway-routed `http` port: the route 404s without the FastCGI parameter `METRICS_LISTENER`. HTTP counters and latency buckets are upserted into `metric_counters` after the response (`RecordHttpMetrics`), by route group (`HttpMetrics::groupFor`); reward, vote and progression figures are counted from their tables at scrape time. Add a route prefix to `groupFor` when a new area needs its own series.
 - Site design (direction 6): `public/css/ui.css` holds the palette (`--ui-*`, dark and light), base, navbar,
   footer and the shared pieces; `resources/views/components/ui/*` are their Blade components (`x-ui.button`,
