@@ -19,7 +19,7 @@ class PublishProgressionDraft extends Command
 {
     protected $signature = 'progression:publish-draft
         {--note= : Publish note, recorded on the snapshot (required)}
-        {--user= : Id or email of the admin the snapshot and draft history name}
+        {--user= : Id or player name of the admin the snapshot and draft history name}
         {--dry-run : Print the checks and the changes, publish nothing}
         {--force-warnings : Publish even when the checks report warnings}
         {--allow-production : Allow running when APP_ENV is production}';
@@ -42,9 +42,10 @@ class PublishProgressionDraft extends Command
 
         $userId = null;
         if ($this->option('user') !== null) {
-            $user = User::where('id', $this->option('user'))->orWhere('email', $this->option('user'))->first();
-            if ($user === null) {
-                $this->error("No user {$this->option('user')}.");
+            $reference = (string) $this->option('user');
+            $user = ctype_digit($reference) ? User::find((int) $reference) : User::where('name', $reference)->first();
+            if ($user === null || !$user->hasRole('admin')) {
+                $this->error("No admin {$reference}.");
 
                 return self::FAILURE;
             }

@@ -88,9 +88,18 @@ class PublishProgressionDraftCommandTest extends ProgressionTestCase
     {
         $draft = $this->cleanDraft();
 
-        $this->artisan('progression:publish-draft', ['--note' => 'n', '--user' => (string) $this->admin->id])->assertSuccessful();
+        $this->artisan('progression:publish-draft', ['--note' => 'n', '--user' => $this->admin->name])->assertSuccessful();
 
         $this->assertSame($this->admin->id, ProgressionDraftEntry::where('draft_id', $draft['id'])->where('type', 'publish')->firstOrFail()->user_id);
+    }
+
+    public function test_the_command_refuses_a_user_who_is_not_an_admin(): void
+    {
+        $this->cleanDraft();
+        $player = User::factory()->create(['role' => 'user']);
+
+        $this->artisan('progression:publish-draft', ['--note' => 'n', '--user' => (string) $player->id])->expectsOutputToContain('No admin')->assertFailed();
+        $this->assertSame(1, ModelSnapshot::count());
     }
 
     public function test_publish_is_refused_when_the_checks_report_errors(): void

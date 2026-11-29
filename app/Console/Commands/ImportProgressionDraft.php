@@ -18,7 +18,7 @@ class ImportProgressionDraft extends Command
 {
     protected $signature = 'progression:import-draft
         {file : Snapshot JSON file}
-        {--user= : Id or email of the admin the draft history names}';
+        {--user= : Id or player name of the admin the draft history names}';
 
     protected $description = 'Imports a progression snapshot JSON into the editor draft (no publish) and prints its checks.';
 
@@ -45,9 +45,10 @@ class ImportProgressionDraft extends Command
 
         $userId = null;
         if ($this->option('user') !== null) {
-            $user = User::where('id', $this->option('user'))->orWhere('email', $this->option('user'))->first();
-            if ($user === null) {
-                $this->error("No user {$this->option('user')}.");
+            $reference = (string) $this->option('user');
+            $user = ctype_digit($reference) ? User::find((int) $reference) : User::where('name', $reference)->first();
+            if ($user === null || !$user->hasRole('admin')) {
+                $this->error("No admin {$reference}.");
 
                 return self::FAILURE;
             }

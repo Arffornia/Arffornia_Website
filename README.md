@@ -102,7 +102,7 @@ The generator of Arffornia/docs (`make progression-generate DUMP=<dump dir>`) wr
 `/tmp/arffornia-proposal.json`. Load it into the admin editor's draft, without publishing:
 
 ```bash
-php artisan progression:import-draft /tmp/arffornia-proposal.json [--user=<admin id or email>]
+php artisan progression:import-draft /tmp/arffornia-proposal.json [--user=<admin id or player name>]
 ```
 
 It replaces the open draft (or opens one), prints the editor checks (errors, warnings, notes) and touches only
@@ -111,7 +111,7 @@ It replaces the open draft (or opens one), prints the editor checks (errors, war
 To publish that draft without a browser, on staging through `kubectl exec`:
 
 ```bash
-php artisan progression:publish-draft --note="<why>" [--user=<admin id or email>] [--dry-run] [--force-warnings]
+php artisan progression:publish-draft --note="<why>" [--user=<admin id or player name>] [--dry-run] [--force-warnings]
 ```
 
 It runs the editor's Publish path (`DraftPublisher`: same checks, transaction, snapshot, history entry) and
