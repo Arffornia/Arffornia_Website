@@ -15,6 +15,9 @@
 
 @section('extraHead')
     <link rel="stylesheet" href="{{ asset('css/pages/home.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/home-motion.css') }}">
+    {{-- Before the first paint, so the CSS load entrance never shows the page drawn and then hidden. --}}
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ok');</script>
     <link rel="preload" as="image" imagesrcset="{{ $heroSrcset($scene, 'wide') }}" imagesizes="{{ $heroSizes }}" media="(min-width: 861px)" fetchpriority="high">
     <link rel="preload" as="image" imagesrcset="{{ $heroSrcset($scene, 'tall') }}" imagesizes="100vw" media="(max-width: 860px)" fetchpriority="high">
 @endsection

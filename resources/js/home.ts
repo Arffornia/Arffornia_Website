@@ -1,5 +1,7 @@
-// Home page: the hero loop and scene switch, the podium carousel and the rotating tip.
+// Home page: the hero loop and scene switch, the podium carousel, the rotating tip and the section reveals
+// (home-motion.ts).
 
+import { initHomeMotion } from './home-motion.ts';
 import { pauseOnInteraction, prefersReducedMotion, Rotator } from './rotator';
 
 interface Scene {
@@ -124,3 +126,5 @@ if (tip) {
   });
   pauseOnInteraction(tip, rotator);
 }
+
+initHomeMotion(document.body);
