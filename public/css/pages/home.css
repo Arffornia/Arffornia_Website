@@ -478,6 +478,20 @@
 .home-pl__plate small { display: block; font-size: 12px; color: var(--ui-muted); white-space: nowrap; }
 .home-pl__plate:hover b { color: var(--ui-orange2); }
 
+/* A spot nobody holds yet keeps its column, as an unlit ghost, so a board of one or two still reads as a podium. */
+.home-pl--free .home-pl__block { opacity: 0.28; filter: grayscale(1) brightness(0.7); }
+[data-theme="light"] .home-pl--free .home-pl__block { opacity: 0.32; filter: grayscale(1) brightness(1.05); }
+.home-pl--free .home-pl__plate {
+    background: transparent;
+    box-shadow: none;
+    outline: 1px dashed var(--ui-b2);
+    outline-offset: -1px;
+    clip-path: none;
+}
+.home-pl--free .home-pl__plate b { color: var(--ui-muted); }
+.home-pl--free .home-pl__plate small { color: var(--ui-dim); }
+.home-pl--free .home-pl__plate .ui-hex { opacity: 0.6; }
+
 .home-streaks { padding-bottom: 6px; }
 
 .home-streaks__head {

@@ -61,10 +61,10 @@ class PlayerStatsService
             'done' => $done,
             'total' => $total,
             'ratio' => $total === 0 ? 0.0 : round($done / $total, 4),
-            'rank' => $this->rank($done),
-            'ranked' => (int) DB::table('progression_milestones')->distinct()->count('progression_id'),
+            'rank' => $this->rank($done, $snapshot),
+            'ranked' => (int) $this->states->countedCompletions($snapshot)->distinct()->count('progression_id'),
             'stages' => $stages,
-            'members' => $this->members($progression, $members),
+            'members' => $this->members($progression, $members, $snapshot),
             'recent' => $this->recent($state['completed'], $snapshot),
             'playtime_days' => $this->playtimeDays($members->pluck('id')->all(), $now),
         ];
@@ -188,18 +188,21 @@ class PlayerStatsService
         return (int) $query->sum('seconds');
     }
 
-    /** 1 plus the progressions that completed more milestones. */
-    private function rank(int $done): int
+    /**
+     * 1 plus the progressions that completed more milestones of the snapshot, so ties share a rank. A progression
+     * with none is not among the ranked ones and comes after all of them.
+     */
+    private function rank(int $done, Snapshot $snapshot): int
     {
-        return 1 + DB::table('progression_milestones')->select('progression_id')->groupBy('progression_id')
+        return 1 + $this->states->countedCompletions($snapshot)->select('progression_id')->groupBy('progression_id')
             ->havingRaw('count(*) > ?', [$done])->get()->count();
     }
 
     /** @return list<array{name: ?string, completed: int}> milestones done per member, most first */
-    private function members(Progression $progression, $members): array
+    private function members(Progression $progression, $members, Snapshot $snapshot): array
     {
         $byUuid = $members->keyBy('uuid');
-        $counts = DB::table('progression_milestones')->where('progression_id', $progression->id)
+        $counts = $this->states->countedCompletions($snapshot)->where('progression_id', $progression->id)
             ->select('completed_by', DB::raw('count(*) as completed'))->groupBy('completed_by')
             ->pluck('completed', 'completed_by');
 

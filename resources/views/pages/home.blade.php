@@ -201,6 +201,19 @@
                                                     <span><b data-podium-name>{{ $entry['name'] }}</b><small>{{ trans_choice('home.hall.units.' . $board['key'], $entry['value'], ['count' => number_format($entry['value'], 0, __('common.number.decimal'), __('common.number.thousands'))]) }}</small></span>
                                                 </a>
                                             </div>
+                                        @else
+                                            @php($tower = $towers[$rank])
+                                            <div class="home-pl home-pl--free {{ $tower['class'] }}" style="--n: {{ $tower['n'] }}" data-rank="{{ $rank + 1 }}" data-free>
+                                                <div class="home-pl__tower" aria-hidden="true">
+                                                    @for ($i = 0; $i < $tower['n']; $i++)
+                                                        <img class="home-pl__block" style="--i: {{ $i }}" src="{{ asset('images/ui/' . $tower['block'] . '.png') }}" alt="">
+                                                    @endfor
+                                                </div>
+                                                <div class="home-pl__plate">
+                                                    <x-ui.hex as="span" size="sm" aria-label="{{ __('home.hall.rank', ['rank' => $rank + 1]) }}">{{ $rank + 1 }}</x-ui.hex>
+                                                    <span><b>{{ __('home.hall.free') }}</b><small>{{ __('home.hall.free_hint') }}</small></span>
+                                                </div>
+                                            </div>
                                         @endif
                                     @endforeach
                                 </div>

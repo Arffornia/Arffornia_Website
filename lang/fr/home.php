@@ -83,6 +83,8 @@ return [
             'streak' => '{1} :count jour|[0,*] :count jours',
             'deliveries' => '{1} :count objet|[0,*] :count objets',
         ],
+        'free' => 'Place libre',
+        'free_hint' => 'à prendre',
         'rank' => 'Rang :rank',
         'empty' => 'Personne au classement pour l’instant. Ton premier jalon pourrait te placer ici.',
         'streaks_title' => 'Plus longues séries',

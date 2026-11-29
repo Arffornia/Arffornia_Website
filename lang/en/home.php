@@ -83,6 +83,8 @@ return [
             'streak' => '{1} :count day|[0,*] :count days',
             'deliveries' => '{1} :count item|[0,*] :count items',
         ],
+        'free' => 'Free spot',
+        'free_hint' => 'up for grabs',
         'rank' => 'Rank :rank',
         'empty' => 'Nobody on the boards yet. Your first milestone could put you here.',
         'streaks_title' => 'Longest streaks',
