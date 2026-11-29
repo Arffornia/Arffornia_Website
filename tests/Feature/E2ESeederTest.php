@@ -17,7 +17,7 @@ class E2ESeederTest extends TestCase
         $this->seed(E2ESeeder::class);
 
         $this->assertSame(['E2E_Gold', 'E2E_Silver', 'E2E_Bronze'], User::where('progress_point', '>', 0)->orderByDesc('progress_point')->pluck('name')->all());
-        $this->assertSame(1, News::count());
+        $this->assertSame(3, News::count());
 
         $this->get('/')->assertOk()->assertSee('E2E_Gold');
         $this->get('/profile/E2E_Gold')->assertOk();

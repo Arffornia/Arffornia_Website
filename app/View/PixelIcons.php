@@ -1,0 +1,18 @@
+<?php
+
+namespace App\View;
+
+/** Minecraft-style pixel icons on a 16x16 grid, as [colour, SVG path] layers drawn in order. */
+final class PixelIcons
+{
+    public const ICONS = [
+        'key' => [['#7a4a12', 'M2 5h5v1h1v4H7v1H2v-1H1V6h1z'], ['#f2b33d', 'M2 6h5v4H2z'], ['#3a2410', 'M3 7h2v2H3z'], ['#f2b33d', 'M8 7h7v2h-1v2h-1V9h-1v2h-1V9H8z'], ['#ffe08a', 'M2 6h4v1H2zM8 7h6v1H8z']],
+        'flame' => [['#8a2b00', 'M7 1h2v2h1v2h1v1h1v2h1v4h-1v2h-1v1H5v-1H4v-2H3V8h1V6h1V5h1V3h1z'], ['#ff7300', 'M7 3h2v2h1v1h1v2h1v4h-1v1h-1v1H6v-1H5v-1H4V8h1V6h1V5h1z'], ['#ffcf7a', 'M7 8h2v1h1v3H9v1H7v-1H6V9h1z'], ['#fff3c9', 'M7 10h2v2H7z']],
+        'trophy' => [['#7a4a12', 'M3 2h10v1h2v3h-1v1h-2v1h-1v2H9v2h2v2H5v-2h2v-2H6V8H5V7H3V6H2V3h1z'], ['#f2b33d', 'M4 3h8v4h-1v1h-1v1H6V8H5V7H4z'], ['#ffe08a', 'M5 3h2v3H5z'], ['#c98a1a', 'M6 12h4v1H6z']],
+        'cube' => [['#54456a', 'M8 1l6 3v8l-6 3-6-3V4z'], ['#b3a7c2', 'M8 1l6 3-6 3-6-3z'], ['#7d6e93', 'M2 4l6 3v8l-6-3z'], ['#3d2f4e', 'M14 4v8l-6 3V7z']],
+        'users' => [['#5b4a62', 'M2 2h5v6H2zM9 2h5v6H9z'], ['#e0b48a', 'M3 3h3v4H3zM10 3h3v4h-3z'], ['#3a2a1a', 'M3 3h3v1H3zM10 3h3v1h-3z'], ['#2fd1c1', 'M1 9h7v5H1z'], ['#ff9a3c', 'M8 9h7v5H8z'], ['#1d7f76', 'M1 13h7v1H1z'], ['#c95200', 'M8 13h7v1H8z']],
+        'star' => [['#7a4a12', 'M7 1h2v3h1v1h5v2h-1v1h-1v1h-1v2h1v3h-2v-1H9v-1H7v1H6v1H4v-3h1V9H4V8H3V7H2V5h5V4h1z'], ['#f2b33d', 'M7 2h2v3h1v1h4v1h-1v1h-1v1h-1v3h1v1h-1v-1H9v-1H7v1H6v1H5v-1h1V9H5V8H4V7H3V6h4V5h1z'], ['#ffe08a', 'M7 3h1v4H7zM4 6h3v1H4z']],
+        'crate' => [['#5a3a1a', 'M1 3h14v11H1z'], ['#a8743a', 'M2 4h12v9H2z'], ['#5a3a1a', 'M2 8h12v1H2zM7 4h2v9H7z'], ['#d9a560', 'M2 4h12v1H2z'], ['#c0c0c0', 'M7 7h2v3H7z']],
+        'search' => [['#b3a7c2', 'M5 2h4v1h1v1h1v4h-1v1H9v1H5V9H4V8H3V4h1V3h1z'], ['#2a1d2c', 'M5 3h4v1h1v4H9v1H5V8H4V4h1z'], ['#7d6e93', 'M10 10h1v1h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1h-1z'], ['#7d6e93', 'M11 10h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h1z']],
+    ];
+}

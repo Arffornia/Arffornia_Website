@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <main class="standart-page progression-stats">
+    <div class="standart-page progression-stats">
         <section class="ps-hero" aria-labelledby="ps-team-name">
             <div class="ps-hero__identity">
                 <img class="ps-hero__avatar" src="https://minotar.net/helm/{{ rawurlencode($playerName) }}/128" alt="" width="96" height="96">
@@ -65,5 +65,5 @@
                 @endforeach
             </div>
         @endif
-    </main>
+    </div>
 @endsection

@@ -6,6 +6,7 @@ return [
     'minecraft_disclaimer' => 'SERVICE MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX.',
     'apply' => 'Appliquer',
     'language' => 'Langue',
+    'footer_links' => 'Mentions et aide',
     'switch_to' => 'Passer en :language',
     'languages' => [
         'en' => 'English',

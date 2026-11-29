@@ -17,8 +17,8 @@ async function headerBoxes(page: Page) {
     const visible = (el: Element) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== 'none';
     return {
       header: box(header, 'header'),
-      links: [...header.querySelectorAll('.contentContainer a')].filter(visible).map((a) => box(a, a.textContent!.trim())),
-      actions: [...header.querySelectorAll('.headerActions > *, .iconContainer, .nav-toggle')].filter(visible).map((el) => box(el, el.className || el.tagName)),
+      links: [...header.querySelectorAll('.ui-nav__links a')].filter(visible).map((a) => box(a, a.textContent!.trim())),
+      actions: [...header.querySelectorAll('.ui-nav__actions > *, .ui-brand')].filter(visible).map((el) => box(el, el.className || el.tagName)),
       pageWidth: document.documentElement.scrollWidth,
       viewport: window.innerWidth,
     };
@@ -29,7 +29,7 @@ const centre = (b: Box) => (b.top + b.bottom) / 2;
 
 for (const role of ['guest', 'user', 'admin'] as Role[]) {
   for (const locale of ['fr', 'en'] as const) {
-    for (const width of [1920, 1366, 390]) {
+    for (const width of [1920, 1440, 1366, 390]) {
       test(`header fits and lines up for ${role} in ${locale} at ${width}px`, async ({ page, baseURL }, testInfo) => {
         await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
         await signIn(page, baseURL!, role, locale);
@@ -42,11 +42,11 @@ for (const role of ['guest', 'user', 'admin'] as Role[]) {
           expect(item.right, `${item.name} inside the viewport`).toBeLessThanOrEqual(viewport);
           expect(Math.abs(centre(item) - centre(header)), `${item.name} centred in the header`).toBeLessThanOrEqual(6);
         }
-        for (const link of links) expect(link.height, `${link.name} on one line`).toBeLessThan(30);
-        const firstAction = Math.min(...actions.filter((a) => !/iconContainer|nav-toggle/.test(a.name)).map((a) => a.left));
+        for (const link of links) expect(link.height, `${link.name} on one line`).toBeLessThan(44);
+        const firstAction = Math.min(...actions.filter((a) => !/ui-brand|ui-nav__burger/.test(a.name)).map((a) => a.left));
         for (const link of links) expect(link.right, `${link.name} clear of the buttons`).toBeLessThan(firstAction - 8);
         await expect(page.locator('[data-site-header] a[href="/stages"]')).toHaveCount(0);
-        await proof(page.locator('body > header'), testInfo, `03-navbar-after-${role}-${locale}-${width}`);
+        await proof(page.locator('body > header'), testInfo, `navbar-${role}-${locale}-${width}`);
       });
     }
   }
@@ -62,13 +62,13 @@ test('the phone menu opens every link inside the screen', async ({ page, baseURL
 
   await expect(page.locator('[data-nav-toggle]')).toHaveAttribute('aria-expanded', 'true');
   const links = page.locator('#site-nav a');
-  await expect(links).toHaveCount(8);
+  await expect(links).toHaveCount(9);
   for (const link of await links.all()) {
     await expect(link).toBeVisible();
     const box = (await link.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   }
-  await proof(page, testInfo, '03-navbar-after-admin-fr-390-menu-open');
+  await proof(page, testInfo, 'navbar-admin-fr-390-menu-open');
 });
 
 test('the old stages page sends visitors to the progression tree', async ({ page }) => {
@@ -76,4 +76,24 @@ test('the old stages page sends visitors to the progression tree', async ({ page
 
   expect(response?.status()).toBe(200);
   expect(new URL(page.url()).pathname).toBe('/progression');
+});
+
+test('a guest on a phone finds the login in the menu', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, baseURL!, 'guest', 'en');
+  await page.goto('/mods');
+
+  await page.locator('[data-nav-toggle]').click();
+
+  await expect(page.locator('#site-nav a[href$="/login"]')).toBeVisible();
+});
+
+test('the language buttons switch the site language', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'guest', 'en');
+  await page.goto('/mods');
+
+  await page.locator('.ui-nav__actions .ui-lang button[value="fr"]').click();
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('.ui-nav__actions .ui-lang button[value="fr"]')).toHaveAttribute('aria-pressed', 'true');
 });

@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <main class="standart-page ac-page">
+    <div class="standart-page ac-page">
         <div class="ac-header">
             <h1>{{ __('admin.content.shop_title') }}</h1>
         </div>
@@ -29,5 +29,5 @@
                 @endforelse
             </tbody>
         </table>
-    </main>
+    </div>
 @endsection

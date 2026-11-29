@@ -9,18 +9,6 @@ use Illuminate\Support\Collection;
 
 class UserRepository
 {
-
-    /**
-     * Get size best user by progress points
-     *
-     * @param integer $size
-     * @return Collection<User>
-     */
-    public function getBestUsersByProgressPoints(int $size)
-    {
-        return User::orderBy('progress_point', 'desc')->take($size)->get();
-    }
-
     /**
      * Get user by username
      *

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { proof, signIn } from './proof';
 
+const progressSwitch = '.profile-privacy .privacy-switch:not([data-rankings-switch]) [data-privacy-switch]';
+
 // Staging, 29 Nov 2026: /profile/<name> had the streak calendar but no way to make the progress private;
 // the switch only existed on /progression/<name>.
 
@@ -11,7 +13,7 @@ for (const locale of ['fr', 'en'] as const) {
       await signIn(page, baseURL!, 'user', locale);
       await page.goto('/profile/E2E_Gold');
 
-      const privacy = page.locator('.profile-privacy [data-privacy-switch]');
+      const privacy = page.locator(progressSwitch);
       await expect(privacy).toBeVisible();
       await expect(privacy).toBeChecked();
       await proof(page, testInfo, `01-profile-after-user-${locale}-${width}`, true);
@@ -20,10 +22,10 @@ for (const locale of ['fr', 'en'] as const) {
       await privacy.uncheck();
       expect((await saved).status()).toBe(200);
       await page.reload();
-      await expect(page.locator('.profile-privacy [data-privacy-switch]')).not.toBeChecked();
+      await expect(page.locator(progressSwitch)).not.toBeChecked();
 
       const restored = page.waitForResponse((r) => r.url().includes('/visibility'));
-      await page.locator('.profile-privacy [data-privacy-switch]').check();
+      await page.locator(progressSwitch).check();
       expect((await restored).status()).toBe(200);
     });
   }
@@ -33,7 +35,7 @@ test('an admin sees the switch on any profile', async ({ page, baseURL }, testIn
   await signIn(page, baseURL!, 'admin', 'en');
   await page.goto('/profile/E2E_Silver');
 
-  await expect(page.locator('.profile-privacy [data-privacy-switch]')).toBeVisible();
+  await expect(page.locator(progressSwitch)).toBeVisible();
   await proof(page, testInfo, '01-profile-after-admin-en-1280', true);
 });
 
@@ -46,4 +48,26 @@ test('a guest and another player see no switch', async ({ page, baseURL }, testI
   await signIn(page, baseURL!, 'user', 'fr');
   await page.goto('/profile/E2E_Silver');
   await expect(page.locator('[data-privacy-switch]')).toHaveCount(0);
+});
+
+test('the owner leaves the home rankings from the profile', async ({ page, baseURL }, testInfo) => {
+  await signIn(page, baseURL!, 'user', 'en');
+  await page.goto('/');
+  await expect(page.locator('[data-podium-name]', { hasText: 'E2E_Gold' }).first()).toBeAttached();
+
+  await page.goto('/profile/E2E_Gold');
+  const rankings = page.locator('[data-rankings-switch] [data-privacy-switch]');
+  await expect(rankings).toBeChecked();
+  const saved = page.waitForResponse((r) => r.url().endsWith('/profile/rankings') && r.request().method() === 'PUT');
+  await rankings.uncheck();
+  expect((await saved).status()).toBe(200);
+
+  await page.goto('/');
+  await expect(page.locator('[data-podium-name]', { hasText: 'E2E_Gold' })).toHaveCount(0);
+  await proof(page.locator('.home-halls'), testInfo, 'rankings-without-gold');
+
+  await page.goto('/profile/E2E_Gold');
+  const restored = page.waitForResponse((r) => r.url().endsWith('/profile/rankings'));
+  await page.locator('[data-rankings-switch] [data-privacy-switch]').check();
+  expect((await restored).status()).toBe(200);
 });

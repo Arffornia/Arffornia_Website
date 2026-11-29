@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <main class="standart-page ac-page">
+    <div class="standart-page ac-page">
         <div class="ac-header">
             <h1>{{ __('admin.content.news_title') }}</h1>
             <a class="ac-button" href="{{ route('admin.news.create') }}">{{ __('admin.content.news_new') }}</a>
@@ -32,5 +32,5 @@
                 @endforelse
             </tbody>
         </table>
-    </main>
+    </div>
 @endsection

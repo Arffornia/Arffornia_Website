@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <main class="standart-page ac-page">
+    <div class="standart-page ac-page">
         <div class="ac-header">
             <h1>{{ __('admin.content.shop_edit') }}</h1>
             <a href="{{ route('admin.shop.index') }}">{{ __('admin.content.back') }}</a>
@@ -21,5 +21,5 @@
             @include('admin.partials.bilingual-field', ['name' => 'description', 'label' => __('admin.content.field_description'), 'model' => $item, 'multiline' => true])
             <button class="ac-button" type="submit">{{ __('admin.content.save') }}</button>
         </form>
-    </main>
+    </div>
 @endsection

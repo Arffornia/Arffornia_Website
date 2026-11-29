@@ -10,6 +10,8 @@ return [
     'stages' => 'Paliers',
     'menu' => 'Menu',
     'progression' => 'Progression',
+    'mods' => 'Mods',
+    'admin' => 'Admin',
     'admin_panel' => 'Panel admin',
     'progression_editor' => 'Éditeur de progression',
     'progression_stats' => 'Statistiques de progression',

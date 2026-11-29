@@ -54,7 +54,8 @@ class VoteRepository
     {
         $query = User::query()
             ->selectRaw('users.name, users.uuid, count(votes.id) as votes_count')
-            ->join('votes', 'users.id', '=', 'votes.user_id');
+            ->join('votes', 'users.id', '=', 'votes.user_id')
+            ->where('users.show_in_rankings', true);
 
         if ($startDate) {
             $query->where('votes.created_at', '>=', $startDate);

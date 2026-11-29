@@ -20,7 +20,7 @@ class WikiPageTest extends TestCase
     {
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/multiblocks/smelter')->assertOk();
 
-        $response->assertSee('<h1 class="title">Smelter</h1>', false)
+        $response->assertSee('<h1>Smelter</h1>', false)
             ->assertSee('src="' . url('/icons/128/arffornia/machine_casing.png') . '"', false)
             ->assertSee('Layer 3');
         $this->assertSame(3 + 3, substr_count($response->getContent(), 'class="wiki-layer"'));
@@ -44,7 +44,7 @@ class WikiPageTest extends TestCase
     {
         $this->withUnencryptedCookie('locale', 'fr')->get('/wiki/multiblocks/smelter')
             ->assertOk()
-            ->assertSee('<h1 class="title">Fonderie</h1>', false)
+            ->assertSee('<h1>Fonderie</h1>', false)
             ->assertSee('Couche 2');
     }
 

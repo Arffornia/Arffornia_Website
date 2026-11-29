@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <main class="standart-page progression-stats">
+    <div class="standart-page progression-stats">
         <header class="ps-page-head">
             <p class="ps-eyebrow">{{ __('progression_stats.admin_eyebrow') }}</p>
             <h1>{{ __('progression_stats.admin_title') }}</h1>
@@ -341,5 +341,5 @@
                 </section>
             </div>
         @endif
-    </main>
+    </div>
 @endsection
