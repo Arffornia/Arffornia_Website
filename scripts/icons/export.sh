@@ -25,8 +25,11 @@ for dir in mods config defaultconfigs kubejs; do
   [[ -d "$pack/$dir" ]] && cp -a "$pack/$dir" "$work/client/"
 done
 [[ -f "$pack/options.txt" ]] && cp "$pack/options.txt" "$work/client/"
-# A browser screen mod would start a Chromium for nothing.
-rm -f "$work/client/mods"/webgui-*.jar
+# Arffornia requires WebGUI on the client (Mods spec 018): removing it stops the client at the
+# missing-dependency screen and no icon is written. WEBGUI_JAR=<path> adds it to an install without it.
+if [[ -n "${WEBGUI_JAR:-}" ]]; then
+  cp "$WEBGUI_JAR" "$work/client/mods/"
+fi
 if [[ -n "${ARFFORNIA_JAR:-}" ]]; then
   cp "$ARFFORNIA_JAR" "$work/client/mods/arffornia.jar"
 fi
