@@ -35,4 +35,5 @@ return [
             'perk' => 'A perk',
         ],
     ],
+    'privacy_title' => 'Progress visibility',
 ];

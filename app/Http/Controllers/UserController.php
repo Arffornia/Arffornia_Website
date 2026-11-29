@@ -123,8 +123,9 @@ class UserController extends Controller
         return view('pages.users.profile', [
             'user' => $user,
             'stage_number' => $visible ? ($user->activeProgression->maxStage->number ?? 1) : __('profile.private'),
-            'current_milestone_name' => $visible ? ($user->activeProgression->currentTargetedMilestone->name ?? 'None') : __('profile.private'),
+            'current_milestone_name' => $visible ? ($user->activeProgression->currentTargetedMilestone->name ?? __('common.none')) : __('profile.private'),
             'streak' => $this->rewardService->streakCalendar($user),
+            'privacy' => \App\Progression\ProgressionVisibility::switchFor($user, auth()->user()),
         ]);
     }
 

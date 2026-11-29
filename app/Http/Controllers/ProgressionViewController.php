@@ -36,7 +36,7 @@ class ProgressionViewController extends Controller
         return view('pages.progression', [
             'playerName' => $player?->name,
             'mode' => $mode,
-            'privacy' => $this->privacy($player),
+            'privacy' => ProgressionVisibility::switchFor($player, auth()->user()),
             'statsUrl' => $this->statsUrl($player),
             'config' => [
                 'mode' => $mode,
@@ -47,7 +47,7 @@ class ProgressionViewController extends Controller
                     $mode === 'api' => url("/api/players/{$player->uuid}/progression/state"),
                     default => "{$fixture}/state-demo.json",
                 },
-                'iconBase' => $mode === 'api' ? url('/icons/128').'/' : config('progression.icon_base'),
+                'iconBase' => $mode === 'api' ? url('/icons/128').'/' : "{$fixture}/icons/",
                 'locale' => app()->getLocale() === 'fr' ? 'fr' : 'en',
                 'title' => $player?->name,
                 'messages' => [
@@ -55,7 +55,6 @@ class ProgressionViewController extends Controller
                     'no_model' => __('progression.no_model'),
                     'next_title' => __('progression.next_title'),
                     'next_empty' => __('progression.next_empty'),
-                    'privacy_failed' => __('progression.privacy_failed'),
                 ],
                 'notice' => match (true) {
                     auth()->guest() => ['text' => __('progression.login_hint'), 'action' => ['label' => __('progression.login_cta'), 'href' => route('login')]],
@@ -75,25 +74,5 @@ class ProgressionViewController extends Controller
         }
 
         return route('progression.player.stats', ['playerName' => $player->name]);
-    }
-
-    /**
-     * The public/private switch (spec 019 Q4), shown only to the members of the player's active
-     * progression and to admins: the ones the visibility route accepts.
-     *
-     * @return array{url: string, public: bool}|null
-     */
-    private function privacy(?User $player): ?array
-    {
-        $progression = $player?->activeProgression;
-        $viewer = auth()->user();
-        if ($progression === null || !($viewer instanceof User)) {
-            return null;
-        }
-        if (!$viewer->hasRole('admin') && !ProgressionVisibility::isMember($viewer, $progression)) {
-            return null;
-        }
-
-        return ['url' => url("/api/progressions/{$progression->id}/visibility"), 'public' => $progression->is_public !== false];
     }
 }

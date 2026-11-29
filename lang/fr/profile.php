@@ -35,4 +35,5 @@ return [
             'perk' => 'Un avantage',
         ],
     ],
+    'privacy_title' => 'Visibilité de la progression',
 ];
