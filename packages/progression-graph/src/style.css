@@ -134,10 +134,15 @@
 .arf-pg__node.is-available .arf-pg__tile { stroke: var(--pg-orange); }
 .arf-pg__node.is-available .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: .28; }
 .arf-pg__node.is-locked .arf-pg__tile { fill: var(--pg-surface); stroke-dasharray: 4 3; }
-.arf-pg__node.is-locked .arf-pg__icon { filter: saturate(.8); opacity: .85; }
 .arf-pg__node.is-locked .arf-pg__caption { fill: var(--pg-muted); }
+/* The whole graph stays visible, but only what the player can select stands out: locked milestones recede.
+   Some colour stays so items that differ only by colour (the Green Thumb seeds) still read apart. */
+.arf-pg__node.is-locked { opacity: .4; filter: saturate(.35); }
+.arf-pg__node.is-locked:hover, .arf-pg__node.is-locked:focus-visible, .arf-pg__node.is-locked.is-active,
+.arf-pg__node.is-locked.is-selected, .arf-pg__node.is-locked.is-upstream, .arf-pg__node.is-locked.is-downstream,
+.arf-pg__node.is-locked.is-mark-target { opacity: 1; filter: none; }
 .arf-pg__node:hover .arf-pg__tile, .arf-pg__node:focus-visible .arf-pg__tile { stroke: var(--pg-text); }
-.arf-pg__node { transition: opacity var(--arf-motion-fast, 120ms); }
+.arf-pg__node { transition: opacity var(--arf-motion-fast, 120ms), filter var(--arf-motion-fast, 120ms); }
 .arf-pg__node.is-active .arf-pg__glow { stroke: var(--pg-text); stroke-opacity: .55; stroke-width: 2.5; }
 .arf-pg__node.is-selected .arf-pg__glow { stroke: var(--pg-text); stroke-opacity: .9; stroke-width: 2.5; }
 .arf-pg__node.is-mark-target .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: 1; stroke-width: 3.5; }
