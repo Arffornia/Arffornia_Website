@@ -24,7 +24,7 @@
 .leaderboard li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--ui-b1); }
 .leaderboard li:first-child { border-top: 0; }
 .leaderboard li .ui-hex { cursor: default; }
-.leaderboard li img { image-rendering: pixelated; }
+.leaderboard li .ui-mc { --px: 2px; }
 .leaderboard .player-name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .leaderboard .player-name:hover { color: var(--ui-accent); }
 .leaderboard .vote-count { font: 600 14px var(--ui-display); color: var(--ui-accent); white-space: nowrap; }

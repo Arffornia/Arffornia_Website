@@ -121,6 +121,23 @@ class ProgressionTeamViewTest extends ProgressionTestCase
         $this->get('/progression/Nobody/team')->assertNotFound();
     }
 
+    public function test_the_settings_tab_shows_to_the_player_and_whoever_may_flip_the_privacy(): void
+    {
+        $settings = 'href="' . url('/profile/Alice') . '#privacy"';
+
+        $this->actingAs($this->alice)->get('/progression/Alice/stats')->assertOk()->assertSee($settings, false);
+        $this->actingAs($this->bob)->get('/progression/Alice/team')->assertOk()->assertSee($settings, false);
+        $this->actingAs($this->eve)->get('/progression/Alice/stats')->assertOk()->assertDontSee($settings, false);
+        $this->get('/progression/Alice/team')->assertOk()->assertDontSee($settings, false);
+    }
+
+    public function test_team_members_are_drawn_from_their_skin_by_uuid(): void
+    {
+        $response = $this->get('/progression/Alice/team');
+
+        $response->assertSee('data-mc-skin="https://minotar.net/skin/' . $this->bob->uuid . '"', false);
+    }
+
     private function makeTeamPrivate(): void
     {
         Progression::whereKey($this->teamProgression)->update(['is_public' => false]);
@@ -129,7 +146,7 @@ class ProgressionTeamViewTest extends ProgressionTestCase
     /** @return array<string, list<string>> milestone keys per member card, in page order */
     private function milestonesPerMember(string $html): array
     {
-        preg_match_all('#<section class="ps-card" data-member="([^"]*)">(.*?)</section>#s', $html, $cards, PREG_SET_ORDER);
+        preg_match_all('#<section class="[^"]*" data-member="([^"]*)">(.*?)</section>#s', $html, $cards, PREG_SET_ORDER);
         $result = [];
         foreach ($cards as [, $member, $body]) {
             preg_match_all('#data-milestone="([^"]+)"#', $body, $keys);

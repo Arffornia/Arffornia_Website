@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { proof, signIn } from './proof';
+import { markOnline, proof, signIn } from './proof';
 
 const progressSwitch = '.profile-privacy .privacy-switch:not([data-rankings-switch]):not([data-online-switch]) [data-privacy-switch]';
 
@@ -73,6 +73,7 @@ test('the owner leaves the home rankings from the profile', async ({ page, baseU
 });
 
 test('the owner hides when they are online, and visitors stop seeing it', async ({ page, baseURL }, testInfo) => {
+  await markOnline(page, 'E2E_Gold');
   await signIn(page, baseURL!, 'user', 'en');
   await page.goto('/profile/E2E_Gold');
   const online = page.locator('[data-online-switch] [data-privacy-switch]');
@@ -101,6 +102,7 @@ test('the owner hides when they are online, and visitors stop seeing it', async 
 });
 
 test('a player who hides when online shows no presence to others, but to an admin', async ({ page, baseURL }) => {
+  await markOnline(page, 'E2E_Silver');
   await signIn(page, baseURL!, 'user', 'en');
   await page.goto('/profile/E2E_Silver');
   await expect(page.locator('[data-profile-online]')).toHaveCount(0);

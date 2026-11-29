@@ -20,6 +20,12 @@ class UserRepository
         return User::where('name', $username)->first();
     }
 
+    /** @return array<string, string> UUID by name of the players sharing a progression */
+    public function uuidsByNameInProgression(int $progressionId): array
+    {
+        return User::where('active_progression_id', $progressionId)->pluck('uuid', 'name')->all();
+    }
+
     /**
      * Get user by uuid
      *

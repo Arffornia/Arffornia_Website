@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { proof, signIn } from './proof';
+import { markOnline, proof, signIn } from './proof';
 
 // The profile banner (direction 6): the skin on the left, the name, roles, stage, team, presence and facts drawn
 // over the banner image, at desktop and phone widths.
@@ -16,6 +16,7 @@ async function expectInside(page: Page, inner: string, outer: string): Promise<v
 for (const width of [1440, 390]) {
   test(`the name, tags and facts are overlaid on the banner at ${width}px`, async ({ page, baseURL }, testInfo) => {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    await markOnline(page, 'E2E_Gold');
     await signIn(page, baseURL!, 'guest', 'en');
     await page.goto('/profile/E2E_Gold');
 
@@ -43,7 +44,10 @@ test('the profile shows the week, the heatmap, the next milestones and recent ev
   await expect(page.locator('.profile-day--today')).toHaveCount(1);
   await expect(page.locator('.profile-heat__week')).toHaveCount(26);
   await expect(page.locator('[data-profile-next] [data-milestone]').first()).toContainText('Hot Metal');
-  await expect(page.locator('[data-profile-next] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '63');
+  const bar = page.locator('[data-profile-next] [role="progressbar"]');
+  await expect(bar).toHaveAttribute('aria-valuenow', '40');
+  await expect(bar).toHaveAttribute('aria-valuemax', '64');
+  await expect(page.locator('[data-profile-next] .ui-meter__cap')).toHaveText(/Machine Casing\s*40 \/ 64 delivered/);
   await expect(page.locator('[data-profile-recent]')).toContainText('Delivered 40 Machine Casing');
 });
 

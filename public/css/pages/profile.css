@@ -182,7 +182,7 @@
 .profile-mil__body small { display: block; margin: 2px 0 8px; font-size: 13px; color: var(--ui-dim); }
 .profile-mil__body small:last-child { margin-bottom: 0; }
 .profile-mil__tgt { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--ui-accent); }
-.profile-mil__v { font: 600 14px var(--ui-display); color: var(--ui-muted); white-space: nowrap; }
+.profile-mil__bars { display: grid; gap: 10px; margin-top: 10px; }
 
 .profile-privacy .privacy-switch { padding: 14px 22px; }
 
@@ -236,9 +236,115 @@
     .profile-mil { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
     .profile-mil .ui-hex { --s: 44px; }
     .profile-mil .ui-hex img { width: 26px; height: 26px; }
-    .profile-mil__v { grid-column: 2; }
     .profile-privacy .privacy-switch { padding: 12px 16px; }
     .profile-feed { padding: 8px 16px 14px; }
     .profile-feed li { font-size: 14px; }
     .profile-feed li img, .profile-feed li .ui-px { width: 28px; height: 28px; }
+}
+
+/*
+    Stats and team tabs: a compact banner (the player in CSS 3D, the hexagonal completion gauge), stat tiles and
+    panels with the shared rows and progress bars.
+*/
+.profile-banner--compact { min-height: 230px; }
+.profile-banner--compact::before { left: 40px; bottom: -60px; width: 240px; }
+
+.profile-banner__player {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    align-self: flex-end;
+    margin: 18px 14px 6px 46px;
+    filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.6));
+}
+
+.profile-banner__player .ui-mc { --px: 6px; }
+.profile-banner--compact .profile-banner__over { padding: 28px 24px; }
+.profile-banner--compact .profile-banner__tags { margin-bottom: 0; }
+.profile-banner__aside { position: relative; z-index: 1; flex: none; padding: 20px 40px 20px 0; }
+
+.pstats-ring { position: relative; width: 150px; height: 150px; }
+.pstats-ring svg { width: 100%; height: 100%; }
+.pstats-ring polygon { fill: none; stroke-width: 9; stroke-linejoin: round; }
+.pstats-ring__track { stroke: rgba(236, 214, 226, 0.12); }
+.pstats-ring__value { stroke: var(--ui-orange); filter: drop-shadow(0 0 6px rgba(255, 115, 0, 0.55)); }
+.pstats-ring__text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.pstats-ring__text b { font: 700 32px/1 var(--ui-display); background: var(--ui-num); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pstats-ring__text span { max-width: 90px; margin-top: 4px; font-size: 11px; line-height: 1.2; color: var(--ui-muted); }
+
+.pstats-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.pstats-tiles .ui-tile__value { font-size: 40px; }
+.pstats-tiles .ui-tile__unit { overflow-wrap: anywhere; }
+
+.pstats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.pstats-wide { grid-column: 1 / -1; }
+
+.pstats-stages, .pstats-list, .pstats-members { margin: 0; padding: 10px 0 8px; list-style: none; }
+
+.pstats-stage { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 16px; padding: 12px 22px; }
+.pstats-stage + .pstats-stage { border-top: 1px solid var(--ui-b1); }
+.pstats-stage .ui-hex { cursor: default; }
+.pstats-stage__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.pstats-stage__head h3 { margin: 0; font: 600 16px var(--ui-display); }
+.pstats-stage__head h3 span { margin-left: 6px; font-weight: 500; color: var(--ui-muted); }
+.pstats-tag--on { color: #1a0900; background: linear-gradient(180deg, var(--ui-orange2), var(--ui-orange)); }
+.pstats-stage__meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 10px 0 0; font-size: 13px; }
+.pstats-stage__meta dt { color: var(--ui-dim); font-size: 12px; }
+.pstats-stage__meta dd { margin: 0; font: 600 14px var(--ui-display); }
+
+.pstats-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 18px 22px 20px; }
+.pstats-chart__axis { display: flex; flex-direction: column; justify-content: space-between; height: 160px; margin: 0; padding: 0; list-style: none; font-size: 11px; color: var(--ui-dim); text-align: right; }
+.pstats-columns { display: flex; align-items: flex-end; gap: 4px; height: 160px; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--ui-b2); }
+.pstats-columns li { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.pstats-columns__bar {
+    width: 100%;
+    height: max(3px, calc(var(--v) * 100%));
+    background: repeating-linear-gradient(-45deg, rgba(60, 20, 0, 0.16) 0 5px, transparent 5px 10px), linear-gradient(180deg, var(--ui-gold), var(--ui-orange));
+    clip-path: polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 0 100%);
+}
+.pstats-columns li.is-zero .pstats-columns__bar { background: var(--ui-s3); }
+.pstats-columns__label { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--ui-dim); visibility: hidden; }
+.pstats-columns li.is-labeled .pstats-columns__label { visibility: visible; }
+.pstats-chart { padding-bottom: 34px; }
+
+.pstats-empty { display: grid; justify-items: center; gap: 8px; padding: 26px 22px 30px; text-align: center; }
+.pstats-empty .ui-hex { cursor: default; }
+.pstats-empty .ui-px { width: 28px; height: 28px; }
+.pstats-empty b { font: 600 15px var(--ui-display); }
+.pstats-empty p { margin: 0; font-size: 13px; color: var(--ui-dim); }
+
+.pstats-list .profile-mil { grid-template-columns: 58px minmax(0, 1fr); }
+
+.pstats-members li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 22px; }
+.pstats-members .ui-meter__cap span { color: var(--ui-text); font-weight: 600; }
+
+/* Team tab: one card per member, their milestones under their head. */
+.pteam-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.pteam-member__h { display: flex; align-items: center; gap: 12px; padding: 18px 22px 4px; }
+.pteam-member__h .ui-h3 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pteam-member .profile-mil { grid-template-columns: 58px minmax(0, 1fr); }
+
+@media (max-width: 1100px) {
+    .pstats-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+    .profile-banner--compact { flex-wrap: wrap; justify-content: center; min-height: 0; text-align: center; }
+    .profile-banner--compact::before { left: 50%; top: 120px; bottom: auto; transform: translateX(-50%); }
+    .profile-banner__player { align-self: center; margin: 24px 0 0; }
+    .profile-banner__player .ui-mc { --px: 4px; }
+    .profile-banner--compact .profile-banner__over { flex-basis: 100%; padding: 8px 18px 6px; }
+    .profile-banner--compact .profile-banner__tags { justify-content: center; }
+    .profile-banner--compact .ui-eyebrow { justify-content: center; }
+    .profile-banner__aside { display: flex; flex-basis: 100%; justify-content: center; padding: 8px 0 22px; }
+    .pstats-tiles > :last-child { grid-column: 1 / -1; }
+    .pstats-ring { width: 120px; height: 120px; }
+    .pstats-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pstats-tiles .ui-tile__value { font-size: 32px; }
+    .pstats-grid, .pteam-grid { grid-template-columns: minmax(0, 1fr); }
+    .pstats-stage { gap: 12px; padding: 12px 16px; }
+    .pstats-chart { padding: 14px 16px 32px; }
+    .pstats-members li { padding: 10px 16px; }
+    .pteam-member__h { padding: 16px 16px 4px; }
+    .pstats-list .profile-mil, .pteam-member .profile-mil { grid-template-columns: 44px minmax(0, 1fr); }
 }

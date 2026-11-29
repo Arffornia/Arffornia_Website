@@ -105,6 +105,9 @@ php artisan route:list --path=api
 - The in-game viewer (spec 018 D2 a) is `/embed/progression`: the same component without site chrome, off with the viewer flag. The game server mints a read-only player token (`POST /api/progression/embed-tokens`, `App\Progression\EmbedTokens`, HMAC, 15 min); the mod hands it to the page through its CEF bridge, never in a URL, and the page reads `GET /api/embed/progression/state` with it. Targeting goes through the game server (`set-target` with `milestone_key`, rule 3 checked on both sides).
 - The admin editor (`/admin/progression`, spec 019, `app/Progression/Editor`) edits its own draft document (`progression_drafts`), not the tables: nothing it does is live before a publish. Every action carries the draft `revision`; a stale one gets 409. Undo and redo replay the entity changes stored per action (`progression_draft_entries`, also the audit log). Publishing an editor draft writes it into the tables and freezes the snapshot in one transaction; errors refuse it, warnings need `confirm_warnings`.
 - Playwright logs in through `/_e2e/login/{name}`, registered only when `APP_ENV=testing` and `E2E_LOGIN=true` (`e2e/serve.sh`). The seeded admin is `E2E_Admin`.
+- Staging is seeded with `E2ESeeder` when its database is empty; `StagingDemoSeeder` then gives those players demo
+  names and real skin UUIDs (`php artisan db:seed --class='Database\Seeders\StagingDemoSeeder' --force`, idempotent,
+  refused in production). The E2E suite keeps the `E2E_*` names: never rename them in `E2ESeeder`.
 - `arffornia/minecraft-oauth` is required as `dev-main` (fork of an abandoned package).
 - Mojang's `/user/profiles/{uuid}/names` endpoint no longer exists; the `checkNewPlayer` route that used it was removed (no consumer). Players are created at Microsoft login.
 - `public/css/tokens.css` is a copy of `Arffornia_Assets/ui/tokens/dist/tokens.css` (spec 018): never edit it, refresh it with `make tokens`; CI (`make tokens-check`) fails when it drifts from Assets main. Use `var(--arf-*)` for brand colours and fonts.
@@ -120,11 +123,21 @@ php artisan route:list --path=api
 - Site design (direction 6): `public/css/ui.css` holds the palette (`--ui-*`, dark and light), base, navbar,
   footer and the shared pieces; `resources/views/components/ui/*` are their Blade components (`x-ui.button`,
   `x-ui.hex`, `x-ui.chip`, `x-ui.tag`, `x-ui.panel`, `x-ui.stat-tile`, `x-ui.eyebrow`, `x-ui.progress`,
-  `x-ui.section-head`, `x-ui.px-icon` from `App\View\PixelIcons`). Shapes are hexagonal or chamfered, never
+  `x-ui.section-head`, `x-ui.px-icon` from `App\View\PixelIcons`, `x-ui.mc-player`). Shapes are hexagonal or chamfered, never
   pill-round; text pages use `x-ui.panel class="ui-prose"`. Reuse these rather than adding page CSS.
   Dense pages also have `.ui-table` (in `.ui-table-wrap`), `.ui-field` with `.ui-input` and `.ui-field__error`,
   `.ui-flash` and `.ui-empty`. Admin pages extend `admin/layout` (site header plus the admin section bar) and
   open with `x-admin.head`; their layout CSS is `public/css/pages/admin.css`.
+  `x-ui.progress` always shows what it measures (`label`) and the reading (`value`, default "current / max"); no
+  endless animation. `resources/js/ui.ts` runs on every page (bar fill-in, `mc-skin.ts`).
+- Players are drawn with `x-ui.mc-player` (head or body, CSS 3D from the skin texture, crisp at any size), never
+  with name-based image renderers: `App\Support\Skin::textureUrl()` points at minotar.net by UUID (mc-heads.net served
+  stale or default skins). `resources/js/mc-skin.ts` adapts 64x32 and slim skins after load.
+- Navbar: Progression, Guide, Shop and Vote at the top, News, Mods, Rules and Map in the "Server" menu (`children`
+  in `x-ui.navbar`): a disclosure button (hover, click, Esc), folded in place in the phone menu.
+- Home tips (`home.tips`) are the title screen splashes of the mod: `Arffornia_Mods`
+  `src/main/resources/assets/arffornia/lang/{en_us,fr_fr}.json`, keys `gui.arffornia.title.splash.N`, are the
+  source; copy changes from there.
 - Error pages (`resources/views/errors`): 4xx pages extend `errors/layout` (full site chrome); 5xx use
   `errors/minimal` (static CSS and translations only: no auth, no `@vite`, no database). An unmatched URL never runs
   the `web` group, so `bootstrap/app.php` picks the locale with `SetLocale::resolve` when SetLocale has not run, and

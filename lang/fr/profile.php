@@ -75,6 +75,7 @@ return [
         'stage' => 'Palier :number',
         'module' => 'Ascenseur spatial, palier :number',
         'module_hint' => 'À livrer pour ouvrir le palier suivant',
+        'delivered' => ':done / :total livrés',
         'none' => 'Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les jalons sont faits.',
         'hidden' => 'Cette progression est privée.',
     ],

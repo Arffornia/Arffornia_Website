@@ -65,7 +65,7 @@ return [
     'activity_peak' => 'Best day: :count milestones',
     'team_link' => 'Who did what',
     'team_eyebrow' => 'Team view: who did what',
-    'team_milestones' => ':count milestones',
+    'team_milestones' => '{0} No milestone|{1} :count milestone|[2,*] :count milestones',
     'team_member_empty' => 'No milestone yet.',
     'back_to_stats' => 'Back to the statistics',
     'overview_title' => 'Overview',
@@ -84,4 +84,8 @@ return [
     'stage_axis' => 'Stage',
     'progressions_axis' => 'Progressions',
     'stage_short' => 'S:number',
+    'of_total' => 'of :total milestones',
+    'milestones_done' => 'Milestones done',
+    'member_milestones' => '{0} no milestone|{1} :count milestone|[2,*] :count milestones',
+    'team_members' => '{1} :count member|[2,*] :count members',
 ];

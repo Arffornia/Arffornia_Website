@@ -1,4 +1,6 @@
-// Home page: the hero loop and scene switch, and the podium carousel.
+// Home page: the hero loop and scene switch, the podium carousel and the rotating tip.
+
+import { pauseOnInteraction, prefersReducedMotion, Rotator } from './rotator';
 
 interface Scene {
   key: string;
@@ -73,33 +75,52 @@ const slides = podium ? [...podium.querySelectorAll<HTMLElement>('[data-podium-s
 if (podium && slides.length > 1) {
   const dots = [...podium.querySelectorAll<HTMLButtonElement>('[data-podium-dot]')];
   const title = podium.querySelector<HTMLElement>('[data-podium-title]')!;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let current = 0;
-  let timer: number | undefined;
+  const carousel = new Rotator({
+    count: slides.length,
+    interval: 3500,
+    autoplay: !prefersReducedMotion(),
+    onShow: (current) => {
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== current;
+        slide.classList.toggle('is-on', i === current);
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-on', i === current);
+        dot.setAttribute('aria-pressed', String(i === current));
+      });
+      title.textContent = slides[current].dataset.title ?? '';
+    },
+  });
+  podium.querySelector('[data-podium-prev]')?.addEventListener('click', () => carousel.show(carousel.current - 1));
+  podium.querySelector('[data-podium-next]')?.addEventListener('click', () => carousel.show(carousel.current + 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => carousel.show(i)));
+  // Touch screens have no hover: this button is their way to stop the boards (WCAG 2.2.2).
+  podium.querySelector('[data-podium-pause]')?.addEventListener('click', (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const paused = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(paused));
+    if (paused) carousel.pause('user');
+    else carousel.resume('user');
+  });
+  pauseOnInteraction(podium, carousel);
+}
 
-  const show = (n: number): void => {
-    current = (n + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.hidden = i !== current;
-      slide.classList.toggle('is-on', i === current);
-    });
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('is-on', i === current);
-      dot.setAttribute('aria-pressed', String(i === current));
-    });
-    title.textContent = slides[current].dataset.title ?? '';
-  };
-  const stop = (): void => window.clearInterval(timer);
-  const start = (): void => {
-    stop();
-    if (!reduceMotion) timer = window.setInterval(() => show(current + 1), 6000);
-  };
-
-  podium.querySelector('[data-podium-prev]')?.addEventListener('click', () => { show(current - 1); start(); });
-  podium.querySelector('[data-podium-next]')?.addEventListener('click', () => { show(current + 1); start(); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); start(); }));
-  podium.addEventListener('mouseenter', stop);
-  podium.addEventListener('mouseleave', start);
-  podium.addEventListener('focusin', stop);
-  start();
+const tip = document.querySelector<HTMLElement>('[data-tip]');
+if (tip) {
+  const tips = JSON.parse(tip.dataset.tips ?? '[]') as string[];
+  const text = tip.querySelector<HTMLElement>('[data-tip-text]')!;
+  const start = Math.max(0, tips.indexOf(text.textContent?.trim() ?? ''));
+  const rotator = new Rotator({
+    count: tips.length,
+    interval: 6000,
+    autoplay: !prefersReducedMotion(),
+    onShow: (index) => {
+      tip.classList.add('is-out');
+      window.setTimeout(() => {
+        text.textContent = tips[(start + index) % tips.length];
+        tip.classList.remove('is-out');
+      }, 400);
+    },
+  });
+  pauseOnInteraction(tip, rotator);
 }

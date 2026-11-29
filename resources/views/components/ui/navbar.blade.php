@@ -7,18 +7,22 @@
 @php
     $user = auth()->user();
     $viewerOn = in_array(config('progression.viewer'), ['fixture', 'api'], true);
+    // Progression, the guide, the shop and the vote are what players come for; the rest of the server sits in one menu.
     $links ??= array_values(array_filter([
-        ['href' => url('/wiki'), 'label' => __('nav.wiki')],
         $viewerOn ? ['href' => route('progression'), 'label' => __('nav.progression')] : ['href' => '/stages', 'label' => __('nav.stages')],
-        ['href' => route('mods'), 'label' => __('nav.mods')],
-        ['href' => url('/news'), 'label' => __('nav.news')],
+        ['href' => url('/wiki'), 'label' => __('nav.wiki')],
         ['href' => url('/shop'), 'label' => __('nav.shop')],
         ['href' => url('/vote'), 'label' => __('nav.vote')],
-        ['href' => url('/reglement'), 'label' => __('nav.rules')],
-        ['href' => config('site.map_url'), 'label' => __('nav.map')],
+        ['id' => 'nav-server', 'label' => __('nav.server'), 'children' => [
+            ['href' => url('/news'), 'label' => __('nav.news'), 'hint' => __('nav.hints.news'), 'icon' => 'news'],
+            ['href' => route('mods'), 'label' => __('nav.mods'), 'hint' => __('nav.hints.mods'), 'icon' => 'cube'],
+            ['href' => url('/reglement'), 'label' => __('nav.rules'), 'hint' => __('nav.hints.rules'), 'icon' => 'book'],
+            ['href' => config('site.map_url'), 'label' => __('nav.map'), 'hint' => __('nav.hints.map'), 'icon' => 'map', 'external' => true],
+        ]],
         $user?->hasRole('admin') ? ['href' => route('adminPanel'), 'label' => __('nav.admin'), 'class' => 'ui-nav__admin'] : null,
     ]));
     $here = url()->current();
+    $isHere = fn (string $href) => $href === $here || ($href !== url('/') && str_starts_with($here, $href . '/'));
 @endphp
 
 <header class="ui-nav" data-site-header>
@@ -27,7 +31,24 @@
 
         <nav class="ui-nav__links" id="site-nav" aria-label="{{ __('nav.menu') }}">
             @foreach ($links as $link)
-                <a href="{{ $link['href'] }}" @class([$link['class'] ?? null]) @if ($link['href'] === $here || ($link['href'] !== url('/') && str_starts_with($here, $link['href'] . '/'))) aria-current="page" @endif>{{ $link['label'] }}</a>
+                @if (isset($link['children']))
+                    @php($groupHere = collect($link['children'])->contains(fn (array $child) => $isHere($child['href'])))
+                    <div class="ui-nav__group" data-nav-group>
+                        <button type="button" class="ui-nav__group-btn" aria-expanded="false" aria-controls="{{ $link['id'] }}" @if ($groupHere) data-current @endif>
+                            {{ $link['label'] }}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+                        </button>
+                        <div class="ui-nav__menu" id="{{ $link['id'] }}">
+                            @foreach ($link['children'] as $child)
+                                <a href="{{ $child['href'] }}" @if ($isHere($child['href'])) aria-current="page" @endif @if ($child['external'] ?? false) rel="noopener" target="_blank" @endif>
+                                    <x-ui.px-icon :name="$child['icon']" />
+                                    <span><b>{{ $child['label'] }}@if ($child['external'] ?? false)<span class="ui-nav__ext" aria-hidden="true">↗</span><span class="ui-visually-hidden">{{ __('nav.new_tab') }}</span>@endif</b><small>{{ $child['hint'] }}</small></span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ $link['href'] }}" @class([$link['class'] ?? null]) @if ($isHere($link['href'])) aria-current="page" @endif>{{ $link['label'] }}</a>
+                @endif
             @endforeach
             @guest
                 <a href="{{ route('login') }}" class="ui-nav__menu-only">{{ __('nav.login') }}</a>
@@ -46,9 +67,9 @@
             </x-ui.hex>
 
             @if ($user)
-                <x-ui.hex :href="url('/profile')" on class="ui-avatar" title="{{ __('nav.profile') }}" aria-label="{{ __('nav.profile') }}">
-                    <img src="https://minotar.net/helm/{{ rawurlencode($user->name) }}/48" alt="" width="24" height="24">
-                </x-ui.hex>
+                <a href="{{ url('/profile') }}" class="ui-nav__me" title="{{ __('nav.profile_of', ['name' => $user->name]) }}" aria-label="{{ __('nav.profile_of', ['name' => $user->name]) }}">
+                    <x-ui.mc-player :uuid="$user->uuid" :name="$user->name" />
+                </a>
             @else
                 <x-ui.button :href="route('login')" variant="ghost" size="sm" class="ui-nav__login">{{ __('nav.login') }}</x-ui.button>
             @endif
@@ -95,10 +116,54 @@
         }
         sync();
 
+        var hoverable = window.matchMedia('(hover: hover) and (min-width: 1101px)');
+        header.querySelectorAll('[data-nav-group]').forEach(function (group) {
+            var button = group.querySelector('button');
+            var closeTimer;
+            var byHover = false;
+            function set(open) {
+                clearTimeout(closeTimer);
+                if (!open) byHover = false;
+                group.toggleAttribute('data-open', open);
+                button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            button.addEventListener('click', function () {
+                var pinOpen = byHover;
+                set(pinOpen || button.getAttribute('aria-expanded') !== 'true');
+                byHover = false;
+            });
+            group.addEventListener('pointerenter', function (e) {
+                clearTimeout(closeTimer);
+                if (e.pointerType !== 'mouse' || !hoverable.matches || button.getAttribute('aria-expanded') === 'true') return;
+                set(true);
+                byHover = true;
+            });
+            group.addEventListener('pointerleave', function (e) {
+                if (e.pointerType === 'mouse' && hoverable.matches && byHover) closeTimer = setTimeout(function () { set(false); }, 180);
+            });
+            group.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+                    e.preventDefault();
+                    set(false);
+                    button.focus();
+                }
+            });
+            group.addEventListener('focusout', function (e) { if (!group.contains(e.relatedTarget)) set(false); });
+            document.addEventListener('click', function (e) { if (!group.contains(e.target) && !e.target.closest('[data-nav-toggle]')) set(false); });
+        });
+
         var burger = header.querySelector('[data-nav-toggle]');
         burger.addEventListener('click', function () {
             var open = header.toggleAttribute('data-nav-open');
             burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            // In the phone menu, the group holding the current page starts open so its link shows.
+            header.querySelectorAll('[data-nav-group]').forEach(function (group) {
+                var button = group.querySelector('button');
+                if (open && button.hasAttribute('data-current')) {
+                    group.setAttribute('data-open', '');
+                    button.setAttribute('aria-expanded', 'true');
+                }
+            });
         });
     })();
 </script>

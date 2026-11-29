@@ -69,6 +69,7 @@ return [
         'eyebrow' => 'Les classements',
         'title' => 'Le panthéon des bâtisseurs',
         'previous' => 'Classement précédent',
+        'pause' => 'Mettre les classements en pause',
         'next' => 'Classement suivant',
         'boards' => [
             'milestones' => 'Le plus de jalons',
@@ -94,5 +95,26 @@ return [
     'hi' => [
         'title' => 'Viens dire bonjour.',
         'text' => 'On joue surtout le soir, on discute sur Discord et on aide les nouveaux à monter leur premier Smelter. Tu peux aussi juste regarder un moment.',
+    ],
+    // Title screen splashes of the mod (Arffornia_Mods assets/arffornia/lang, gui.arffornia.title.splash.N): copy them from there.
+    'tips' => [
+        'Pas de chrono, que des tapis roulants.',
+        'Ton usine, ton rythme.',
+        'Une machine de plus et au lit. Promis.',
+        'Ramène les copains, y\'a du minerai !',
+        'C\'est moche ? Ça tourne !',
+        'Les spaghettis de tapis, c\'est un style.',
+        'Pause café, les machines gèrent.',
+        'On optimisera demain.',
+        'Ton pote s\'occupe du câblage.',
+        'Personne ne te presse.',
+        'Le fer, ça se partage.',
+        'Ça tourne tout seul ? Pas encore.',
+        'Une usine entre potes, rien de mieux.',
+        'Objectif du jour : un tapis de plus.',
+        'Fondre d\'abord, réfléchir après.',
+        'Ici, on construit tranquille.',
+        'Le four chauffe, prends ton temps.',
+        'Petit à petit, l\'usine fait son nid.',
     ],
 ];
