@@ -8,17 +8,37 @@
     background: #161017;
 }
 
+/* The loops are framed for these crops: Arffornia_Assets tools/scenes/website-hero/validate.mjs (CROPS) checks that every
+   machine, arm and target stays clear of the copy and the fades. Keep them in step when changing sizes or positions. */
 .home-hero__media,
-.home-hero__img {
+.home-hero__img,
+.home-hero__video {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
 }
 
-.home-hero__img {
+.home-hero__img,
+.home-hero__video {
     object-fit: cover;
     object-position: 70% 50%;
+}
+
+.home-hero__video {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.home-hero__video.is-playing { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .home-hero__video { display: none; }
+}
+
+/* Wide screens keep the hero near the loop's 2.4:1 so its sides are not cropped away. */
+@media (min-width: 1700px) {
+    .home-hero { height: min(80vh, 39vw); }
 }
 
 .home-hero::before {
@@ -506,16 +526,17 @@
 }
 
 @media (max-width: 860px) {
-    .home-hero { height: auto; min-height: 0; display: flex; flex-direction: column; }
-    .home-hero__media, .home-hero__img { position: relative; height: 300px; }
-    .home-hero__img { object-position: 78% 50%; }
-    .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) 220px, #161017 300px); }
-    [data-theme="light"] .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) 220px, #161017 300px, #161017 calc(100% - 170px), rgba(22, 16, 23, 0)); }
+    /* the 'tall' loop is 13:10: the media box keeps that shape at every phone width */
+    .home-hero { --hero-media-h: calc(100vw * 10 / 13); height: auto; min-height: 0; display: flex; flex-direction: column; }
+    .home-hero__media { position: relative; height: var(--hero-media-h); }
+    .home-hero__img, .home-hero__video { object-position: 50% 50%; }
+    .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) calc(var(--hero-media-h) - 75px), #161017 var(--hero-media-h)); }
+    [data-theme="light"] .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) calc(var(--hero-media-h) - 75px), #161017 var(--hero-media-h), #161017 calc(100% - 170px), rgba(22, 16, 23, 0)); }
     [data-theme="light"] .home-hero { background: linear-gradient(180deg, #161017 calc(100% - 170px), #f5eef1); }
     .home-hero__copy { padding: 8px 16px 70px; }
     .home-hero h1 { font-size: 32px; }
     .home-hero__copy > p { font-size: 16px; }
-    .home-hero__scene { top: 12px; bottom: auto; right: 12px; }
+    .home-hero__scene { top: calc(var(--hero-media-h) - 42px); bottom: auto; right: 12px; }
     .home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: -40px; }
     .home-stats .ui-tile { padding: 14px; }
     .home-stats .ui-tile__value { font-size: 36px; }

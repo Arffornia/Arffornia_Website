@@ -131,8 +131,12 @@ php artisan route:list --path=api
   `docs/specs/017-progression-model/mod-tags.json` (tags). Refresh it with
   `php artisan mods:refresh <modList.json> <mod-tags.json>`; it keeps the hand-written name, logo
   (`public/images/mods/`) and EN/FR description of each mod and warns about tagged mods without one.
-- Home hero loops are `public/images/hero/<key>.webp` with `<key>-still.webp` for reduced motion; the keys are
-  `config('site.hero_scenes')`. Replace both files to update a scene. Season, Discord and launcher links are
+- Home hero loops come from Arffornia_Assets `tools/scenes/website-hero/build.sh`: `public/images/hero/<key>/`
+  holds `<layout>-<width>.webm` (AV1), `.mp4` (H.264) and `.webp` (still) for `wide` (2.4:1, desktop, 1920/2560/3840)
+  and `tall` (13:10, phones, 832/1248); keys in `config('site.hero_scenes')`, widths in `site.hero_widths`.
+  The page shows the still (`<picture>`); `resources/js/home.ts` picks layout, width and codec and plays the loop
+  over it, never with reduced motion. The loops are framed for the hero CSS crops (`public/css/pages/home.css`);
+  the Assets validator (`CROPS`) checks them, so change both together. Season, Discord and launcher links are
   in `config/site.php`. The online count pings `MINECRAFT_STATUS_ADDRESS` (Server List Ping, cached 60 s);
   unset, the tile says the status is unavailable.
 - Home boards (milestones, score, best streak, deliveries, current streaks) and the vote ranking leave out

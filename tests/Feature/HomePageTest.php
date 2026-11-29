@@ -112,8 +112,26 @@ class HomePageTest extends TestCase
         $french->assertSee('Nouvelles de saison')->assertSee('Bonjour')->assertDontSee('Season news');
     }
 
-    public function test_the_hero_keeps_a_still_image_for_reduced_motion(): void
+    public function test_the_hero_serves_sized_stills_and_leaves_the_loop_to_the_script(): void
     {
-        $this->get('/')->assertSee('media="(prefers-reduced-motion: reduce)"', false)->assertSee('-still.webp', false);
+        $response = $this->get('/');
+
+        $response->assertSee('/wide-1920.webp 1920w', false)
+            ->assertSee('/wide-3840.webp 3840w', false)
+            ->assertSee('/tall-832.webp 832w', false)
+            ->assertSee('<video class="home-hero__video" muted loop playsinline preload="none"', false);
+    }
+
+    public function test_every_hero_scene_has_its_loops_and_stills_on_disk(): void
+    {
+        foreach (config('site.hero_scenes') as $key) {
+            foreach (config('site.hero_widths') as $layout => $widths) {
+                foreach ($widths as $width) {
+                    foreach (['webm', 'mp4', 'webp'] as $ext) {
+                        $this->assertFileExists(public_path("images/hero/{$key}/{$layout}-{$width}.{$ext}"));
+                    }
+                }
+            }
+        }
     }
 }
