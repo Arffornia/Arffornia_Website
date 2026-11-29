@@ -109,8 +109,10 @@ class ProgressionStatsPagesTest extends ProgressionTestCase
         $this->assertCell($html, 'data-stat="rank"', '#1');
         $this->assertStringContainsString('among 2 progressions', $html);
         $this->assertCell($html, 'data-stat="playtime"', '1 h 30');
-        $this->assertRow($html, 'data-stage="1"', ['data-col="progress"' => '4 / 5', 'data-col="playtime"' => '1 h']);
-        $this->assertRow($html, 'data-stage="2"', ['data-col="progress"' => '0 / 1', 'data-col="playtime"' => '30 min']);
+        $this->assertRow($html, 'data-stage="1"', ['data-col="playtime"' => '1 h']);
+        $this->assertRow($html, 'data-stage="2"', ['data-col="playtime"' => '30 min']);
+        $this->assertMatchesRegularExpression('#data-stage="1".*?aria-valuetext="4 / 5"#s', $html);
+        $this->assertMatchesRegularExpression('#data-stage="2".*?aria-valuetext="0 / 1"#s', $html);
         $this->assertRow($html, 'data-milestone="arffornia/d"', []);
         $this->assertRow($html, 'data-day="2026-11-10"', []);
         $response->assertSeeInOrder(['Fast', '4'], false);

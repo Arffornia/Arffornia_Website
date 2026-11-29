@@ -129,7 +129,7 @@ class ProgressionTeamViewTest extends ProgressionTestCase
     /** @return array<string, list<string>> milestone keys per member card, in page order */
     private function milestonesPerMember(string $html): array
     {
-        preg_match_all('#<section class="ps-card" data-member="([^"]*)">(.*?)</section>#s', $html, $cards, PREG_SET_ORDER);
+        preg_match_all('#<section class="[^"]*" data-member="([^"]*)">(.*?)</section>#s', $html, $cards, PREG_SET_ORDER);
         $result = [];
         foreach ($cards as [, $member, $body]) {
             preg_match_all('#data-milestone="([^"]+)"#', $body, $keys);

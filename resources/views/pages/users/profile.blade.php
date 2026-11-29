@@ -19,7 +19,7 @@
     <div class="ui-wrap profile">
         <section class="profile-banner ui-dark" aria-labelledby="profile-name">
             <div class="profile-banner__skin">
-                <canvas class="skin_viewer" data-control="true" data-username="{{ $user->name }}" role="img" aria-label="{{ __('profile.skin_alt', ['name' => $user->name]) }}"></canvas>
+                <canvas class="skin_viewer" data-control="true" data-skin="{{ \App\Support\Skin::textureUrl($user->uuid, $user->name) }}" role="img" aria-label="{{ __('profile.skin_alt', ['name' => $user->name]) }}"></canvas>
             </div>
 
             <div class="profile-banner__over">
@@ -77,21 +77,7 @@
             </div>
         </section>
 
-        <nav class="profile-tabs" aria-label="{{ __('profile.tabs.label') }}">
-            <a href="{{ url('/profile/' . rawurlencode($user->name)) }}" aria-current="page">{{ __('profile.tabs.overview') }}</a>
-            @if ($profile['progress_visible'])
-                <a href="{{ $progressionUrl }}">{{ __('profile.tabs.progression') }}</a>
-                @if ($viewerOn)
-                    <a href="{{ route('progression.player.stats', $user->name) }}">{{ __('profile.tabs.stats') }}</a>
-                    @if ($user->team)
-                        <a href="{{ route('progression.player.team', $user->name) }}">{{ __('profile.tabs.team') }}</a>
-                    @endif
-                @endif
-            @endif
-            @if ($privacy || $rankings || $online)
-                <a href="#privacy">{{ __('profile.tabs.settings') }}</a>
-            @endif
-        </nav>
+        <x-profile.tabs :user="$user" current="overview" :progress-visible="$profile['progress_visible']" :settings="(bool) ($privacy || $rankings || $online)" />
 
         <div class="profile-tiles">
             <x-ui.stat-tile :label="__('profile.tiles.streak')" icon="flame" :value="$streak['day_streak']" :unit="trans_choice('profile.tiles.streak_unit', $streak['day_streak'])" />
@@ -171,10 +157,15 @@
                                 <x-ui.hex as="span" size="lg"><x-ui.px-icon name="crate" /></x-ui.hex>
                                 <div class="profile-mil__body">
                                     <b>{{ __('profile.next.module', ['number' => $module['stage']]) }}</b>
-                                    <small>{{ collect($module['items'])->map(fn ($item) => $item['count'] . ' ' . \App\Services\ProfileService::itemName($item['item']))->implode(', ') }} · {{ __('profile.next.module_hint') }}</small>
-                                    <x-ui.progress :value="$module['required'] > 0 ? $module['delivered'] / $module['required'] * 100 : 0" :label="__('profile.next.module', ['number' => $module['stage']])" />
+                                    <small>{{ __('profile.next.module_hint') }}</small>
+                                    <div class="profile-mil__bars">
+                                        @foreach ($module['items'] as $item)
+                                            <x-ui.progress :current="$item['delivered']" :max="$item['count']"
+                                                :label="\App\Services\ProfileService::itemName($item['item'])"
+                                                :value="__('profile.next.delivered', ['done' => number_format($item['delivered'], 0, __('common.number.decimal'), __('common.number.thousands')), 'total' => number_format($item['count'], 0, __('common.number.decimal'), __('common.number.thousands'))])" />
+                                        @endforeach
+                                    </div>
                                 </div>
-                                <span class="profile-mil__v"><x-number :value="$module['delivered']" /> / <x-number :value="$module['required']" /></span>
                             </div>
                         @endif
                         @foreach ($profile['next'] as $milestone)
