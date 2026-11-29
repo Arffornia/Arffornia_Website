@@ -1,26 +1,70 @@
-// Home page: the hero scene switch and the podium carousel.
+// Home page: the hero loop and scene switch, and the podium carousel.
 
 interface Scene {
   key: string;
   name: string;
-  src: string;
-  still: string;
+  base: string;
+  wide: string;
+  tall: string;
 }
+type Layout = 'wide' | 'tall';
 
+// The hero shows a still (picture) and, unless motion is reduced, the matching loop over it: the 'tall' layout on
+// phones, 'wide' behind the desktop copy, the smallest width that covers the box at the screen's pixel density,
+// AV1 where the browser decodes it and H.264 otherwise. Files: config/site.php hero_widths.
 const hero = document.querySelector<HTMLElement>('[data-hero]');
-const next = hero?.querySelector<HTMLButtonElement>('[data-hero-next]');
-if (hero && next) {
+if (hero) {
   const scenes = JSON.parse(hero.dataset.scenes ?? '[]') as Scene[];
+  const widths = JSON.parse(hero.dataset.widths ?? '{}') as Record<Layout, number[]>;
   const img = hero.querySelector<HTMLImageElement>('[data-hero-img]')!;
-  const still = hero.querySelector<HTMLSourceElement>('[data-hero-still]')!;
-  const name = hero.querySelector<HTMLElement>('[data-hero-name]')!;
-  let index = Math.max(0, scenes.findIndex((scene) => img.getAttribute('src') === scene.src));
-  next.addEventListener('click', () => {
+  const tallSource = hero.querySelector<HTMLSourceElement>('[data-hero-tall]')!;
+  const video = hero.querySelector<HTMLVideoElement>('[data-hero-video]')!;
+  const name = hero.querySelector<HTMLElement>('[data-hero-name]');
+  const next = hero.querySelector<HTMLButtonElement>('[data-hero-next]');
+  const phone = matchMedia('(max-width: 860px)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const aspect: Record<Layout, number> = { wide: 2.4, tall: 1.3 };
+  let index = Math.max(0, scenes.findIndex((scene) => img.currentSrc.startsWith(scene.base + '/') || img.src.startsWith(scene.base + '/')));
+
+  const loopUrl = (scene: Scene): string => {
+    const layout: Layout = phone.matches ? 'tall' : 'wide';
+    const box = hero.querySelector<HTMLElement>('.home-hero__media')!.getBoundingClientRect();
+    const need = Math.max(box.width, box.height * aspect[layout]) * devicePixelRatio;
+    const sizes = widths[layout];
+    const width = sizes.find((w) => w >= need * 0.9) ?? sizes[sizes.length - 1];
+    const av1 = video.canPlayType(`video/webm; codecs="av01.0.${width > 2048 ? '12' : '08'}M.08"`) !== '';
+    return `${scene.base}/${layout}-${width}.${av1 ? 'webm' : 'mp4'}`;
+  };
+  const play = (): void => {
+    video.classList.remove('is-playing');
+    if (reduceMotion.matches) {
+      video.removeAttribute('src');
+      video.load();
+      return;
+    }
+    video.src = loopUrl(scenes[index]);
+    video.play().catch(() => undefined);
+  };
+  video.addEventListener('playing', () => video.classList.add('is-playing'));
+  // a WebM the browser claimed but cannot decode: fall back to the MP4 once
+  video.addEventListener('error', () => {
+    if (video.src.endsWith('.webm')) {
+      video.src = video.src.replace(/\.webm$/, '.mp4');
+      video.play().catch(() => undefined);
+    }
+  });
+  phone.addEventListener('change', play);
+  reduceMotion.addEventListener('change', play);
+  play();
+
+  next?.addEventListener('click', () => {
     index = (index + 1) % scenes.length;
     const scene = scenes[index];
-    still.srcset = scene.still;
-    img.src = scene.src;
-    name.textContent = scene.name;
+    tallSource.srcset = scene.tall;
+    img.srcset = scene.wide;
+    img.src = `${scene.base}/wide-${widths.wide[0]}.webp`;
+    if (name) name.textContent = scene.name;
+    play();
   });
 }
 

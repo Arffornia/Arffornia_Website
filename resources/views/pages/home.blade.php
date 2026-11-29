@@ -1,25 +1,34 @@
 @extends('layout')
 
-@section('extraHead')
-    <link rel="stylesheet" href="{{ asset('css/pages/home.css') }}">
-    <link rel="preload" as="image" href="{{ asset('images/hero/' . $heroScenes[0] . '-still.webp') }}">
-@endsection
-
 @php
     $scene = $heroScenes[array_rand($heroScenes)];
-    $heroSrc = fn (string $key, bool $still) => asset('images/hero/' . $key . ($still ? '-still' : '') . '.webp');
-    $sceneData = array_map(fn (string $key) => ['key' => $key, 'name' => __('home.hero.scenes.' . $key), 'src' => $heroSrc($key, false), 'still' => $heroSrc($key, true)], $heroScenes);
+    $heroWidths = config('site.hero_widths');
+    $heroBase = fn (string $key) => asset('images/hero/' . $key);
+    // stills: the poster under the video and the whole hero with reduced motion; the browser picks the size
+    $heroSrcset = fn (string $key, string $layout) => implode(', ', array_map(fn (int $w) => $heroBase($key) . "/{$layout}-{$w}.webp {$w}w", $heroWidths[$layout]));
+    $heroSizes = '(max-width: 860px) 100vw, max(100vw, min(192vh, 1776px))';
+    $sceneData = array_map(fn (string $key) => ['key' => $key, 'name' => __('home.hero.scenes.' . $key), 'base' => $heroBase($key), 'wide' => $heroSrcset($key, 'wide'), 'tall' => $heroSrcset($key, 'tall')], $heroScenes);
     $boards = array_values(array_filter($rankings['boards'], fn (array $board) => $board['entries'] !== []));
     $towers = [0 => ['n' => 3, 'block' => 'create_brass_casing', 'class' => 'r1'], 1 => ['n' => 2, 'block' => 'create_andesite_casing', 'class' => 'r2'], 2 => ['n' => 1, 'block' => 'create_copper_casing', 'class' => 'r3']];
     $maxStreak = max(1, $rankings['streaks'][0]['value'] ?? 1);
 @endphp
 
+@section('extraHead')
+    <link rel="stylesheet" href="{{ asset('css/pages/home.css') }}">
+    <link rel="preload" as="image" imagesrcset="{{ $heroSrcset($scene, 'wide') }}" imagesizes="{{ $heroSizes }}" media="(min-width: 861px)" fetchpriority="high">
+    <link rel="preload" as="image" imagesrcset="{{ $heroSrcset($scene, 'tall') }}" imagesizes="100vw" media="(max-width: 860px)" fetchpriority="high">
+@endsection
+
 @section('content')
-    <section class="home-hero ui-dark" data-hero data-scenes="{{ json_encode($sceneData) }}">
-        <picture class="home-hero__media">
-            <source media="(prefers-reduced-motion: reduce)" srcset="{{ $heroSrc($scene, true) }}" data-hero-still>
-            <img class="home-hero__img" src="{{ $heroSrc($scene, false) }}" alt="{{ __('home.hero.alt') }}" width="1440" height="749" fetchpriority="high" data-hero-img>
-        </picture>
+    <section class="home-hero ui-dark" data-hero data-scenes="{{ json_encode($sceneData) }}" data-widths="{{ json_encode($heroWidths) }}">
+        <div class="home-hero__media">
+            <picture>
+                <source media="(max-width: 860px)" srcset="{{ $heroSrcset($scene, 'tall') }}" sizes="100vw" data-hero-tall>
+                <img class="home-hero__img" src="{{ $heroBase($scene) }}/wide-{{ $heroWidths['wide'][0] }}.webp" srcset="{{ $heroSrcset($scene, 'wide') }}" sizes="{{ $heroSizes }}" alt="{{ __('home.hero.alt') }}" width="1920" height="800" fetchpriority="high" data-hero-img>
+            </picture>
+            {{-- the loop is chosen and started by resources/js/home.ts (layout, screen size, codec), never with reduced motion --}}
+            <video class="home-hero__video" muted loop playsinline preload="none" aria-hidden="true" data-hero-video></video>
+        </div>
         <div class="ui-wrap home-hero__copy">
             <x-ui.eyebrow>{{ __('home.hero.eyebrow', ['season' => $stats['season']]) }}</x-ui.eyebrow>
             <h1 class="ui-h1">{{ __('home.hero.title') }} <em>{{ __('home.hero.title_accent') }}</em></h1>
