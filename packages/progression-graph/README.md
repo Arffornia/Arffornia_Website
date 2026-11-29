@@ -24,7 +24,14 @@ handle.focus('mekanism/mekanism_advanced_tank');
 
 ## What it draws
 
-- One row per graph, stages as shared columns, the open stage highlighted.
+- One row per graph, stages as shared columns, the open stage highlighted. Rows start with the tutorial,
+  then follow the stage a graph opens at, then its tag group (the most used tag, magic graphs together),
+  then the name. A row is as tall as its milestones; its name sits just left of its first milestone, or
+  in a band above the row when there is no room there (a graph that opens at the first stage).
+- Stage names stay pinned to the top of the view while scrolling. The view opens on the open stage (or
+  the first stage a shown row reaches) and its first row, at a readable zoom.
+- A milestone's tile is its first unlocked item that has a render, else the item it asks for, else the
+  title's initials.
 - Done, available and locked milestones; links done in teal.
 - Hovering a milestone highlights its whole lineage: everything it needs (upstream, blue) and
   everything it opens (downstream, orange); the rest dims. A click pins it and opens the detail panel.

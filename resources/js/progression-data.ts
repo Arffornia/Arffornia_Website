@@ -39,7 +39,8 @@ export function fromApi(state: ApiState): PlayerState {
  */
 export async function withLayout(snapshot: Snapshot): Promise<Snapshot & { layout: GraphLayout }> {
   if (snapshot.layout) return snapshot as Snapshot & { layout: GraphLayout };
-  const key = `arffornia.progression.layout.v${snapshot.version}`;
+  // Bump the suffix when layout.ts changes, so browsers drop layouts cached by an older viewer.
+  const key = `arffornia.progression.layout.v${snapshot.version}.2`;
   try {
     const cached = localStorage.getItem(key);
     if (cached) return { ...snapshot, layout: JSON.parse(cached) as GraphLayout };
