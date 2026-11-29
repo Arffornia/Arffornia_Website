@@ -27,7 +27,7 @@
                 <h1 class="profile-banner__name" id="profile-name" data-profile-name>{{ $user->name }}</h1>
 
                 <div class="profile-banner__tags" data-profile-tags>
-                    @foreach ($user->getRoles() as $role)
+                    @foreach (array_unique(array_map(fn ($role) => strtolower(trim($role)), $user->getRoles())) as $role)
                         <span @class(['ui-tag', 'profile-tag--hot' => $role === 'admin'])>{{ \Illuminate\Support\Facades\Lang::has('profile.role.' . $role) ? __('profile.role.' . $role) : $role }}</span>
                     @endforeach
                     @if ($profile['stage'] !== null)
