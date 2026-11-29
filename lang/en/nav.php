@@ -9,6 +9,7 @@ return [
     'wiki' => 'Guide',
     'stages' => 'Stages',
     'progression' => 'Progression',
+    'menu' => 'Menu',
     'admin_panel' => 'Admin Panel',
     'progression_editor' => 'Progression editor',
     'progression_stats' => 'Progression stats',
