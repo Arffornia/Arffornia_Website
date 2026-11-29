@@ -85,12 +85,6 @@ class UserController extends Controller
         return response()->json(['error' => __('api.player.name_not_found')], Response::HTTP_NOT_FOUND);
     }
 
-    /**
-     * Log out the user and redirect the user to the home page
-     *
-     * @param Request $request
-     * @return void
-     */
     /** "Appear in rankings" switch of the profile (components/privacy-switch), for the signed-in player. */
     public function updateRankings(Request $request): JsonResponse
     {
@@ -99,6 +93,12 @@ class UserController extends Controller
         return response()->json(['public' => $this->userService->setShowInRankings($request->user(), (bool) $wanted)]);
     }
 
+    /**
+     * Log out the user and redirect the user to the home page
+     *
+     * @param Request $request
+     * @return void
+     */
     public function logoutUser(Request $request)
     {
         auth()->logout();

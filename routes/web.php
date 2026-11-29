@@ -23,7 +23,7 @@ Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch
 // Home
 Route::get('/', [HomeController::class, 'homeView']);
 
-// Mod catalogue of the pack (resources/data/mods.json)
+// Mod catalogue of the pack (resources/mods.json)
 Route::get('/mods', [HomeController::class, 'modsView'])->name('mods');
 
 // Profile

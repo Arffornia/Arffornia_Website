@@ -1,24 +1,4 @@
-/*
-    Full-window page, like /stages: the site is capped at 1620px on <html>, so lift the cap here and let
-    the site header float over the graph. Selectors target `body > header` because the viewer has its
-    own <header> inside the page.
-*/
-html {
-    max-width: none;
-}
-
-body > header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    padding-bottom: 7px;
-    background: color-mix(in srgb, var(--site-bg) 82%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--arf-border);
-}
-
+/* Full-window page under the sticky site header; the footer is hidden. */
 body > footer {
     display: none;
 }
