@@ -9,6 +9,8 @@ final readonly class Finding implements \JsonSerializable
         public string $code,
         public string $subject,
         public string $message,
+        /** @var array<string, string|int> values for the translated message (lang progression_editor.js.finding.<code>) */
+        public array $params = [],
     ) {
     }
 
@@ -19,6 +21,6 @@ final readonly class Finding implements \JsonSerializable
 
     public function jsonSerialize(): array
     {
-        return ['severity' => $this->severity, 'code' => $this->code, 'subject' => $this->subject, 'message' => $this->message];
+        return ['severity' => $this->severity, 'code' => $this->code, 'subject' => $this->subject, 'message' => $this->message, 'params' => (object) $this->params];
     }
 }

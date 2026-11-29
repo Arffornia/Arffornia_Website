@@ -75,7 +75,8 @@ class ProgressionDraftPublishTest extends ProgressionTestCase
         $draft = $this->act($draft, 'link.create', ['from' => 'arffornia/later', 'to' => 'arffornia/first']);
 
         $this->actingAs($this->admin, 'sanctum')->postJson("/api/progression/drafts/{$draft['id']}/validate")
-            ->assertOk()->assertJsonPath('valid', false)->assertJsonPath('findings.0.code', 'requires_later_stage');
+            ->assertOk()->assertJsonPath('valid', false)->assertJsonPath('findings.0.code', 'requires_later_stage')
+            ->assertJsonPath('findings.0.params', ['stage' => 1, 'required' => 'arffornia/later', 'required_stage' => 2]);
         $this->publishDraft($draft, ['confirm_warnings' => true])->assertUnprocessable()
             ->assertJsonPath('reason', 'publish_errors')->assertJsonPath('findings.0.code', 'requires_later_stage');
 

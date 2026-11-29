@@ -49,6 +49,7 @@ type PanelView =
 
 interface Finding {
   severity: 'error' | 'warning' | 'info';
+  params?: Record<string, string | number>;
   code: string;
   subject: string;
   message: string;
@@ -78,7 +79,8 @@ const root = document.getElementById('progression-editor');
 
 function t(key: string, params: Record<string, string | number> = {}): string {
   let text = config?.i18n[key] ?? key;
-  for (const [name, value] of Object.entries(params)) text = text.replaceAll(`:${name}`, String(value));
+  // Longest names first, so `:required` does not eat the start of `:required_stage`.
+  for (const [name, value] of Object.entries(params).sort(([a], [b]) => b.length - a.length)) text = text.replaceAll(`:${name}`, String(value));
   return text;
 }
 
@@ -349,15 +351,35 @@ class Editor {
     ];
   }
 
+  /** Findings grouped by severity then code, so a few errors are not lost among hundreds of notes. */
   findingList(findings: Finding[]): HTMLElement {
     if (!findings.length) return h('p', { class: 'pe-ok', 'data-valid': 'true' }, t('no_findings'));
-    const list = h('ul', { class: 'pe-findings', 'data-list': 'findings' });
+    const count = (severity: Finding['severity']) => findings.filter((f) => f.severity === severity).length;
+    const box = h('div', { class: 'pe-findings', 'data-list': 'findings' },
+      h('p', { class: 'pe-findings__summary', 'data-summary': true }, t('checks_summary', { errors: count('error'), warnings: count('warning'), infos: count('info') })));
+    const groups = new Map<string, Finding[]>();
     for (const f of findings) {
-      const target = this.milestone(f.subject) ? f.subject : null;
-      const subject = target ? button(f.subject, () => this.handle?.focus(target), { class: 'pe-link' }) : h('span', { class: 'pe-key' }, f.subject);
-      list.append(h('li', { 'data-severity': f.severity, 'data-code': f.code }, h('b', {}, t(`severity.${f.severity}`)), subject, h('span', {}, f.message)));
+      const key = `${f.severity}|${f.code}`;
+      groups.set(key, [...(groups.get(key) ?? []), f]);
     }
-    return list;
+    for (const [key, items] of groups) {
+      const [severity, code] = key.split('|');
+      const groupKey = `finding_group.${code}`;
+      const title = t(groupKey) === groupKey ? code : t(groupKey);
+      const list = h('ul');
+      for (const f of items) {
+        const target = this.milestone(f.subject) ? f.subject : null;
+        const subject = target ? button(f.subject, () => this.handle?.focus(target), { class: 'pe-link' }) : h('span', { class: 'pe-key' }, f.subject);
+        const messageKey = `finding.${f.code}`;
+        const message = t(messageKey) === messageKey ? f.message : t(messageKey, f.params ?? {});
+        list.append(h('li', { 'data-severity': f.severity, 'data-code': f.code }, subject, h('span', {}, message)));
+      }
+      const group = h('details', { class: 'pe-findings__group', 'data-severity': severity, 'data-group': code, open: severity !== 'info' },
+        h('summary', {}, h('b', {}, t(`severity.${severity}`)), h('span', {}, title), h('span', { class: 'pe-findings__count', 'data-count': items.length }, String(items.length))),
+        list);
+      box.append(group);
+    }
+    return box;
   }
 
   diffList(diff: Diff): HTMLElement[] {
