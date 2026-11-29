@@ -62,7 +62,13 @@ npm run typecheck                 # tsc on the package
 npm test                          # node --test: state rules and layout invariants on the current tree
 npm run build:progression-graph   # dist/progression-graph.js (IIFE, global ArfforniaProgressionGraph) + .css
 node packages/progression-graph/scripts/build-fixture.ts <model-v1.json> <backup.json> <item_textures dir> public/progression-fixture
+node packages/progression-graph/scripts/fetch-fixture-icons.ts https://staging.arffornia.com public/progression-fixture
 ```
+
+`fetch-fixture-icons.ts` copies the 36 px icon of every item the fixture tree names from a host that serves the
+item-icons bucket (`scripts/icons/README.md`) into `public/progression-fixture/icons/`, and writes `icons.json` in
+the bucket manifest format, so the fixture viewer and the e2e tests load real icons without the network. Run it
+after `build-fixture.ts`.
 
 The fixture in `public/progression-fixture` is the 31 Jul 2026 tree converted by
 `scripts/progression.py convert` in Arffornia/docs, with demo stage modules and a demo player
