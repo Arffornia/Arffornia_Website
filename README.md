@@ -102,12 +102,24 @@ The generator of Arffornia/docs (`make progression-generate DUMP=<dump dir>`) wr
 `/tmp/arffornia-proposal.json`. Load it into the admin editor's draft, without publishing:
 
 ```bash
-php artisan progression:import-draft /tmp/arffornia-proposal.json [--user=<admin id or email>]
+php artisan progression:import-draft /tmp/arffornia-proposal.json [--user=<admin id or player name>]
 ```
 
 It replaces the open draft (or opens one), prints the editor checks (errors, warnings, notes) and touches only
 `progression_drafts`: the live tables, the mod and the published model change when an admin publishes from
 `/admin/progression` (Review and publish). The editor's **Import JSON** button does the same from a browser.
+To publish that draft without a browser, on staging through `kubectl exec`:
+
+```bash
+php artisan progression:publish-draft --note="<why>" [--user=<admin id or player name>] [--dry-run] [--force-warnings]
+```
+
+It runs the editor's Publish path (`DraftPublisher`: same checks, transaction, snapshot, history entry) and
+prints the checks and the editor's Changes list against the published version. Errors refuse it; warnings
+refuse it unless `--force-warnings` is passed. `--dry-run` prints and publishes nothing. The history entry
+reads `version <n> via cli` and names `--user` when given. With `APP_ENV=production` it refuses unless
+`--allow-production` is passed: publishing production stays a human decision.
+
 `tests/Feature/Progression/GeneratedSnapshotImportTest.php` imports a real generated snapshot; refresh its
 fixture and `resources/schemas/progression-model.schema.json` when the docs schema changes.
 

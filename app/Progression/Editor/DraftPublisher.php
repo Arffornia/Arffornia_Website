@@ -54,10 +54,13 @@ class DraftPublisher
         return ['against' => $snapshot?->version, ...$diff, 'marks' => ModelDiff::marks($diff)];
     }
 
-    /** @return array{0: ?int, 1: list<Finding>} the published version, or null and why not */
-    public function publish(ProgressionDraft $draft, ?int $userId, ?string $notes, bool $confirmWarnings): array
+    /**
+     * @param  ?string  $via  the channel recorded in the history entry when it is not the editor, such as `cli`
+     * @return array{0: ?int, 1: list<Finding>} the published version, or null and why not
+     */
+    public function publish(ProgressionDraft $draft, ?int $userId, ?string $notes, bool $confirmWarnings, ?string $via = null): array
     {
-        return DB::transaction(function () use ($draft, $userId, $notes, $confirmWarnings) {
+        return DB::transaction(function () use ($draft, $userId, $notes, $confirmWarnings, $via) {
             $locked = ProgressionDraft::whereKey($draft->id)->lockForUpdate()->firstOrFail();
             if (!$locked->isOpen()) {
                 throw new DraftActionRefused('draft_closed');
@@ -84,7 +87,7 @@ class DraftPublisher
             $locked->status = ProgressionDraft::STATUS_PUBLISHED;
             $locked->published_version = $result['snapshot']->version;
             $locked->save();
-            $this->history->log($locked, $userId, 'publish', "version {$result['snapshot']->version}");
+            $this->history->log($locked, $userId, 'publish', "version {$result['snapshot']->version}" . ($via === null ? '' : " via {$via}"));
 
             return [$result['snapshot']->version, $findings];
         });
