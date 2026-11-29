@@ -78,8 +78,10 @@
                 // A value label is skipped when it would sit on the previous shown one; the table below has every value.
                 $shown = null;
                 foreach ($points as $i => $point) {
-                    $points[$i]['labeled'] = $shown === null || $i === count($points) - 1 && abs($point['y'] - $shown['y']) >= 14
-                        || $i !== count($points) - 1 && (abs($point['x'] - $shown['x']) >= 34 || abs($point['y'] - $shown['y']) >= 14);
+                    $isLast = $i === count($points) - 1;
+                    $points[$i]['labeled'] = $shown === null
+                        || ($isLast && abs($point['y'] - $shown['y']) >= 14)
+                        || (!$isLast && (abs($point['x'] - $shown['x']) >= 34 || abs($point['y'] - $shown['y']) >= 14));
                     if ($points[$i]['labeled']) {
                         $shown = $point;
                     }

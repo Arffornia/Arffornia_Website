@@ -27,7 +27,7 @@ class ProgressionStatsService
             return null;
         }
 
-        return Cache::remember('progression-stats:v' . $snapshot->version, self::TTL_SECONDS, fn () => $this->compute($snapshot));
+        return Cache::remember('progression-stats:s2:v' . $snapshot->version, self::TTL_SECONDS, fn () => $this->compute($snapshot));
     }
 
     private function compute(Snapshot $snapshot): array

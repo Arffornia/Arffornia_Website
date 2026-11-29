@@ -23,7 +23,7 @@ class StagesRedirectTest extends TestCase
 
         $response = $this->get('/stages');
 
-        $response->assertStatus(301)->assertRedirect(route('progression'));
+        $response->assertStatus(302)->assertRedirect(route('progression'));
     }
 
     public function test_player_stages_page_redirects_to_the_player_progression_when_the_viewer_is_on(): void
@@ -33,7 +33,7 @@ class StagesRedirectTest extends TestCase
 
         $response = $this->get("/stages/{$player->uuid}");
 
-        $response->assertStatus(301)->assertRedirect(route('progression.player', ['playerName' => 'Redirected']));
+        $response->assertStatus(302)->assertRedirect(route('progression.player', ['playerName' => 'Redirected']));
     }
 
     public function test_player_stages_redirect_is_404_for_an_unknown_player(): void

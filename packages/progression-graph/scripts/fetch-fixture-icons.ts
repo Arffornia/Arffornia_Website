@@ -2,7 +2,7 @@
 // (scripts/icons/README.md), so the fixture viewer works offline and in CI.
 // Usage: node packages/progression-graph/scripts/fetch-fixture-icons.ts <host, e.g. https://staging.arffornia.com> public/progression-fixture
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import type { Snapshot } from '../src/types.ts';
 
 const [host, outDir] = process.argv.slice(2);
@@ -26,7 +26,8 @@ rmSync(iconDir, { recursive: true, force: true });
 async function copy(path: string) {
   const response = await fetch(`${host}/icons/36/${path}`);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  const file = join(iconDir, decodeURIComponent(path));
+  const file = resolve(iconDir, decodeURIComponent(path));
+  if (!file.startsWith(resolve(iconDir) + sep)) throw new Error(`${path}: outside ${iconDir}`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, Buffer.from(await response.arrayBuffer()));
 }

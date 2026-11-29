@@ -433,7 +433,7 @@ class StagesController extends Controller
     public function loadStagesView(): View|RedirectResponse
     {
         if (self::viewerEnabled()) {
-            return redirect()->route('progression', status: Response::HTTP_MOVED_PERMANENTLY);
+            return redirect()->route('progression', status: Response::HTTP_FOUND);
         }
 
         return view('pages.stages', $this->getStagesInfo());
@@ -451,7 +451,7 @@ class StagesController extends Controller
             $user = $this->userService->getUserByUuid($playerUuid);
             abort_if($user === null, 404, __('api.user.not_found'));
 
-            return redirect()->route('progression.player', ['playerName' => $user->name], Response::HTTP_MOVED_PERMANENTLY);
+            return redirect()->route('progression.player', ['playerName' => $user->name], Response::HTTP_FOUND);
         }
 
         return view('pages.stages', $this->playerStagesInfo($playerUuid));
