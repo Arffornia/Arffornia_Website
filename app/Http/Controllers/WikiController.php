@@ -28,12 +28,13 @@ class WikiController extends Controller
         // The page's own item gets its recipe even when the guide page does not draw it.
         $recipes = '';
         foreach ($page->itemIds as $itemId) {
-            if ($repository->recipeFor($itemId) !== null && !str_contains($page->body, '<RecipeFor id="' . $itemId . '"')) {
+            $drawn = preg_match('#<RecipeFor\b[^>]*\bid=["\']' . preg_quote($itemId, '#') . '["\']#', $page->body) === 1;
+            if ($repository->recipeFor($itemId) !== null && !$drawn) {
                 $recipes .= $renderer->recipeFor($itemId, $locale);
             }
         }
         if ($recipes !== '') {
-            array_unshift($headings, ['id' => 'recipe', 'title' => __('wiki.recipe_title')]);
+            array_unshift($headings, ['id' => 'item-recipe', 'title' => __('wiki.recipe_title')]);
         }
         if ($usedIn !== []) {
             $headings[] = ['id' => 'used-in', 'title' => __('wiki.used_in.title')];
@@ -84,7 +85,7 @@ class WikiController extends Controller
                 if (($unlock['item'] ?? null) === $itemId) {
                     return [
                         'title' => PlayerStatsService::localized($milestone['title'] ?? null) ?? $itemId,
-                        'stage' => (int) $milestone['stage'],
+                        'stage' => (int) ($milestone['stage'] ?? 0),
                         'items' => array_values(array_filter(array_map(
                             fn ($entry) => is_array($entry) && isset($entry['item']) ? ['item' => (string) $entry['item'], 'count' => (int) ($entry['count'] ?? 1)] : null,
                             $milestone['validation']['items'] ?? [],
@@ -100,7 +101,7 @@ class WikiController extends Controller
     /**
      * Recipes that take one of the page's items, with the page of their result when the guide has one.
      *
-     * @return list<array{result: string, name: string, ingredients: list<string>, page: ?WikiPage}>
+     * @return list<array{result: string, name: string, ingredients: list<string>, station: string, page: ?WikiPage}>
      */
     private function usedIn(WikiRepository $repository, WikiPage $page, string $locale): array
     {
@@ -111,6 +112,7 @@ class WikiController extends Controller
                     'result' => $result,
                     'name' => $repository->itemName($result, $locale),
                     'ingredients' => WikiRepository::ingredientItems($recipe),
+                    'station' => __('wiki.station.' . (str_contains((string) ($recipe['type'] ?? ''), 'crafting') ? 'crafting' : 'machine')),
                     'page' => $repository->pageForItem($result, $locale),
                 ];
             }

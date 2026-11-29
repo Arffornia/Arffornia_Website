@@ -79,7 +79,7 @@
             <div class="wiki-page">
                 {{-- Built by App\Wiki\WikiRenderer: raw HTML in the Markdown is escaped, tags come from an allow-list --}}
                 @if ($recipes !== '')
-                    <h2 id="recipe">{{ __('wiki.recipe_title') }}</h2>
+                    <h2 id="item-recipe">{{ __('wiki.recipe_title') }}</h2>
                     {!! $recipes !!}
                 @endif
                 {!! $content !!}
@@ -100,7 +100,7 @@
                                         @endif
                                     </td>
                                     <td class="wiki-used__ins-col"><span class="wiki-used__ins">@foreach ($row['ingredients'] as $ingredient)<img class="wiki-icon" src="{{ $iconUrl($ingredient) }}" alt="" title="{{ \App\Services\ProfileService::itemName($ingredient) }}" width="24" height="24" loading="lazy">@endforeach</span></td>
-                                    <td>{{ __('wiki.station.crafting') }}</td>
+                                    <td>{{ $row['station'] }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

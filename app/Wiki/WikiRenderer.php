@@ -106,14 +106,18 @@ class WikiRenderer
         }, $html);
     }
 
-    public function itemIcon(string $itemId, int $size = 32): string
+    public function iconUrl(string $itemId): string
     {
         [$namespace, $path] = array_pad(explode(':', $itemId, 2), -2, 'minecraft');
-        $segments = implode('/', array_map('rawurlencode', explode('/', $path)));
 
+        return url($this->iconBase . '/' . rawurlencode($namespace) . '/' . implode('/', array_map('rawurlencode', explode('/', $path))) . '.png');
+    }
+
+    public function itemIcon(string $itemId, int $size = 32): string
+    {
         return sprintf(
             '<img class="wiki-icon" src="%s" alt="" width="%d" height="%d" loading="lazy">',
-            e(url($this->iconBase . '/' . rawurlencode($namespace) . '/' . $segments . '.png')),
+            e($this->iconUrl($itemId)),
             $size,
             $size,
         );
@@ -291,7 +295,7 @@ class WikiRenderer
                     $block = $rows[$z][$x] ?? null;
                     if ($block !== null) {
                         $iso .= '<img class="wiki-iso__block" data-layer="' . $y . '" style="--x:' . $x . ';--y:' . $y . ';--z:' . $z . '" src="'
-                            . e(url($this->iconBase . '/' . str_replace(':', '/', str_contains($block, ':') ? $block : 'minecraft:' . $block) . '.png')) . '" alt="" loading="lazy">';
+                            . e($this->iconUrl($block)) . '" alt="" loading="lazy">';
                     }
                 }
             }

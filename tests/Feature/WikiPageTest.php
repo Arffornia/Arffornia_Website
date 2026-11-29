@@ -34,7 +34,7 @@ class WikiPageTest extends TestCase
         $this->assertSame(3, substr_count($html, 'class="ui-panel wiki-layer"'));
         $response->assertSeeInOrder(['data-layer="1"', 'Smelter Controller', '<b>1</b>'], false)
             ->assertSee('3 × 3 × 3')
-            ->assertSeeInOrder(['id="recipe"', 'class="ui-panel wiki-recipe"', url('/icons/128/minecraft/blast_furnace.png'), 'href="#recipe"'], false)
+            ->assertSeeInOrder(['id="item-recipe"', 'class="ui-panel wiki-recipe"', url('/icons/128/minecraft/blast_furnace.png'), 'href="#item-recipe"'], false)
             ->assertSeeInOrder(['On this page', 'href="#blocks-needed"', 'href="#whole-structure"', 'href="#layer-by-layer"'], false);
     }
 
