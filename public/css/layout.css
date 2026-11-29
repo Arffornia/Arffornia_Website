@@ -69,23 +69,29 @@ a {
     text-decoration: inherit;
 }
 
-/* Progression privacy switch (components/privacy-switch.blade.php), on the profile and progression pages. */
+/* Privacy switch row (components/privacy-switch.blade.php), on the profile and progression pages. */
 .progression-privacy {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 600;
+    gap: 16px;
     cursor: pointer;
 }
 
-.progression-privacy input {
-    width: 16px;
-    height: 16px;
+.progression-privacy__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.progression-privacy__label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .progression-privacy__hint {
-    margin: 4px 0 10px;
-    color: var(--arf-text-muted);
+    display: block;
+    margin-top: 2px;
+    color: var(--ui-dim, var(--arf-text-muted));
     font-size: 12px;
 }
 
@@ -93,10 +99,13 @@ a {
     Body
 */
 
+/* Older pages: the same content width as the redesigned ones, so they stop stretching on very wide screens. */
 .standart-page {
-    padding-top: 15px;
-    padding-left: 16%;
-    padding-right: 16%;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1248px;
+    margin: 0 auto;
+    padding: 15px 24px 0;
     font-family: var(--arf-font-body);
 }
 

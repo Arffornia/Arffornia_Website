@@ -139,7 +139,7 @@ class PlayerStatsService
     }
 
     /** Same pick as the graph viewer: the first unlocked item, else the first item to validate. Tags have no icon. */
-    private static function iconItem(array $milestone): ?string
+    public static function iconItem(array $milestone): ?string
     {
         $validation = $milestone['validation']['items'][0] ?? null;
         $item = $milestone['unlocks'][0]['item'] ?? (is_array($validation) ? ($validation['item'] ?? null) : $validation);
@@ -165,7 +165,7 @@ class PlayerStatsService
     }
 
     /** Snapshot texts are per locale with English required (ADR-0009). */
-    private static function localized(mixed $text): ?string
+    public static function localized(mixed $text): ?string
     {
         if (!is_array($text)) {
             return is_string($text) ? $text : null;

@@ -32,10 +32,11 @@
         linear-gradient(0deg, var(--ui-bg) 0%, transparent 24%);
 }
 
+/* Light theme: the dark band melts into the page over its whole width, the left shade included. */
 [data-theme="light"] .home-hero::before {
     background:
-        linear-gradient(90deg, rgba(22, 16, 23, 0.94) 0%, rgba(22, 16, 23, 0.72) 30%, rgba(22, 16, 23, 0) 56%),
-        linear-gradient(0deg, #f5eef1 0%, rgba(245, 238, 241, 0) 22%);
+        linear-gradient(0deg, #f5eef1 0%, rgba(245, 238, 241, 0.92) 7%, rgba(245, 238, 241, 0.55) 15%, rgba(245, 238, 241, 0.18) 23%, rgba(245, 238, 241, 0) 30%),
+        linear-gradient(90deg, rgba(22, 16, 23, 0.94) 0%, rgba(22, 16, 23, 0.72) 30%, rgba(22, 16, 23, 0) 56%);
 }
 
 .home-hero__copy {
@@ -352,7 +353,7 @@
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    gap: 22px;
+    gap: 10px;
     animation: home-slide-in 0.6s ease both;
 }
 
@@ -366,7 +367,7 @@
     --blk: 112px;
     --rise: calc(var(--blk) * 67 / 128);
     position: relative;
-    width: 150px;
+    width: 196px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -432,17 +433,19 @@
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 10px;
-    width: 150px;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
     margin: 12px 0 18px;
-    padding: 8px 12px 8px 8px;
+    padding: 8px 6px 10px;
+    text-align: center;
     background: var(--ui-s2);
     clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
 .r1 .home-pl__plate { background: linear-gradient(90deg, rgba(255, 140, 60, 0.18), var(--ui-s2)); }
 .home-pl__plate > span:last-child { min-width: 0; }
-.home-pl__plate b { display: block; font: 600 14px var(--ui-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-pl__plate b { display: block; font: 600 14px var(--ui-display); white-space: nowrap; }
 .home-pl__plate small { display: block; font-size: 12px; color: var(--ui-muted); white-space: nowrap; }
 .home-pl__plate:hover b { color: var(--ui-orange2); }
 
@@ -507,7 +510,8 @@
     .home-hero__media, .home-hero__img { position: relative; height: 300px; }
     .home-hero__img { object-position: 78% 50%; }
     .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) 220px, #161017 300px); }
-    [data-theme="light"] .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) 220px, #161017 300px); }
+    [data-theme="light"] .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) 220px, #161017 300px, #161017 calc(100% - 170px), rgba(22, 16, 23, 0)); }
+    [data-theme="light"] .home-hero { background: linear-gradient(180deg, #161017 calc(100% - 170px), #f5eef1); }
     .home-hero__copy { padding: 8px 16px 70px; }
     .home-hero h1 { font-size: 32px; }
     .home-hero__copy > p { font-size: 16px; }
@@ -529,15 +533,15 @@
     .home-podium__head { flex-direction: column; align-items: flex-start; }
     .home-podium__stage { height: 360px; }
     .home-slide { gap: 2px; }
-    .home-pl { width: 104px; --blk: 76px; }
+    .home-pl { width: 112px; --blk: 76px; }
     .home-pl__tower { height: calc(var(--blk) + (var(--n) - 1) * var(--rise) + 100px); }
     .home-pl__skin { height: 96px; }
     .r1 .home-pl__skin { height: 104px; }
     .home-pl__beam { width: 140px; }
     .home-pl__pool { width: 130px; }
-    .home-pl__plate { width: 100px; flex-direction: column; gap: 2px; text-align: center; padding: 6px 4px; }
+    .home-pl__plate { gap: 2px; padding: 6px 3px; }
     .home-pl__plate .ui-hex { --s: 26px; font-size: 12px; }
-    .home-pl__plate b { font-size: 12px; max-width: 92px; margin: 0 auto; }
+    .home-pl__plate b { max-width: 106px; margin: 0 auto; font-size: 11px; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
     .home-pl__plate small { font-size: 10px; }
     .home-hi { padding: 28px 22px; grid-template-columns: 1fr; }
     .home-hi .ui-h2 { font-size: 24px; }

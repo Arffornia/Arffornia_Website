@@ -40,29 +40,33 @@ class ProfileStreakCalendarTest extends TestCase
 
         $this->withUnencryptedCookie('locale', 'en')->get('/profile/' . $user->name)
             ->assertOk()
-            ->assertSeeInOrder(['Daily streak', 'Current streak:', '3 days', 'Best streak:', '12 days'])
-            ->assertSeeInOrder(['Day 1', 'Done', 'Day 3', 'Done', 'Day 4', 'Day 7', '1 × Streak crate key', '1 × Vote crate key']);
+            ->assertSeeInOrder(['Streak', '3', 'days in a row', 'Best streak', '12', 'days'])
+            ->assertSeeInOrder(['This week', 'data-day="1"', 'claimed', 'data-day="3"', 'Today', 'data-day="7"', '+ Vote crate'], false)
+            ->assertSee('1 × Streak crate key, 1 × Vote crate key');
     }
 
-    public function test_todays_day_is_highlighted(): void
+    public function test_each_day_is_labelled_with_its_weekday_and_today_is_highlighted(): void
     {
         $user = $this->playerWithStreak(3, 3);
 
         $content = $this->withUnencryptedCookie('locale', 'en')->get('/profile/' . $user->name)->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/class="streak-day done today" data-day="3"/', $content);
-        $this->assertMatchesRegularExpression('/class="streak-day" data-day="4"/', $content);
+        // Day 3 was claimed today, Monday 9 Nov 2026: day 1 was Saturday, day 4 is Tuesday.
+        $this->assertMatchesRegularExpression('/class="profile-day profile-day--done profile-day--today" data-day="3"/', $content);
+        $this->assertMatchesRegularExpression('/class="profile-day" data-day="4"/', $content);
+        $this->assertMatchesRegularExpression('/data-day="1".*?profile-day__name">Sat</s', $content);
+        $this->assertMatchesRegularExpression('/data-day="4".*?profile-day__name">Tue</s', $content);
     }
 
-    public function test_the_calendar_is_translated_in_french(): void
+    public function test_the_week_is_translated_in_french(): void
     {
         config(['rewards.streak.as_keys' => false]);
         $user = $this->playerWithStreak(1, 1);
 
         $this->withUnencryptedCookie('locale', 'fr')->get('/profile/' . $user->name)
             ->assertOk()
-            ->assertSee('Série quotidienne')
-            ->assertSee('1 jour')
-            ->assertSee('1 × lucky box');
+            ->assertSee('Cette semaine')
+            ->assertSee('jour d’affilée')
+            ->assertSee('1 lucky box');
     }
 }

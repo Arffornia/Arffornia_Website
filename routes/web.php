@@ -81,6 +81,7 @@ Route::get('/login', [UserController::class, 'msAuth'])->name('login');
 Route::middleware(['auth', "anyRole:user"])->group(callback: function () {
     Route::post('/profile/logout', [UserController::class, 'logoutUser']);
     Route::put('/profile/rankings', [UserController::class, 'updateRankings'])->name('profile.rankings');
+    Route::put('/profile/online', [UserController::class, 'updateOnline'])->name('profile.online');
 });
 
 // Admin

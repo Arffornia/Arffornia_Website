@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { proof, signIn } from './proof';
 
-const progressSwitch = '.profile-privacy .privacy-switch:not([data-rankings-switch]) [data-privacy-switch]';
+const progressSwitch = '.profile-privacy .privacy-switch:not([data-rankings-switch]):not([data-online-switch]) [data-privacy-switch]';
 
 // Staging, 29 Nov 2026: /profile/<name> had the streak calendar but no way to make the progress private;
 // the switch only existed on /progression/<name>.
@@ -70,4 +70,43 @@ test('the owner leaves the home rankings from the profile', async ({ page, baseU
   const restored = page.waitForResponse((r) => r.url().endsWith('/profile/rankings'));
   await page.locator('[data-rankings-switch] [data-privacy-switch]').check();
   expect((await restored).status()).toBe(200);
+});
+
+test('the owner hides when they are online, and visitors stop seeing it', async ({ page, baseURL }, testInfo) => {
+  await signIn(page, baseURL!, 'user', 'en');
+  await page.goto('/profile/E2E_Gold');
+  const online = page.locator('[data-online-switch] [data-privacy-switch]');
+  await expect(online).toBeChecked();
+  await expect(page.locator('[data-profile-online]')).toHaveAttribute('data-profile-online', 'true');
+
+  const saved = page.waitForResponse((r) => r.url().endsWith('/profile/online') && r.request().method() === 'PUT');
+  await online.uncheck();
+  expect((await saved).status()).toBe(200);
+  await proof(page.locator('.profile-privacy'), testInfo, 'profile-online-switch-off');
+
+  // The owner still sees their own presence; a guest no longer does.
+  await page.reload();
+  await expect(page.locator('[data-profile-online]')).toHaveCount(1);
+  await page.context().clearCookies();
+  await signIn(page, baseURL!, 'guest', 'en');
+  await page.goto('/profile/E2E_Gold');
+  await expect(page.locator('[data-profile-online]')).toHaveCount(0);
+  await expect(page.locator('[data-profile-facts]')).not.toContainText('Last seen');
+
+  await signIn(page, baseURL!, 'user', 'en');
+  await page.goto('/profile/E2E_Gold');
+  const restored = page.waitForResponse((r) => r.url().endsWith('/profile/online'));
+  await page.locator('[data-online-switch] [data-privacy-switch]').check();
+  expect((await restored).status()).toBe(200);
+});
+
+test('a player who hides when online shows no presence to others, but to an admin', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'user', 'en');
+  await page.goto('/profile/E2E_Silver');
+  await expect(page.locator('[data-profile-online]')).toHaveCount(0);
+
+  await page.context().clearCookies();
+  await signIn(page, baseURL!, 'admin', 'en');
+  await page.goto('/profile/E2E_Silver');
+  await expect(page.locator('[data-profile-online]')).toHaveAttribute('data-profile-online', 'true');
 });

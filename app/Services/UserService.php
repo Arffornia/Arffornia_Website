@@ -208,4 +208,11 @@ class UserService
 
         return $user->show_in_rankings;
     }
+
+    public function setShowOnline(User $user, bool $show): bool
+    {
+        $user->forceFill(['show_online' => $show])->save();
+
+        return $user->show_online;
+    }
 }

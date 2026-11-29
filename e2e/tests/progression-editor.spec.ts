@@ -354,6 +354,8 @@ test('publish once the errors are fixed and the warnings confirmed', async () =>
   await page.locator('[data-unlink="tech/later"]').click();
   await saved(before);
 
+  // The seed may have published a snapshot already (the profile journeys).
+  const published = Number((await page.request.get('/api/progression/model')).headers()['x-model-version'] ?? 0);
   await page.locator('[data-action="review"]').click();
   const panel = page.locator('.pe-panel');
   await expect(panel.locator('[data-severity="error"]')).toHaveCount(0);
@@ -363,9 +365,9 @@ test('publish once the errors are fixed and the warnings confirmed', async () =>
   await panel.locator('[name="confirm_warnings"]').check();
   await panel.locator('[data-action="publish"]').click();
 
-  await expect(page.locator('.pe-status')).toContainText('version 1');
+  await expect(page.locator('.pe-status')).toContainText(`version ${published + 1}`);
   await expect(page.locator('[data-revision]').first()).toHaveAttribute('data-revision', '0');
   const model = await page.request.get('/api/progression/model');
-  expect(model.headers()['x-model-version']).toBe('1');
+  expect(model.headers()['x-model-version']).toBe(String(published + 1));
   expect((await model.json()).milestones.map((m: { key: string }) => m.key).sort()).toEqual(['tech/early', 'tech/later']);
 });
