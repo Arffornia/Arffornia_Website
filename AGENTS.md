@@ -155,6 +155,11 @@ php artisan route:list --path=api
   the Assets validator (`CROPS`) checks them, so change both together. Season, Discord and launcher links are
   in `config/site.php`. The online count pings `MINECRAFT_STATUS_ADDRESS` (Server List Ping, cached 60 s);
   unset, the tile says the status is unavailable.
+- Home motion: the load entrance is CSS (`public/css/pages/home-motion.css`, gated by the `motion-ok` class the home
+  head sets unless motion is reduced); the scroll reveals are `resources/js/home-motion.ts`, which finds the sections
+  by their existing classes (role table `ROLES`, tagged `data-motion` at runtime). Nothing is hidden at rest or
+  without JavaScript, a fast scroll or a jump finishes everything, and `REPLAY_ON_REENTRY` (off) replays reveals.
+  A new home section needs a `ROLES` entry to animate; `e2e/tests/home-motion.spec.ts` guards the rules.
 - Home boards (milestones, score, best streak, deliveries, current streaks) and the vote ranking leave out
   players with `users.show_in_rankings` false ("appear in rankings" on their profile, `PUT /profile/rankings`).
 - Profile (`App\Services\ProfileService`): "last seen" and "online" come from `users.last_connexion`, which the
