@@ -14,10 +14,10 @@
         ['href' => url('/shop'), 'label' => __('nav.shop')],
         ['href' => url('/vote'), 'label' => __('nav.vote')],
         ['id' => 'nav-server', 'label' => __('nav.server'), 'children' => [
-            ['href' => url('/news'), 'label' => __('nav.news'), 'hint' => __('nav.hints.news'), 'icon' => 'news'],
-            ['href' => route('mods'), 'label' => __('nav.mods'), 'hint' => __('nav.hints.mods'), 'icon' => 'cube'],
-            ['href' => url('/reglement'), 'label' => __('nav.rules'), 'hint' => __('nav.hints.rules'), 'icon' => 'book'],
-            ['href' => config('site.map_url'), 'label' => __('nav.map'), 'hint' => __('nav.hints.map'), 'icon' => 'map', 'external' => true],
+            ['href' => url('/news'), 'label' => __('nav.news'), 'hint' => __('nav.hints.news'), 'iso' => 'news'],
+            ['href' => route('mods'), 'label' => __('nav.mods'), 'hint' => __('nav.hints.mods'), 'iso' => 'mods'],
+            ['href' => url('/reglement'), 'label' => __('nav.rules'), 'hint' => __('nav.hints.rules'), 'iso' => 'rules'],
+            ['href' => config('site.map_url'), 'label' => __('nav.map'), 'hint' => __('nav.hints.map'), 'iso' => 'map', 'external' => true],
         ]],
         $user?->hasRole('admin') ? ['href' => route('adminPanel'), 'label' => __('nav.admin'), 'class' => 'ui-nav__admin'] : null,
     ]));
@@ -40,7 +40,7 @@
                         <div class="ui-nav__menu" id="{{ $link['id'] }}">
                             @foreach ($link['children'] as $child)
                                 <a href="{{ $child['href'] }}" @if ($isHere($child['href'])) aria-current="page" @endif @if ($child['external'] ?? false) rel="noopener" target="_blank" @endif>
-                                    <x-ui.px-icon :name="$child['icon']" />
+                                    <x-ui.iso-icon :name="$child['iso']" />
                                     <span><b>{{ $child['label'] }}@if ($child['external'] ?? false)<span class="ui-nav__ext" aria-hidden="true">↗</span><span class="ui-visually-hidden">{{ __('nav.new_tab') }}</span>@endif</b><small>{{ $child['hint'] }}</small></span>
                                 </a>
                             @endforeach
@@ -62,8 +62,9 @@
             <x-ui.lang-switch />
 
             <x-ui.hex class="ui-theme" data-theme-toggle data-label-dark="{{ __('nav.theme_dark') }}" data-label-light="{{ __('nav.theme_light') }}">
-                <svg class="ui-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M4 12H2M22 12h-2M4.9 19.1l-1.4 1.4M20.5 3.5l-1.4 1.4M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg>
-                <svg class="ui-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+                {{-- Shows where a click goes, like the sun and moon it replaces: lit in dark mode (to light), out in light mode (to dark). --}}
+                <x-ui.iso-icon name="lantern_lit" class="ui-theme__lit" />
+                <x-ui.iso-icon name="lantern_out" class="ui-theme__out" />
             </x-ui.hex>
 
             @if ($user)
@@ -105,7 +106,12 @@
             set: function (theme) { apply(theme === 'dark' ? 'dark' : 'light', true); },
         };
         themeButtons.forEach(function (b) {
-            b.addEventListener('click', function () { window.ArfforniaTheme.set(root.dataset.theme === 'dark' ? 'light' : 'dark'); });
+            b.addEventListener('click', function () {
+                b.setAttribute('data-switching', '');
+                clearTimeout(b.switchTimer);
+                b.switchTimer = setTimeout(function () { b.removeAttribute('data-switching'); }, 500);
+                window.ArfforniaTheme.set(root.dataset.theme === 'dark' ? 'light' : 'dark');
+            });
         });
         if (window.matchMedia) {
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {

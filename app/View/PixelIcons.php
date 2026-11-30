@@ -22,8 +22,5 @@ final class PixelIcons
         'scroll' => [['#e8d9b5', 'M3 2h10v12H3z'], ['#a8743a', 'M2 1h12v2H2zM2 13h12v2H2z'], ['#6b5a40', 'M5 5h6v1H5zM5 7h6v1H5zM5 9h4v1H5z']],
         'chart' => [['#8f7d8a', 'M1 14h14v1H1z'], ['#ff9a3c', 'M2 9h3v5H2z'], ['#ffcf7a', 'M6 4h3v10H6z'], ['#2fd1c1', 'M10 7h3v7h-3z']],
         'tree' => [['#8f7d8a', 'M7 5h2v3H7zM3 8h10v1H3zM3 9h1v2H3zM12 9h1v2h-1z'], ['#ff9a3c', 'M6 1h4v4H6z'], ['#2fd1c1', 'M1 11h4v4H1z'], ['#b48cff', 'M11 11h4v4h-4z']],
-        'news' => [['#5b4a62', 'M1 2h14v12H1z'], ['#ece6f5', 'M2 3h12v10H2z'], ['#ff7300', 'M3 4h10v2H3z'], ['#8f7d8a', 'M3 7h4v1H3zM3 9h4v1H3zM3 11h4v1H3z'], ['#2fd1c1', 'M9 7h4v5H9z']],
-        'map' => [['#2d4a3a', 'M1 3h14v10H1z'], ['#7cc36a', 'M2 4h4v8H2zM10 4h4v8h-4z'], ['#a8dc8f', 'M6 4h4v8H6z'], ['#fff3c9', 'M3 10h1v1H3zM5 9h1v1H5zM7 8h1v1H7zM9 7h1v1H9z'], ['#ff4d3a', 'M11 5h2v2h-2z']],
-        'book' => [['#7a4a12', 'M3 1h10v13H3z'], ['#c95200', 'M5 1h8v13H5z'], ['#ffcf7a', 'M7 4h4v2H7z'], ['#fff3c9', 'M5 14h8v1H5z']],
     ];
 }
