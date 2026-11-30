@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\CrashReport;
 use App\Models\LauncherImage;
 use App\Models\Milestone;
 use App\Models\MilestoneRequirement;
@@ -76,7 +77,7 @@ class E2ESeeder extends Seeder
 
         // Admin for the editor journeys; logs in through the testing-only route (routes/web.php, E2E_LOGIN).
         $adminProgression = Progression::create(['max_stage_id' => $stage->id, 'completed_milestones' => []]);
-        User::create([
+        $admin = User::create([
             'name' => 'E2E_Admin',
             'uuid' => '00000000000000000000000000000009',
             'progress_point' => 0,
@@ -87,6 +88,19 @@ class E2ESeeder extends Seeder
             'role' => 'user,admin',
             'solo_progression_id' => $adminProgression->id,
             'active_progression_id' => $adminProgression->id,
+        ]);
+
+        // A log long enough to scroll: the crash page must open on its last lines.
+        CrashReport::create([
+            'user_id' => $admin->id,
+            'environment' => 'staging',
+            'launcher_version' => '0.1.15',
+            'exit_code' => 255,
+            'comment' => 'E2E crash comment',
+            'first_exception' => 'java.lang.Throwable: Manually triggered debug crash',
+            'crash_report' => "---- Minecraft Crash Report ----\nDescription: Manually triggered debug crash\n\njava.lang.Throwable: Manually triggered debug crash\n"
+                . implode("\n", array_map(fn ($i) => "\tat e2e.Frame.call{$i}(Frame.java:{$i})", range(1, 120))) . "\nE2E crash file last line",
+            'latest_log' => implode("\n", array_map(fn ($i) => "[21:00:00] [Render thread/INFO]: E2E log line {$i}", range(1, 400))) . "\nE2E log last line",
         ]);
 
         $news = new News();

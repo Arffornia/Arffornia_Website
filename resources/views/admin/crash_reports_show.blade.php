@@ -26,7 +26,8 @@
             <section class="ui-crash-text">
                 <h2 class="ui-h3">{{ __('admin.crash.' . $label) }}</h2>
                 @if (filled($report->{$field}))
-                    <pre>{{ $report->{$field} }}</pre>
+                    {{-- The scroller is column-reverse so it opens at the bottom, where the crash lines are, without script. --}}
+                    <div class="ui-crash-scroll" tabindex="0" data-crash-text="{{ $field }}"><pre>{{ $report->{$field} }}</pre></div>
                 @else
                     <p class="ui-crash-missing">{{ __('admin.crash.missing_text') }}</p>
                 @endif

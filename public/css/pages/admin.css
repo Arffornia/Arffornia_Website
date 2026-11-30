@@ -226,14 +226,21 @@
 .ui-crash-text .ui-h3 { margin-bottom: 12px; }
 .ui-crash-missing { color: var(--ui-muted); }
 
-.ui-crash-text pre {
+.ui-crash-scroll {
+    display: flex;
+    flex-direction: column-reverse;
     max-height: 70vh;
-    margin: 0;
-    padding: 16px 18px;
     overflow: auto;
-    font: 12px/1.5 ui-monospace, monospace;
-    color: var(--ui-text);
     background: var(--ui-s1);
     border: 1px solid var(--ui-b1);
+}
+
+.ui-crash-scroll:focus-visible { outline: 2px solid var(--arf-focus); outline-offset: 2px; }
+
+.ui-crash-text pre {
+    margin: 0;
+    padding: 16px 18px;
+    font: 12px/1.5 ui-monospace, monospace;
+    color: var(--ui-text);
     white-space: pre;
 }
