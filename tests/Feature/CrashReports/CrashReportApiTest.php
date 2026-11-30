@@ -143,6 +143,16 @@ class CrashReportApiTest extends TestCase
         $this->assertSame('java.lang.OutOfMemoryError: Java heap space', CrashReport::sole()->first_exception);
     }
 
+    public function test_nul_bytes_are_dropped_from_the_texts(): void
+    {
+        Http::fake();
+        Sanctum::actingAs($this->player, ['user']);
+
+        $this->postJson('/api/crash-reports', $this->body(['latest_log' => "line one\0\0line two"]))->assertCreated();
+
+        $this->assertSame('line oneline two', CrashReport::sole()->latest_log);
+    }
+
     public function test_windows_unsigned_exit_codes_are_accepted(): void
     {
         Http::fake();

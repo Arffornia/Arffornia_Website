@@ -17,6 +17,13 @@ class CrashReportService
      */
     public function store(User $user, array $data): CrashReport
     {
+        // PostgreSQL text columns refuse NUL bytes, which a log cut mid-write can hold.
+        foreach (['comment', 'crash_report', 'latest_log'] as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = str_replace("\0", '', $data[$field]);
+            }
+        }
+
         $report = CrashReport::create([
             'user_id' => $user->id,
             'environment' => $data['environment'],
