@@ -121,6 +121,20 @@ test('the Server menu opens with the keyboard, walks its links and closes on Esc
   await expect(button).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('the arrow keys walk the Server menu tiles and wrap around', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, baseURL!, 'guest', 'en');
+  await page.goto('/');
+  const tiles = page.locator('#nav-server .ui-nav__tile');
+
+  await page.locator('.ui-nav__group-btn').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(tiles.first()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+
+  await expect(tiles.last()).toBeFocused();
+});
+
 test('the Server menu opens on hover, stays open on click and closes from outside', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, baseURL!, 'guest', 'fr');

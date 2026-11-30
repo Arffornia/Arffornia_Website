@@ -38,6 +38,7 @@ return [
         'progression' => 'Progression',
         'stats' => 'Statistiques',
         'team' => 'Équipe',
+        'badges' => 'Badges',
         'settings' => 'Confidentialité',
     ],
     'tiles' => [

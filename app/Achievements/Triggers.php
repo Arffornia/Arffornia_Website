@@ -11,10 +11,10 @@ final class Triggers
     public const GAME = [
         'place_block', 'break_block', 'interact_block', 'item_crafted', 'item_obtained', 'machine_output',
         'multiblock_formed', 'milestone_delivered', 'stage_opened', 'recipe_locked', 'team_joined', 'claim_entered',
-        'tutorial_completed', 'crate_opened', 'advancement_earned', 'stat_reached', 'player_died',
+        'tutorial_completed', 'crate_opened', 'advancement_earned', 'stat_reached', 'player_died', 'entity_killed', 'biomes_explored',
     ];
 
-    public const WEB = ['vote_cast', 'streak_reached', 'account_created_before'];
+    public const WEB = ['vote_cast', 'streak_reached', 'account_created_before', 'role_held'];
 
     public const ADMIN = ['admin_grant', 'event_result'];
 

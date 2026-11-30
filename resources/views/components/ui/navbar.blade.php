@@ -13,7 +13,7 @@
         ['href' => url('/wiki'), 'label' => __('nav.wiki')],
         ['href' => url('/shop'), 'label' => __('nav.shop')],
         ['href' => url('/vote'), 'label' => __('nav.vote')],
-        ['id' => 'nav-server', 'label' => __('nav.server'), 'children' => [
+        ['id' => 'nav-server', 'label' => __('nav.server'), 'title' => __('nav.server_title'), 'children' => [
             ['href' => url('/news'), 'label' => __('nav.news'), 'hint' => __('nav.hints.news'), 'iso' => 'news'],
             ['href' => route('mods'), 'label' => __('nav.mods'), 'hint' => __('nav.hints.mods'), 'iso' => 'mods'],
             ['href' => route('badges'), 'label' => __('nav.badges'), 'hint' => __('nav.hints.badges'), 'iso' => 'badges'],
@@ -39,12 +39,18 @@
                             {{ $link['label'] }}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
                         </button>
                         <div class="ui-nav__menu" id="{{ $link['id'] }}">
-                            @foreach ($link['children'] as $child)
-                                <a href="{{ $child['href'] }}" @if ($isHere($child['href'])) aria-current="page" @endif @if ($child['external'] ?? false) rel="noopener" target="_blank" @endif>
-                                    <x-ui.iso-icon :name="$child['iso']" />
-                                    <span><b>{{ $child['label'] }}@if ($child['external'] ?? false)<span class="ui-nav__ext" aria-hidden="true">↗</span><span class="ui-visually-hidden">{{ __('nav.new_tab') }}</span>@endif</b><small>{{ $child['hint'] }}</small></span>
-                                </a>
-                            @endforeach
+                            <div class="ui-nav__panel">
+                                <p class="ui-eyebrow ui-nav__menu-head" aria-hidden="true">{{ $link['title'] ?? $link['label'] }}</p>
+                                <div class="ui-nav__tiles">
+                                    @foreach ($link['children'] as $child)
+                                        <a class="ui-nav__tile" href="{{ $child['href'] }}" @if ($isHere($child['href'])) aria-current="page" @endif @if ($child['external'] ?? false) rel="noopener" target="_blank" @endif>
+                                            <span class="ui-nav__tile-icon"><x-ui.iso-icon :name="$child['iso']" size="lg" /></span>
+                                            <span><b>{{ $child['label'] }}@if ($child['external'] ?? false)<span class="ui-nav__ext" aria-hidden="true">↗</span><span class="ui-visually-hidden">{{ __('nav.new_tab') }}</span>@endif</b><small>{{ $child['hint'] }}</small></span>
+                                            <svg class="ui-nav__tile-go" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3l4 4-4 4"/></svg>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @else
@@ -148,12 +154,25 @@
             group.addEventListener('pointerleave', function (e) {
                 if (e.pointerType === 'mouse' && hoverable.matches && byHover) closeTimer = setTimeout(function () { set(false); }, 180);
             });
+            var items = Array.prototype.slice.call(group.querySelectorAll('.ui-nav__tile'));
             group.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+                var open = button.getAttribute('aria-expanded') === 'true';
+                if (e.key === 'Escape' && open) {
                     e.preventDefault();
                     set(false);
                     button.focus();
+                    return;
                 }
+                if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) === -1) return;
+                var at = items.indexOf(document.activeElement);
+                if (at === -1 && e.target !== button) return;
+                e.preventDefault();
+                if (!open) set(true);
+                var next = e.key === 'Home' ? 0
+                    : e.key === 'End' ? items.length - 1
+                    : at === -1 ? (e.key === 'ArrowUp' ? items.length - 1 : 0)
+                    : (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+                items[next].focus();
             });
             group.addEventListener('focusout', function (e) { if (!group.contains(e.relatedTarget)) set(false); });
             document.addEventListener('click', function (e) { if (!group.contains(e.target) && !e.target.closest('[data-nav-toggle]')) set(false); });

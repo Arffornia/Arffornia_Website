@@ -202,6 +202,8 @@
             </div>
 
             <div class="profile-col">
+                @include('pages.users.partials.badge-summary')
+
                 @if ($privacy || $rankings || $online || $badgesSwitch)
                     <x-ui.panel as="section" lines class="profile-card profile-privacy" id="privacy" aria-labelledby="profile-privacy-title">
                         <header class="profile-card__h">

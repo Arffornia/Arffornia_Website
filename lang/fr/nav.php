@@ -16,6 +16,7 @@ return [
     'login' => 'Se connecter',
     'theme_dark' => 'Passer au thème sombre',
     'theme_light' => 'Passer au thème clair',
+    'server_title' => 'Autour du serveur',
     'server' => 'Serveur',
     'profile_of' => 'Mon profil (:name)',
     'new_tab' => '(s\'ouvre dans un nouvel onglet)',

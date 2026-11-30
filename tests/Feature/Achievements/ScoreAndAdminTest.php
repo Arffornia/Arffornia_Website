@@ -6,6 +6,7 @@ use App\Achievements\BackfillService;
 use App\Achievements\BadgeService;
 use App\Achievements\RarityService;
 use App\Achievements\UnlockService;
+use App\Achievements\WebEvaluator;
 use App\Models\Achievement;
 use App\Models\PendingReward;
 use App\Models\User;
@@ -126,6 +127,37 @@ class ScoreAndAdminTest extends AchievementTestCase
         $this->asService('nuvotifier_service')->postJson('/api/vote/nuvotifier', ['username' => $player->name, 'service_name' => 'test'])->assertOk();
 
         $this->assertTrue(UserAchievement::where(['user_id' => $player->id, 'achievement_id' => 'arffornia:civic_duty'])->exists());
+    }
+
+    public function test_a_staff_role_earns_the_staff_badge_and_a_player_does_not(): void
+    {
+        // Arrange
+        $staff = $this->player(['name' => 'Moderator', 'role' => 'user,team_editor']);
+        $player = $this->player(['name' => 'Regular']);
+
+        // Act
+        app(WebEvaluator::class)->evaluate($staff, 'role_held');
+        app(WebEvaluator::class)->evaluate($player, 'role_held');
+
+        // Assert
+        $this->assertSame(['Moderator'], UserAchievement::where('achievement_id', 'arffornia:staff')->get()->map(fn ($u) => $u->user->name)->all());
+    }
+
+    public function test_the_default_showcase_puts_the_highest_tier_first_then_the_most_recent(): void
+    {
+        // Arrange
+        $player = $this->player();
+        $unlocks = app(UnlockService::class);
+        $unlocks->grant($player, $this->doc('some_assembly'), 1, 'game', now()->subDays(3));
+        $unlocks->grant($player, $this->doc('atom_smasher'), 1, 'game', now()->subDays(5));
+        $unlocks->grant($player, $this->doc('better_together'), 1, 'game', now()->subDay());
+        $unlocks->grant($player, $this->doc('regular'), 1, 'game', now()->subDays(4));
+
+        // Act
+        $showcase = app(BadgeService::class)->showcase($player);
+
+        // Assert
+        $this->assertSame(['arffornia:atom_smasher', 'arffornia:regular', 'arffornia:better_together'], array_column($showcase, 'id'));
     }
 
     public function test_an_admin_grants_with_a_reason_and_the_audit_keeps_it(): void

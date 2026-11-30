@@ -30,6 +30,7 @@ final class DemoAchievements
         '00000000000000000000000000000001' => [
             'liftoff' => [1, 45], 'going_up' => [1, 41], 'signed_delivered' => [1, 39], 'goal_getter' => [1, 25], 'core_business' => [1, 12],
             'trailblazer' => [1, 12], 'some_assembly' => [1, 29], 'creature_of_habit' => [1, 18], 'better_together' => [1, 44],
+            'hot_feet' => [1, 20], 'globetrotter' => [1, 7],
         ],
         '00000000000000000000000000000003' => [
             'liftoff' => [1, 30], 'unboxing' => [1, 29], 'civic_duty' => [1, 27], 'better_together' => [1, 26], 'some_assembly' => [1, 8],
@@ -37,6 +38,7 @@ final class DemoAchievements
         ],
         '00000000000000000000000000000004' => [
             'liftoff' => [1, 60], 'champion' => [1, 10], 'clockwork' => [1, 15], 'creature_of_habit' => [1, 35], 'day_one' => [1, 60],
+            'beta_tester' => [1, 50], 'staff' => [1, 60], 'voice_of_the_people' => [1, 10],
         ],
     ];
 
@@ -45,6 +47,7 @@ final class DemoAchievements
         '00000000000000000000000000000002' => ['goal_getter' => 63, 'never_sleeps' => 23_480, 'access_denied' => 11],
         '00000000000000000000000000000001' => ['goal_getter' => 31, 'never_sleeps' => 640, 'regular' => 5_184_000],
         '00000000000000000000000000000003' => ['never_sleeps' => 212],
+        '00000000000000000000000000000004' => ['voice_of_the_people' => 31],
     ];
 
     public const SHOWCASE = [

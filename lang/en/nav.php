@@ -16,6 +16,7 @@ return [
     'login' => 'Log in',
     'theme_dark' => 'Switch to dark theme',
     'theme_light' => 'Switch to light theme',
+    'server_title' => 'Around the server',
     'server' => 'Server',
     'profile_of' => 'My profile (:name)',
     'new_tab' => '(opens in a new tab)',

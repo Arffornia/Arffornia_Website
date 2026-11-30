@@ -7,7 +7,7 @@ use App\Models\UserAchievement;
 use Carbon\CarbonImmutable;
 
 /**
- * Evaluates the triggers only the website sees (spec 024): votes, streaks and account age. Called after a vote and
+ * Evaluates the triggers only the website sees (spec 024): votes, streaks, account age and staff roles. Called after a vote and
  * after the daily connection; the backfill uses the same values.
  */
 class WebEvaluator
@@ -65,6 +65,7 @@ class WebEvaluator
             'streak_reached' => max((int) $user->best_streak, (int) $user->day_streak),
             'account_created_before' => $user->created_at !== null && isset($criteria['before'])
                 && $user->created_at->lt(CarbonImmutable::parse($criteria['before'])) ? 1 : 0,
+            'role_held' => $user->role !== null && $user->hasAnyRole((array) ($criteria['roles'] ?? [])) ? 1 : 0,
             default => null,
         };
     }
