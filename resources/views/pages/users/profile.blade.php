@@ -4,6 +4,7 @@
 
 @section('extraHead')
     <link rel="stylesheet" href="{{ asset('css/pages/profile.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/badges.css') }}">
 @endsection
 
 @php
@@ -25,6 +26,14 @@
             <div class="profile-banner__over">
                 <x-ui.eyebrow>{{ __('profile.kicker') }}</x-ui.eyebrow>
                 <h1 class="profile-banner__name" id="profile-name" data-profile-name>{{ $user->name }}</h1>
+
+                @if (! $badges['private'] && $badges['showcase'] !== [])
+                    <ul class="profile-showcase" data-profile-showcase aria-label="{{ __('badges.wall.showcase') }}">
+                        @foreach ($badges['showcase'] as $badge)
+                            <li><a href="{{ route('badges.show', $badge['id']) }}" title="{{ $badge['name'] }}"><x-badge :badge="$badge" size="md" /></a></li>
+                        @endforeach
+                    </ul>
+                @endif
 
                 <div class="profile-banner__tags" data-profile-tags>
                     @foreach (array_unique(array_map(fn ($role) => strtolower(trim($role)), $user->getRoles())) as $role)
@@ -77,7 +86,7 @@
             </div>
         </section>
 
-        <x-profile.tabs :user="$user" current="overview" :progress-visible="$profile['progress_visible']" :settings="(bool) ($privacy || $rankings || $online)" />
+        <x-profile.tabs :user="$user" current="overview" :progress-visible="$profile['progress_visible']" :settings="(bool) ($privacy || $rankings || $online || $badgesSwitch)" />
 
         <div class="profile-tiles">
             <x-ui.stat-tile :label="__('profile.tiles.streak')" icon="flame" :value="$streak['day_streak']" :unit="trans_choice('profile.tiles.streak_unit', $streak['day_streak'])" />
@@ -193,7 +202,7 @@
             </div>
 
             <div class="profile-col">
-                @if ($privacy || $rankings || $online)
+                @if ($privacy || $rankings || $online || $badgesSwitch)
                     <x-ui.panel as="section" lines class="profile-card profile-privacy" id="privacy" aria-labelledby="profile-privacy-title">
                         <header class="profile-card__h">
                             <h2 class="ui-h3" id="profile-privacy-title">{{ __('profile.privacy.title') }}</h2>
@@ -208,6 +217,9 @@
                             @endif
                             @if ($rankings)
                                 <x-privacy-switch :privacy="$rankings" :label="__('profile.rankings_label')" :hint="__('profile.rankings_hint')" data-rankings-switch />
+                            @endif
+                            @if ($badgesSwitch)
+                                <x-privacy-switch :privacy="$badgesSwitch" :label="__('badges.wall.switch_label')" :hint="__('badges.wall.switch_hint')" data-badges-switch />
                             @endif
                         </div>
                     </x-ui.panel>
@@ -246,9 +258,11 @@
                 @endif
             </div>
         </div>
+
+        @include('pages.users.partials.badge-wall')
     </div>
 @endsection
 
 @section('script')
-    @vite(['resources/js/skinviewer.js', 'resources/js/profile.ts'])
+    @vite(['resources/js/skinviewer.js', 'resources/js/profile.ts', 'resources/js/badges.ts'])
 @endsection

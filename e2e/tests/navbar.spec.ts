@@ -63,7 +63,7 @@ test('the phone menu opens every link inside the screen', async ({ page, baseURL
   await expect(page.locator('[data-nav-toggle]')).toHaveAttribute('aria-expanded', 'true');
   await page.locator('#site-nav .ui-nav__group-btn').click();
   const links = page.locator('#site-nav a');
-  await expect(links).toHaveCount(9);
+  await expect(links).toHaveCount(10);
   for (const link of await links.all()) {
     await expect(link).toBeVisible();
     const box = (await link.boundingBox())!;
@@ -138,7 +138,7 @@ test('the Server menu opens on hover, stays open on click and closes from outsid
   await page.mouse.click(700, 600);
 
   await expect(menu).toBeHidden();
-  await expect(menu.locator('a')).toHaveText([/Actualités|News/, /Mods/, /Règlement/, /Carte/]);
+  await expect(menu.locator('a')).toHaveText([/Actualités|News/, /Mods/, /Badges/, /Règlement/, /Carte/]);
 });
 
 test('leaving the Server menu with the mouse closes it when the hover opened it', async ({ page, baseURL }) => {

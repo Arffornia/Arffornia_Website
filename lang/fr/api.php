@@ -12,6 +12,10 @@ return [
         'failed' => "L'authentification a échoué. Réessaie.",
         'invalid_service_credentials' => 'Identifiants du compte de service invalides',
     ],
+    'achievement' => [
+        'not_found' => 'Succès introuvable.',
+        'private' => 'Ce joueur garde ses badges privés.',
+    ],
     'player' => [
         'not_found' => 'Joueur introuvable.',
         'name_not_found' => 'nom de joueur introuvable.',

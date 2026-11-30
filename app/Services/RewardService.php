@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Achievements\WebEvaluator;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Repositories\RewardRepository;
@@ -100,6 +101,10 @@ class RewardService
                 'status' => PendingReward::STATUS_PENDING,
                 'source' => PendingReward::SOURCE_STREAK,
             ]);
+
+            // Streak and account-age badges are checked once a day, with the connection that moves the streak; after
+            // the commit, so a badge problem never costs the player their daily reward.
+            DB::afterCommit(fn () => WebEvaluator::evaluateSafely($user));
 
             return ['day_streak' => $streak, 'is_first_connection_today' => true, 'reward_id' => $reward->id];
         });

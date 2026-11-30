@@ -18,3 +18,6 @@ Schedule::command('votes:prune-ips')->daily();
 Schedule::call(fn () => Cache::forever(config('metrics.scheduler_heartbeat_key'), time()))
     ->everyMinute()
     ->name('metrics:scheduler-heartbeat');
+
+// Achievements (spec 024): retire ended seasonal entries and recompute rarity, at night.
+Schedule::command('achievements:nightly')->dailyAt('04:10');

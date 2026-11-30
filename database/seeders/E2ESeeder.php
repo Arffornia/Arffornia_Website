@@ -147,6 +147,8 @@ class E2ESeeder extends Seeder
                 DB::table('progression_milestones')->insert(['progression_id' => $progressionId, 'milestone_key' => $key, 'completed_at' => '2026-11-20 20:00:00', 'completed_by' => $uuid]);
             }
         }
+
+        DemoAchievements::seed(User::whereIn('uuid', array_keys(DemoAchievements::UNLOCKS))->pluck('id', 'uuid')->all());
     }
 
     /**

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { markOnline, proof, signIn } from './proof';
 
-const progressSwitch = '.profile-privacy .privacy-switch:not([data-rankings-switch]):not([data-online-switch]) [data-privacy-switch]';
+const progressSwitch = '.profile-privacy .privacy-switch:not([data-rankings-switch]):not([data-online-switch]):not([data-badges-switch]) [data-privacy-switch]';
 
 // Staging, 29 Nov 2026: /profile/<name> had the streak calendar but no way to make the progress private;
 // the switch only existed on /progression/<name>.

@@ -24,6 +24,7 @@
 @section('extraHead')
     <link rel="stylesheet" href="{{ asset('css/pages/home.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pages/home-motion.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/badges.css') }}">
     {{-- Before the first paint, so the CSS load entrance never shows the page drawn and then hidden. --}}
     <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ok');</script>
     {{-- The hero still of the theme the head script picked (x-themeScript runs first): only that one is fetched. --}}
@@ -189,7 +190,13 @@
                         <p class="home-empty">{{ __('home.hall.empty') }}</p>
                     @else
                         <div class="home-podium__head">
-                            <h3 class="ui-h3" id="podium-title" data-podium-title aria-live="polite">{{ __('home.hall.boards.' . $boards[0]['key']) }}</h3>
+                            <div class="home-podium__titles">
+                                <h3 class="ui-h3" id="podium-title" data-podium-title aria-live="polite">{{ __('home.hall.boards.' . $boards[0]['key']) }}</h3>
+                                @if (in_array('achievements', array_column($boards, 'key'), true))
+                                    {{-- Shown with the achievements board only (home.ts); a link to the full scoreboard. --}}
+                                    <a class="home-podium__more ui-eyebrow" href="{{ route('badges.scoreboard') }}" data-podium-link="achievements" @if ($boards[0]['key'] !== 'achievements') hidden @endif>{{ __('home.hall.scoreboard') }} →</a>
+                                @endif
+                            </div>
                             @if (count($boards) > 1)
                                 <div class="home-podium__nav">
                                     <x-ui.hex size="sm" data-podium-prev aria-label="{{ __('home.hall.previous') }}">‹</x-ui.hex>
@@ -224,7 +231,16 @@
                                                 </div>
                                                 <a class="home-pl__plate" href="{{ url('/profile/' . rawurlencode($entry['name'])) }}">
                                                     <x-ui.hex as="span" size="sm" :on="$rank === 0" aria-label="{{ __('home.hall.rank', ['rank' => $rank + 1]) }}">{{ $rank + 1 }}</x-ui.hex>
-                                                    <span><b data-podium-name>{{ $entry['name'] }}</b><small>{{ trans_choice('home.hall.units.' . $board['key'], $entry['value'], ['count' => number_format($entry['value'], 0, __('common.number.decimal'), __('common.number.thousands'))]) }}</small></span>
+                                                    <span><b data-podium-name>{{ $entry['name'] }}</b><small>{{ trans_choice('home.hall.units.' . $board['key'], $entry['value'], ['count' => number_format($entry['value'], 0, __('common.number.decimal'), __('common.number.thousands'))]) }}</small>
+                                                        @if (! empty($entry['badges']))
+                                                            <span class="home-pl__badges">
+                                                                @foreach ($entry['badges'] as $badge)
+                                                                    @php($badgeName = $badge['name'][app()->getLocale()] ?? $badge['name']['en'])
+                                                                    <x-badge :badge="['tier' => $badge['tier'], 'icon' => $badge['icon'], 'name' => $badgeName, 'earned' => true, 'masked' => false]" size="xs" title="{{ $badgeName }}" />
+                                                                @endforeach
+                                                            </span>
+                                                        @endif
+                                                    </span>
                                                 </a>
                                             </div>
                                         @else

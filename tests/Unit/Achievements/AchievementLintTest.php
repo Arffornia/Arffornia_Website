@@ -1,0 +1,88 @@
+<?php
+
+namespace Tests\Unit\Achievements;
+
+use App\Achievements\AchievementDocument;
+use App\Achievements\AchievementLint;
+use App\Achievements\RarityService;
+use App\Progression\Finding;
+use Tests\TestCase;
+
+class AchievementLintTest extends TestCase
+{
+    private function base(array $overrides = []): array
+    {
+        return array_replace_recursive([
+            'format' => 'arffornia.achievement/1', 'id' => 'arffornia:t', 'version' => 1, 'category' => 'factory', 'source' => 'game',
+            'name' => ['en' => 'Test', 'fr' => 'Test'], 'description' => ['en' => 'Do it', 'fr' => 'Fais-le'], 'icon' => ['item' => 'minecraft:stone'],
+            'visibility' => 'visible', 'announce' => 'team', 'criteria' => ['trigger' => 'multiblock_formed'], 'tier' => 'bronze',
+        ], $overrides);
+    }
+
+    /** @return list<string> */
+    private function codes(array $document, array $others = []): array
+    {
+        return array_map(fn (Finding $f) => $f->code, (new AchievementLint())->lint($document, $others));
+    }
+
+    public static function cases(): array
+    {
+        return [
+            'unknown trigger' => [['criteria' => ['trigger' => 'dance']], 'unknown_trigger'],
+            'web trigger on a game entry' => [['criteria' => ['trigger' => 'vote_cast']], 'trigger_side'],
+            'name over budget' => [['name' => ['fr' => str_repeat('a', 33)]], 'text_budget'],
+            'hidden without hint' => [['visibility' => 'hidden'], 'hint_missing'],
+            'reward on fun' => [['category' => 'fun', 'rewards' => [['type' => 'key', 'crate' => 'arffornia:vote', 'count' => 1]]], 'reward_on_fun'],
+            'item reward' => [['rewards' => [['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 1]]], 'reward_type'],
+            'server line on bronze' => [['announce' => 'server'], 'announce_server'],
+            'loopable counter' => [['criteria' => ['trigger' => 'place_block', 'count' => true]], 'loopable_counter'],
+            'unknown condition' => [['criteria' => ['conditions' => [['type' => 'moon_phase']]]], 'unknown_condition'],
+            'missing french' => [['name' => ['fr' => null]], 'schema'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('cases')]
+    public function test_the_lint_flags(array $overrides, string $code): void
+    {
+        $document = $this->base($overrides);
+        if (($overrides['name']['fr'] ?? 'x') === null) {
+            unset($document['name']['fr']);
+        }
+
+        $this->assertContains($code, $this->codes($document));
+    }
+
+    public function test_a_clean_document_has_no_finding(): void
+    {
+        $this->assertSame([], $this->codes($this->base()));
+    }
+
+    public function test_more_than_one_hidden_in_five_is_refused(): void
+    {
+        $others = [new AchievementDocument($this->base(['id' => 'arffornia:a'])), new AchievementDocument($this->base(['id' => 'arffornia:b', 'visibility' => 'secret']))];
+
+        $this->assertContains('hidden_share', $this->codes($this->base(['visibility' => 'secret']), $others));
+    }
+
+    public function test_the_key_budget_counts_every_level_of_the_catalogue(): void
+    {
+        config(['achievements.key_budget' => 2]);
+        $keys = fn (int $n) => [['type' => 'key', 'crate' => 'arffornia:vote', 'count' => $n]];
+
+        $this->assertContains('key_budget', $this->codes($this->base(['rewards' => $keys(2)]), [new AchievementDocument($this->base(['id' => 'arffornia:o', 'rewards' => $keys(1)]))]));
+    }
+
+    public function test_the_bronze_level_of_a_counter_carries_no_reward(): void
+    {
+        $document = $this->base(['criteria' => ['trigger' => 'machine_output', 'count' => true]]);
+        unset($document['tier']);
+        $document['levels'] = [['level' => 1, 'tier' => 'bronze', 'target' => 10, 'rewards' => [['type' => 'key', 'crate' => 'arffornia:vote', 'count' => 1]]], ['level' => 2, 'tier' => 'silver', 'target' => 50]];
+
+        $this->assertContains('reward_on_bronze_counter', $this->codes($document));
+    }
+
+    public function test_rarity_bands(): void
+    {
+        $this->assertSame(['common', 'uncommon', 'rare', 'epic', 'legendary'], array_map([RarityService::class, 'band'], [0.5, 0.2, 0.05, 0.01, 0.009]));
+    }
+}

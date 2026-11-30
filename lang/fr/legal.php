@@ -61,6 +61,7 @@ return [
                 'items' => [
                     'UUID et pseudo Minecraft, résultat de la connexion Microsoft : pour créer ton compte et le lier au jeu (exécution des CGU). Conservés jusqu\'à la suppression du compte ; un compte inactif depuis 3 ans reçoit un avis de suppression.',
                     'Argent en jeu, achats, récompenses, nombre de votes, progression et équipe : pour faire fonctionner le jeu (exécution des CGU). Conservés pendant la durée de vie du compte.',
+                    'Succès et badges : l\'id, le niveau, la date et la source de chaque déblocage, la progression des compteurs et ta vitrine, pour afficher ton mur de badges et ton score (exécution des CGU). Aucune position, aucun message ni texte libre n\'est enregistré avec. Conservés pendant la durée de vie du compte et supprimés avec lui ; ton profil a un bouton pour cacher tes badges.',
                     'Adresse IP lors d\'un vote : pour détecter la fraude aux votes (intérêt légitime). Conservée 30 jours.',
                     'Adresse IP et navigateur de ta session sur le site : pour la sécurité et la connexion (intérêt légitime). Conservés pendant la durée de la session.',
                     'Adresse IP dans les journaux du site et des serveurs de jeu : pour la sécurité et la lutte contre les abus (intérêt légitime). Conservée 30 jours.',
