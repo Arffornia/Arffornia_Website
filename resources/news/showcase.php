@@ -27,14 +27,14 @@ return [
     [
         'slug' => 'daily-keys-and-crates',
         'title' => 'Drop by every day: keys and crates',
-        'title_fr' => 'Passez chaque jour : des clés et des coffres',
+        'title_fr' => 'Passe chaque jour : des clés et des coffres',
         'image' => 'images/news/daily-keys-and-crates.webp',
         'date' => '2026-11-26 18:00',
     ],
     [
         'slug' => 'guide-and-wiki',
         'title' => 'A guide in your bag and on the website',
-        'title_fr' => 'Un guide dans votre sac et sur le site',
+        'title_fr' => 'Un guide dans ton sac et sur le site',
         'image' => 'images/news/guide-and-wiki.webp',
         'date' => '2026-11-25 18:00',
     ],
