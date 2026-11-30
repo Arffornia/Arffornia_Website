@@ -210,7 +210,20 @@
 .profile-showcase a:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .profile-showcase a { transition: none; } }
 
-.profile-badges { margin-top: 14px; padding-bottom: 20px; }
+.profile-badges { margin-top: 14px; padding-bottom: 20px; scroll-margin-top: 90px; }
+
+.profile-badge-sum__body { padding: 12px 22px 20px; display: grid; gap: 12px; }
+.profile-badge-sum__body .profile-empty { margin: 0; padding: 0; }
+.profile-badge-sum__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.profile-badge-sum__list a { display: flex; align-items: center; gap: 12px; padding: 6px 8px; margin: 0 -8px; border-radius: 10px; color: inherit; text-decoration: none; transition: background-color 0.15s; }
+.profile-badge-sum__list a:hover, .profile-badge-sum__list a:focus-visible { background: color-mix(in srgb, var(--ui-text) 6%, transparent); }
+.profile-badge-sum__list span { display: grid; gap: 2px; min-width: 0; }
+.profile-badge-sum__list b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-badge-sum__list .badge-tier { font-size: 11px; }
+.profile-badge-sum__foot { margin: 0; font-size: 13px; color: var(--ui-muted); }
+.profile-badge-sum__foot a { color: var(--arf-accent-text); text-decoration: none; }
+.profile-badge-sum__foot a:hover { text-decoration: underline; }
+@media (max-width: 720px) { .profile-badge-sum__body { padding: 12px 16px 18px; } }
 .profile-badges > :not(.profile-card__h) { margin-left: 22px; margin-right: 22px; }
 .profile-badges > .profile-empty { padding: 14px 0 0; }
 @media (max-width: 720px) { .profile-badges > :not(.profile-card__h) { margin-left: 16px; margin-right: 16px; } }

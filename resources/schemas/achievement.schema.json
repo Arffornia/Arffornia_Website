@@ -9,7 +9,7 @@
     "format": {"const": "arffornia.achievement/1"},
     "id": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$", "maxLength": 96},
     "version": {"type": "integer", "minimum": 1},
-    "category": {"enum": ["tutorial", "progression", "factory", "team", "community", "fun", "event"]},
+    "category": {"enum": ["tutorial", "progression", "factory", "adventure", "team", "community", "fun", "event"]},
     "source": {"enum": ["game", "web", "admin"]},
     "name": {"$ref": "#/$defs/text"},
     "description": {"$ref": "#/$defs/text"},

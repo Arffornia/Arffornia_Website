@@ -17,6 +17,7 @@
             @endif
         @endif
     @endif
+    <a href="{{ $current === 'overview' ? '#badges' : $overviewUrl . '#badges' }}">{{ __('profile.tabs.badges') }}</a>
     @if ($settings)
         <a href="{{ $current === 'overview' ? '#privacy' : $overviewUrl . '#privacy' }}">{{ __('profile.tabs.settings') }}</a>
     @endif

@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\DB;
  */
 class BadgeService
 {
-    public const CATEGORIES = ['tutorial', 'progression', 'factory', 'team', 'community', 'fun', 'event'];
+    public const CATEGORIES = ['tutorial', 'progression', 'factory', 'adventure', 'team', 'community', 'fun', 'event'];
+
+    private const TIER_RANK = ['bronze' => 1, 'silver' => 2, 'gold' => 3, 'diamond' => 4];
 
     public function __construct(
         private readonly AchievementCatalogue $catalogue,
@@ -129,7 +131,8 @@ class BadgeService
     }
 
     /**
-     * The three badges at the top of a profile: the player's picks, else their three rarest (then highest tier).
+     * The three badges at the top of a profile and on the podium: the player's picks, else their most impressive ones:
+     * highest tier, then rarest (once rarity shows), then most recent.
      *
      * @return list<array<string, mixed>>
      */
@@ -155,14 +158,14 @@ class BadgeService
                 $all[] = $this->card($doc, $levels, null, $locale);
             }
         }
-        usort($all, fn (array $a, array $b) => [$a['share'] ?? 1, -$a['points'], $b['unlocked_at']] <=> [$b['share'] ?? 1, -$b['points'], $a['unlocked_at']]);
+        usort($all, fn (array $a, array $b) => [self::TIER_RANK[$b['tier']] ?? 0, $a['share'] ?? 1, $b['unlocked_at']] <=> [self::TIER_RANK[$a['tier']] ?? 0, $b['share'] ?? 1, $a['unlocked_at']]);
 
         return array_slice($all, 0, (int) config('achievements.showcase_size'));
     }
 
     /**
      * Saves the player's picks: achievements they hold, at most three, in order. An empty list goes back to the
-     * default (the rarest).
+     * default (the most impressive).
      *
      * @param list<string> $ids
      * @return list<string> the saved ids
