@@ -23,11 +23,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     return response.json();
                 })
                 .then(data => {
-                    console.log('Success:', data.message);
+                    window.arfToast({ type: 'success', message: data.message });
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    alert(window.AdminI18n?.toggle_failed ?? 'toggle_failed');
+                    window.arfToast({ type: 'error', message: window.AdminI18n?.toggle_failed ?? 'toggle_failed' });
                     this.checked = !inProd;
                 });
         });

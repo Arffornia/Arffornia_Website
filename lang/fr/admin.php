@@ -66,7 +66,6 @@ return [
         'shop_empty' => 'Aucun article. Ils sont créés par le serveur.',
         'back' => 'Retour à la liste',
         'save' => 'Enregistrer',
-        'errors' => 'Certains champs sont à corriger avant d\'enregistrer.',
         'fallback_hint' => 'Remplis les deux langues. Un champ vide affiche l\'autre langue à la place.',
         'field_title' => 'Titre',
         'field_content' => 'Contenu (HTML)',

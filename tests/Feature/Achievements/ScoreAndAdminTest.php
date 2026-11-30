@@ -178,7 +178,7 @@ class ScoreAndAdminTest extends AchievementTestCase
         $winner = $this->player(['name' => 'Winner']);
 
         $this->actingAs($admin)->post('/admin/achievements/events', ['winner' => 'arffornia:champion', 'winners' => "Winner\nNobody", 'reason' => 'Build contest'])
-            ->assertSessionHas('error');
+            ->assertSessionHas('toasts', fn (array $toasts) => array_column($toasts, 'type') === ['success', 'error'] && str_contains($toasts[1]['message'], 'Nobody'));
 
         $this->assertTrue(UserAchievement::where(['user_id' => $winner->id, 'achievement_id' => 'arffornia:champion'])->exists());
     }

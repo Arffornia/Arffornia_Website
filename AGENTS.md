@@ -129,10 +129,15 @@ php artisan route:list --path=api
   `x-ui.section-head`, `x-ui.px-icon` from `App\View\PixelIcons`, `x-ui.mc-player`). Shapes are hexagonal or chamfered, never
   pill-round; text pages use `x-ui.panel class="ui-prose"`. Reuse these rather than adding page CSS.
   Dense pages also have `.ui-table` (in `.ui-table-wrap`), `.ui-field` with `.ui-input` and `.ui-field__error`,
-  `.ui-flash` and `.ui-empty`. Admin pages extend `admin/layout` (site header plus the admin section bar) and
+  and `.ui-empty`. Admin pages extend `admin/layout` (site header plus the admin section bar) and
   open with `x-admin.head`; their layout CSS is `public/css/pages/admin.css`.
   `x-ui.progress` always shows what it measures (`label`) and the reading (`value`, default "current / max"); no
   endless animation. `resources/js/ui.ts` runs on every page (bar fill-in, `mc-skin.ts`).
+- Notifications: one system, `x-ui.toasts` (in both layouts) plus `resources/js/toasts.ts`. Server side, call
+  `App\Support\Toast::success|info|warning|error|reward()` before the redirect (never `->with('status')`); scripts call
+  `toast()` from `toasts.ts`, or `window.arfToast({ type, title, message, icon })` / a `arf:toast` CustomEvent from
+  `public/js`. Never `alert()`. Validation errors without an error toast get a generic one. Errors stay until closed;
+  `icon` is a `PixelIcons` name or an image URL. `e2e/tests/toasts.spec.ts` guards stacking, timing and motion.
 - Players are drawn with `x-ui.mc-player` (head or body, CSS 3D from the skin texture, crisp at any size), never
   with name-based image renderers: `App\Support\Skin::textureUrl()` points at minotar.net by UUID (mc-heads.net served
   stale or default skins). `resources/js/mc-skin.ts` adapts 64x32 and slim skins after load.

@@ -6,7 +6,6 @@
     <div class="ui-wrap ui-page ui-admin-page">
         <x-admin.head :title="__('admin.content.shop_title')" :lead="__('admin.content.shop_lead')" />
 
-        @include('admin.partials.flash')
 
         <x-ui.panel>
             @if ($items->isEmpty())

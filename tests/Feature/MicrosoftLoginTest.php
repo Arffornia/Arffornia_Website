@@ -88,7 +88,7 @@ class MicrosoftLoginTest extends TestCase
         $response = $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?code=the-code&state=expected-state');
 
-        $response->assertRedirect('/')->assertSessionHas('message', 'Welcome Notch!');
+        $response->assertRedirect('/')->assertSessionHas('toasts', [['type' => 'success', 'message' => 'Welcome Notch!']]);
         $this->assertAuthenticated();
         $this->assertSame('Notch', User::where('uuid', '069a79f444e94726a5befca90e38aaf5')->sole()->name);
         $this->assertNull(session(self::STATE_KEY), 'state must be single use');
@@ -101,7 +101,7 @@ class MicrosoftLoginTest extends TestCase
         $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?code=the-code&state=other-state')
             ->assertRedirect('/')
-            ->assertSessionHas('error');
+            ->assertSessionHas('toasts', fn (array $toasts) => $toasts[0]['type'] === 'error');
 
         $this->assertGuest();
     }
@@ -113,7 +113,7 @@ class MicrosoftLoginTest extends TestCase
         $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?code=the-code')
             ->assertRedirect('/')
-            ->assertSessionHas('error');
+            ->assertSessionHas('toasts', fn (array $toasts) => $toasts[0]['type'] === 'error');
 
         $this->assertGuest();
     }
@@ -125,7 +125,7 @@ class MicrosoftLoginTest extends TestCase
         $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?code=the-code&state[]=expected-state')
             ->assertRedirect('/')
-            ->assertSessionHas('error');
+            ->assertSessionHas('toasts', fn (array $toasts) => $toasts[0]['type'] === 'error');
 
         $this->assertGuest();
     }
@@ -136,7 +136,7 @@ class MicrosoftLoginTest extends TestCase
 
         $this->get('/login/connect?code=the-code&state=anything')
             ->assertRedirect('/')
-            ->assertSessionHas('error');
+            ->assertSessionHas('toasts', fn (array $toasts) => $toasts[0]['type'] === 'error');
 
         $this->assertGuest();
     }
@@ -148,7 +148,7 @@ class MicrosoftLoginTest extends TestCase
         $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?error=access_denied&error_description=cancelled&state=expected-state')
             ->assertRedirect('/')
-            ->assertSessionHas('error');
+            ->assertSessionHas('toasts', fn (array $toasts) => $toasts[0]['type'] === 'error');
 
         $this->assertGuest();
     }
@@ -160,7 +160,7 @@ class MicrosoftLoginTest extends TestCase
         $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?state=expected-state')
             ->assertRedirect('/')
-            ->assertSessionHas('error');
+            ->assertSessionHas('toasts', fn (array $toasts) => $toasts[0]['type'] === 'error');
 
         $this->assertGuest();
     }
@@ -182,7 +182,7 @@ class MicrosoftLoginTest extends TestCase
         $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?code=the-code&state=expected-state')
             ->assertRedirect('/')
-            ->assertSessionHas('error', 'Authentication failed. Please try again.');
+            ->assertSessionHas('toasts', [['type' => 'error', 'message' => 'Authentication failed. Please try again.']]);
 
         $this->assertGuest();
     }

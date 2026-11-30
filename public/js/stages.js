@@ -29,6 +29,14 @@ const { graphs, milestones, milestone_closure, isAdmin, csrfToken, baseUrl } =
  * @param {object} [replace] Values for `:name` placeholders.
  * @returns {string}
  */
+function notifyError(message) {
+    window.arfToast({ type: "error", message: String(message) });
+}
+
+function notifySuccess(message) {
+    window.arfToast({ type: "success", message: String(message) });
+}
+
 function t(key, replace = {}) {
     const dict = window.AppData.i18n || {};
     let line = typeof dict[ key ] === "string" ? dict[ key ] : key;
@@ -258,7 +266,7 @@ function setupEventListeners() {
             closeItemModal();
         } catch (error) {
             console.error("Failed to save item:", error);
-            alert(t("error", { message: error.message }));
+            notifyError(t("error", { message: error.message }));
         }
     });
 
@@ -290,7 +298,7 @@ function setupEventListeners() {
                 );
             } catch (error) {
                 console.error(error);
-                alert(t("delete_item_failed"));
+                notifyError(t("delete_item_failed"));
             }
         }
 
@@ -333,7 +341,7 @@ function setupAdminEventListeners() {
     });
 
     document.getElementById("editGraphBtn").addEventListener("click", () => {
-        if (!currentGraphId) return alert(t("select_graph_first"));
+        if (!currentGraphId) return notifyError(t("select_graph_first"));
         const graph = window.AppData.graphs.find(g => g.id === currentGraphId);
         if (!graph) return;
 
@@ -346,7 +354,7 @@ function setupAdminEventListeners() {
     });
 
     document.getElementById("deleteGraphBtn").addEventListener("click", async () => {
-        if (!currentGraphId) return alert(t("select_graph_first"));
+        if (!currentGraphId) return notifyError(t("select_graph_first"));
         if (!confirm(t("confirm_delete_graph"))) return;
 
         const token = await getApiToken();
@@ -366,12 +374,12 @@ function setupAdminEventListeners() {
             const index = window.AppData.graphs.findIndex(g => g.id === currentGraphId);
             if (index > -1) window.AppData.graphs.splice(index, 1);
 
-            alert(t("graph_deleted"));
+            notifySuccess(t("graph_deleted"));
             currentGraphId = null;
             localStorage.removeItem('lastGraphId');
             initSidebar();
         } catch (error) {
-            alert(error.message);
+            notifyError(error.message);
         }
     });
 
@@ -507,7 +515,7 @@ async function handleDeleteLinkByClick(pathElement) {
         console.log("Link deleted successfully!");
     } catch (error) {
         console.error("Delete Link Error:", error);
-        alert(t("error", { message: error.message }));
+        notifyError(t("error", { message: error.message }));
     }
 }
 
@@ -517,7 +525,7 @@ async function handleDeleteLinkByClick(pathElement) {
  */
 async function handleAddNode(event) {
     if (!currentGraphId) {
-        alert(t("select_graph_before_milestone"));
+        notifyError(t("select_graph_before_milestone"));
         return;
     }
 
@@ -525,7 +533,7 @@ async function handleAddNode(event) {
     if (!name) return;
     const stageId = prompt(t("prompt_stage_id"), "1");
     if (!stageId || isNaN(parseInt(stageId))) {
-        alert(t("invalid_stage_id"));
+        notifyError(t("invalid_stage_id"));
         return;
     }
 
@@ -573,7 +581,7 @@ async function handleAddNode(event) {
         console.log("Node created successfully!");
     } catch (error) {
         console.error("Add Node Error:", error);
-        alert(t("create_node_failed", { message: error.message }));
+        notifyError(t("create_node_failed", { message: error.message }));
     }
 }
 
@@ -612,7 +620,7 @@ async function handleDeleteNode(nodeId) {
         console.log("Node deleted successfully!");
     } catch (error) {
         console.error("Delete Node Error:", error);
-        alert(t("delete_node_failed", { message: error.message }));
+        notifyError(t("delete_node_failed", { message: error.message }));
     }
 }
 
@@ -665,7 +673,7 @@ async function handleLinkNode(targetNodeEl) {
             console.log(`Linked ${sourceId} to ${targetId}`);
         } catch (error) {
             console.error(`Link Error:`, error);
-            alert(t("error", { message: error.message }));
+            notifyError(t("error", { message: error.message }));
         } finally {
             resetSelection();
         }
@@ -685,7 +693,7 @@ function handleAddStage() {
 async function handleDeleteStage() {
     const stageNumber = prompt(t("prompt_stage_number"));
     if (!stageNumber || isNaN(parseInt(stageNumber))) {
-        alert(t("invalid_stage_number"));
+        notifyError(t("invalid_stage_number"));
         return;
     }
 
@@ -695,7 +703,7 @@ async function handleDeleteStage() {
     );
 
     if (!stageToDelete) {
-        alert(t("stage_not_found", { number: stageNumber }));
+        notifyError(t("stage_not_found", { number: stageNumber }));
         return;
     }
 
@@ -732,10 +740,10 @@ async function handleDeleteStage() {
         if (index > -1) {
             window.AppData.stages.splice(index, 1);
         }
-        alert(t("stage_deleted", { number: stageNumber }));
+        notifySuccess(t("stage_deleted", { number: stageNumber }));
     } catch (error) {
         console.error("Delete Stage Error:", error);
-        alert(t("delete_stage_failed", { message: error.message }));
+        notifyError(t("delete_stage_failed", { message: error.message }));
     }
 }
 
@@ -803,12 +811,12 @@ async function handleGraphFormSubmit(e) {
             window.AppData.graphs.push(savedGraph);
         }
 
-        alert(t("graph_saved"));
+        notifySuccess(t("graph_saved"));
         closeGraphModal();
         initSidebar();
 
     } catch (err) {
-        alert(err.message);
+        notifyError(err.message);
     }
 }
 
@@ -848,13 +856,13 @@ async function handleStageFormSubmit(e) {
         }
         const newStage = await response.json();
         window.AppData.stages.push(newStage);
-        alert(
+        notifySuccess(
             t("stage_created", { name: newStage.name, number: newStage.number }),
         );
         closeStageModal();
     } catch (error) {
         console.error("Failed to save stage:", error);
-        alert(t("error", { message: error.message }));
+        notifyError(t("error", { message: error.message }));
     }
 }
 
@@ -1158,7 +1166,7 @@ async function getApiToken() {
         return apiToken;
     } catch (error) {
         console.error("Token Error:", error);
-        alert(t("auth_error"));
+        notifyError(t("auth_error"));
         return null;
     }
 }
@@ -1207,7 +1215,7 @@ async function handleExport() {
         URL.revokeObjectURL(url);
     } catch (err) {
         console.error("Export failed", err);
-        alert(t("export_failed"));
+        notifyError(t("export_failed"));
     }
 }
 
@@ -1235,7 +1243,7 @@ async function handleFileImport(event) {
 
             const token = await getApiToken();
             if (!token) {
-                alert(t("token_error"));
+                notifyError(t("token_error"));
                 return;
             }
 
@@ -1251,11 +1259,11 @@ async function handleFileImport(event) {
                 throw new Error(result.message || t("import_failed_generic"));
             }
 
-            alert(result.message);
-            window.location.reload();
+            notifySuccess(result.message);
+            setTimeout(() => window.location.reload(), 1500);
         } catch (error) {
             console.error("Import Error:", error);
-            alert(t("import_failed", { message: error.message }));
+            notifyError(t("import_failed", { message: error.message }));
         } finally {
             event.target.value = "";
         }
@@ -1337,7 +1345,7 @@ async function startEditing() {
         if (!response.ok) throw new Error(response.statusText);
         window.currentMilestoneSource = await response.json();
     } catch (error) {
-        alert(t("save_failed", { message: error.message }));
+        notifyError(t("save_failed", { message: error.message }));
         return;
     }
     setEditMode(true);
@@ -1400,7 +1408,7 @@ async function handleSave() {
         console.log("Milestone updated successfully!");
     } catch (error) {
         console.error("Save Error:", error);
-        alert(t("save_failed", { message: error.message }));
+        notifyError(t("save_failed", { message: error.message }));
     }
 }
 
@@ -1488,7 +1496,7 @@ async function endDragNode(e) {
         console.log(`Node ${nodeId} moved to (${gridX}, ${gridY})`);
     } catch (error) {
         console.error("Failed to update node position:", error);
-        alert(t("position_failed"));
+        notifyError(t("position_failed"));
     } finally {
         isDraggingNode = false;
         draggedNode = null;
@@ -1741,10 +1749,10 @@ async function handleRecipeFormSubmit(e) {
             milestones.find((m) => m.id == window.currentMilestoneData.id),
         );
         closeRecipeModal();
-        alert(t("recipe_saved"));
+        notifySuccess(t("recipe_saved"));
     } catch (error) {
         console.error("Save Recipe Error:", error);
-        alert(t("error", { message: error.message }));
+        notifyError(t("error", { message: error.message }));
     }
 }
 

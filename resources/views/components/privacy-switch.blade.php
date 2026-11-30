@@ -5,7 +5,7 @@
     <label class="progression-privacy">
         <span class="progression-privacy__text">
             <span class="progression-privacy__label">{{ $label ?? __('progression.privacy_public') }}</span>
-            <small class="progression-privacy__hint" data-privacy-hint>{{ $hint ?? __('progression.privacy_hint') }}</small>
+            <small class="progression-privacy__hint">{{ $hint ?? __('progression.privacy_hint') }}</small>
         </span>
         <input class="ui-switch" type="checkbox" role="switch" data-privacy-switch data-url="{{ $privacy['url'] }}" data-csrf="{{ csrf_token() }}"
             data-failed="{{ __('progression.privacy_failed') }}" @checked($privacy['public'])>

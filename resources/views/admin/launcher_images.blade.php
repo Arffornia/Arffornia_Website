@@ -10,7 +10,6 @@
     <div class="ui-wrap ui-page ui-admin-page">
         <x-admin.head :title="__('admin.launcher.title')" :lead="__('admin.launcher.lead')" />
 
-        @include('admin.partials.flash')
 
         <div class="ui-admin-split">
             <x-ui.panel as="form" lines class="ui-admin-form" action="{{ route('launcherImages.upload') }}" method="POST" enctype="multipart/form-data">

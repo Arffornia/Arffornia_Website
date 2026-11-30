@@ -17,7 +17,6 @@
             </x-slot:actions>
         </x-admin.head>
 
-        @include('admin.partials.flash')
 
         <div class="ach-admin__editor" data-ach-editor data-preview-url="{{ route('admin.achievements.preview') }}" data-csrf="{{ csrf_token() }}">
             <x-ui.panel as="form" class="ui-admin-form" method="POST" action="{{ $achievement ? route('admin.achievements.update', $achievement) : route('admin.achievements.store') }}">

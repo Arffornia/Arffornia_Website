@@ -2,6 +2,7 @@ import { mountProgressionGraph } from '../../packages/progression-graph/src/inde
 import { computeLayout } from '../../packages/progression-graph/src/layout.ts';
 import type { Graph, Locale, Milestone, PickHit, Snapshot, Stage, Text, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { toast } from './toasts.ts';
 
 /** Admin progression editor (spec 019): the shared graph component on a draft, edited through the draft API. */
 
@@ -217,9 +218,9 @@ class Editor {
     return `${this.cfg.api}/${this.draft.id}${path}`;
   }
 
-  say(message: string, kind: 'info' | 'error' = 'info') {
+  /** The status line under the toolbar: the last edit and the hint of the current tool. */
+  say(message: string) {
     this.status.textContent = message;
-    this.status.dataset.kind = kind;
   }
 
   async act(action: string, payload: Record<string, unknown>): Promise<Draft | null> {
@@ -236,7 +237,7 @@ class Editor {
 
   async fail(error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
-    this.say(message, 'error');
+    toast({ type: 'error', message });
     if (error instanceof ApiError && error.status === 409) this.setDraft(await this.request<Draft>('GET', this.draftUrl()));
   }
 
@@ -426,7 +427,7 @@ class Editor {
       this.marks = null;
       this.panelView = { kind: 'none' };
       this.setDraft(await this.request<Draft>('POST', this.cfg.api, {}));
-      this.say(t('published', { version: result.version }));
+      toast({ type: 'success', message: t('published', { version: result.version }) });
     } catch (error) {
       await this.fail(error);
     }
@@ -439,7 +440,7 @@ class Editor {
     try {
       const document = JSON.parse(await chosen.text()) as Snapshot;
       const next = await this.request<Draft>('PUT', this.draftUrl('/document'), { revision: this.draft.revision, document });
-      this.say(t('imported'));
+      toast({ type: 'success', message: t('imported') });
       this.setDraft(next);
     } catch (error) {
       await this.fail(error instanceof SyntaxError ? new Error(t('import_not_json')) : error);
@@ -452,7 +453,7 @@ class Editor {
       await this.request('POST', this.draftUrl('/discard'));
       this.panelView = { kind: 'none' };
       this.setDraft(await this.request<Draft>('POST', this.cfg.api, {}));
-      this.say(t('discarded'));
+      toast({ type: 'success', message: t('discarded') });
     } catch (error) {
       await this.fail(error);
     }
