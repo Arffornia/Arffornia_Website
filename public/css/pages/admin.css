@@ -228,13 +228,14 @@
 
 .ui-crash-scroll {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
     max-height: 70vh;
     overflow: auto;
     background: var(--ui-s1);
     border: 1px solid var(--ui-b1);
 }
 
+.ui-crash-scroll--end { flex-direction: column-reverse; }
 .ui-crash-scroll:focus-visible { outline: 2px solid var(--arf-focus); outline-offset: 2px; }
 
 .ui-crash-text pre {
