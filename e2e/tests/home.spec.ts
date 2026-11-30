@@ -121,7 +121,7 @@ test('reduced motion gets the still hero image, others the loop over it', async 
     await page.goto('/');
     const still = page.locator('[data-hero-img]');
     await expect(still).toHaveJSProperty('complete', true);
-    expect(await still.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/\/images\/hero\/\w+\/wide-\d+\.webp$/);
+    expect(await still.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/\/images\/hero\/\w+\/(day\/)?wide-\d+\.webp\?v=\w+$/);
     const video = page.locator('[data-hero-video]');
 
     if (reducedMotion === 'reduce') {
@@ -130,7 +130,7 @@ test('reduced motion gets the still hero image, others the loop over it', async 
       await proof(page, testInfo, 'hero-reduced-motion');
     } else {
       await expect(video).toHaveClass(/is-playing/);
-      expect(await video.evaluate((v: HTMLVideoElement) => v.currentSrc)).toMatch(/\/images\/hero\/\w+\/wide-\d+\.(webm|mp4)$/);
+      expect(await video.evaluate((v: HTMLVideoElement) => v.currentSrc)).toMatch(/\/images\/hero\/\w+\/(day\/)?wide-\d+\.(webm|mp4)\?v=\w+$/);
     }
     await context.close();
   }
@@ -144,7 +144,7 @@ test('phones get the tall loop', async ({ browser }) => {
   const video = page.locator('[data-hero-video]');
 
   await expect(video).toHaveClass(/is-playing/);
-  expect(await video.evaluate((v: HTMLVideoElement) => v.currentSrc)).toMatch(/\/tall-832\.(webm|mp4)$/);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.currentSrc)).toMatch(/\/tall-832\.(webm|mp4)\?v=\w+$/);
   await context.close();
 });
 
