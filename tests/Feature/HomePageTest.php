@@ -121,11 +121,16 @@ class HomePageTest extends TestCase
     public function test_the_hero_serves_sized_stills_and_leaves_the_loop_to_the_script(): void
     {
         $response = $this->get('/');
+        $v = '?v=' . config('site.hero_version');
+        preg_match('/data-scenes="([^"]+)"/', $response->getContent(), $m);
+        $scene = json_decode(html_entity_decode($m[1]), true)[0];
 
-        $response->assertSee('/wide-1920.webp 1920w', false)
-            ->assertSee('/wide-3840.webp 3840w', false)
-            ->assertSee('/tall-832.webp 832w', false)
+        $response->assertSee("/wide-1920.webp{$v} 1920w", false)
             ->assertSee('<video class="home-hero__video" muted loop playsinline preload="none"', false);
+        $this->assertStringContainsString("/wide-3840.webp{$v} 3840w", $scene['wide']['dark']);
+        $this->assertStringContainsString("/tall-832.webp{$v} 832w", $scene['tall']['dark']);
+        $this->assertStringContainsString("/day/wide-1920.webp{$v} 1920w", $scene['wide']['light']);
+        $this->assertStringContainsString("/day/tall-832.webp{$v} 832w", $scene['tall']['light']);
     }
 
     public function test_every_hero_scene_has_its_loops_and_stills_on_disk(): void
@@ -135,6 +140,7 @@ class HomePageTest extends TestCase
                 foreach ($widths as $width) {
                     foreach (['webm', 'mp4', 'webp'] as $ext) {
                         $this->assertFileExists(public_path("images/hero/{$key}/{$layout}-{$width}.{$ext}"));
+                        $this->assertFileExists(public_path("images/hero/{$key}/day/{$layout}-{$width}.{$ext}"));
                     }
                 }
             }

@@ -52,12 +52,26 @@
         linear-gradient(0deg, var(--ui-bg) 0%, transparent 24%);
 }
 
-/* Light theme: the dark band melts into the page over its whole width, the left shade included. */
+/* Light theme: the day loop sits in the page colour; the copy is dark on a light shade, which melts into the page. */
 [data-theme="light"] .home-hero::before {
     background:
         linear-gradient(0deg, #f5eef1 0%, rgba(245, 238, 241, 0.92) 7%, rgba(245, 238, 241, 0.55) 15%, rgba(245, 238, 241, 0.18) 23%, rgba(245, 238, 241, 0) 30%),
-        linear-gradient(90deg, rgba(22, 16, 23, 0.94) 0%, rgba(22, 16, 23, 0.72) 30%, rgba(22, 16, 23, 0) 56%);
+        linear-gradient(90deg, rgba(245, 238, 241, 0.96) 0%, rgba(245, 238, 241, 0.88) 32%, rgba(245, 238, 241, 0.45) 45%, rgba(245, 238, 241, 0) 58%);
 }
+[data-theme="light"] .home-hero.ui-dark {
+    --ui-bg: #f5eef1;
+    --ui-s1: #fffafc;
+    --ui-s2: #efe4ea;
+    --ui-s3: #e3d4dc;
+    --ui-b1: rgba(70, 36, 58, 0.1);
+    --ui-b2: rgba(70, 36, 58, 0.2);
+    --ui-text: #2a1d2c;
+    --ui-muted: #64505f;
+    --ui-dim: #87727f;
+    --ui-accent: #c0500e;
+}
+[data-theme="light"] .home-hero h1 em { color: #d35d0e; text-shadow: none; }
+[data-theme="light"] .home-hero__scene button { background: var(--ui-s2); color: var(--ui-text); }
 
 .home-hero__copy {
     position: relative;
@@ -552,8 +566,8 @@
     .home-hero__media { position: relative; height: var(--hero-media-h); }
     .home-hero__img, .home-hero__video { object-position: 50% 50%; }
     .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) calc(var(--hero-media-h) - 75px), #161017 var(--hero-media-h)); }
-    [data-theme="light"] .home-hero::before { background: linear-gradient(180deg, rgba(22, 16, 23, 0) 0, rgba(22, 16, 23, 0) calc(var(--hero-media-h) - 75px), #161017 var(--hero-media-h), #161017 calc(100% - 170px), rgba(22, 16, 23, 0)); }
-    [data-theme="light"] .home-hero { background: linear-gradient(180deg, #161017 calc(100% - 170px), #f5eef1); }
+    [data-theme="light"] .home-hero::before { background: linear-gradient(180deg, rgba(245, 238, 241, 0) 0, rgba(245, 238, 241, 0) calc(var(--hero-media-h) - 75px), #f5eef1 var(--hero-media-h)); }
+    [data-theme="light"] .home-hero { background: #f5eef1; }
     .home-hero__copy { padding: 8px 16px 70px; }
     .home-hero h1 { font-size: 32px; }
     .home-hero__copy > p { font-size: 16px; }

@@ -4,22 +4,28 @@
 import { initHomeMotion } from './home-motion.ts';
 import { pauseOnInteraction, prefersReducedMotion, Rotator } from './rotator';
 
+type Theme = 'dark' | 'light';
+type Themed = Record<Theme, string>;
 interface Scene {
   key: string;
   name: string;
-  base: string;
-  wide: string;
-  tall: string;
+  base: Themed;
+  wide: Themed;
+  tall: Themed;
 }
 type Layout = 'wide' | 'tall';
 
 // The hero shows a still (picture) and, unless motion is reduced, the matching loop over it: the 'tall' layout on
 // phones, 'wide' behind the desktop copy, the smallest width that covers the box at the screen's pixel density,
 // AV1 where the browser decodes it and H.264 otherwise. Files: config/site.php hero_widths.
+// Each scene has a night loop for the dark theme and a day loop for the light one. Only the active theme's files are
+// fetched (the blade sets the first still from the theme). Switching theme crossfades: the other theme's still goes
+// under the playing loop, the loop fades out once that still is decoded, then the new loop fades in when it plays.
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) {
   const scenes = JSON.parse(hero.dataset.scenes ?? '[]') as Scene[];
   const widths = JSON.parse(hero.dataset.widths ?? '{}') as Record<Layout, number[]>;
+  const version = hero.dataset.version ?? '';
   const img = hero.querySelector<HTMLImageElement>('[data-hero-img]')!;
   const tallSource = hero.querySelector<HTMLSourceElement>('[data-hero-tall]')!;
   const video = hero.querySelector<HTMLVideoElement>('[data-hero-video]')!;
@@ -28,7 +34,9 @@ if (hero) {
   const phone = matchMedia('(max-width: 860px)');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const aspect: Record<Layout, number> = { wide: 2.4, tall: 1.3 };
-  let index = Math.max(0, scenes.findIndex((scene) => img.currentSrc.startsWith(scene.base + '/') || img.src.startsWith(scene.base + '/')));
+  const theme = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  let shown = theme();
+  let index = Math.max(0, scenes.findIndex((scene) => img.currentSrc.startsWith(scene.base[shown] + '/') || img.src.startsWith(scene.base[shown] + '/')));
 
   const loopUrl = (scene: Scene): string => {
     const layout: Layout = phone.matches ? 'tall' : 'wide';
@@ -37,7 +45,13 @@ if (hero) {
     const sizes = widths[layout];
     const width = sizes.find((w) => w >= need * 0.9) ?? sizes[sizes.length - 1];
     const av1 = video.canPlayType(`video/webm; codecs="av01.0.${width > 2048 ? '12' : '08'}M.08"`) !== '';
-    return `${scene.base}/${layout}-${width}.${av1 ? 'webm' : 'mp4'}`;
+    return `${scene.base[shown]}/${layout}-${width}.${av1 ? 'webm' : 'mp4'}${version}`;
+  };
+  const showStill = (): void => {
+    const scene = scenes[index];
+    tallSource.srcset = scene.tall[shown];
+    img.srcset = scene.wide[shown];
+    img.src = `${scene.base[shown]}/wide-${widths.wide[0]}.webp${version}`;
   };
   const play = (): void => {
     video.classList.remove('is-playing');
@@ -52,8 +66,8 @@ if (hero) {
   video.addEventListener('playing', () => video.classList.add('is-playing'));
   // a WebM the browser claimed but cannot decode: fall back to the MP4 once
   video.addEventListener('error', () => {
-    if (video.src.endsWith('.webm')) {
-      video.src = video.src.replace(/\.webm$/, '.mp4');
+    if (/\.webm(\?|$)/.test(video.src)) {
+      video.src = video.src.replace(/\.webm(\?|$)/, '.mp4$1');
       video.play().catch(() => undefined);
     }
   });
@@ -61,13 +75,29 @@ if (hero) {
   reduceMotion.addEventListener('change', play);
   play();
 
+  let switching = 0;
+  window.addEventListener('arffornia:theme', () => {
+    if (theme() === shown) return;
+    shown = theme();
+    const run = ++switching;
+    showStill();
+    img
+      .decode()
+      .catch(() => undefined)
+      .then(() => {
+        if (run !== switching) return;
+        // the old loop fades out over the new still (the CSS opacity transition), then the new loop fades in
+        video.classList.remove('is-playing');
+        setTimeout(() => {
+          if (run === switching) play();
+        }, 400);
+      });
+  });
+
   next?.addEventListener('click', () => {
     index = (index + 1) % scenes.length;
-    const scene = scenes[index];
-    tallSource.srcset = scene.tall;
-    img.srcset = scene.wide;
-    img.src = `${scene.base}/wide-${widths.wide[0]}.webp`;
-    if (name) name.textContent = scene.name;
+    if (name) name.textContent = scenes[index].name;
+    showStill();
     play();
   });
 }

@@ -3,11 +3,20 @@
 @php
     $scene = $heroScenes[array_rand($heroScenes)];
     $heroWidths = config('site.hero_widths');
-    $heroBase = fn (string $key) => asset('images/hero/' . $key);
+    $heroThemes = ['dark' => '', 'light' => '/day'];
+    $heroBase = fn (string $key, string $theme) => asset('images/hero/' . $key . $heroThemes[$theme]);
+    $heroVersion = '?v=' . config('site.hero_version');
     // stills: the poster under the video and the whole hero with reduced motion; the browser picks the size
-    $heroSrcset = fn (string $key, string $layout) => implode(', ', array_map(fn (int $w) => $heroBase($key) . "/{$layout}-{$w}.webp {$w}w", $heroWidths[$layout]));
+    $heroSrcset = fn (string $key, string $layout, string $theme) => implode(', ', array_map(fn (int $w) => $heroBase($key, $theme) . "/{$layout}-{$w}.webp{$heroVersion} {$w}w", $heroWidths[$layout]));
     $heroSizes = '(max-width: 860px) 100vw, max(100vw, min(192vh, 1776px))';
-    $sceneData = array_map(fn (string $key) => ['key' => $key, 'name' => __('home.hero.scenes.' . $key), 'base' => $heroBase($key), 'wide' => $heroSrcset($key, 'wide'), 'tall' => $heroSrcset($key, 'tall')], $heroScenes);
+    $themed = fn (callable $f) => array_combine(array_keys($heroThemes), array_map($f, array_keys($heroThemes)));
+    $sceneData = array_map(fn (string $key) => [
+        'key' => $key, 'name' => __('home.hero.scenes.' . $key),
+        'base' => $themed(fn ($t) => $heroBase($key, $t)),
+        'wide' => $themed(fn ($t) => $heroSrcset($key, 'wide', $t)),
+        'tall' => $themed(fn ($t) => $heroSrcset($key, 'tall', $t)),
+    ], $heroScenes);
+    $current = $sceneData[array_search($scene, $heroScenes, true)];
     $boards = array_values(array_filter($rankings['boards'], fn (array $board) => $board['entries'] !== []));
     $towers = [0 => ['n' => 3, 'block' => 'create_brass_casing', 'class' => 'r1'], 1 => ['n' => 2, 'block' => 'create_andesite_casing', 'class' => 'r2'], 2 => ['n' => 1, 'block' => 'create_copper_casing', 'class' => 'r3']];
 @endphp
@@ -17,17 +26,38 @@
     <link rel="stylesheet" href="{{ asset('css/pages/home-motion.css') }}">
     {{-- Before the first paint, so the CSS load entrance never shows the page drawn and then hidden. --}}
     <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ok');</script>
-    <link rel="preload" as="image" imagesrcset="{{ $heroSrcset($scene, 'wide') }}" imagesizes="{{ $heroSizes }}" media="(min-width: 861px)" fetchpriority="high">
-    <link rel="preload" as="image" imagesrcset="{{ $heroSrcset($scene, 'tall') }}" imagesizes="100vw" media="(max-width: 860px)" fetchpriority="high">
+    {{-- The hero still of the theme the head script picked (x-themeScript runs first): only that one is fetched. --}}
+    <script>
+        (function (scene, sizes) {
+            var t = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+            [['wide', sizes, '(min-width: 861px)'], ['tall', '100vw', '(max-width: 860px)']].forEach(function (l) {
+                var link = document.createElement('link');
+                link.rel = 'preload'; link.as = 'image'; link.setAttribute('imagesrcset', scene[l[0]][t]); link.setAttribute('imagesizes', l[1]); link.media = l[2]; link.setAttribute('fetchpriority', 'high');
+                document.head.appendChild(link);
+            });
+        })(@json($current), @json($heroSizes));
+    </script>
 @endsection
 
 @section('content')
-    <section class="home-hero ui-dark" data-hero data-scenes="{{ json_encode($sceneData) }}" data-widths="{{ json_encode($heroWidths) }}">
+    <section class="home-hero ui-dark" data-hero data-scenes="{{ json_encode($sceneData) }}" data-widths="{{ json_encode($heroWidths) }}" data-version="{{ $heroVersion }}">
         <div class="home-hero__media">
+            {{-- srcsets are set by the script below from the theme, so the other theme's still is never fetched --}}
             <picture>
-                <source media="(max-width: 860px)" srcset="{{ $heroSrcset($scene, 'tall') }}" sizes="100vw" data-hero-tall>
-                <img class="home-hero__img" src="{{ $heroBase($scene) }}/wide-{{ $heroWidths['wide'][0] }}.webp" srcset="{{ $heroSrcset($scene, 'wide') }}" sizes="{{ $heroSizes }}" alt="{{ __('home.hero.alt') }}" width="1920" height="800" fetchpriority="high" data-hero-img>
+                <source media="(max-width: 860px)" sizes="100vw" data-hero-tall>
+                <img class="home-hero__img" sizes="{{ $heroSizes }}" alt="{{ __('home.hero.alt') }}" width="1920" height="800" fetchpriority="high" data-hero-img>
             </picture>
+            <script>
+                (function (scene) {
+                    var t = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+                    var media = document.currentScript.previousElementSibling;
+                    media.querySelector('[data-hero-tall]').srcset = scene.tall[t];
+                    var img = media.querySelector('[data-hero-img]');
+                    img.srcset = scene.wide[t];
+                    img.src = scene.wide[t].split(' ')[0];
+                })(@json($current));
+            </script>
+            <noscript><img class="home-hero__img" src="{{ $heroBase($scene, 'dark') }}/wide-{{ $heroWidths['wide'][0] }}.webp{{ $heroVersion }}" srcset="{{ $heroSrcset($scene, 'wide', 'dark') }}" sizes="{{ $heroSizes }}" alt="{{ __('home.hero.alt') }}" width="1920" height="800"></noscript>
             {{-- the loop is chosen and started by resources/js/home.ts (layout, screen size, codec), never with reduced motion --}}
             <video class="home-hero__video" muted loop playsinline preload="none" aria-hidden="true" data-hero-video></video>
         </div>
