@@ -28,6 +28,7 @@
         ['route' => 'launcherImages', 'active' => 'launcherImages*', 'label' => __('admin.nav.launcher_images'), 'icon' => 'image'],
         ['route' => 'admin.progression', 'active' => 'admin.progression', 'label' => __('admin.nav.progression_editor'), 'icon' => 'tree'],
         ['route' => 'admin.progression.stats', 'active' => 'admin.progression.stats', 'label' => __('admin.nav.progression_stats'), 'icon' => 'chart'],
+        ['route' => 'admin.crash-reports.index', 'active' => 'admin.crash-reports.*', 'label' => __('admin.nav.crash_reports'), 'icon' => 'flame'],
     ];
 @endphp
 
