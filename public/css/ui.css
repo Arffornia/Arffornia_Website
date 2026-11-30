@@ -341,6 +341,7 @@ body > main, .ui-main {
 }
 
 .ui-tile__label svg { width: 22px; height: 22px; flex: none; }
+.ui-tile__label .ui-iso { margin: -5px 0 -5px -4px; }
 
 .ui-tile__value {
     display: block;
@@ -426,6 +427,15 @@ body > main, .ui-main {
 .ui-switch:checked { background: linear-gradient(90deg, var(--ui-gold), var(--ui-orange)); }
 .ui-switch:checked::after { left: 20px; background: #fff; }
 .ui-switch:disabled { opacity: 0.6; cursor: progress; }
+
+/* Isometric icons (components/ui/iso-icon): always 32 CSS px, so 2x and 3x screens get their own crisp render. */
+.ui-iso,
+.ui-hex .ui-iso {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    image-rendering: pixelated;
+}
 
 /* Pixel-art icons (components/ui/px-icon). */
 .ui-px {
@@ -572,10 +582,21 @@ body > main, .ui-main {
     clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
 }
 
-.ui-theme .ui-theme__sun { display: none; }
-[data-theme="dark"] .ui-theme .ui-theme__sun { display: block; }
-[data-theme="dark"] .ui-theme .ui-theme__moon { display: none; }
-.ui-theme svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ui-theme .ui-iso { grid-area: 1 / 1; transition: opacity 0.22s ease, transform 0.15s ease, filter 0.22s ease; }
+.ui-theme__lit { opacity: 0; }
+[data-theme="dark"] .ui-theme__lit { opacity: 1; filter: drop-shadow(0 0 5px rgba(255, 166, 60, 0.55)); }
+[data-theme="dark"] .ui-theme__out { opacity: 0; }
+.ui-theme:hover .ui-iso, .ui-theme:focus-visible .ui-iso { transform: translateY(-2px); }
+/* Lighting it: the flame catches in a few uneven steps, as a lantern wick does. */
+[data-theme="dark"] .ui-theme[data-switching] .ui-theme__lit { animation: ui-lantern-catch 0.42s steps(1, end); }
+@keyframes ui-lantern-catch {
+    0% { opacity: 0; }
+    25% { opacity: 0.7; }
+    45% { opacity: 0.25; }
+    70% { opacity: 0.9; }
+    85% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
 
 /* The signed-in player's own head: no frame, it lifts and glows under the pointer. */
 .ui-nav__me {
@@ -640,7 +661,7 @@ body > main, .ui-main {
 .ui-nav__menu > a {
     --ui-cut: 8px;
     display: grid;
-    grid-template-columns: 28px 1fr;
+    grid-template-columns: 32px 1fr;
     gap: 12px;
     align-items: center;
     padding: 10px 14px;
@@ -656,7 +677,6 @@ body > main, .ui-main {
 .ui-nav__menu > a:hover, .ui-nav__menu > a:focus-visible { background: var(--ui-s2); }
 .ui-nav__menu > a[aria-current="page"] b { color: var(--ui-accent); }
 .ui-nav__menu > a:focus-visible { outline-offset: -3px; }
-.ui-nav__menu .ui-px { width: 28px; height: 28px; }
 .ui-nav__menu b { display: block; font: 600 14px/1.3 var(--ui-display); }
 .ui-nav__menu small { display: block; font-size: 12px; line-height: 1.35; color: var(--ui-dim); }
 .ui-nav__ext { margin-left: 4px; color: var(--ui-dim); font-weight: 400; }
@@ -695,8 +715,7 @@ body > main, .ui-main {
     .ui-nav__menu { position: static; width: auto; padding: 0 0 0 14px; filter: none; }
     .ui-nav__group[data-open] .ui-nav__menu { display: flex; flex-direction: column; gap: 4px; animation: none; }
     .ui-nav__menu::before { display: none; }
-    [data-nav-open] .ui-nav__links .ui-nav__menu > a { grid-template-columns: 24px 1fr; padding: 10px 14px; clip-path: var(--ui-chamfer); }
-    .ui-nav__menu .ui-px { width: 24px; height: 24px; }
+    [data-nav-open] .ui-nav__links .ui-nav__menu > a { grid-template-columns: 32px 1fr; padding: 10px 14px; clip-path: var(--ui-chamfer); }
     .ui-nav__menu small { display: none; }
 }
 
@@ -954,7 +973,9 @@ input[type="file"].ui-input::file-selector-button {
 
 @media (prefers-reduced-motion: reduce) {
     .ui-nav__group[data-open] .ui-nav__menu { animation: none; }
-    .ui-nav__me, .ui-nav__group-btn svg { transition: none; }
+    .ui-nav__me, .ui-nav__group-btn svg, .ui-theme .ui-iso { transition: none; }
+    [data-theme="dark"] .ui-theme[data-switching] .ui-theme__lit { animation: none; }
+    .ui-theme:hover .ui-iso, .ui-theme:focus-visible .ui-iso { transform: none; }
 }
 
 /*

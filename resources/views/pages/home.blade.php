@@ -57,10 +57,10 @@
 
     <div class="ui-wrap">
         <section class="home-stats" aria-label="{{ __('home.stats.label') }}">
-            <x-ui.stat-tile icon="cube" :label="__('home.stats.mods')" :value="$stats['mods']" :unit="__('home.stats.mods_unit')" />
-            <x-ui.stat-tile icon="trophy" :label="__('home.stats.stages')" :value="$stats['stages']" :unit="trans_choice('home.stats.stages_unit', $stats['milestones'], ['count' => $stats['milestones']])" />
-            <x-ui.stat-tile icon="users" :label="__('home.stats.online')" :value="$stats['online'] ?? '–'" :unit="$stats['online'] === null ? __('home.stats.online_unknown') : __('home.stats.online_unit')" />
-            <x-ui.stat-tile icon="flame" :label="__('home.stats.season')" :value="$stats['season']" :unit="__('home.stats.season_unit')" />
+            <x-ui.stat-tile iso="mods" :label="__('home.stats.mods')" :value="$stats['mods']" :unit="__('home.stats.mods_unit')" />
+            <x-ui.stat-tile iso="stages" :label="__('home.stats.stages')" :value="$stats['stages']" :unit="trans_choice('home.stats.stages_unit', $stats['milestones'], ['count' => $stats['milestones']])" />
+            <x-ui.stat-tile iso="online" :label="__('home.stats.online')" :value="$stats['online'] ?? '–'" :unit="$stats['online'] === null ? __('home.stats.online_unknown') : __('home.stats.online_unit')" />
+            <x-ui.stat-tile iso="season" :label="__('home.stats.season')" :value="$stats['season']" :unit="__('home.stats.season_unit')" />
         </section>
     </div>
 
@@ -73,7 +73,7 @@
             </div>
             <div class="home-why__pillars">
                 <x-ui.panel class="home-pillar">
-                    <x-ui.hex as="span" size="lg"><x-ui.px-icon name="cube" /></x-ui.hex>
+                    <x-ui.hex as="span" size="lg"><x-ui.iso-icon name="mods" /></x-ui.hex>
                     <h3 class="ui-h3">{{ __('home.why.progression_title', ['mods' => $stats['mods']]) }}</h3>
                     <p>{{ __('home.why.progression', ['stages' => $stats['stages']]) }}</p>
                 </x-ui.panel>
@@ -88,7 +88,7 @@
                     <p>{{ __('home.why.machines') }}</p>
                 </x-ui.panel>
                 <x-ui.panel lines class="home-pillar">
-                    <x-ui.hex as="span" size="lg"><x-ui.px-icon name="users" /></x-ui.hex>
+                    <x-ui.hex as="span" size="lg"><x-ui.iso-icon name="online" /></x-ui.hex>
                     <h3 class="ui-h3">{{ __('home.why.friends_title') }}</h3>
                     <p>{{ __('home.why.friends') }}</p>
                 </x-ui.panel>
