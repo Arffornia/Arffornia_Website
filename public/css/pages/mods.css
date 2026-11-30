@@ -63,8 +63,6 @@
     width: 56px;
     height: 56px;
     object-fit: contain;
-    background: var(--ui-s2);
-    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
 .mods__card h2 { font-size: 16px; margin-bottom: 4px; }

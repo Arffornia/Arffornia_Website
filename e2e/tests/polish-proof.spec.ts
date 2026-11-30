@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { proof, signIn, type Role } from './proof';
 
 // Proof screenshots of the direction 6 polish pass: the grouped navbar and its "Server" menu, the 3D player heads,
-// the podium light, the progress bars, the home splash and the profile stats and team tabs. Every page must fit
+// the podium light, the progress bars, the home hero copy and the profile stats and team tabs. Every page must fit
 // at 390 px, keep its images and log no console error.
 
 const shots: { name: string; path: string; roles: Role[]; part?: string; open?: boolean }[] = [

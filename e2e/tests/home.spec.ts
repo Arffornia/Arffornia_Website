@@ -108,24 +108,6 @@ test('every podium and streak entry draws the player in 3D from their skin, by U
   await expect(page.locator('.home-halls img[src*="mc-heads"], .home-halls img[src*="minotar"]')).toHaveCount(0);
 });
 
-test('a title screen splash changes every six seconds, but not with reduced motion', async ({ browser }, testInfo) => {
-  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    const context = await browser.newContext({ reducedMotion, viewport: { width: 1440, height: 900 } });
-    const page = await context.newPage();
-    await page.clock.install();
-    await page.goto('/');
-    const tip = page.locator('[data-tip-text]');
-    const first = await tip.textContent();
-
-    await page.clock.runFor(6500);
-
-    if (reducedMotion === 'reduce') await expect(tip).toHaveText(first!);
-    else await expect(tip).not.toHaveText(first!);
-    if (reducedMotion === 'no-preference') await proof(page.locator('.home-hero__copy'), testInfo, 'home-tip');
-    await context.close();
-  }
-});
-
 test('a player who left the rankings is on no board', async ({ page }) => {
   await page.goto('/');
 

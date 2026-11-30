@@ -135,9 +135,6 @@ php artisan route:list --path=api
   stale or default skins). `resources/js/mc-skin.ts` adapts 64x32 and slim skins after load.
 - Navbar: Progression, Guide, Shop and Vote at the top, News, Mods, Rules and Map in the "Server" menu (`children`
   in `x-ui.navbar`): a disclosure button (hover, click, Esc), folded in place in the phone menu.
-- Home tips (`home.tips`) are the title screen splashes of the mod: `Arffornia_Mods`
-  `src/main/resources/assets/arffornia/lang/{en_us,fr_fr}.json`, keys `gui.arffornia.title.splash.N`, are the
-  source; copy changes from there.
 - Error pages (`resources/views/errors`): 4xx pages extend `errors/layout` (full site chrome); 5xx use
   `errors/minimal` (static CSS and translations only: no auth, no `@vite`, no database). An unmatched URL never runs
   the `web` group, so `bootstrap/app.php` picks the locale with `SetLocale::resolve` when SetLocale has not run, and
@@ -158,7 +155,8 @@ php artisan route:list --path=api
 - Home motion: the load entrance is CSS (`public/css/pages/home-motion.css`, gated by the `motion-ok` class the home
   head sets unless motion is reduced); the scroll reveals are `resources/js/home-motion.ts`, which finds the sections
   by their existing classes (role table `ROLES`, tagged `data-motion` at runtime). Nothing is hidden at rest or
-  without JavaScript, a fast scroll or a jump finishes everything, and `REPLAY_ON_REENTRY` (off) replays reveals.
+  without JavaScript, a fast scroll or a jump finishes everything, and a reveal replays once its element has gone
+  back below the screen (past the 15 % arming margin) and comes up again.
   A new home section needs a `ROLES` entry to animate; `e2e/tests/home-motion.spec.ts` guards the rules.
 - Home boards (milestones, score, best streak, deliveries, current streaks) and the vote ranking leave out
   players with `users.show_in_rankings` false ("appear in rankings" on their profile, `PUT /profile/rankings`).

@@ -118,6 +118,69 @@ test('a section that comes on screen without a scroll still shows up', async ({ 
   expect(await tree.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });
 
+const revealsOn = (page: Page, role: string) =>
+  page.locator(`[data-motion="${role}"]`).first().evaluate(
+    (el) => el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation || a instanceof CSSTransition) && a.playState === 'running').length,
+  );
+
+async function wheelUntil(page: Page, role: string, delta: number, done: (top: number) => boolean, onStep?: () => Promise<void>): Promise<void> {
+  const el = page.locator(`[data-motion="${role}"]`).first();
+  for (let i = 0; i < 200 && !done(await el.evaluate((node) => node.getBoundingClientRect().top / innerHeight)); i++) {
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(90);
+    await onStep?.();
+  }
+}
+
+test('a section replays its reveal each time it comes back up from below', async ({ page }) => {
+  await home(page);
+  let plays = 0;
+  const watch = async (): Promise<void> => { if ((await revealsOn(page, 'tree')) > 0) plays++; };
+
+  // down: the tree plays a first time
+  await wheelUntil(page, 'tree', 100, (top) => top < 0.3, watch);
+  await page.waitForTimeout(900);
+  const firstPass = plays;
+  // up, until the tree is well below the screen
+  plays = 0;
+  await wheelUntil(page, 'tree', -100, (top) => top > 1.3, watch);
+  await page.waitForTimeout(400);
+  const goingUp = plays;
+  // down again: it plays once more
+  plays = 0;
+  await wheelUntil(page, 'tree', 100, (top) => top < 0.3, watch);
+  await page.waitForTimeout(900);
+
+  expect(firstPass).toBeGreaterThan(0);
+  expect(goingUp).toBe(0);
+  expect(plays).toBeGreaterThan(0);
+  expect(await pendingReveals(page)).toBe(0);
+  expect(await hiddenTargets(page)).toEqual([]);
+});
+
+test('a section hovering at the bottom edge does not replay or flicker', async ({ page }) => {
+  await home(page);
+  const tree = page.locator('[data-motion="tree"]');
+  await wheelUntil(page, 'tree', 100, (top) => top < 0.5);
+  await page.waitForTimeout(900);
+  // back down to the edge, partly visible, then wiggle around it without leaving the arming margin
+  await wheelUntil(page, 'tree', -40, (top) => top > 0.92);
+  await page.waitForTimeout(300);
+  let replays = 0;
+  const opacities: string[] = [];
+
+  for (const delta of [60, -60, 80, -80, 100, -100, 40, -40]) {
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(120);
+    replays += await revealsOn(page, 'tree');
+    opacities.push(await tree.evaluate((el) => getComputedStyle(el).opacity));
+  }
+
+  expect(await tree.evaluate((el) => el.getBoundingClientRect().top / innerHeight)).toBeLessThan(1.15);
+  expect(replays).toBe(0);
+  expect(new Set(opacities)).toEqual(new Set(['1']));
+});
+
 test('with reduced motion nothing on the home page animates', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();

@@ -247,11 +247,9 @@
 .home-fmod img {
     width: 64px;
     height: 64px;
-    object-fit: cover;
+    object-fit: contain;
     margin: 0 auto 10px;
     display: block;
-    background: var(--ui-s2);
-    clip-path: var(--ui-hexagon);
 }
 
 .home-fmod b { display: block; font: 600 15px var(--ui-display); }
@@ -588,26 +586,7 @@
     .home-hi .ui-h2 { font-size: 24px; }
 }
 
-/* Title screen splash: one short line under the buttons, changing every few seconds (home.ts). */
-.home-hero .home-tip {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: fit-content;
-    margin: 20px 0 0;
-    font: 600 16px/1.2 var(--ui-btn);
-    letter-spacing: 0.02em;
-    color: var(--ui-gold);
-    text-shadow: 0 0 14px rgba(255, 207, 122, 0.3), 0 1px 0 rgba(0, 0, 0, 0.5);
-    transform: rotate(-1.5deg);
-    transform-origin: left center;
-    transition: opacity 0.4s ease;
-}
-
-.home-tip .ui-px { width: 16px; height: 16px; flex: none; }
-.home-tip.is-out { opacity: 0; }
-
 @media (prefers-reduced-motion: reduce) {
     .home-slide { animation: none; }
-    .home-tip, .home-streak .ui-mc { transition: none; }
+    .home-streak .ui-mc { transition: none; }
 }

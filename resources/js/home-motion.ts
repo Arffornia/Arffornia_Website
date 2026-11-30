@@ -2,15 +2,14 @@
 // of the stat tiles that play the load entrance. The load entrance itself is CSS (public/css/pages/home-motion.css,
 // `.motion-ok`) so it starts with the first paint.
 //
-// Rules: nothing is hidden by CSS, so the page reads the same without JavaScript. An element animates once, when it
-// first comes up from below; it is armed (shown in its first frame) just before it enters the screen and plays when
-// its top reaches TRIGGER_LINE. A fast scroll, a jump or the End/Home keys finish everything at once. Reduced motion
-// turns everything off. Only transform, opacity and clip-path move.
+// Rules: nothing is hidden by CSS, so the page reads the same without JavaScript. An element animates when it comes
+// up from below; it is armed (shown in its first frame) just before it enters the screen and plays when its top
+// reaches TRIGGER_LINE. Once it has gone back below the screen, past the arming margin, it plays again the next time
+// it comes up: the margin keeps an element hovering at the bottom edge from replaying. A fast scroll, a jump or the
+// End/Home keys finish everything at once. Reduced motion turns everything off. Only transform, opacity and
+// clip-path move.
 
 import { createScrollSpeed, parseCount, staggerDelay } from './home-motion-core.ts';
-
-// Set to true to replay a reveal each time an element comes back up from below the screen.
-const REPLAY_ON_REENTRY = false;
 
 const TRIGGER_LINE = 0.78;
 const SKIP_ABOVE = 0.4;
@@ -64,7 +63,7 @@ export function initHomeMotion(root: HTMLElement): void {
   // ---------- primitives ----------
   let collecting: Armed | null = null;
   const running = new Set<Animation>();
-  const counts = new Set<() => void>();
+  const counts = new Map<Element, () => void>();
 
   const play = (el: Element, keyframes: Keyframe[], duration: number, delay = 0, easing = EASE): void => {
     const animation = el.animate(keyframes, { duration, delay, easing, fill: 'backwards' });
@@ -90,10 +89,11 @@ export function initHomeMotion(root: HTMLElement): void {
     const count = parseCount(finalText, locale);
     if (!count) return;
     later((extra) => {
+      counts.get(el)?.();
       const start = performance.now() + delay + extra;
       let frame = 0;
-      const done = (): void => { cancelAnimationFrame(frame); el.textContent = finalText; counts.delete(done); };
-      counts.add(done);
+      const done = (): void => { cancelAnimationFrame(frame); el.textContent = finalText; counts.delete(el); };
+      counts.set(el, done);
       el.textContent = count.format(0);
       const tick = (now: number): void => {
         const t = Math.min(1, Math.max(0, (now - start) / duration));
@@ -209,10 +209,21 @@ export function initHomeMotion(root: HTMLElement): void {
     entry?.animations.forEach((a) => a.finish());
     el.querySelectorAll('.home-motion-tape').forEach((n) => n.remove());
   };
+  // Gone below the screen: settle whatever it still plays, so the next entrance starts from a clean state.
+  const rewind = (el: HTMLElement): void => {
+    seen.delete(el);
+    running.forEach((a) => {
+      const target = (a.effect as KeyframeEffect | null)?.target;
+      if (target && el.contains(target)) a.finish();
+    });
+    counts.forEach((done, node) => { if (el.contains(node)) done(); });
+    el.querySelectorAll('.home-motion-tape').forEach((n) => n.remove());
+    playObserver.observe(el);
+  };
   const finishAll = (): void => {
     [...armed.keys()].forEach(showNow);
     running.forEach((a) => a.finish());
-    counts.forEach((done) => done());
+    [...counts.values()].forEach((done) => done());
     root.querySelectorAll('.home-motion-tape').forEach((n) => n.remove());
   };
 
@@ -220,10 +231,7 @@ export function initHomeMotion(root: HTMLElement): void {
     for (const entry of entries) {
       const el = entry.target as HTMLElement;
       if (!entry.isIntersecting) {
-        if (REPLAY_ON_REENTRY && seen.has(el) && entry.boundingClientRect.top >= innerHeight) {
-          seen.delete(el);
-          playObserver.observe(el);
-        }
+        if (seen.has(el) && entry.boundingClientRect.top >= innerHeight) rewind(el);
         continue;
       }
       if (seen.has(el) || armed.has(el)) continue;
@@ -231,7 +239,6 @@ export function initHomeMotion(root: HTMLElement): void {
       if (isFast() || entry.boundingClientRect.top < innerHeight) {
         seen.add(el);
         playObserver.unobserve(el);
-        if (!REPLAY_ON_REENTRY) armObserver.unobserve(el);
         continue;
       }
       arm(el);
@@ -249,7 +256,6 @@ export function initHomeMotion(root: HTMLElement): void {
       seen.add(el);
       playObserver.unobserve(el);
       visibleObserver.unobserve(el);
-      if (!REPLAY_ON_REENTRY) armObserver.unobserve(el);
       const entry = armed.get(el);
       if (!entry) continue;
       // Already high on the screen (passed quickly): show it rather than animate behind the reader.
@@ -311,6 +317,7 @@ export function initHomeMotion(root: HTMLElement): void {
   speed.reset(scrollY);
   const fresh = scrollY < 10 && performance.now() < 1500;
   for (const el of targets) {
+    armObserver.observe(el);
     if (el.getBoundingClientRect().top < innerHeight) {
       seen.add(el);
       if (fresh && el.dataset.motion === 'tile' && document.documentElement.classList.contains('motion-ok') && matchMedia('(min-width: 861px)').matches) {
@@ -318,7 +325,6 @@ export function initHomeMotion(root: HTMLElement): void {
       }
       continue;
     }
-    armObserver.observe(el);
     playObserver.observe(el);
   }
 }
