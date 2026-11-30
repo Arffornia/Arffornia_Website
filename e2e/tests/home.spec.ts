@@ -3,7 +3,7 @@ import { proof } from './proof';
 
 // Home page of the direction 6 redesign. Board data comes from Database\Seeders\E2ESeeder.
 
-test('the podium carousel steps through the four boards', async ({ page }, testInfo) => {
+test('the podium carousel steps through the five boards', async ({ page }, testInfo) => {
   await page.goto('/');
   const podium = page.locator('[data-podium]');
   const title = podium.locator('[data-podium-title]');
@@ -22,7 +22,15 @@ test('the podium carousel steps through the four boards', async ({ page }, testI
   await expect(podium.locator('[data-podium-dot="3"]')).toHaveAttribute('aria-pressed', 'true');
 
   await podium.locator('[data-podium-next]').click();
+  await expect(visible).toHaveAttribute('data-board', 'achievements');
+  await expect(title).toHaveText('Most achievements');
+  await expect(visible.locator('[data-rank="1"] [data-podium-name]')).toHaveText('E2E_Silver');
+  await expect(visible.locator('[data-rank="1"] .badge')).toHaveCount(3);
+  await expect(podium.locator('[data-podium-link="achievements"]')).toBeVisible();
+
+  await podium.locator('[data-podium-next]').click();
   await expect(visible).toHaveAttribute('data-board', 'milestones');
+  await expect(podium.locator('[data-podium-link="achievements"]')).toBeHidden();
   await proof(podium, testInfo, 'podium-milestones');
 });
 
@@ -48,7 +56,7 @@ test('the podium loops back to the first board and keeps going', async ({ page }
   await page.mouse.move(0, 0);
   const board = () => page.locator('[data-podium-slide]:not([hidden])').getAttribute('data-board');
 
-  const order = ['milestones', 'score', 'streak', 'deliveries'];
+  const order = ['milestones', 'score', 'streak', 'deliveries', 'achievements'];
   let at = order.indexOf((await board())!);
 
   for (let step = 0; step < 6; step++) {
@@ -102,8 +110,8 @@ test('every podium and streak entry draws the player in 3D from their skin, by U
 
   const skins = await page.locator('.home-halls [data-mc-skin]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-mc-skin')));
 
-  // Three boards of three, deliveries has two (E2E_Bronze delivered nothing), and three current streaks.
-  expect(skins.length).toBe(3 * 3 + 2 + 3);
+  // Four boards of three, deliveries has two (E2E_Bronze delivered nothing), and three current streaks.
+  expect(skins.length).toBe(4 * 3 + 2 + 3);
   for (const skin of skins) expect(skin).toMatch(/^https:\/\/minotar\.net\/skin\/0{31}[1-3]$/);
   await expect(page.locator('.home-halls img[src*="mc-heads"], .home-halls img[src*="minotar"]')).toHaveCount(0);
 });

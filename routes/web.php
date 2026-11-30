@@ -17,6 +17,8 @@ use App\Http\Controllers\AdminContentController;
 use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\ShopItemsController;
 use App\Http\Controllers\WikiController;
+use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\AdminAchievementController;
 
 // Language switcher (EN/FR), stores the choice in a cookie
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
@@ -39,7 +41,7 @@ Route::get('/reglement', function () {
 
 // Legal pages (text in lang/{en,fr}/legal.php). Bump the date when the text changes.
 Route::view('/legal', 'pages.legal', ['page' => 'notice', 'updated' => '2026-10-31'])->name('legal.notice');
-Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-10-31'])->name('legal.privacy');
+Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-11-30'])->name('legal.privacy');
 Route::view('/terms', 'pages.legal', ['page' => 'terms', 'updated' => '2026-10-31'])->name('legal.terms');
 
 // Player FAQ (text in lang/{en,fr}/faq.php)
@@ -59,6 +61,11 @@ Route::get('progression/{playerName}/stats', [ProgressionStatsController::class,
 Route::get('progression/{playerName}/team', [ProgressionStatsController::class, 'teamView'])->name('progression.player.team');
 // The same viewer in the game's embedded browser (spec 018 D2 a), without site chrome
 Route::get('embed/progression', [ProgressionEmbedController::class, 'page'])->name('embed.progression');
+
+// Badges (spec 024)
+Route::get('badges', [BadgeController::class, 'catalogueView'])->name('badges');
+Route::get('badges/scoreboard', [BadgeController::class, 'scoreboardView'])->name('badges.scoreboard');
+Route::get('badges/{id}', [BadgeController::class, 'badgeView'])->where('id', '[a-z0-9_.-]+:[a-z0-9_.-]+')->name('badges.show');
 
 // News
 Route::get('news', [NewsController::class, 'allNewsView']);
@@ -83,6 +90,8 @@ Route::middleware(['auth', "anyRole:user"])->group(callback: function () {
     Route::post('/profile/logout', [UserController::class, 'logoutUser']);
     Route::put('/profile/rankings', [UserController::class, 'updateRankings'])->name('profile.rankings');
     Route::put('/profile/online', [UserController::class, 'updateOnline'])->name('profile.online');
+    Route::put('/profile/badges', [BadgeController::class, 'updateVisibility'])->name('profile.badges');
+    Route::put('/profile/badges/showcase', [BadgeController::class, 'updateShowcase'])->name('profile.badges.showcase');
 });
 
 // Admin
@@ -105,6 +114,24 @@ Route::middleware(['auth', "anyRole:admin"])->group(callback: function () {
 
     Route::get('/admin/crash-reports', [CrashReportController::class, 'adminIndex'])->name('admin.crash-reports.index');
     Route::get('/admin/crash-reports/{crashReport}', [CrashReportController::class, 'adminShow'])->whereNumber('crashReport')->name('admin.crash-reports.show');
+
+    Route::prefix('admin/achievements')->name('admin.achievements.')->controller(AdminAchievementController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::post('/preview', 'preview')->name('preview');
+        Route::get('/events', 'eventsView')->name('events');
+        Route::post('/events', 'events')->name('events.store');
+        Route::post('/players/{user}/unpause', 'unpause')->name('unpause');
+        Route::get('/{achievement}', 'show')->name('show');
+        Route::get('/{achievement}/edit', 'edit')->name('edit');
+        Route::put('/{achievement}', 'update')->name('update');
+        Route::post('/{achievement}/publish', 'publish')->name('publish');
+        Route::post('/{achievement}/retire', 'retire')->name('retire');
+        Route::post('/{achievement}/backfill', 'backfill')->name('backfill');
+        Route::post('/{achievement}/grant', 'grant')->name('grant');
+        Route::post('/{achievement}/revoke', 'revoke')->name('revoke');
+    });
 });
 
 // Playwright only (e2e/serve.sh sets APP_ENV=testing and E2E_LOGIN=true): log in as a seeded user.

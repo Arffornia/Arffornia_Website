@@ -57,6 +57,16 @@ class StagingDemoSeeder extends Seeder
 
             $this->activity();
 
+            // The players already carry their demo UUID here: map them back to the E2E roles the badge plan uses.
+            $ids = [];
+            foreach (self::PLAYERS as $e2eUuid => [, $uuid]) {
+                $id = DB::table('users')->where('uuid', $uuid)->value('id');
+                if ($id !== null) {
+                    $ids[$e2eUuid] = (int) $id;
+                }
+            }
+            DemoAchievements::seed($ids);
+
             DB::table('news')->where('title', 'E2E news title')->update([
                 'title' => 'The doors are open', 'title_fr' => 'Les portes sont ouvertes',
                 'content' => '<p>Season 5 is live: grab the launcher and come build.</p>', 'content_fr' => '<p>La saison 5 est lancée : prends le launcher et viens construire.</p>',

@@ -141,6 +141,8 @@ class UserController extends Controller
             'privacy' => \App\Progression\ProgressionVisibility::switchFor($user, $viewer),
             'rankings' => $viewer?->id === $user->id ? ['url' => route('profile.rankings'), 'public' => $user->show_in_rankings] : null,
             'online' => $viewer?->id === $user->id ? ['url' => route('profile.online'), 'public' => $user->show_online] : null,
+            'badges' => app(\App\Achievements\BadgeService::class)->wall($user, $viewer),
+            'badgesSwitch' => $viewer?->id === $user->id ? ['url' => route('profile.badges'), 'public' => $user->show_badges] : null,
         ]);
     }
 

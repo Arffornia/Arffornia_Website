@@ -19,7 +19,9 @@ return [
     'server' => 'Server',
     'profile_of' => 'My profile (:name)',
     'new_tab' => '(opens in a new tab)',
+    'badges' => 'Badges',
     'hints' => [
+        'badges' => 'Achievements and the scoreboard',
         'news' => 'Updates and events',
         'mods' => 'Every mod in the pack',
         'rules' => 'How we play together',

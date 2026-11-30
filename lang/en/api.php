@@ -15,6 +15,10 @@ return [
         'failed' => 'Authentication failed. Please try again.',
         'invalid_service_credentials' => 'Invalid service account credentials',
     ],
+    'achievement' => [
+        'not_found' => 'Achievement not found.',
+        'private' => 'This player keeps their badges private.',
+    ],
     'player' => [
         'not_found' => 'Player not found.',
         'name_not_found' => 'player name not found.',

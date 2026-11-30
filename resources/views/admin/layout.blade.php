@@ -25,6 +25,7 @@
         ['route' => 'adminPanel', 'active' => 'adminPanel', 'label' => __('admin.nav.dashboard'), 'icon' => 'cube'],
         ['route' => 'admin.news.index', 'active' => 'admin.news.*', 'label' => __('admin.nav.news'), 'icon' => 'scroll'],
         ['route' => 'admin.shop.index', 'active' => 'admin.shop.*', 'label' => __('admin.nav.shop'), 'icon' => 'crate'],
+        ['route' => 'admin.achievements.index', 'active' => 'admin.achievements.*', 'label' => __('admin.nav.achievements'), 'icon' => 'trophy'],
         ['route' => 'launcherImages', 'active' => 'launcherImages*', 'label' => __('admin.nav.launcher_images'), 'icon' => 'image'],
         ['route' => 'admin.progression', 'active' => 'admin.progression', 'label' => __('admin.nav.progression_editor'), 'icon' => 'tree'],
         ['route' => 'admin.progression.stats', 'active' => 'admin.progression.stats', 'label' => __('admin.nav.progression_stats'), 'icon' => 'chart'],

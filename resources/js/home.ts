@@ -121,6 +121,7 @@ if (podium && slides.length > 1) {
         dot.setAttribute('aria-pressed', String(i === current));
       });
       title.textContent = slides[current].dataset.title ?? '';
+      for (const link of podium.querySelectorAll<HTMLElement>('[data-podium-link]')) link.hidden = link.dataset.podiumLink !== slides[current].dataset.board;
     },
   });
   podium.querySelector('[data-podium-prev]')?.addEventListener('click', () => carousel.show(carousel.current - 1));

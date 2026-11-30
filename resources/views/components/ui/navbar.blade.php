@@ -16,6 +16,7 @@
         ['id' => 'nav-server', 'label' => __('nav.server'), 'children' => [
             ['href' => url('/news'), 'label' => __('nav.news'), 'hint' => __('nav.hints.news'), 'iso' => 'news'],
             ['href' => route('mods'), 'label' => __('nav.mods'), 'hint' => __('nav.hints.mods'), 'iso' => 'mods'],
+            ['href' => route('badges'), 'label' => __('nav.badges'), 'hint' => __('nav.hints.badges'), 'iso' => 'badges'],
             ['href' => url('/reglement'), 'label' => __('nav.rules'), 'hint' => __('nav.hints.rules'), 'iso' => 'rules'],
             ['href' => config('site.map_url'), 'label' => __('nav.map'), 'hint' => __('nav.hints.map'), 'iso' => 'map', 'external' => true],
         ]],

@@ -7,6 +7,15 @@ return [
     'footer' => 'FAQ',
     'entries' => [
         [
+            'id' => 'badges',
+            'question' => 'Comment obtenir des badges ?',
+            'paragraphs' => [
+                'Les succès marquent ce que tu fais sur Arffornia : finir le tutoriel, livrer des jalons, former des multiblocs, tenir une série, voter, et quelques surprises. Chaque succès obtenu s’affiche en badge sur ta page de profil et rapporte des points à ton score de succès : bronze 1, argent 3, or 10, diamant 25.',
+                'En jeu, une notification et un petit feu d’artifice fêtent chaque badge, et l’écran Succès (/achievements, ou le bouton du menu pause) les liste tous avec ta progression. La liste complète est sur la page Badges du site (/badges). Les badges s’obtiennent en jouant : ils ne sont jamais vendus.',
+                'Tu peux cacher tes badges depuis ton profil : ton mur ne s’affiche alors qu’à toi, et tu quittes le classement.',
+            ],
+        ],
+        [
             'id' => 'mac',
             'question' => 'Peut-on jouer sur Mac ?',
             'paragraphs' => [

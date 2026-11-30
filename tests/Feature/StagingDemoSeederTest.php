@@ -44,7 +44,7 @@ class StagingDemoSeederTest extends TestCase
         $this->seed(StagingDemoSeeder::class);
 
         $sizes = array_map(fn (array $board) => count($board['entries']), app(HomeService::class)->rankings()['boards']);
-        $this->assertSame([3, 3, 3, 3], $sizes);
+        $this->assertSame([3, 3, 3, 3, 3], $sizes);
     }
 
     public function test_milestones_left_from_an_older_snapshot_are_rekeyed_to_the_current_one(): void

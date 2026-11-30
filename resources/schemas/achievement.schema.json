@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arffornia.com/schemas/achievement.schema.json",
+  "title": "Arffornia achievement (spec 024)",
+  "type": "object",
+  "required": ["format", "id", "version", "category", "source", "name", "description", "icon", "visibility", "announce", "criteria"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "arffornia.achievement/1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$", "maxLength": 96},
+    "version": {"type": "integer", "minimum": 1},
+    "category": {"enum": ["tutorial", "progression", "factory", "team", "community", "fun", "event"]},
+    "source": {"enum": ["game", "web", "admin"]},
+    "name": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "hint": {"$ref": "#/$defs/text"},
+    "icon": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "item": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"},
+        "image": {"type": "string", "pattern": "^images/[a-z0-9_./-]+\\.(png|webp)$"}
+      }
+    },
+    "visibility": {"enum": ["visible", "hidden", "secret"]},
+    "announce": {"$ref": "#/$defs/announce"},
+    "scope": {"enum": ["player", "team"]},
+    "criteria": {
+      "type": "object",
+      "required": ["trigger"],
+      "properties": {
+        "trigger": {"type": "string", "pattern": "^[a-z_]+$"},
+        "count": {"oneOf": [{"type": "boolean"}, {"type": "string", "pattern": "^[a-z_]+$"}]},
+        "distinct_positions": {"type": "boolean"},
+        "conditions": {"type": "array", "items": {"$ref": "#/$defs/condition"}}
+      }
+    },
+    "tier": {"$ref": "#/$defs/tier"},
+    "target": {"type": "integer", "minimum": 1},
+    "rewards": {"$ref": "#/$defs/rewards"},
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["level", "tier", "target"],
+        "additionalProperties": false,
+        "properties": {
+          "level": {"type": "integer", "minimum": 1},
+          "tier": {"$ref": "#/$defs/tier"},
+          "target": {"type": "integer", "minimum": 1},
+          "announce": {"$ref": "#/$defs/announce"},
+          "rewards": {"$ref": "#/$defs/rewards"}
+        }
+      }
+    },
+    "available": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["from", "until"],
+          "additionalProperties": false,
+          "properties": {
+            "from": {"type": "string", "format": "date-time"},
+            "until": {"type": "string", "format": "date-time"}
+          }
+        }
+      ]
+    },
+    "show_toast": {"type": "boolean"},
+    "status": {"enum": ["draft", "published", "retired"]}
+  },
+  "oneOf": [
+    {"required": ["levels"], "not": {"anyOf": [{"required": ["tier"]}, {"required": ["target"]}, {"required": ["rewards"]}]}},
+    {"required": ["tier"], "not": {"required": ["levels"]}}
+  ],
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": ["en", "fr"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"type": "string", "minLength": 1},
+        "fr": {"type": "string", "minLength": 1}
+      }
+    },
+    "tier": {"enum": ["bronze", "silver", "gold", "diamond"]},
+    "announce": {"enum": ["none", "team", "server"]},
+    "condition": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {"type": "string", "pattern": "^[a-z_]+$"}
+      }
+    },
+    "rewards": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {"type": {"type": "string"}}
+      }
+    }
+  }
+}

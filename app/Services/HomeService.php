@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Achievements\BadgeService;
 use App\Models\News;
 use App\Mods\ModCatalog;
 use App\Progression\ProgressionStateService;
@@ -13,13 +14,14 @@ use Illuminate\Support\Str;
 
 class HomeService
 {
-    public const RANKINGS_CACHE_KEY = 'home:rankings:v3';
+    public const RANKINGS_CACHE_KEY = 'home:rankings:v4';
 
     public function __construct(
         private HomeRepository $repository,
         private ModCatalog $mods,
         private MinecraftStatusService $minecraft,
         private ProgressionStateService $states,
+        private BadgeService $badges,
     ) {}
 
     /** @return array{mods: int, stages: int, milestones: int, graphs: int, online: ?int, season: int} */
@@ -86,8 +88,28 @@ class HomeService
                 ['key' => 'score', 'entries' => $plain($this->repository->topByColumn('progress_point', 3))],
                 ['key' => 'streak', 'entries' => $plain($this->repository->topByColumn('best_streak', 3))],
                 ['key' => 'deliveries', 'entries' => $plain($this->repository->topByDeliveries(3))],
+                ['key' => 'achievements', 'entries' => $this->achievementEntries()],
             ],
             'streaks' => $plain($this->repository->topByColumn('day_streak', 5)),
         ];
+    }
+
+    /**
+     * Top three by achievement score (spec 024 D2), public walls of players who appear in rankings, each with the
+     * icons of their showcase. Ties go to whoever reached the score first.
+     *
+     * @return list<array{name: string, uuid: ?string, team: ?string, value: int, badges: list<array{icon: string, name: array{en: string, fr: string}, tier: string}>}>
+     */
+    private function achievementEntries(): array
+    {
+        return $this->badges->scoreboard(3)->map(fn (array $row) => [
+            'name' => $row['user']->name,
+            'uuid' => $row['user']->uuid,
+            'team' => $row['user']->team?->name,
+            'value' => $row['score'],
+            // the rankings cache is shared by both languages: keep both names
+            'badges' => array_map(fn (array $en, array $fr) => ['icon' => $en['icon'], 'name' => ['en' => $en['name'], 'fr' => $fr['name']], 'tier' => $en['tier']],
+                $this->badges->showcase($row['user'], locale: 'en'), $this->badges->showcase($row['user'], locale: 'fr')),
+        ])->values()->all();
     }
 }

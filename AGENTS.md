@@ -173,6 +173,18 @@ php artisan route:list --path=api
   playtime report of the game server (every 5 minutes while on) updates; online means seen in the last 7 minutes.
   `users.show_online` false ("show when I'm online", `PUT /profile/online`) hides both from everyone but the
   player and admins. Heatmap, next milestones and recent events follow the progression's public/private switch.
+- Achievements and badges (spec 024, `app/Achievements`): the catalogue is the `achievements` table (one JSON document
+  per entry, `resources/schemas/achievement.schema.json`, `AchievementLint` for the rules a schema cannot say); the
+  starting set is `resources/achievements/catalogue.json`, loaded with `php artisan achievements:seed-catalogue` (new
+  entries are published, existing ones change only on a higher `version`). Every publish or retire takes the next
+  `catalogue_revision`; the mod polls `GET /api/achievements/catalogue?since=`. Game routes (`/api/achievements/*`)
+  use the `progression_editor` role the Minecraft service account already holds. `user_achievements` is the record
+  (one row per player, id and level; a revoke keeps the row), a level's rewards are queued in the same transaction
+  (`pending_rewards.source = achievement`) except for backfills (D8). Scores (`user_achievement_scores`) are tier points
+  from `config/achievements.php`. Votes and the daily connection run `WebEvaluator`. `achievements:nightly`
+  (scheduler) retires ended seasonal entries and recomputes rarity, shown only from 30 eligible players.
+  `users.show_badges` hides a wall; the scoreboard and the home board also need `show_in_rankings`.
+  Demo and E2E badges come from `Database\Seeders\DemoAchievements`.
 - phpstan currently reports many errors; do not add new ones.
 
 ## Related repos

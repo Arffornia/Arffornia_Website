@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Achievements\WebEvaluator;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Repositories\VoteRepository;
@@ -131,5 +132,6 @@ class VoteService
             'status' => PendingReward::STATUS_PENDING,
             'source' => PendingReward::SOURCE_VOTE,
         ]);
+        app(WebEvaluator::class)->evaluate($user, 'vote_cast');
     }
 }

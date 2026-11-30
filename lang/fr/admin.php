@@ -5,6 +5,7 @@ return [
     'sections' => 'Sections de l\'admin',
     'saved' => 'Enregistré.',
     'nav' => [
+        'achievements' => 'Succès',
         'dashboard' => 'Tableau de bord',
         'news' => 'Actualités',
         'shop' => 'Articles de la boutique',
