@@ -10,7 +10,7 @@ return [
     'newer' => 'Plus récente',
     'older' => 'Plus ancienne',
     'more' => "Autres news",
-    'empty' => 'Pas encore de news. Revenez bientôt !',
+    'empty' => 'Pas encore de news. Reviens bientôt !',
     'eyebrow' => 'News',
     'lead' => 'Mises à jour, évènements et changements sur le serveur.',
     'back' => 'Toutes les news',

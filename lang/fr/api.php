@@ -9,7 +9,7 @@ return [
     'auth' => [
         'not_authenticated' => 'Non authentifié',
         'unauthenticated' => 'Non authentifié.',
-        'failed' => "L'authentification a échoué. Veuillez réessayer.",
+        'failed' => "L'authentification a échoué. Réessaie.",
         'invalid_service_credentials' => 'Identifiants du compte de service invalides',
     ],
     'player' => [
@@ -47,7 +47,7 @@ return [
     'stages' => [
         'import_invalid' => 'Format de fichier invalide.',
         'import_failed' => "Une erreur est survenue pendant l'import.",
-        'imported' => 'Données de progression importées. Veuillez rafraîchir la page.',
+        'imported' => 'Données de progression importées. Rafraîchis la page.',
         'graph_not_empty' => 'Impossible de supprimer le graphe : il contient encore des jalons.',
         'stage_not_empty' => 'Impossible de supprimer le palier : il contient encore des jalons.',
         'stage_deleted' => 'Palier supprimé.',
@@ -81,7 +81,7 @@ return [
         'too_many_slots' => 'Cette récompense demande :slots emplacements d\'inventaire ; la limite est de :max.',
     ],
     'progression_editor' => [
-        'conflict' => 'Le brouillon a changé dans un autre onglet ou par un autre admin. Rechargez-le.',
+        'conflict' => 'Le brouillon a changé dans un autre onglet ou par un autre admin. Recharge-le.',
         'draft_closed' => 'Ce brouillon n’est plus ouvert.',
         'unknown_action' => 'Action d’éditeur inconnue.',
         'unknown_version' => 'La version :version n’existe pas.',
@@ -99,7 +99,7 @@ return [
         'nothing_to_undo' => 'Rien à annuler.',
         'nothing_to_redo' => 'Rien à rétablir.',
         'publish_errors' => 'Le brouillon contient des erreurs ; rien n’a été publié.',
-        'publish_needs_confirmation' => 'Le brouillon contient des avertissements ; confirmez-les pour publier.',
+        'publish_needs_confirmation' => 'Le brouillon contient des avertissements ; confirme-les pour publier.',
         'import_invalid' => 'Le fichier ne suit pas le schéma du modèle de progression (:detail).',
     ],
 ];

@@ -53,28 +53,28 @@ return [
             [
                 'title' => 'Responsable du traitement',
                 'paragraphs' => [
-                    'Le responsable du traitement est l\'éditeur de ce site, TheGostsniperfr (voir les mentions légales). Pour toute question sur vos données, écrivez à arffornia@gmail.com.',
+                    'Le responsable du traitement est l\'éditeur de ce site, TheGostsniperfr (voir les mentions légales). Pour toute question sur tes données, écris à arffornia@gmail.com.',
                 ],
             ],
             [
                 'title' => 'Ce que nous collectons, pourquoi et combien de temps',
                 'items' => [
-                    'UUID et pseudo Minecraft, résultat de la connexion Microsoft : pour créer votre compte et le lier au jeu (exécution des CGU). Conservés jusqu\'à la suppression du compte ; un compte inactif depuis 3 ans reçoit un avis de suppression.',
+                    'UUID et pseudo Minecraft, résultat de la connexion Microsoft : pour créer ton compte et le lier au jeu (exécution des CGU). Conservés jusqu\'à la suppression du compte ; un compte inactif depuis 3 ans reçoit un avis de suppression.',
                     'Argent en jeu, achats, récompenses, nombre de votes, progression et équipe : pour faire fonctionner le jeu (exécution des CGU). Conservés pendant la durée de vie du compte.',
                     'Adresse IP lors d\'un vote : pour détecter la fraude aux votes (intérêt légitime). Conservée 30 jours.',
-                    'Adresse IP et navigateur de votre session sur le site : pour la sécurité et la connexion (intérêt légitime). Conservés pendant la durée de la session.',
+                    'Adresse IP et navigateur de ta session sur le site : pour la sécurité et la connexion (intérêt légitime). Conservés pendant la durée de la session.',
                     'Adresse IP dans les journaux du site et des serveurs de jeu : pour la sécurité et la lutte contre les abus (intérêt légitime). Conservée 30 jours.',
                     'Messages du chat dans les journaux du jeu et le pont Discord : pour la modération (intérêt légitime). Conservés 30 jours dans les journaux.',
-                    'Votre position sur la carte publique : affichée en direct uniquement, jamais enregistrée par la carte.',
-                    'Jetons de connexion du launcher : stockés chiffrés sur votre ordinateur uniquement, sous votre contrôle.',
+                    'Ta position sur la carte publique : affichée en direct uniquement, jamais enregistrée par la carte.',
+                    'Jetons de connexion du launcher : stockés chiffrés sur ton ordinateur uniquement, sous ton contrôle.',
                 ],
             ],
             [
                 'title' => 'Destinataires',
                 'paragraphs' => [
-                    'Vos données restent sur les serveurs d\'Arffornia, en France. Elles ne sont jamais vendues ni partagées à des fins publicitaires.',
-                    'Microsoft traite votre connexion selon sa propre politique de confidentialité. Discord traite les messages que vous envoyez sur Discord selon sa propre politique.',
-                    'Certaines pages chargent encore des ressources de tiers, qui reçoivent alors votre adresse IP : Google Fonts (police), minotar.net et mineskin.eu (têtes et skins des joueurs), Discord (widget du serveur) et les hébergeurs d\'icônes de mods (CurseForge, Modrinth). Nous prévoyons de les servir depuis nos propres serveurs.',
+                    'Tes données restent sur les serveurs d\'Arffornia, en France. Elles ne sont jamais vendues ni partagées à des fins publicitaires.',
+                    'Microsoft traite ta connexion selon sa propre politique de confidentialité. Discord traite les messages que tu envoies sur Discord selon sa propre politique.',
+                    'Certaines pages chargent encore des ressources de tiers, qui reçoivent alors ton adresse IP : Google Fonts (police), minotar.net et mineskin.eu (têtes et skins des joueurs), Discord (widget du serveur) et les hébergeurs d\'icônes de mods (CurseForge, Modrinth). Nous prévoyons de les servir depuis nos propres serveurs.',
                 ],
             ],
             [
@@ -83,16 +83,16 @@ return [
                     'Le site n\'utilise que des cookies nécessaires à son fonctionnement ; il ne demande donc pas de consentement :',
                 ],
                 'items' => [
-                    'arffornia_website_session : vous garde connecté (session).',
+                    'arffornia_website_session : te garde connecté (session).',
                     'XSRF-TOKEN : protège les formulaires contre la falsification de requêtes (session).',
                     'locale : retient la langue choisie (un an).',
                 ],
             ],
             [
-                'title' => 'Vos droits',
+                'title' => 'Tes droits',
                 'paragraphs' => [
-                    'Conformément au RGPD, vous pouvez accéder à vos données, les rectifier, les supprimer et vous opposer à leur traitement. Pour exercer ces droits, ou supprimer votre compte, écrivez à arffornia@gmail.com depuis une adresse que nous pouvons relier à votre compte, ou contactez un membre du staff sur Discord.',
-                    'Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (https://www.cnil.fr).',
+                    'Conformément au RGPD, tu peux accéder à tes données, les rectifier, les supprimer et t\'opposer à leur traitement. Pour exercer ces droits, ou supprimer ton compte, écris à arffornia@gmail.com depuis une adresse que nous pouvons relier à ton compte, ou contacte un membre du staff sur Discord.',
+                    'Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL (https://www.cnil.fr).',
                 ],
             ],
             [
@@ -111,14 +111,14 @@ return [
             [
                 'title' => 'Objet',
                 'paragraphs' => [
-                    'Ces conditions s\'appliquent au site, au launcher et aux serveurs de jeu Arffornia. En créant un compte ou en rejoignant le serveur, vous les acceptez, ainsi que le règlement du serveur.',
+                    'Ces conditions s\'appliquent au site, au launcher et aux serveurs de jeu Arffornia. En créant un compte ou en rejoignant le serveur, tu les acceptes, ainsi que le règlement du serveur.',
                 ],
             ],
             [
                 'title' => 'Comptes',
                 'items' => [
                     'Il faut un vrai compte Minecraft Java Edition et se connecter avec Microsoft.',
-                    'Vous êtes responsable de tout ce qui est fait avec votre compte. Un compte par joueur ; prêter ou partager un compte est interdit.',
+                    'Tu es responsable de tout ce qui est fait avec ton compte. Un compte par joueur ; prêter ou partager un compte est interdit.',
                     'Arffornia est gratuit et adapté à tous les âges. Les joueurs de moins de 15 ans doivent avoir l\'accord d\'un parent ou tuteur.',
                 ],
             ],
@@ -139,7 +139,7 @@ return [
             [
                 'title' => 'Modération',
                 'paragraphs' => [
-                    'Le staff peut avertir, rendre muet, bannir temporairement ou définitivement un joueur, ou retirer des objets et constructions, en cas de non-respect du règlement ou de ces conditions. Vous pouvez contester une sanction dans le salon support du Discord.',
+                    'Le staff peut avertir, rendre muet, bannir temporairement ou définitivement un joueur, ou retirer des objets et constructions, en cas de non-respect du règlement ou de ces conditions. Tu peux contester une sanction dans le salon support du Discord.',
                 ],
             ],
             [

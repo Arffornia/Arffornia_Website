@@ -5,7 +5,7 @@ return [
         'eyebrow' => 'Serveur Minecraft moddé · Saison :season',
         'title' => 'Construis des usines entre amis,',
         'title_accent' => 'à ton rythme.',
-        'lead' => 'Arffornia est un serveur moddé tranquille. :mods mods s’ouvrent palier par palier, tes machines tournent pendant que vous discutez, et personne n’est pressé.',
+        'lead' => 'Arffornia est un serveur moddé tranquille. :mods mods s’ouvrent palier par palier, tes machines tournent pendant que tu discutes, et personne n’est pressé.',
         'download' => 'Télécharger le launcher',
         'discord' => 'Rejoindre le Discord',
         'online' => '{0} Personne ne construit en ce moment|{1} :count joueur construit en ce moment|[2,*] :count joueurs construisent en ce moment',
@@ -40,7 +40,7 @@ return [
         'machines_title' => 'Des machines lisibles',
         'machines' => 'Les fours tournent, les creusets coulent, les bras portent le minerai : on voit le procédé de l’extérieur.',
         'friends_title' => 'Mieux entre amis',
-        'friends' => 'Partagez une base, répartissez les lignes et ouvrez le palier suivant ensemble.',
+        'friends' => 'Partage une base avec tes amis, répartis les lignes et ouvre le palier suivant avec eux.',
     ],
     'tree' => [
         'eyebrow' => 'La progression',
