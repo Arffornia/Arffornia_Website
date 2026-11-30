@@ -29,4 +29,7 @@ return [
 
     // GET /api/embed/progression/state (in-game viewer, per IP)
     'progression_embed' => (int) env('RATE_LIMIT_PROGRESSION_EMBED', 60),
+
+    // POST /api/crash-reports (per user, per HOUR: a crash loop must not flood the Discord channel)
+    'crash_report' => (int) env('RATE_LIMIT_CRASH_REPORT', 5),
 ];

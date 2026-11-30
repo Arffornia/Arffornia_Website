@@ -30,4 +30,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+
+    'discord' => [
+        // Empty: crash reports are stored but not announced.
+        'crash_webhook' => env('DISCORD_CRASH_WEBHOOK_URL', ''),
+    ],
 ];

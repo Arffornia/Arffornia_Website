@@ -10,6 +10,7 @@ use App\Http\Controllers\RecipeDatapackController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\StagesController;
 use App\Http\Controllers\AdminPanelManager;
+use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\MigrationController;
 use App\Http\Controllers\ShopItemsController;
@@ -58,6 +59,8 @@ Route::get('shop/item/{item}', [ShopItemsController::class, 'itemDetailsJson']);
 Route::post('/auth/token/session', [UserController::class, 'getAuthTokenBySession'])->middleware(['auth:sanctum', 'throttle:session-token']);
 Route::post('/auth/token/ms', [UserController::class, 'getAuthTokenByMSAuth'])->middleware('throttle:auth-token');
 Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredentials'])->middleware('throttle:auth-token');
+
+Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 
 // Recipes
 Route::get('recipes', [RecipeController::class, 'index']);

@@ -14,6 +14,7 @@ use App\Http\Controllers\ProgressionEditorController;
 use App\Http\Controllers\ProgressionStatsController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\AdminContentController;
+use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\ShopItemsController;
 use App\Http\Controllers\WikiController;
 
@@ -101,6 +102,9 @@ Route::middleware(['auth', "anyRole:admin"])->group(callback: function () {
     Route::get('/admin/shop', [AdminContentController::class, 'shopIndex'])->name('admin.shop.index');
     Route::get('/admin/shop/{item}/edit', [AdminContentController::class, 'shopEdit'])->name('admin.shop.edit');
     Route::put('/admin/shop/{item}', [AdminContentController::class, 'shopUpdate'])->name('admin.shop.update');
+
+    Route::get('/admin/crash-reports', [CrashReportController::class, 'adminIndex'])->name('admin.crash-reports.index');
+    Route::get('/admin/crash-reports/{crashReport}', [CrashReportController::class, 'adminShow'])->whereNumber('crashReport')->name('admin.crash-reports.show');
 });
 
 // Playwright only (e2e/serve.sh sets APP_ENV=testing and E2E_LOGIN=true): log in as a seeded user.
