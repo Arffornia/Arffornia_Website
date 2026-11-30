@@ -8,6 +8,7 @@
 @endphp
 <nav class="profile-tabs" aria-label="{{ __('profile.tabs.label') }}">
     <a href="{{ $overviewUrl }}" @if ($current === 'overview') aria-current="page" @endif>{{ __('profile.tabs.overview') }}</a>
+    <a href="{{ $current === 'overview' ? '#badges' : $overviewUrl . '#badges' }}">{{ __('profile.tabs.badges') }}</a>
     @if ($progressVisible)
         <a href="{{ $progressionUrl }}">{{ __('profile.tabs.progression') }}</a>
         @if ($viewerOn)
@@ -17,7 +18,6 @@
             @endif
         @endif
     @endif
-    <a href="{{ $current === 'overview' ? '#badges' : $overviewUrl . '#badges' }}">{{ __('profile.tabs.badges') }}</a>
     @if ($settings)
         <a href="{{ $current === 'overview' ? '#privacy' : $overviewUrl . '#privacy' }}">{{ __('profile.tabs.settings') }}</a>
     @endif
