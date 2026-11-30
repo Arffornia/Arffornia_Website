@@ -31,6 +31,7 @@ const PHONE = matchMedia('(max-width: 640px)');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 
 class ToastStack {
+  private readonly root: HTMLElement;
   private readonly list: HTMLOListElement;
   private readonly template: HTMLTemplateElement;
   private readonly labels: Labels;
@@ -39,7 +40,8 @@ class ToastStack {
   private queue: Entry[] = [];
   private returnFocus: HTMLElement | null = null;
 
-  constructor(private readonly root: HTMLElement) {
+  constructor(root: HTMLElement) {
+    this.root = root;
     this.list = root.querySelector('.arf-toasts__list') as HTMLOListElement;
     this.template = root.querySelector('[data-arf-toast-template]') as HTMLTemplateElement;
     this.labels = JSON.parse(root.dataset.labels ?? '{}') as Labels;
@@ -128,9 +130,10 @@ class ToastStack {
   }
 
   private icon(name: string): Node {
-    if (/^(https?:)?\//.test(name)) {
+    const url = /^(https?:)?\//.test(name) ? imageUrl(name) : null;
+    if (url) {
       const img = document.createElement('img');
-      img.src = name;
+      img.src = url;
       img.alt = '';
       img.decoding = 'async';
       return img;
@@ -206,6 +209,16 @@ class ToastStack {
     setTimeout(() => {
       region.textContent = [this.labels.types?.[type], title, message].filter(Boolean).join('. ');
     }, 60);
+  }
+}
+
+/** Only http(s) images: an icon must never become a javascript: or data: URL. */
+function imageUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw, window.location.href);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
   }
 }
 
