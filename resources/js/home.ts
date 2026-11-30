@@ -107,24 +107,4 @@ if (podium && slides.length > 1) {
   pauseOnInteraction(podium, carousel);
 }
 
-const tip = document.querySelector<HTMLElement>('[data-tip]');
-if (tip) {
-  const tips = JSON.parse(tip.dataset.tips ?? '[]') as string[];
-  const text = tip.querySelector<HTMLElement>('[data-tip-text]')!;
-  const start = Math.max(0, tips.indexOf(text.textContent?.trim() ?? ''));
-  const rotator = new Rotator({
-    count: tips.length,
-    interval: 6000,
-    autoplay: !prefersReducedMotion(),
-    onShow: (index) => {
-      tip.classList.add('is-out');
-      window.setTimeout(() => {
-        text.textContent = tips[(start + index) % tips.length];
-        tip.classList.remove('is-out');
-      }, 400);
-    },
-  });
-  pauseOnInteraction(tip, rotator);
-}
-
 initHomeMotion(document.body);

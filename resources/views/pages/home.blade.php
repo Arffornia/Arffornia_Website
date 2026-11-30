@@ -10,7 +10,6 @@
     $sceneData = array_map(fn (string $key) => ['key' => $key, 'name' => __('home.hero.scenes.' . $key), 'base' => $heroBase($key), 'wide' => $heroSrcset($key, 'wide'), 'tall' => $heroSrcset($key, 'tall')], $heroScenes);
     $boards = array_values(array_filter($rankings['boards'], fn (array $board) => $board['entries'] !== []));
     $towers = [0 => ['n' => 3, 'block' => 'create_brass_casing', 'class' => 'r1'], 1 => ['n' => 2, 'block' => 'create_andesite_casing', 'class' => 'r2'], 2 => ['n' => 1, 'block' => 'create_copper_casing', 'class' => 'r3']];
-    $tips = __('home.tips');
 @endphp
 
 @section('extraHead')
@@ -40,9 +39,6 @@
                 <x-ui.button :href="config('site.launcher_url')">{{ __('home.hero.download') }}</x-ui.button>
                 <x-ui.button :href="config('site.discord_url')" variant="ghost">{{ __('home.hero.discord') }}</x-ui.button>
             </div>
-            @if ($tips !== [])
-                <p class="home-tip" data-tip data-tips="{{ json_encode($tips) }}"><x-ui.px-icon name="star" /><span data-tip-text>{{ \Illuminate\Support\Arr::random($tips) }}</span></p>
-            @endif
             @if ($stats['online'] !== null)
                 <p class="home-hero__live"><i></i>{{ trans_choice('home.hero.online', $stats['online'], ['count' => $stats['online']]) }}</p>
             @endif
