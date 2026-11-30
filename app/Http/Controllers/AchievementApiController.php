@@ -61,6 +61,7 @@ class AchievementApiController extends Controller
             'unlocks.*.level' => ['required', 'integer', 'min:1', 'max:10'],
             'unlocks.*.occurred_at' => ['required', 'date', 'before_or_equal:' . now()->addMinutes(5)->toIso8601String()],
             'unlocks.*.team_id' => ['nullable', 'string', 'max:64'],
+            'unlocks.*.toasted' => ['sometimes', 'boolean'],
         ]);
 
         return response()->json(['results' => $this->unlocks->recordGameUnlocks($validated['unlocks'])]);

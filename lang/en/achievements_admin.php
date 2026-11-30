@@ -130,6 +130,7 @@ return [
         'json' => 'This is not valid JSON.',
         'published_lint' => 'A published achievement must stay clean: fix the :count errors first.',
         'publish_lint' => 'Fix the :count lint errors before publishing.',
+        'draft' => 'Publish the achievement before granting or revoking it.',
         'unknown_player' => 'No player called :name.',
         'unknown_achievement' => 'No published achievement :id.',
     ],

@@ -102,8 +102,9 @@ class RewardService
                 'source' => PendingReward::SOURCE_STREAK,
             ]);
 
-            // Streak and account-age badges are checked once a day, with the connection that moves the streak.
-            app(WebEvaluator::class)->evaluate($user);
+            // Streak and account-age badges are checked once a day, with the connection that moves the streak; after
+            // the commit, so a badge problem never costs the player their daily reward.
+            DB::afterCommit(fn () => WebEvaluator::evaluateSafely($user));
 
             return ['day_streak' => $streak, 'is_first_connection_today' => true, 'reward_id' => $reward->id];
         });

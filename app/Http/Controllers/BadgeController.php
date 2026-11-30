@@ -48,7 +48,7 @@ class BadgeController extends Controller
 
     public function badgeJson(string $id): JsonResponse
     {
-        $page = $this->badges->page($id, auth('sanctum')->user());
+        $page = $this->badges->page($id, self::player(auth('sanctum')->user()));
         if ($page === null) {
             return response()->json(['message' => __('api.achievement.not_found')], Response::HTTP_NOT_FOUND);
         }
@@ -72,7 +72,7 @@ class BadgeController extends Controller
         if ($user === null) {
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
-        $wall = $this->badges->wall($user, auth('sanctum')->user());
+        $wall = $this->badges->wall($user, self::player(auth('sanctum')->user()));
         if ($wall['private']) {
             return response()->json(['message' => __('api.achievement.private')], Response::HTTP_FORBIDDEN);
         }
@@ -83,10 +83,13 @@ class BadgeController extends Controller
     /** The showcase picker of the profile, for the signed-in player. An empty list goes back to the rarest three. */
     public function updateShowcase(Request $request): JsonResponse
     {
+        $user = self::player($request->user());
+        abort_if($user === null, Response::HTTP_FORBIDDEN);
         $ids = $request->validate(['ids' => ['present', 'array', 'list', 'max:' . config('achievements.showcase_size')], 'ids.*' => ['string', 'max:96']])['ids'];
+        $saved = $this->badges->setShowcase($user, $ids);
         Cache::forget(HomeService::RANKINGS_CACHE_KEY);
 
-        return response()->json(['ids' => $this->badges->setShowcase($request->user(), $ids)]);
+        return response()->json(['ids' => $saved]);
     }
 
     /** "Show my badges" switch of the profile (D5). */
@@ -97,5 +100,11 @@ class BadgeController extends Controller
         Cache::forget(HomeService::RANKINGS_CACHE_KEY);
 
         return response()->json(['public' => $wanted]);
+    }
+
+    /** Service tokens (the game server) are not players: they see what a visitor sees. */
+    private static function player(mixed $viewer): ?User
+    {
+        return $viewer instanceof User ? $viewer : null;
     }
 }

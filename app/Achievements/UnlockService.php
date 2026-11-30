@@ -9,6 +9,7 @@ use App\Rewards\RewardCatalog;
 use App\Services\HomeService;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -30,22 +31,27 @@ class UnlockService
     /**
      * Grants one level. Returns the new unlock, or null when the player already had it.
      */
-    public function grant(User $user, AchievementDocument $doc, int $level, string $source, CarbonInterface $at, ?string $teamId = null, ?string $actor = null, ?string $reason = null): ?UserAchievement
+    public function grant(User $user, AchievementDocument $doc, int $level, string $source, CarbonInterface $at, ?string $teamId = null, ?string $actor = null, ?string $reason = null, bool $toasted = false): ?UserAchievement
     {
         $entry = $doc->level($level);
         if ($entry === null) {
             return null;
         }
 
-        $unlock = DB::transaction(function () use ($user, $doc, $entry, $source, $at, $teamId) {
+        $unlock = DB::transaction(function () use ($user, $doc, $entry, $source, $at, $teamId, $toasted) {
             $existing = UserAchievement::where(['user_id' => $user->id, 'achievement_id' => $doc->id(), 'level' => $entry['level']])->lockForUpdate()->first();
-            if ($existing !== null && $existing->revoked_at === null) {
+            // A revoke stands against automatic sources (votes, streaks, game re-sends): only an admin grants it back.
+            if ($existing !== null && ($existing->revoked_at === null || $source !== UserAchievement::SOURCE_ADMIN)) {
                 return null;
             }
             $attributes = ['unlocked_at' => $at, 'source' => $source, 'team_id' => $teamId, 'revoked_at' => null, 'revoke_reason' => null,
-                'notified_at' => $source === UserAchievement::SOURCE_GAME ? now() : null];
+                'notified_at' => $toasted ? now() : null];
             $unlock = $existing ?? new UserAchievement(['user_id' => $user->id, 'achievement_id' => $doc->id(), 'level' => $entry['level']]);
-            $unlock->fill($attributes)->save();
+            try {
+                $unlock->fill($attributes)->save();
+            } catch (UniqueConstraintViolationException) {
+                return null;
+            }
 
             if ($existing === null && $source !== UserAchievement::SOURCE_BACKFILL && $entry['rewards'] !== []) {
                 PendingReward::create([
@@ -66,7 +72,7 @@ class UnlockService
             AchievementAudit::log('grant', $doc->id(), $level, $user->id, $actor, $reason);
         }
         if ($unlock !== null) {
-            Cache::forget(HomeService::RANKINGS_CACHE_KEY);
+            DB::afterCommit(fn () => Cache::forget(HomeService::RANKINGS_CACHE_KEY));
         }
 
         return $unlock;
@@ -109,7 +115,7 @@ class UnlockService
     /**
      * Game unlocks from the mod's outbox, idempotent per player, achievement and level.
      *
-     * @param list<array{player_uuid: string, achievement_id: string, level: int, occurred_at: string, team_id?: string|null}> $items
+     * @param list<array{player_uuid: string, achievement_id: string, level: int, occurred_at: string, team_id?: string|null, toasted?: bool}> $items
      * @return list<array{player_uuid: string, achievement_id: string, level: int, status: string, reason?: string}>
      */
     public function recordGameUnlocks(array $items): array
@@ -130,14 +136,9 @@ class UnlockService
             $at = CarbonImmutable::parse($item['occurred_at']);
             $teamId = $item['team_id'] ?? null;
 
-            $unlock = $this->grant($user, $doc, (int) $item['level'], UserAchievement::SOURCE_GAME, $at, $teamId);
-            if ($doc->scope() === 'team' && $teamId !== null) {
-                // D7: every member in the team when it fired, online or not; nobody who joins later.
-                foreach (User::where('team_id', $teamId)->where('id', '!=', $user->id)->get() as $member) {
-                    // The game toasted the player who fired it; members get the toast from the notices on their next join.
-                    $this->grant($member, $doc, (int) $item['level'], UserAchievement::SOURCE_GAME, $at, $teamId)?->forceFill(['notified_at' => null])->save();
-                }
-            }
+            // The mod sends one item per team member it credits (D7: the members when it fired), with
+            // `toasted: false` for those it could not show the toast to, so they get it from the notices.
+            $unlock = $this->grant($user, $doc, (int) $item['level'], UserAchievement::SOURCE_GAME, $at, $teamId, toasted: $item['toasted'] ?? true);
             $results[] = [...$result, 'status' => $unlock === null ? 'duplicate' : 'recorded'];
         }
 
@@ -176,7 +177,8 @@ class UnlockService
         if ($user->achievements_paused_at !== null) {
             return 'paused';
         }
-        $recent = UserAchievement::where('user_id', $user->id)->where('source', UserAchievement::SOURCE_GAME)->where('created_at', '>=', now()->subMinute())->count();
+        // By event time: an outbox backlog flushed after an outage carries old times and is not a burst.
+        $recent = UserAchievement::where('user_id', $user->id)->where('source', UserAchievement::SOURCE_GAME)->where('unlocked_at', '>=', now()->subMinute())->count();
         if ($recent >= (int) config('achievements.burst_per_minute')) {
             $user->forceFill(['achievements_paused_at' => now()])->save();
             AchievementAudit::log('pause', null, null, $user->id, 'system', "more than {$recent} game unlocks in a minute");

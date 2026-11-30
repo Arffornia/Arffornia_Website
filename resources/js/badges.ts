@@ -48,28 +48,38 @@ for (const wall of document.querySelectorAll<HTMLElement>('[data-badge-wall]')) 
         : (status.dataset.template ?? '').replace(':count', String(picked.length)).replace(':max', String(max));
     };
     render();
+    // Saves run one after another with the latest picks, so two quick clicks never land out of order.
+    let chain: Promise<void> = Promise.resolve();
+    let saved = [...picked];
+    let latest = 0;
+    const save = (wanted: string[], request: number): Promise<void> => fetch(status.dataset.url ?? '', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': status.dataset.csrf ?? '' },
+      body: JSON.stringify({ ids: wanted }),
+    }).then(async (response) => {
+      if (!response.ok) throw new Error(`PUT showcase: ${response.status}`);
+      saved = ((await response.json()) as { ids: string[] }).ids;
+      if (request === latest) {
+        picked = saved;
+        render();
+      }
+    }).catch((error: unknown) => {
+      if (request === latest) {
+        picked = saved;
+        render();
+        status.textContent = status.dataset.failed ?? '';
+      }
+      console.error(error);
+    });
     for (const pin of pins) {
-      pin.addEventListener('click', async () => {
+      pin.addEventListener('click', () => {
         const id = pin.dataset.badgePin ?? '';
-        const before = picked;
         picked = picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id].slice(0, max);
         render();
-        try {
-          const response = await fetch(status.dataset.url ?? '', {
-            method: 'PUT',
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': status.dataset.csrf ?? '' },
-            body: JSON.stringify({ ids: picked }),
-          });
-          if (!response.ok) throw new Error(`PUT showcase: ${response.status}`);
-          picked = ((await response.json()) as { ids: string[] }).ids;
-          render();
-        } catch (error) {
-          picked = before;
-          render();
-          status.textContent = status.dataset.failed ?? '';
-          console.error(error);
-        }
+        const wanted = [...picked];
+        const request = ++latest;
+        chain = chain.then(() => save(wanted, request));
       });
     }
   }

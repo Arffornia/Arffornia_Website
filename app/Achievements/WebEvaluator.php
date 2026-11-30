@@ -18,6 +18,16 @@ class WebEvaluator
     ) {
     }
 
+    /** Runs the evaluation and reports a failure instead of throwing: callers are votes and streaks, which must not fail. */
+    public static function evaluateSafely(User $user, ?string $trigger = null): void
+    {
+        try {
+            app(self::class)->evaluate($user, $trigger);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+    }
+
     /** @return int levels granted */
     public function evaluate(User $user, ?string $trigger = null): int
     {

@@ -3,7 +3,6 @@
 namespace Tests\Feature\Achievements;
 
 use App\Models\PendingReward;
-use App\Models\Team;
 use App\Models\User;
 use App\Models\UserAchievement;
 use Illuminate\Support\Facades\DB;
@@ -72,17 +71,42 @@ class UnlockApiTest extends AchievementTestCase
         $this->assertSame('Au cœur du sujet', $reward->label['fr']);
     }
 
-    public function test_a_team_achievement_reaches_every_member_with_a_notice(): void
+    public function test_a_teammate_credited_by_the_game_gets_a_notice_and_the_firing_player_none(): void
     {
-        $team = Team::create(['id' => 'team-1', 'name' => 'Brass', 'progression_id' => $this->player()->active_progression_id]);
-        $actor = $this->player(['team_id' => $team->id]);
-        $offline = $this->player(['team_id' => $team->id]);
-        $outsider = $this->player();
+        [$actor, $offline] = [$this->player(), $this->player()];
 
-        $this->unlock($actor, 'core_business', 1, ['team_id' => $team->id]);
+        $this->unlock($actor, 'core_business', 1, ['team_id' => 'team-1']);
+        $this->unlock($offline, 'core_business', 1, ['team_id' => 'team-1', 'toasted' => false]);
 
-        $this->assertTrue(UserAchievement::where(['user_id' => $offline->id, 'achievement_id' => 'arffornia:core_business'])->whereNull('notified_at')->exists());
-        $this->assertFalse(UserAchievement::where('user_id', $outsider->id)->exists());
+        $this->assertSame([$offline->id], UserAchievement::whereNull('notified_at')->pluck('user_id')->all());
+    }
+
+    public function test_an_outbox_backlog_with_old_event_times_is_not_a_burst(): void
+    {
+        config(['achievements.burst_per_minute' => 2]);
+        $player = $this->player();
+        $old = ['occurred_at' => now()->subHours(3)->toIso8601String()];
+
+        foreach (['some_assembly', 'going_up', 'better_together'] as $name) {
+            $this->unlock($player, $name, 1, $old)->assertJsonPath('results.0.status', 'recorded');
+        }
+
+        $this->assertNull($player->fresh()->achievements_paused_at);
+    }
+
+    public function test_a_revoked_badge_does_not_come_back_from_the_game_or_the_website(): void
+    {
+        $player = $this->player(['best_streak' => 8]);
+        app(\App\Achievements\WebEvaluator::class)->evaluate($player);
+        $this->unlock($player, 'some_assembly');
+        $unlocks = app(\App\Achievements\UnlockService::class);
+        $unlocks->revoke($player, 'arffornia:creature_of_habit', 1, 'test', 'admin');
+        $unlocks->revoke($player, 'arffornia:some_assembly', 1, 'test', 'admin');
+
+        app(\App\Achievements\WebEvaluator::class)->evaluate($player);
+        $this->unlock($player, 'some_assembly');
+
+        $this->assertSame(2, UserAchievement::where('user_id', $player->id)->whereNotNull('revoked_at')->count());
     }
 
     public function test_a_burst_pauses_the_player(): void

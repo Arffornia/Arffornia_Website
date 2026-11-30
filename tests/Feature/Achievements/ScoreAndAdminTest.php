@@ -161,6 +161,25 @@ class ScoreAndAdminTest extends AchievementTestCase
         $this->assertSame(Achievement::DRAFT, Achievement::find('arffornia:test_badge')->status);
     }
 
+    public function test_an_admin_cannot_grant_a_draft(): void
+    {
+        $admin = $this->player(['role' => 'user,admin']);
+        $this->player(['name' => 'Builder']);
+        app(\App\Achievements\AchievementCatalogue::class)->save($this->document(), 'test');
+
+        $this->actingAs($admin)->post('/admin/achievements/arffornia:test_badge/grant', ['player' => 'Builder', 'reason' => 'try'])->assertSessionHasErrors('player');
+
+        $this->assertSame(0, UserAchievement::count());
+    }
+
+    public function test_a_service_token_reads_a_wall_as_a_visitor(): void
+    {
+        $player = $this->player();
+
+        $this->asService(self::GAME)->getJson("/api/players/{$player->uuid}/badges")->assertOk();
+        $this->asService(self::GAME)->getJson('/api/badges/arffornia:goal_getter')->assertOk();
+    }
+
     public function test_the_admin_pages_render_for_admins_only(): void
     {
         $admin = $this->player(['role' => 'user,admin']);

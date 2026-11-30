@@ -282,6 +282,9 @@ class AdminAchievementController extends Controller
     /** @return array{0: User, 1: int, 2: string} */
     private function playerAction(Request $request, Achievement $achievement): array
     {
+        if ($achievement->status === Achievement::DRAFT) {
+            throw ValidationException::withMessages(['player' => __('achievements_admin.errors.draft')]);
+        }
         $validated = $request->validate([
             'player' => ['required', 'string', 'max:48'],
             'level' => ['nullable', 'integer', 'min:1', 'max:' . count($achievement->doc()->levels())],

@@ -40,11 +40,16 @@ test('the owner pins badges to the showcase', async ({ page, baseURL }) => {
   await page.goto('/_e2e/login/E2E_Silver');
   await page.goto('/profile/E2E_Silver');
   const pins = page.locator('[data-badge-pin][aria-pressed="true"]');
+  const toggle = async (id: string): Promise<void> => {
+    const saved = page.waitForResponse((r) => r.url().endsWith('/profile/badges/showcase') && r.request().method() === 'PUT');
+    await page.locator(`[data-badge-pin="arffornia:${id}"]`).click();
+    expect((await saved).status()).toBe(200);
+  };
   await expect(pins).toHaveCount(3);
 
-  await page.locator('[data-badge-pin="arffornia:eat_cake"]').click();
+  await toggle('eat_cake');
   await expect(pins).toHaveCount(2);
-  await page.locator('[data-badge-pin="arffornia:liftoff"]').click();
+  await toggle('liftoff');
   await expect(pins).toHaveCount(3);
 
   await page.reload();
@@ -52,9 +57,8 @@ test('the owner pins badges to the showcase', async ({ page, baseURL }) => {
   await expect(page.locator('[data-badge-pin="arffornia:liftoff"]')).toHaveAttribute('aria-pressed', 'true');
 
   // back to the seeded picks for the other tests
-  await page.locator('[data-badge-pin="arffornia:liftoff"]').click();
-  await expect(pins).toHaveCount(2);
-  await page.locator('[data-badge-pin="arffornia:eat_cake"]').click();
+  await toggle('liftoff');
+  await toggle('eat_cake');
   await expect(pins).toHaveCount(3);
 });
 

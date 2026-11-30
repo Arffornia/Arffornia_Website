@@ -233,11 +233,26 @@ class BadgeService
             'mine' => $mine !== [],
             'levels' => $levels,
             'first' => ($first = $public()->orderBy('unlocked_at')->orderBy('id')->first()) === null ? null : $player($first),
-            // One line per player, at the highest level they reached.
-            'recent' => $public()->orderByDesc('level')->orderByDesc('unlocked_at')->get()->unique('user_id')
-                ->sortByDesc('unlocked_at')->take(10)->map($player)->values()->all(),
+            'recent' => $this->recentEarners($id),
             'rarity_shown' => $this->rarity->showsRarity(),
         ];
+    }
+
+    /**
+     * The ten latest public earners, one line per player at the highest level they reached.
+     *
+     * @return list<array{name: string, uuid: ?string, team: ?string, level: int, unlocked_at: \Illuminate\Support\Carbon}>
+     */
+    private function recentEarners(string $id): array
+    {
+        $rows = DB::table('user_achievements as ua')->join('users as u', 'u.id', '=', 'ua.user_id')
+            ->where('ua.achievement_id', $id)->whereNull('ua.revoked_at')->where('u.show_badges', true)
+            ->groupBy('ua.user_id')->selectRaw('ua.user_id, MAX(ua.level) as level, MAX(ua.unlocked_at) as unlocked_at')
+            ->orderByDesc('unlocked_at')->limit(10)->get();
+        $users = User::with('team')->whereIn('id', $rows->pluck('user_id'))->get()->keyBy('id');
+
+        return $rows->map(fn ($row) => ['name' => $users[$row->user_id]->name, 'uuid' => $users[$row->user_id]->uuid, 'team' => $users[$row->user_id]->team?->name,
+            'level' => (int) $row->level, 'unlocked_at' => \Illuminate\Support\Carbon::parse($row->unlocked_at)])->values()->all();
     }
 
     /**

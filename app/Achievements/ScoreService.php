@@ -22,6 +22,8 @@ class ScoreService
 
     public function refresh(int $userId): int
     {
+        // Serialises concurrent grants for one player (a game batch and a vote), so neither misses the other's row.
+        DB::table('users')->where('id', $userId)->lockForUpdate()->first();
         $score = 0;
         $reached = null;
         foreach (UserAchievement::where('user_id', $userId)->active()->orderBy('unlocked_at')->get() as $unlock) {

@@ -132,6 +132,6 @@ class VoteService
             'status' => PendingReward::STATUS_PENDING,
             'source' => PendingReward::SOURCE_VOTE,
         ]);
-        app(WebEvaluator::class)->evaluate($user, 'vote_cast');
+        DB::afterCommit(fn () => WebEvaluator::evaluateSafely($user, 'vote_cast'));
     }
 }

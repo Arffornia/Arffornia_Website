@@ -130,6 +130,7 @@ return [
         'json' => 'Ce n’est pas du JSON valide.',
         'published_lint' => 'Un succès publié doit rester propre : corrige d’abord les :count erreurs.',
         'publish_lint' => 'Corrige les :count erreurs du lint avant de publier.',
+        'draft' => 'Publie le succès avant de l’attribuer ou de le retirer.',
         'unknown_player' => 'Aucun joueur nommé :name.',
         'unknown_achievement' => 'Aucun succès publié :id.',
     ],
