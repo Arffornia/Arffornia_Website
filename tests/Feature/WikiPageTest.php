@@ -62,6 +62,30 @@ class WikiPageTest extends TestCase
             ->assertSee('Couche 2');
     }
 
+    public function test_a_french_recipe_names_vanilla_ingredients_in_french(): void
+    {
+        $this->withUnencryptedCookie('locale', 'fr')->get('/wiki/machines/crafter')
+            ->assertOk()
+            ->assertSee('title="Établi"', false)
+            ->assertSee('title="Bloc de fer"', false)
+            ->assertDontSee('title="Crafting Table"', false);
+    }
+
+    public function test_an_item_name_falls_back_to_english_then_to_the_id(): void
+    {
+        $root = sys_get_temp_dir() . '/wiki-' . bin2hex(random_bytes(4));
+        mkdir("$root/lang", 0777, true);
+        mkdir("$root/names", 0777, true);
+        file_put_contents("$root/lang/fr.json", json_encode(['item.arffornia.seed_core' => 'Noyau de graine']));
+        file_put_contents("$root/names/en.json", json_encode(['minecraft:stone' => 'Stone', 'arffornia:seed_core' => 'Seed Core', 'mymod:gear' => 'Gear']));
+        file_put_contents("$root/names/fr.json", json_encode(['minecraft:stone' => 'Roche']));
+        $repository = new WikiRepository($root, [], "$root/names");
+
+        $names = array_map(fn (string $id) => $repository->itemName($id, 'fr'), ['arffornia:seed_core', 'minecraft:stone', 'mymod:gear', 'mymod:copper_wire']);
+
+        $this->assertSame(['Noyau de graine', 'Roche', 'Gear', 'Copper Wire'], $names);
+    }
+
     public function test_an_unknown_page_is_a_404(): void
     {
         $this->get('/wiki/multiblocks/nothing')->assertNotFound();

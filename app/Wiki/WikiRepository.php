@@ -19,13 +19,16 @@ class WikiRepository
     /** @var array<string, array<string, string>> */
     private array $names = [];
 
-    public function __construct(private readonly string $root, private readonly array $localeFolders)
+    /** @var array<string, array<string, string>> */
+    private array $packNames = [];
+
+    public function __construct(private readonly string $root, private readonly array $localeFolders, private readonly ?string $itemNamesPath = null)
     {
     }
 
     public static function fromConfig(): self
     {
-        return new self(config('wiki.path'), config('wiki.locale_folders'));
+        return new self(config('wiki.path'), config('wiki.locale_folders'), config('wiki.item_names_path'));
     }
 
     public function page(string $path, string $locale): ?WikiPage
@@ -121,22 +124,29 @@ class WikiRepository
         return $this->recipes;
     }
 
+    /**
+     * The guide's own lang file first, then the pack's lang files (scripts/item-names.sh), in $locale and then in English.
+     */
     public function itemName(string $itemId, string $locale): string
     {
         [$namespace, $path] = array_pad(explode(':', $itemId, 2), -2, 'minecraft');
-        $names = $this->names[$locale] ??= $this->loadNames($locale);
+        foreach (array_unique([$locale, 'en']) as $candidate) {
+            $names = $this->names[$candidate] ??= self::readJson($this->root . '/lang/' . $candidate . '.json');
+            $packNames = $this->packNames[$candidate] ??= $this->itemNamesPath === null ? [] : self::readJson($this->itemNamesPath . '/' . $candidate . '.json');
+            $name = $names["block.$namespace.$path"] ?? $names["item.$namespace.$path"] ?? $packNames["$namespace:$path"] ?? null;
+            if ($name !== null) {
+                return $name;
+            }
+        }
 
-        return $names["block.$namespace.$path"] ?? $names["item.$namespace.$path"]
-            ?? ucwords(str_replace(['_', '/'], ' ', $path));
+        return ucwords(str_replace(['_', '/'], ' ', $path));
     }
 
     /**
      * @return array<string, string>
      */
-    private function loadNames(string $locale): array
+    private static function readJson(string $file): array
     {
-        $file = $this->root . '/lang/' . $locale . '.json';
-
         return is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
     }
 

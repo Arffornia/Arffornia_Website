@@ -115,6 +115,9 @@ php artisan route:list --path=api
   the `item-icons` Garage bucket (contract and refresh in `scripts/icons/README.md`). `public/images/item_textures/`
   (display-name files, `sync_textures.sh`) is the old export still read through milestone `image_path`; drop it once
   nothing reads `image_path`.
+- Item display names (`WikiRepository::itemName`, used by the guide and the profile): the guide's `resources/wiki/lang`
+  (Arffornia items), then `resources/item-names/{en,fr}.json`, generated from the pack's Minecraft and mod lang files
+  by `scripts/item-names.sh`; French falls back to English, then to the id.
 - Launcher images are stored on the php container's local disk (not shared with nginx, not persistent).
 - News images (`news.imgUrl`) are paths under `public/images/news/`, shipped in both images, so they survive restarts.
   The showcase posts live in `resources/news/` (`showcase.php` plus `<slug>/{en,fr}.html`); `php artisan news:seed-showcase`
