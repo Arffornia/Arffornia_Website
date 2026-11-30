@@ -240,6 +240,10 @@
 
 @media (max-width: 520px) {
     .badges__grid { grid-template-columns: 1fr; }
+    /* Levels: the tier, points and holders go on their own line under the name, not in a squeezed column. */
+    .badge-page__levels li { flex-wrap: wrap; }
+    .badge-page__level { flex-basis: calc(100% - 50px); }
+    .badge-page__stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; padding-left: 50px; text-align: left; }
     .badges__tiers { grid-template-columns: 1fr; }
     .profile-showcase .badge--md { --s: 44px; }
     .home-pl__badges .badge--xs { --s: 20px; }
