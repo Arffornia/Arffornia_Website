@@ -365,7 +365,7 @@ test('publish once the errors are fixed and the warnings confirmed', async () =>
   await panel.locator('[name="confirm_warnings"]').check();
   await panel.locator('[data-action="publish"]').click();
 
-  await expect(page.locator('.pe-status')).toContainText(`version ${published + 1}`);
+  await expect(page.locator('.arf-toast--success')).toContainText(`version ${published + 1}`);
   await expect(page.locator('[data-revision]').first()).toHaveAttribute('data-revision', '0');
   const model = await page.request.get('/api/progression/model');
   expect(model.headers()['x-model-version']).toBe(String(published + 1));

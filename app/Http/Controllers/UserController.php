@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Arffornia\MinecraftOauth\Exceptions\MinecraftOauthException;
 use GuzzleHttp\Exception\GuzzleException;
+use App\Support\Toast;
 
 
 
@@ -114,7 +115,9 @@ class UserController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('error', __('messages.auth.logged_out'));
+        Toast::info(__('messages.auth.logged_out'));
+
+        return redirect('/');
     }
 
     /**
@@ -190,14 +193,18 @@ class UserController extends Controller
         if (! $this->userService->isValidOAuthState($request->query('state'))) {
             Log::warning('Microsoft OAuth callback with a missing or invalid state.');
 
-            return redirect('/')->with('error', __('messages.auth.failed'));
+            Toast::error(__('messages.auth.failed'));
+
+            return redirect('/');
         }
 
         $code = $request->query('code');
         if ($request->has('error') || ! is_string($code) || $code === '') {
             Log::info('Microsoft OAuth callback without a code.', ['error' => $request->query('error')]);
 
-            return redirect('/')->with('error', __('messages.auth.failed'));
+            Toast::error(__('messages.auth.failed'));
+
+            return redirect('/');
         }
 
         try {
@@ -208,10 +215,14 @@ class UserController extends Controller
                 'message' => $e->getMessage(),
             ]);
 
-            return redirect('/')->with('error', __('messages.auth.failed'));
+            Toast::error(__('messages.auth.failed'));
+
+            return redirect('/');
         }
 
-        return redirect('/')->with('message', __('messages.auth.welcome', ['name' => $user->name]));
+        Toast::success(__('messages.auth.welcome', ['name' => $user->name]));
+
+        return redirect('/');
     }
 
     /**

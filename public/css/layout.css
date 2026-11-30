@@ -108,36 +108,3 @@ a {
     padding: 15px 24px 0;
     font-family: var(--arf-font-body);
 }
-
-/*
-    Flash message
-*/
-
-.dynamic-flash-message {
-    position: fixed;
-    top: -100px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-radius: 8px;
-    z-index: 9999;
-    background-color: var(--arf-color-state-success);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    transition: top 0.5s ease-in-out;
-}
-
-.dynamic-flash-message.error {
-    background-color: #c0392b;
-}
-
-.dynamic-flash-message.visible {
-    top: 20px;
-}
-
-.dynamic-flash-message .text {
-    font-family: var(--arf-font-body);
-    text-align: center;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 500;
-    padding: 15px 25px;
-}

@@ -12,7 +12,6 @@
             </x-slot:actions>
         </x-admin.head>
 
-        @include('admin.partials.flash')
 
         <x-ui.panel>
             @if ($newsList->isEmpty())

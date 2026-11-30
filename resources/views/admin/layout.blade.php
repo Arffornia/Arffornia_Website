@@ -12,7 +12,7 @@
 
     <link rel="icon" type="image/png" href="{{ asset('images/ui/logo.png') }}">
 
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/toasts.ts'])
 
     @yield('extraHead')
 
@@ -35,6 +35,7 @@
 
 <body class="ui-admin">
     <x-ui.navbar />
+    <x-ui.toasts />
 
     <nav class="ui-admin-nav" aria-label="{{ __('admin.sections') }}">
         <div class="ui-wrap ui-admin-nav__bar">

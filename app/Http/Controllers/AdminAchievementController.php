@@ -12,6 +12,7 @@ use App\Models\Achievement;
 use App\Models\User;
 use App\Models\UserAchievement;
 use App\Progression\Finding;
+use App\Support\Toast;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -102,14 +103,18 @@ class AdminAchievementController extends Controller
     {
         $result = $this->catalogue->save($this->decode($request), $request->user()->name);
 
-        return redirect()->route('admin.achievements.edit', $result['achievement'])->with('status', __('achievements_admin.flash.saved'));
+        Toast::success(__('achievements_admin.flash.saved'));
+
+        return redirect()->route('admin.achievements.edit', $result['achievement']);
     }
 
     public function update(Request $request, Achievement $achievement): RedirectResponse
     {
         $this->catalogue->save($this->decode($request), $request->user()->name, $achievement->id);
 
-        return redirect()->route('admin.achievements.edit', $achievement)->with('status', __('achievements_admin.flash.saved'));
+        Toast::success(__('achievements_admin.flash.saved'));
+
+        return redirect()->route('admin.achievements.edit', $achievement);
     }
 
     /** Lint and preview of the editor's current text, without saving. */
@@ -145,14 +150,18 @@ class AdminAchievementController extends Controller
     {
         $this->catalogue->publish($achievement, $request->user()->name);
 
-        return back()->with('status', __('achievements_admin.flash.published', ['version' => $this->catalogue->version()]));
+        Toast::success(__('achievements_admin.flash.published', ['version' => $this->catalogue->version()]));
+
+        return back();
     }
 
     public function retire(Request $request, Achievement $achievement): RedirectResponse
     {
         $this->catalogue->retire($achievement, $request->user()->name);
 
-        return back()->with('status', __('achievements_admin.flash.retired'));
+        Toast::success(__('achievements_admin.flash.retired'));
+
+        return back();
     }
 
     public function backfill(Request $request, Achievement $achievement): RedirectResponse
@@ -167,7 +176,9 @@ class AdminAchievementController extends Controller
         abort_unless($achievement->status === Achievement::PUBLISHED, Response::HTTP_CONFLICT);
         $result = $this->backfill->run($achievement->doc(), $request->user()->name);
 
-        return back()->with('status', __('achievements_admin.flash.backfilled', $result));
+        Toast::success(__('achievements_admin.flash.backfilled', $result));
+
+        return back();
     }
 
     public function grant(Request $request, Achievement $achievement): RedirectResponse
@@ -175,7 +186,9 @@ class AdminAchievementController extends Controller
         [$user, $level, $reason] = $this->playerAction($request, $achievement);
         $granted = $this->unlocks->grantUpTo($user, $achievement->doc(), $level, UserAchievement::SOURCE_ADMIN, now(), null, $request->user()->name, $reason);
 
-        return back()->with('status', trans_choice('achievements_admin.flash.granted', $granted, ['count' => $granted, 'player' => $user->name]));
+        Toast::success(trans_choice('achievements_admin.flash.granted', $granted, ['count' => $granted, 'player' => $user->name]));
+
+        return back();
     }
 
     public function revoke(Request $request, Achievement $achievement): RedirectResponse
@@ -183,7 +196,13 @@ class AdminAchievementController extends Controller
         [$user, $level, $reason] = $this->playerAction($request, $achievement);
         $revoked = $this->unlocks->revoke($user, $achievement->id, $level, $reason, $request->user()->name);
 
-        return back()->with($revoked ? 'status' : 'error', __($revoked ? 'achievements_admin.flash.revoked' : 'achievements_admin.flash.nothing_to_revoke', ['player' => $user->name]));
+        if ($revoked) {
+            Toast::success(__('achievements_admin.flash.revoked', ['player' => $user->name]));
+        } else {
+            Toast::warning(__('achievements_admin.flash.nothing_to_revoke', ['player' => $user->name]));
+        }
+
+        return back();
     }
 
     public function eventsView(): View
@@ -197,9 +216,12 @@ class AdminAchievementController extends Controller
     public function events(Request $request): RedirectResponse
     {
         $result = $this->eventResults($request);
-        $flash = back()->with('status', trans_choice('achievements_admin.flash.granted_many', $result['granted'], ['count' => $result['granted']]));
+        Toast::success(trans_choice('achievements_admin.flash.granted_many', $result['granted'], ['count' => $result['granted']]));
+        if ($result['unknown'] !== []) {
+            Toast::error(__('achievements_admin.flash.unknown_players', ['names' => implode(', ', $result['unknown'])]));
+        }
 
-        return $result['unknown'] === [] ? $flash : $flash->with('error', __('achievements_admin.flash.unknown_players', ['names' => implode(', ', $result['unknown'])]));
+        return back();
     }
 
     public function unpause(Request $request, User $user): RedirectResponse
@@ -207,7 +229,9 @@ class AdminAchievementController extends Controller
         $user->forceFill(['achievements_paused_at' => null])->save();
         AchievementAudit::log('unpause', null, null, $user->id, $request->user()->name);
 
-        return back()->with('status', __('achievements_admin.flash.unpaused', ['player' => $user->name]));
+        Toast::success(__('achievements_admin.flash.unpaused', ['player' => $user->name]));
+
+        return back();
     }
 
     // ---- admin API (spec 024 API table)

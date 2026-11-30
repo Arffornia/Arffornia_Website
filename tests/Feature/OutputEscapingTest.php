@@ -47,24 +47,4 @@ class OutputEscapingTest extends TestCase
         $response->assertDontSee('window.pwned', false);
         $response->assertDontSee('onerror', false);
     }
-
-    public function test_flash_message_is_encoded_as_a_javascript_string(): void
-    {
-        $message = 'Success to upload: `${window.pwned=1}`</script><script>window.pwned=1</script>.png !';
-
-        $response = $this->withSession(['message' => $message])->get('/')->assertOk();
-
-        $response->assertSee('const message = ' . json_encode($message, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . ';', false);
-        $response->assertDontSee('</script><script>window.pwned', false);
-        // Backticks and ${ are plain characters inside a double-quoted string, not a template literal.
-        $response->assertDontSee('const message = `', false);
-    }
-
-    public function test_error_flash_message_uses_the_error_type(): void
-    {
-        $this->withSession(['error' => 'Authentication failed.'])->get('/')
-            ->assertOk()
-            ->assertSee('const message = "Authentication failed.";', false)
-            ->assertSee('const type = "error";', false);
-    }
 }

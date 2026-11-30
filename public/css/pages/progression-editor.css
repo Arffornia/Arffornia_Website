@@ -346,13 +346,6 @@ body > footer {
     content: "\00a0";
 }
 
-.pe-status[data-kind="error"] {
-    color: var(--ui-danger);
-    font-weight: 600;
-    background: color-mix(in srgb, var(--ui-danger) 10%, var(--ui-s1));
-    box-shadow: inset 4px 0 0 var(--ui-danger);
-}
-
 .pe-canvas {
     min-height: 0;
 }

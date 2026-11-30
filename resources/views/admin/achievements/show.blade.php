@@ -20,7 +20,6 @@
             </x-slot:actions>
         </x-admin.head>
 
-        @include('admin.partials.flash')
 
         <div class="ui-admin-split">
             <div class="ach-admin__side">

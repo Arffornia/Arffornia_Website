@@ -6,6 +6,7 @@ use App\Models\News;
 use App\Models\ShopItem;
 use App\Services\NewsService;
 use App\Services\ShopItemsService;
+use App\Support\Toast;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,9 @@ class AdminContentController extends Controller
     {
         $news = $this->news->save(new News(), $this->validateNews($request));
 
-        return redirect()->route('admin.news.edit', $news)->with('status', __('admin.saved'));
+        Toast::success(__('admin.saved'));
+
+        return redirect()->route('admin.news.edit', $news);
     }
 
     public function newsEdit(News $news): View
@@ -43,7 +46,9 @@ class AdminContentController extends Controller
     {
         $this->news->save($news, $this->validateNews($request));
 
-        return redirect()->route('admin.news.edit', $news)->with('status', __('admin.saved'));
+        Toast::success(__('admin.saved'));
+
+        return redirect()->route('admin.news.edit', $news);
     }
 
     public function shopIndex(): View
@@ -65,7 +70,9 @@ class AdminContentController extends Controller
             'description_fr' => 'nullable|string|max:255',
         ]));
 
-        return redirect()->route('admin.shop.edit', $item)->with('status', __('admin.saved'));
+        Toast::success(__('admin.saved'));
+
+        return redirect()->route('admin.shop.edit', $item);
     }
 
     /** @return array<string, string|null> */

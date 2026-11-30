@@ -1,4 +1,4 @@
-import { showNotification } from "./notification.js";
+import { toast } from "./toasts.ts";
 import { t } from "./i18n.js";
 
 /**
@@ -105,10 +105,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: createApiHeaders(token),
             });
             const result = await response.json();
-            showNotification(result.message, result.success ? 'success' : 'error');
+            const image = document.getElementById('details-image');
+            const icon = image?.getAttribute('src') ? image.src : 'crate';
+            toast(result.success ? { type: 'reward', message: result.message, icon } : { type: 'error', message: result.message });
         } catch (error) {
             console.error('Purchase error:', error);
-            showNotification(t(i18n, 'unexpected_error'), 'error');
+            toast({ type: 'error', message: t(i18n, 'unexpected_error') });
         } finally {
             buyButton.textContent = originalText;
             buyButton.disabled = false;
@@ -161,7 +163,7 @@ async function getApiToken() {
         return apiToken;
     } catch (error) {
         console.error("Token Error:", error);
-        alert(t(i18n, 'auth_error'));
+        toast({ type: 'error', message: t(i18n, 'auth_error') });
         return null;
     }
 }

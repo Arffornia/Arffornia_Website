@@ -11,7 +11,7 @@
 
     <link rel="icon" type="image/png" href="{{ asset('images/ui/logo.png') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/ui.ts', 'public/css/components/notification.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/ui.ts', 'resources/js/toasts.ts'])
 
     @yield('extraHead')
 
@@ -29,27 +29,13 @@
 
 <body>
     <x-ui.navbar>@yield('headerSearch')</x-ui.navbar>
+    <x-ui.toasts />
 
     <main>
         @yield('content')
     </main>
 
     <x-ui.footer />
-
-    @if (session('message') || session('error'))
-        <script type="module">
-            import {
-                showNotification
-            } from '{{ Vite::asset('resources/js/notification.js') }}';
-
-            document.addEventListener('DOMContentLoaded', () => {
-                const message = @json(session('message') ?? session('error'));
-                const type = "{{ session('message') ? 'success' : 'error' }}";
-
-                showNotification(message, type);
-            });
-        </script>
-    @endif
 
     @yield('script')
 </body>

@@ -14,7 +14,6 @@
             </x-slot:actions>
         </x-admin.head>
 
-        @include('admin.partials.flash')
 
         <x-ui.panel as="form" class="ui-admin-form" method="POST" action="{{ route('admin.achievements.events.store') }}">
             @csrf

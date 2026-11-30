@@ -17,7 +17,6 @@
             </x-slot:actions>
         </x-admin.head>
 
-        @include('admin.partials.flash')
 
         @if ($paused->isNotEmpty())
             <x-ui.panel class="ui-admin-form">

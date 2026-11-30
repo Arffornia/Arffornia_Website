@@ -21,6 +21,9 @@ final class PixelIcons
         'image' => [['#5a3a1a', 'M1 2h14v12H1z'], ['#7cc8f2', 'M2 3h12v10H2z'], ['#ffe08a', 'M10 4h2v2h-2z'], ['#4caf50', 'M2 10h2V9h2v1h2V8h2v1h2v1h2v3H2z'], ['#2e7d32', 'M2 12h12v1H2z']],
         'scroll' => [['#e8d9b5', 'M3 2h10v12H3z'], ['#a8743a', 'M2 1h12v2H2zM2 13h12v2H2z'], ['#6b5a40', 'M5 5h6v1H5zM5 7h6v1H5zM5 9h4v1H5z']],
         'chart' => [['#8f7d8a', 'M1 14h14v1H1z'], ['#ff9a3c', 'M2 9h3v5H2z'], ['#ffcf7a', 'M6 4h3v10H6z'], ['#2fd1c1', 'M10 7h3v7h-3z']],
+        'info' => [['#1d7f76', 'M5 0h6v1h2v1h1v1h1v2h1v6h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z'], ['#2fd1c1', 'M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z'], ['#0b302c', 'M7 3h2v2H7zM6 6h3v5h1v2H6v-2h1V7H6z']],
+        'warn' => [['#7a4a12', 'M7 1h2v2H7zM6 3h4v2H6zM5 5h6v2H5zM4 7h8v2H4zM3 9h10v2H3zM2 11h12v2H2zM1 13h14v2H1z'], ['#f2b33d', 'M7 3h2v2H7zM6 5h4v2H6zM5 7h6v2H5zM4 9h8v2H4zM3 11h10v2H3zM2 13h12v1H2z'], ['#3a2410', 'M7 6h2v4H7zM7 11h2v2H7z']],
+        'cross' => [['#7a1010', 'M5 0h6v1h2v1h1v1h1v2h1v6h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z'], ['#ff4d4d', 'M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z'], ['#3a1010', 'M6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z'], ['#ff4d4d', 'M4 4h2v2H4zM5 5h2v2H5zM6 6h2v2H6zM7 7h2v2H7zM8 8h2v2H8zM9 9h2v2H9zM10 10h2v2h-2z']],
         'tree' => [['#8f7d8a', 'M7 5h2v3H7zM3 8h10v1H3zM3 9h1v2H3zM12 9h1v2h-1z'], ['#ff9a3c', 'M6 1h4v4H6z'], ['#2fd1c1', 'M1 11h4v4H1z'], ['#b48cff', 'M11 11h4v4h-4z']],
     ];
 }

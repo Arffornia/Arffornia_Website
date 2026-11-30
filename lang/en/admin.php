@@ -66,7 +66,6 @@ return [
         'shop_empty' => 'No shop item yet. They are created by the server.',
         'back' => 'Back to the list',
         'save' => 'Save',
-        'errors' => 'Some fields need fixing before saving.',
         'fallback_hint' => 'Fill in both languages. A blank field shows the other language instead.',
         'field_title' => 'Title',
         'field_content' => 'Content (HTML)',
