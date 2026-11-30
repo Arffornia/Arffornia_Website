@@ -101,6 +101,7 @@
 .profile-tabs a { padding: 8px 20px; color: var(--ui-muted); white-space: nowrap; clip-path: var(--ui-hexend); }
 .profile-tabs a:hover { color: var(--ui-text); background: var(--ui-s2); }
 .profile-tabs a[aria-current="page"] { color: var(--ui-text); background: var(--ui-s3); }
+@media (max-width: 600px) { .profile-tabs a { padding: 8px 12px; font-size: 13px; } }
 
 .profile-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 
