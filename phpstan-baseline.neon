@@ -1,0 +1,673 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Achievements/AchievementCatalogue.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$achievement_score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$team\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Method App\\Achievements\\BadgeService\:\:earnedBy\(\) should return array\<int, Carbon\\CarbonInterface\> but returns array\<string, array\<int, Illuminate\\Support\\Carbon\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, Carbon\\CarbonInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, Carbon\\CarbonInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Parameter \#2 \$earned of method App\\Achievements\\BadgeService\:\:card\(\) expects array\<int, Carbon\\CarbonInterface\>\|null, Carbon\\CarbonInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Achievements/BadgeService.php
+
+		-
+			message: '#^Property App\\Achievements\\RarityService\:\:\$stats \(array\<string, array\{share\: float, holders\: int, eligible\: int\}\>\|null\) does not accept array\<string, float\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Achievements/RarityService.php
+
+		-
+			message: '#^Property App\\Achievements\\RarityService\:\:\$stats \(array\<string, array\{share\: float, holders\: int, eligible\: int\}\>\|null\) is never assigned array\<string, array\{share\: float, holders\: int, eligible\: int\}\> so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: app/Achievements/RarityService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PendingReward\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ConvertLegacyRewards.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\PendingReward model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/ConvertLegacyRewards.php
+
+		-
+			message: '#^Relation ''stage'' is not found in App\\Models\\Milestone model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/MigrateProgressionGraphs.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AdminAchievementController.php
+
+		-
+			message: '#^Property App\\Models\\LauncherImage\:\:\$in_prod \(int\) does not accept bool\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/AdminPanelManager.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/NewsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/NewsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/NewsController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/NewsController.php
+
+		-
+			message: '#^Relation ''activeProgression'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ProgressionController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ProgressionDraftController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\ProgressionDraftEntry\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ProgressionDraftController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/ProgressionStatsController.php
+
+		-
+			message: '#^Call to function abort_if\(\) with false and 404 will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Controllers/ProgressionViewController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between App\\Models\\User and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/ProgressionViewController.php
+
+		-
+			message: '#^Relation ''milestoneUnlock'' is not found in App\\Models\\Recipe model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/RecipeController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ShopItemsController\:\:bestSellers\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\ShopItem\> but returns Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\User\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/ShopItemsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Milestone\:\:\$stage\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Progression\:\:\$maxStage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$item_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StagesController\:\:loadPlayerStageView\(\) should return Illuminate\\Contracts\\View\\View but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StagesController\:\:loadStagesView\(\) should return Illuminate\\Contracts\\View\\View but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StagesController\:\:stagesList\(\) should return array but returns Illuminate\\Support\\Collection\<int, array\<string, int\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Parameter \#1 \$playerUuid of method App\\Http\\Controllers\\StagesController\:\:playerStagesInfo\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Parameter \#1 \$uuid of method App\\Services\\UserService\:\:getUserByUuid\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Relation ''activeProgression'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Relation ''stage'' is not found in App\\Models\\Milestone model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/StagesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$progress_point\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\UserController\:\:logoutUser\(\) with return type void returns Illuminate\\Http\\RedirectResponse but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^PHPDoc tag @return with type Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\User\> is incompatible with native type array\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Parameter \#1 \$uuid of method App\\Services\\UserService\:\:getUserByUuid\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\UserController\:\:\$rewardService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\UserController\:\:\$stageService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Http/Controllers/UserController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/VoteController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/VoteController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$votes_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/VoteController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/VoteController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/VoteController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>milestones" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/WikiController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/Milestone.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\MilestoneClosure\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/MilestoneClosure.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\MilestoneRequirement\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/MilestoneRequirement.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\MilestoneUnlock\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/MilestoneUnlock.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\MilestoneUnlock\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/MilestoneUnlock.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/ProgressionGraph.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Recipe\:\:\$milestoneUnlock\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Recipe.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\UserSale\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/UserSale.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Progression/Editor/DraftEditor.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Progression/Editor/DraftEditor.php
+
+		-
+			message: '#^Method App\\Progression\\ProgressionStateService\:\:complete\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Progression/ProgressionStateService.php
+
+		-
+			message: '#^Method App\\Repositories\\AdminPanelRepository\:\:createNewLauncherImage\(\) should return App\\Models\\LauncherImage\|null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Repositories/AdminPanelRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\AdminPanelRepository\:\:getLauncherImages\(\) has invalid return type App\\Repositories\\LauncherImages\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Repositories/AdminPanelRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\AdminPanelRepository\:\:getLauncherImages\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Repositories\\LauncherImages\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\LauncherImage\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/AdminPanelRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\LauncherRepository\:\:getLauncherImages\(\) has invalid return type App\\Models\\LauncherVersion\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Repositories/LauncherRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\LauncherRepository\:\:getLauncherImages\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\LauncherVersion\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\LauncherImage\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/LauncherRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\NewsRepository\:\:getNews\(\) should return Illuminate\\Support\\Collection&iterable\<App\\Models\\News\> but returns App\\Models\\News\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/NewsRepository.php
+
+		-
+			message: '#^Relation ''userSales'' is not found in App\\Models\\ShopItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Repositories/ShopItemsRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\StagesRepository\:\:getMilestoneByUsername\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\Milestone\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\MilestoneUser\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/StagesRepository.php
+
+		-
+			message: '#^Relation ''votes'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method App\\Services\\AdminPanelService\:\:getLauncherImages\(\) should return Illuminate\\Support\\Collection&iterable\<App\\Models\\LauncherImage\> but returns Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Repositories\\LauncherImages\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/AdminPanelService.php
+
+		-
+			message: '#^Method App\\Services\\AdminPanelService\:\:uploadNewLauncherImage\(\) should return App\\Models\\LauncherImage but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Services/AdminPanelService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LauncherService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$player_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LauncherService.php
+
+		-
+			message: '#^Method App\\Services\\LauncherService\:\:getLauncherImages\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\LauncherImage\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/LauncherService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/LauncherService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection&iterable\<App\\Models\\News\>\:\:inLocale\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/NewsService.php
+
+		-
+			message: '#^Method App\\Services\\NewsService\:\:getAllNewestNews\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\News\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/NewsService.php
+
+		-
+			message: '#^Method App\\Services\\NewsService\:\:getNewestNews\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\News\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/NewsService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Progression\:\:\$maxStage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ProfileService.php
+
+		-
+			message: '#^Relation ''activeProgression'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/ProfileService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/ProfileService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Milestone\:\:\$stage\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ProgressionService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Progression\:\:\$maxStage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ProgressionService.php
+
+		-
+			message: '#^Relation ''stage'' is not found in App\\Models\\Milestone model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/ProgressionService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Recipe\:\:\$milestoneUnlock\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/RecipeDatapackService.php
+
+		-
+			message: '#^Relation ''milestoneUnlock'' is not found in App\\Models\\Recipe model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/RecipeDatapackService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\ShopItem\>\>\:\:inLocale\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Services/ShopItemsService.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$size\)\: Unexpected token "\[", expected type at offset 51 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/Services/ShopItemsService.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$size\)\: Unexpected token "\[", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/Services/ShopItemsService.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$size\)\: Unexpected token "\[", expected type at offset 59 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/Services/ShopItemsService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Milestone\:\:\$stage\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/StagesService.php
+
+		-
+			message: '#^Relation ''stage'' is not found in App\\Models\\Milestone model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/StagesService.php
+
+		-
+			message: '#^Method App\\Services\\UserService\:\:getTopUsersByPoint\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\User\> but returns Illuminate\\Support\\Collection&iterable\<App\\Models\\User\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Method App\\Services\\UserService\:\:getTopVoters\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\User\> but returns Illuminate\\Support\\Collection&iterable\<App\\Models\\User\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Parameter \#1 \$uuid of method App\\Repositories\\UserRepository\:\:getUserByUuid\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Call to method verify\(\) on an unknown class App\\Services\\VoteVerifierInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/VoteService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$verifier contains unknown class App\\Services\\VoteVerifierInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/VoteService.php
+
+		-
+			message: '#^Parameter \#1 \$element of static method App\\Support\\HtmlSanitizer\:\:cleanElement\(\) expects DOMElement, DOMNode given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/HtmlSanitizer.php
+
+		-
+			message: '#^Offset int does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Wiki/WikiRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Wiki\\WikiPage\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Wiki/WikiRepository.php

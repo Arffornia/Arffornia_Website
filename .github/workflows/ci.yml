@@ -89,11 +89,47 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Progression and API suites on Postgres
+      - name: Full suite on Postgres
         run: |
           cp .env.example .env
           php artisan key:generate
-          vendor/bin/phpunit tests/Feature/Progression tests/Feature/Api tests/Feature/HomePageTest.php tests/Feature/ProfilePageTest.php
+          vendor/bin/phpunit
+
+  php-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, intl, zip, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Pint on files changed by the PR
+        if: github.event_name == 'pull_request'
+        run: vendor/bin/pint --test --diff=origin/${{ github.base_ref }}
+
+      - name: phpstan
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - uses: azure/setup-helm@v4
+
+      - name: helm lint
+        run: helm lint charts/arffornia-website
 
   tokens:
     runs-on: ubuntu-latest
