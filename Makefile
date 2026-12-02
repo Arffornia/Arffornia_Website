@@ -1,5 +1,5 @@
 # Thin wrappers over the native tools. `make check` is what CI runs.
-.PHONY: check lint lint-i18n test test-js build fmt pint-test phpstan install tokens tokens-check icons-export icons-publish
+.PHONY: check lint lint-i18n test test-js build fmt pint-test phpstan phpstan-baseline install tokens tokens-check icons-export icons-publish
 
 install:
 	composer install
@@ -36,6 +36,11 @@ pint-test:
 # Existing errors live in phpstan-baseline.neon; regenerate it only after fixing some.
 phpstan:
 	vendor/bin/phpstan analyse --memory-limit=1G
+
+# Rebuilds the baseline from scratch so entries for deleted or fixed code drop out.
+phpstan-baseline:
+	grep -v baseline phpstan.neon > phpstan-nobase.neon
+	vendor/bin/phpstan analyse -c phpstan-nobase.neon --memory-limit=1G --no-progress --generate-baseline=phpstan-baseline.neon --allow-empty-baseline; status=$$?; rm -f phpstan-nobase.neon; exit $$status
 
 TOKENS_URL := https://raw.githubusercontent.com/Arffornia/Arffornia_Assets/main/ui/tokens/dist/tokens.css
 
