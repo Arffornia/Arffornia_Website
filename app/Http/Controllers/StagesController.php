@@ -571,25 +571,6 @@ class StagesController extends Controller
     }
 
     /**
-     * Provides a lean JSON response specifically for the NeoForge mod.
-     * Contains only the data necessary for the mod to function, like the banned recipe list.
-     *
-     * @return JsonResponse
-     */
-    public function getProgressionConfigForMod(): JsonResponse
-    {
-        $bannedRecipes = MilestoneUnlock::pluck('recipes_to_ban')
-            ->flatten()
-            ->unique()
-            ->values()
-            ->all();
-
-        return response()->json([
-            'banned_recipes' => $bannedRecipes
-        ]);
-    }
-
-    /**
      * Update the position of a milestone.
      *
      * @param Request $request

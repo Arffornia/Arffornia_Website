@@ -37,7 +37,7 @@ class AuthTokenContractTest extends ApiTestCase
 
         // The token carries the account roles: it can call a progression_editor route
         $this->app['auth']->forgetGuards();
-        $this->withToken($token)->getJson('/api/migration/items-to-migrate')->assertOk();
+        $this->withToken($token)->postJson('/api/progression/list', ['player_uuid' => str_repeat('a', 32)])->assertNotFound();
     }
 
     public function test_wrong_secret_is_401(): void
