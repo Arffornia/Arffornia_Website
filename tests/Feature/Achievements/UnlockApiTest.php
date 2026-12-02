@@ -2,8 +2,9 @@
 
 namespace Tests\Feature\Achievements;
 
+use App\Achievements\UnlockService;
+use App\Achievements\WebEvaluator;
 use App\Models\PendingReward;
-use App\Models\User;
 use App\Models\UserAchievement;
 use Illuminate\Support\Facades\DB;
 
@@ -97,13 +98,13 @@ class UnlockApiTest extends AchievementTestCase
     public function test_a_revoked_badge_does_not_come_back_from_the_game_or_the_website(): void
     {
         $player = $this->player(['best_streak' => 8]);
-        app(\App\Achievements\WebEvaluator::class)->evaluate($player);
+        app(WebEvaluator::class)->evaluate($player);
         $this->unlock($player, 'some_assembly');
-        $unlocks = app(\App\Achievements\UnlockService::class);
+        $unlocks = app(UnlockService::class);
         $unlocks->revoke($player, 'arffornia:creature_of_habit', 1, 'test', 'admin');
         $unlocks->revoke($player, 'arffornia:some_assembly', 1, 'test', 'admin');
 
-        app(\App\Achievements\WebEvaluator::class)->evaluate($player);
+        app(WebEvaluator::class)->evaluate($player);
         $this->unlock($player, 'some_assembly');
 
         $this->assertSame(2, UserAchievement::where('user_id', $player->id)->whereNotNull('revoked_at')->count());
@@ -112,6 +113,8 @@ class UnlockApiTest extends AchievementTestCase
     public function test_a_burst_pauses_the_player(): void
     {
         config(['achievements.burst_per_minute' => 2]);
+        // The helper stamps unlocks one minute ago, exactly the burst window edge; a clock tick between requests drops them out of it.
+        $this->freezeSecond();
         $player = $this->player();
         $this->unlock($player, 'some_assembly');
         $this->unlock($player, 'going_up');
@@ -130,7 +133,7 @@ class UnlockApiTest extends AchievementTestCase
     public function test_notices_list_web_unlocks_until_acknowledged(): void
     {
         $player = $this->player(['best_streak' => 8]);
-        app(\App\Achievements\WebEvaluator::class)->evaluate($player);
+        app(WebEvaluator::class)->evaluate($player);
 
         $notices = $this->asService(self::GAME)->getJson("/api/achievements/notices/{$player->uuid}")->assertOk()->json('notices');
         // day_one too: every account is older than the public opening for now
@@ -146,7 +149,7 @@ class UnlockApiTest extends AchievementTestCase
         $version = $full->json('version');
 
         $this->assertCount(43, $full->json('achievements'));
-        $this->asService(self::GAME)->getJson('/api/achievements/catalogue?since=' . $version)->assertJsonPath('unchanged', true);
+        $this->asService(self::GAME)->getJson('/api/achievements/catalogue?since='.$version)->assertJsonPath('unchanged', true);
     }
 
     public function test_progress_is_stored_for_the_wall(): void
