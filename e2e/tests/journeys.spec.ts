@@ -5,7 +5,7 @@ import { signIn, type Role } from './proof';
 
 // Visitor, player and admin walk the main pages in both languages at a laptop and a phone width: no uncaught
 // script error, nothing running off the screen, the header on one line, and a full-page screenshot kept for review
-// (E2E_PROOF_DIR, uploaded by CI as the visual-smoke artifact).
+// (E2E_SMOKE_DIR, uploaded by CI as the visual-smoke artifact).
 
 const publicPages = [
   '/', '/news', '/news/1', '/wiki', '/wiki/machines/crafter', '/progression', '/progression/E2E_Gold',
@@ -45,7 +45,7 @@ async function expectFitsTheScreen(page: Page, path: string) {
 }
 
 async function keepScreenshot(page: Page, name: string) {
-  const dir = process.env.E2E_PROOF_DIR;
+  const dir = process.env.E2E_SMOKE_DIR;
   if (!dir) return;
   mkdirSync(dir, { recursive: true });
   await page.evaluate(() => document.fonts.ready);

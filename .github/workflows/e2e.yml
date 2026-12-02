@@ -49,7 +49,7 @@ jobs:
       - name: Run Playwright
         working-directory: e2e
         env:
-          E2E_PROOF_DIR: ${{ github.workspace }}/e2e/visual-smoke
+          E2E_SMOKE_DIR: ${{ github.workspace }}/e2e/visual-smoke
         run: npx playwright test
 
       - name: Upload report and traces
