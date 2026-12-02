@@ -29,8 +29,6 @@ class ProtectedEndpointsContractTest extends ApiTestCase
             'progression/list' => ['POST', '/api/progression/list', $progression],
             'progression/set-target' => ['POST', '/api/progression/set-target', $progression],
             'progression/embed-tokens' => ['POST', '/api/progression/embed-tokens', $progression],
-            'migration/items-to-migrate' => ['GET', '/api/migration/items-to-migrate', $progression],
-            'migration/submit-batch-recipes' => ['POST', '/api/migration/submit-batch-recipes', $progression],
             'milestone-items/move' => ['POST', '/api/milestone-items/move', $progression],
             'player/ensure-exists' => ['POST', '/api/player/ensure-exists', ['admin', 'user_editor']],
             'teams/player/sync' => ['PUT', '/api/teams/player/sync', ['admin', 'team_editor']],
@@ -125,17 +123,6 @@ class ProtectedEndpointsContractTest extends ApiTestCase
             ->assertJsonStructure(['message']);
 
         $this->assertSame($milestone->id, $player->activeProgression()->first()->current_milestone_id);
-    }
-
-    public function test_items_to_migrate_lists_item_ids_without_recipe(): void
-    {
-        $milestone = $this->milestone();
-        MilestoneUnlock::create(['milestone_id' => $milestone->id, 'item_id' => 'minecraft:furnace', 'recipes_to_ban' => ['minecraft:furnace']]);
-        MilestoneUnlock::create(['milestone_id' => $milestone->id, 'item_id' => 'minecraft:stick', 'recipes_to_ban' => []]);
-
-        $this->asService('progression_editor')->getJson('/api/migration/items-to-migrate')
-            ->assertOk()
-            ->assertExactJson(['minecraft:furnace']);
     }
 
     public function test_set_requirements_from_game_replaces_requirements(): void

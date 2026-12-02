@@ -69,11 +69,6 @@ return [
             'requirement' => 'Objet requis',
         ],
     ],
-    'recipe' => [
-        'not_found' => 'Recette introuvable.',
-        'batch_failed' => "Une erreur est survenue pendant l'envoi du lot de recettes.",
-        'batch_processed' => ':count recettes traitées.',
-    ],
     'vote' => [
         'user_not_found' => 'Utilisateur introuvable, vote ignoré.',
         'recorded' => 'Vote enregistré.',

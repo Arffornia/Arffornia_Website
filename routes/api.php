@@ -12,7 +12,6 @@ use App\Http\Controllers\StagesController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\LauncherController;
-use App\Http\Controllers\MigrationController;
 use App\Http\Controllers\ShopItemsController;
 use App\Http\Controllers\ProgressionController;
 use App\Http\Controllers\ProgressionDraftController;
@@ -36,7 +35,6 @@ Route::get('stages', [StagesController::class, 'stagesJson']);
 Route::get('stages/player/get/{playerUuid}', [StagesController::class, 'playerStagesJson']);
 Route::get('milestone/get/{milestone}', [StagesController::class, 'getMilestoneById']);
 
-Route::get('progression/config', [StagesController::class, 'getProgressionConfigForMod']);
 Route::get('progression/datapack', [RecipeDatapackController::class, 'show'])->middleware('throttle:recipe-datapack');
 Route::get('progression/model', [ProgressionModelController::class, 'show']);
 Route::get('progression/{progression}', [ProgressionController::class, 'getProgressionById'])->whereNumber('progression');
@@ -71,10 +69,6 @@ Route::post('/auth/token/ms', [UserController::class, 'getAuthTokenByMSAuth'])->
 Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredentials'])->middleware('throttle:auth-token');
 
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
-
-// Recipes
-Route::get('recipes', [RecipeController::class, 'index']);
-Route::get('recipes/type/{type}', [RecipeController::class, 'showByType']);
 
 Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
     Route::post('stages/export', [StagesController::class, 'exportStages']);
@@ -170,9 +164,6 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(f
     Route::post('progression/embed-tokens', [ProgressionEmbedController::class, 'issue']);
 
     Route::post('milestones/{milestone}/add-unlock-from-game', [StagesController::class, 'storeUnlockFromGame']);
-
-    Route::get('/migration/items-to-migrate', [MigrationController::class, 'getItemsToMigrate']);
-    Route::post('/migration/submit-batch-recipes', [MigrationController::class, 'submitBatchRecipes']);
 
     Route::post('milestones/{milestone}/set-requirements', [StagesController::class, 'setRequirementsFromGame']);
 

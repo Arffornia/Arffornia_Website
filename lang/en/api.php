@@ -72,11 +72,6 @@ return [
             'requirement' => 'Requirement',
         ],
     ],
-    'recipe' => [
-        'not_found' => 'Recipe not found.',
-        'batch_failed' => 'An error occurred during the batch recipe submission.',
-        'batch_processed' => 'Successfully processed :count recipes.',
-    ],
     'vote' => [
         'user_not_found' => 'User not found, vote ignored.',
         'recorded' => 'Vote recorded successfully.',

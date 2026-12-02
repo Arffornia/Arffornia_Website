@@ -122,20 +122,6 @@ class PublicEndpointsContractTest extends ApiTestCase
             ->assertJsonPath('requirements.0.amount', 8);
     }
 
-    public function test_progression_config_lists_banned_recipes(): void
-    {
-        $milestone = $this->milestone();
-        MilestoneUnlock::create([
-            'milestone_id' => $milestone->id,
-            'item_id' => 'minecraft:furnace',
-            'recipes_to_ban' => ['minecraft:furnace', 'minecraft:blast_furnace'],
-        ]);
-
-        $this->getJson('/api/progression/config')
-            ->assertOk()
-            ->assertExactJson(['banned_recipes' => ['minecraft:furnace', 'minecraft:blast_furnace']]);
-    }
-
     public function test_progression_by_id_shape(): void
     {
         $player = $this->player();
@@ -145,11 +131,6 @@ class PublicEndpointsContractTest extends ApiTestCase
             ->assertOk()
             ->assertJsonStructure(['id', 'completed_milestones', 'current_milestone_id', 'retired'])
             ->assertJsonPath('id', $player->active_progression_id);
-    }
-
-    public function test_recipes_list_is_an_array(): void
-    {
-        $this->getJson('/api/recipes')->assertOk()->assertExactJson([]);
     }
 
     public function test_launcher_images_only_lists_production_images(): void

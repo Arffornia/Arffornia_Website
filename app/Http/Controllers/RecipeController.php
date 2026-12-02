@@ -12,35 +12,6 @@ use Symfony\Component\HttpFoundation\Response;
 class RecipeController extends Controller
 {
     /**
-     * Get all custom recipes.
-     *
-     * @return JsonResponse
-     */
-    public function index(): JsonResponse
-    {
-        $recipes = Recipe::with('milestoneUnlock')->get();
-
-        return response()->json($recipes);
-    }
-
-    /**
-     * Get a single recipe by its type.
-     *
-     * @param string $type
-     * @return JsonResponse
-     */
-    public function showByType(string $type): JsonResponse
-    {
-        $recipe = Recipe::where('type', $type)->first();
-
-        if (!$recipe) {
-            return response()->json(['message' => __('api.recipe.not_found')], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json($recipe);
-    }
-
-    /**
      * Store or update a recipe for a milestone unlock.
      *
      * @param Request $request
