@@ -9,13 +9,13 @@ use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PlayerGraphController;
 use App\Http\Controllers\ProgressionEditorController;
 use App\Http\Controllers\ProgressionEmbedController;
 use App\Http\Controllers\ProgressionStatsController;
 use App\Http\Controllers\ProgressionViewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ShopItemsController;
-use App\Http\Controllers\StagesController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
 use App\Http\Controllers\WikiController;
@@ -55,7 +55,7 @@ Route::get('wiki/{path?}', [WikiController::class, 'show'])->where('path', '[a-z
 
 // Old links to the page the progression viewer replaced
 Route::redirect('stages', '/progression');
-Route::get('stages/{playerUuid}', [StagesController::class, 'redirectPlayerStages']);
+Route::get('stages/{playerUuid}', [PlayerGraphController::class, 'redirect']);
 
 // Progression graph viewer (spec 018 item 3)
 Route::get('progression', [ProgressionViewController::class, 'catalogView'])->name('progression');
