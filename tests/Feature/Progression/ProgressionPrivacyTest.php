@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Progression;
 
+use App\Models\Milestone;
 use App\Models\Progression;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
@@ -17,7 +18,7 @@ class ProgressionPrivacyTest extends ProgressionTestCase
         $this->milestone(['name' => 'Secret objective']);
         $this->publish()->assertCreated();
         $this->owner = $this->player(['name' => 'Hidden']);
-        Progression::whereKey($this->owner->active_progression_id)->update(['is_public' => false, 'current_milestone_id' => \App\Models\Milestone::first()->id]);
+        Progression::whereKey($this->owner->active_progression_id)->update(['is_public' => false, 'current_milestone_id' => Milestone::first()->id]);
         $this->flushHeaders();
         $this->app['auth']->forgetGuards();
     }
@@ -49,7 +50,7 @@ class ProgressionPrivacyTest extends ProgressionTestCase
 
     public function test_web_pages_hide_a_private_progression(): void
     {
-        $this->get("/stages/{$this->owner->uuid}")->assertNotFound();
+        $this->get('/progression/Hidden/stats')->assertNotFound();
         $this->get('/profile/Hidden')->assertOk()->assertDontSee('Secret objective');
     }
 

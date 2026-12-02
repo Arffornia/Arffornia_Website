@@ -7,7 +7,6 @@ return [
     'shop' => 'Boutique',
     'rules' => 'Règlement',
     'wiki' => 'Guide',
-    'stages' => 'Paliers',
     'menu' => 'Menu',
     'progression' => 'Progression',
     'mods' => 'Mods',

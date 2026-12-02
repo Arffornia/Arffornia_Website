@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Api;
 
-use App\Models\MilestoneUnlock;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Models\Vote;
@@ -39,7 +38,7 @@ class ProtectedEndpointsContractTest extends ApiTestCase
             'rewards/pending' => ['GET', '/api/rewards/pending', ['admin', 'reward_service']],
             'rewards/{id}/claim' => ['POST', '/api/rewards/1/claim', ['admin', 'reward_service']],
             'rewards/day-streak' => ['POST', '/api/rewards/day-streak', ['admin', 'reward_service']],
-            'players/{uuid}/rewards/streak' => ['GET', '/api/players/' . str_repeat('a', 32) . '/rewards/streak', ['admin', 'reward_service']],
+            'players/{uuid}/rewards/streak' => ['GET', '/api/players/'.str_repeat('a', 32).'/rewards/streak', ['admin', 'reward_service']],
         ];
     }
 
@@ -139,6 +138,19 @@ class ProtectedEndpointsContractTest extends ApiTestCase
             ->assertJsonPath('total_items', 1);
 
         $this->assertSame(['minecraft:iron_ingot'], $milestone->requirements()->pluck('item_id')->all());
+    }
+
+    public function test_game_edit_commands_answer_invalid_input_with_only_an_errors_object(): void
+    {
+        $milestone = $this->milestone();
+
+        $requirements = $this->asService('progression_editor')->postJson("/api/milestones/{$milestone->id}/set-requirements", ['requirements' => [['amount' => 0]]]);
+        $move = $this->asService('progression_editor')->postJson('/api/milestone-items/move', ['from_milestone_id' => $milestone->id, 'to_milestone_id' => $milestone->id]);
+
+        foreach ([$requirements, $move] as $response) {
+            $response->assertUnprocessable()->assertJsonMissingPath('message');
+            $this->assertSame(['errors'], array_keys($response->json()));
+        }
     }
 
     public function test_team_join_and_leave(): void

@@ -20,7 +20,6 @@ class ProgressionStatsPagesTest extends ProgressionTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['progression.viewer' => 'api']);
         Carbon::setTestNow('2026-11-10 09:00:00');
         foreach (['a', 'b', 'c', 'd', 'e'] as $name) {
             $this->milestone(['name' => $name]);
@@ -144,13 +143,13 @@ class ProgressionStatsPagesTest extends ProgressionTestCase
 
     private function assertCell(string $html, string $attribute, string $expected): void
     {
-        $this->assertMatchesRegularExpression('#' . preg_quote($attribute, '#') . '[^>]*>\s*' . preg_quote($expected, '#') . '\s*<#', $html);
+        $this->assertMatchesRegularExpression('#'.preg_quote($attribute, '#').'[^>]*>\s*'.preg_quote($expected, '#').'\s*<#', $html);
     }
 
     /** @param array<string, string> $cells */
     private function assertRow(string $html, string $rowAttribute, array $cells, string $tag = 'li'): void
     {
-        $this->assertSame(1, preg_match('#<' . $tag . '\b[^>]*' . preg_quote($rowAttribute, '#') . '[^>]*>(.*?)</' . $tag . '>#s', $html, $row), "row {$rowAttribute}");
+        $this->assertSame(1, preg_match('#<'.$tag.'\b[^>]*'.preg_quote($rowAttribute, '#').'[^>]*>(.*?)</'.$tag.'>#s', $html, $row), "row {$rowAttribute}");
         foreach ($cells as $attribute => $expected) {
             $this->assertCell($row[1], $attribute, $expected);
         }

@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\News;
+use App\Models\ShopItem;
 use Illuminate\Console\Command;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
-use App\Models\News;
-use App\Models\ShopItem;
 
 class GenerateSitemap extends Command
 {
@@ -35,8 +35,7 @@ class GenerateSitemap extends Command
 
         $sitemap->add(Url::create('/')->setPriority(1.0)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         $sitemap->add(Url::create('/reglement')->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY));
-        $progressionPage = in_array(config('progression.viewer'), ['fixture', 'api'], true) ? '/progression' : '/stages';
-        $sitemap->add(Url::create($progressionPage)->setPriority(0.9)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+        $sitemap->add(Url::create('/progression')->setPriority(0.9)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         $sitemap->add(Url::create('/shop')->setPriority(0.8)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         $sitemap->add(Url::create('/news')->setPriority(0.8)->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
 

@@ -56,7 +56,7 @@ class SitemapCommandTest extends TestCase
             $locations[] = (string) $url->loc;
         }
 
-        foreach (['/reglement', '/stages', '/shop', '/news', "/news/{$news->id}"] as $path) {
+        foreach (['/reglement', '/progression', '/shop', '/news', "/news/{$news->id}"] as $path) {
             $this->assertContains(url($path), $locations);
         }
         $this->assertCount(6, $locations);

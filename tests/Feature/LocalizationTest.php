@@ -34,7 +34,7 @@ class LocalizationTest extends TestCase
      */
     public static function pagesAndLocales(): array
     {
-        $pages = ['/', '/news', '/reglement', '/shop', '/vote', '/stages'];
+        $pages = ['/', '/news', '/reglement', '/shop', '/vote', '/progression'];
         $cases = [];
         foreach ($pages as $page) {
             foreach (['en', 'fr'] as $locale) {
@@ -53,7 +53,7 @@ class LocalizationTest extends TestCase
         $response = $this->withUnencryptedCookie('locale', $locale)->get($page);
 
         $response->assertOk();
-        $response->assertSee('<html lang="' . $locale . '"', false);
+        $response->assertSee('<html lang="'.$locale.'"', false);
         $this->assertSame([], $this->missingKeys, 'Missing translation keys');
         // A raw key in the output (e.g. "home.slogan.intro") means a missing translation.
         $this->assertDoesNotMatchRegularExpression(
@@ -68,7 +68,7 @@ class LocalizationTest extends TestCase
 
         foreach (['en', 'fr'] as $locale) {
             $this->withUnencryptedCookie('locale', $locale)
-                ->get('/profile/' . $user->name)
+                ->get('/profile/'.$user->name)
                 ->assertOk()
                 ->assertSee(__('profile.facts.joined', [], $locale));
         }
@@ -129,7 +129,7 @@ class LocalizationTest extends TestCase
     public function test_switcher_is_shown_in_the_layout(): void
     {
         $this->get('/')
-            ->assertSee('action="' . route('locale.switch') . '"', false)
+            ->assertSee('action="'.route('locale.switch').'"', false)
             ->assertSee('name="locale" value="en" lang="en"', false)
             ->assertSee('name="locale" value="fr" lang="fr"', false);
     }

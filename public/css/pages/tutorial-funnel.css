@@ -1,0 +1,52 @@
+/* Tutorial funnel (spec 023 Telemetry): the statistics page's cards and tables, plus the tutorial picker. */
+.tf-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--arf-size-space-2);
+    margin-bottom: var(--arf-size-space-4);
+}
+
+.tf-picker a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--arf-size-space-2);
+    padding: var(--arf-size-space-2) var(--arf-size-space-3);
+    clip-path: var(--ui-chamfer);
+    box-shadow: inset 0 0 0 1px var(--ui-b1);
+    background: var(--ui-s1);
+    color: var(--ui-text);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.tf-picker a[aria-current='page'] {
+    box-shadow: inset 0 0 0 2px var(--ui-accent);
+}
+
+.tf-picker small {
+    color: var(--ui-muted);
+}
+
+.tutorial-funnel .ps-section {
+    margin-top: var(--arf-size-space-4);
+}
+
+.tutorial-funnel .ps-table__name {
+    font-family: var(--ui-mono, ui-monospace, monospace);
+    font-size: 12px;
+}
+
+/* The step where most players quit: a warning edge, never the colour alone (the count is printed). */
+.tf-worst th {
+    box-shadow: inset 3px 0 0 var(--ps-warning);
+}
+
+.tf-retention {
+    margin-top: var(--arf-size-space-4);
+}
+
+@media (max-width: 700px) {
+    .tutorial-funnel .ps-table__bar-col {
+        display: none;
+    }
+}

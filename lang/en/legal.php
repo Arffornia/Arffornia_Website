@@ -64,6 +64,7 @@ return [
                     'Minecraft UUID, username and the result of your Microsoft sign-in: to create your account and link it to the game (performance of the terms of use). Kept until your account is deleted; an account inactive for 3 years gets a deletion notice.',
                     'In-game money, purchases, rewards, vote count, progression and team: to run the game features (performance of the terms of use). Kept for the life of your account.',
                     'Achievements and badges: the id, level, date and source of each unlock, counter progress and your showcase, to show your badge wall and score (performance of the terms of use). No position, chat or free text is stored with them. Kept for the life of your account and deleted with it; your profile has a switch to hide your badges.',
+                    'Tutorial progress: the tutorial and its version, the step you reached, how long each step took, whether you skipped it and where you quit, with your Minecraft UUID, to find the steps where players give up and fix them (legitimate interest). No chat, position or free text is stored with it. Kept 365 days, then deleted.',
                     'IP address when you vote: to detect vote fraud (legitimate interest). Kept 30 days.',
                     'IP address and browser user agent of your website session: for security and sign-in (legitimate interest). Kept for the life of the session.',
                     'IP address in website and game server logs: for security and to fight abuse (legitimate interest). Kept 30 days.',

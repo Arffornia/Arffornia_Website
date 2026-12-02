@@ -6,7 +6,9 @@ import { iconResolver, type IconIndex } from './progression-icons.ts';
 /**
  * The progression viewer in the game's embedded browser (spec 018 D2 a). The mod answers
  * `window.arfforniaQuery` (a CEF message router): `session` gives the player's read-only token,
- * `target` asks the game server to target a milestone, which checks it before the website does.
+ * `target` asks the game server to target a milestone, which checks it before the website does, and
+ * `highlight` says which milestone a tutorial step points at (spec 023): the page asks when it opens and listens to
+ * `arffornia:highlight` (`detail.milestone`) while it is open. That card pulses and the others dim.
  * The token never appears in a URL and is never logged.
  */
 
@@ -78,6 +80,8 @@ async function main() {
   let target: string | null = null;
   let pending: string | null = null;
   let refusedKey: string | null = null;
+  let highlight: string | null = null;
+  let revealed: string | null = null;
   let loads = 0;
 
   async function token(renew: boolean): Promise<string | null> {
@@ -150,6 +154,7 @@ async function main() {
       deepLink: false,
       notice: query ? null : { text: config!.messages.no_session },
       target,
+      marks: highlight ? { [highlight]: 'tutorial' } : undefined,
       panelAction: targetButton,
       onSelect: (key) => {
         selected = key;
@@ -161,6 +166,24 @@ async function main() {
     });
     if (view) handle.setView(view);
     if (selected) handle.select(selected);
+    if (highlight && highlight !== revealed) handle.reveal(highlight);
+    revealed = highlight;
+  }
+
+  // Not awaited by refresh: the map must show at once, the pulse follows when the game answers.
+  async function pullHighlight() {
+    if (!query) return;
+    let next: string | null = null;
+    try {
+      const answer = await ask<{ milestone?: string | null } | null>(query, { type: 'highlight' });
+      next = typeof answer?.milestone === 'string' && answer.milestone !== '' ? answer.milestone : null;
+    } catch (error) {
+      console.error(String(error));
+    }
+    if (next !== highlight) {
+      highlight = next;
+      mount();
+    }
   }
 
   async function refresh() {
@@ -175,6 +198,7 @@ async function main() {
     }
     mount();
     root!.dataset.ready = 'true';
+    void pullHighlight();
   }
 
   async function setTarget(key: string, milestone: string | null) {
@@ -193,6 +217,11 @@ async function main() {
   }
 
   window.addEventListener('arffornia:shown', () => void refresh());
+  window.addEventListener('arffornia:highlight', (event) => {
+    const milestone = (event as CustomEvent<{ milestone?: string | null } | undefined>).detail?.milestone;
+    highlight = typeof milestone === 'string' && milestone !== '' ? milestone : null;
+    mount();
+  });
   await refresh();
 }
 

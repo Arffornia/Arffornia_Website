@@ -1,28 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TeamController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\NewsController;
-use App\Http\Controllers\VoteController;
-use App\Http\Controllers\RecipeController;
-use App\Http\Controllers\RecipeDatapackController;
-use App\Http\Controllers\RewardController;
-use App\Http\Controllers\StagesController;
+use App\Http\Controllers\AchievementApiController;
+use App\Http\Controllers\AdminAchievementController;
 use App\Http\Controllers\AdminPanelManager;
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CrashReportController;
+use App\Http\Controllers\GameMilestoneEditController;
 use App\Http\Controllers\LauncherController;
-use App\Http\Controllers\ShopItemsController;
+use App\Http\Controllers\MilestoneDetailsController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PlayerGraphController;
+use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionController;
 use App\Http\Controllers\ProgressionDraftController;
 use App\Http\Controllers\ProgressionEmbedController;
 use App\Http\Controllers\ProgressionModelController;
 use App\Http\Controllers\ProgressionStateController;
-use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionStatsController;
-use App\Http\Controllers\AchievementApiController;
-use App\Http\Controllers\AdminAchievementController;
-use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\RecipeDatapackController;
+use App\Http\Controllers\RewardController;
+use App\Http\Controllers\ShopItemsController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TutorialEventController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\VoteController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('best_player_point/{size}', [UserController::class, 'bestPlayerByPointJson']);
 Route::get('best_player_vote/{size}', [VoteController::class, 'bestPlayerByVoteJson']);
@@ -31,9 +33,9 @@ Route::get('best_player_vote/all-time/{size}', [VoteController::class, 'bestPlay
 Route::get('profile/{playerName}', [UserController::class, 'playerProfile']);
 Route::get('profile/uuid/{playerUuid}/', [UserController::class, 'playerProfileByUuid']);
 
-Route::get('stages', [StagesController::class, 'stagesJson']);
-Route::get('stages/player/get/{playerUuid}', [StagesController::class, 'playerStagesJson']);
-Route::get('milestone/get/{milestone}', [StagesController::class, 'getMilestoneById']);
+// Still read by the mod (target name sync, Space Elevator, /progression admin commands); the site no longer uses them.
+Route::get('stages/player/get/{playerUuid}', [PlayerGraphController::class, 'show']);
+Route::get('milestone/get/{milestone}', [MilestoneDetailsController::class, 'show']);
 
 Route::get('progression/datapack', [RecipeDatapackController::class, 'show'])->middleware('throttle:recipe-datapack');
 Route::get('progression/model', [ProgressionModelController::class, 'show']);
@@ -71,40 +73,6 @@ Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredent
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 
 Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
-    Route::post('stages/export', [StagesController::class, 'exportStages']);
-    Route::post('stages/import', [StagesController::class, 'importStages']);
-
-    // Graph Management
-    Route::post('graphs', [StagesController::class, 'storeGraph']);
-    Route::put('graphs/{graph}', [StagesController::class, 'updateGraph']);
-    Route::delete('graphs/{graph}', [StagesController::class, 'destroyGraph']);
-
-    // Stage Management
-    Route::post('stages', [StagesController::class, 'storeStage']);
-    Route::delete('stages/{stage}', [StagesController::class, 'destroyStage']);
-
-    // Milestone Management
-    Route::put('milestones/{milestone}', [StagesController::class, 'updateMilestone']);
-    Route::post('milestones', [StagesController::class, 'storeMilestone']);
-    Route::delete('milestones/{milestone}', [StagesController::class, 'destroyMilestone']);
-
-    Route::post('milestone-closures', [StagesController::class, 'storeLink']);
-    Route::delete('milestone-closures', [StagesController::class, 'destroyLink']);
-    Route::put('milestones/{milestone}/position', [StagesController::class, 'updateMilestonePosition']);
-
-    // Unlock Milestones managment
-    Route::post('milestones/{milestone}/unlocks', [StagesController::class, 'storeUnlock']);
-    Route::put('unlocks/{unlock}', [StagesController::class, 'updateUnlock']);
-    Route::delete('unlocks/{unlock}', [StagesController::class, 'destroyUnlock']);
-
-    // Required Milestones managment
-    Route::post('milestones/{milestone}/requirements', [StagesController::class, 'storeRequirement']);
-    Route::put('requirements/{requirement}', [StagesController::class, 'updateRequirement']);
-    Route::delete('requirements/{requirement}', [StagesController::class, 'destroyRequirement']);
-
-    // Recipe Management
-    Route::post('unlocks/{unlock}/recipe', [RecipeController::class, 'storeOrUpdate']);
-
     // Progression draft and publish (spec 017); one working draft for now, addressed as "current"
     Route::get('progression/drafts/current', [ProgressionModelController::class, 'draft']);
     Route::put('progression/drafts/current', [ProgressionModelController::class, 'replaceDraft']);
@@ -112,7 +80,7 @@ Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
     Route::post('progression/drafts/current/publish', [ProgressionModelController::class, 'publish']);
     Route::get('stats/progression', [ProgressionStateController::class, 'stats']);
 
-    // Admin editor drafts (spec 019), separate from the table draft above until the old editor is removed
+    // Admin editor drafts (spec 019), separate from the table draft above
     Route::post('progression/drafts', [ProgressionDraftController::class, 'open']);
     Route::get('progression/drafts/{draft}', [ProgressionDraftController::class, 'show'])->whereNumber('draft');
     Route::post('progression/drafts/{draft}/actions', [ProgressionDraftController::class, 'act'])->whereNumber('draft');
@@ -163,11 +131,11 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(f
     Route::post('/progression/set-target', [ProgressionController::class, 'setTargetMilestone']);
     Route::post('progression/embed-tokens', [ProgressionEmbedController::class, 'issue']);
 
-    Route::post('milestones/{milestone}/add-unlock-from-game', [StagesController::class, 'storeUnlockFromGame']);
+    Route::post('milestones/{milestone}/add-unlock-from-game', [GameMilestoneEditController::class, 'storeUnlock']);
 
-    Route::post('milestones/{milestone}/set-requirements', [StagesController::class, 'setRequirementsFromGame']);
+    Route::post('milestones/{milestone}/set-requirements', [GameMilestoneEditController::class, 'setRequirements']);
 
-    Route::post('/milestone-items/move', [StagesController::class, 'moveMilestoneItem']);
+    Route::post('/milestone-items/move', [GameMilestoneEditController::class, 'moveItem']);
 
     Route::post('progressions/{progression}/events', [ProgressionStateController::class, 'events'])->whereNumber('progression');
     Route::post('players/playtime', [PlaytimeController::class, 'store']);
@@ -181,8 +149,10 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(f
     Route::get('achievements/players/{playerUuid}', [AchievementApiController::class, 'record']);
     Route::post('achievements/admin/grant', [AchievementApiController::class, 'grant']);
     Route::post('achievements/admin/revoke', [AchievementApiController::class, 'revoke']);
-});
 
+    // Tutorial funnel events of the game server's outbox (spec 023)
+    Route::post('tutorial/events', [TutorialEventController::class, 'store']);
+});
 
 Route::middleware(['auth:sanctum', 'anyRole:admin,user_editor'])->group(function () {
     Route::post('/player/ensure-exists', [UserController::class, 'ensurePlayerExists']);

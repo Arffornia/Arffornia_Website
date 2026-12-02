@@ -15,7 +15,6 @@ class ProgressionEmbedTest extends ProgressionTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['progression.viewer' => 'api']);
         $a = $this->milestone(['name' => 'a']);
         $this->link($a, $this->milestone(['name' => 'b']));
         $this->milestone(['name' => 'f', 'stage_id' => $this->stage(2)->id]);
@@ -118,13 +117,6 @@ class ProgressionEmbedTest extends ProgressionTestCase
         $response->assertSee(__('progression.embed.target_set', [], 'fr'));
         $response->assertDontSee('headerContainer', false);
         $response->assertDontSee('pe1.', false);
-    }
-
-    public function test_the_page_is_off_with_the_viewer(): void
-    {
-        config(['progression.viewer' => 'off']);
-
-        $this->get('/embed/progression')->assertNotFound();
     }
 
     public function test_an_available_milestone_can_be_targeted_by_key(): void

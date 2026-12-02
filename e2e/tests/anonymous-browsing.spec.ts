@@ -23,8 +23,8 @@ test('news list shows the latest news', async ({ page }) => {
   await expect(page.getByText('E2E news title').first()).toBeVisible();
 });
 
-test('rules, shop and stages pages render', async ({ page }) => {
-  for (const path of ['/reglement', '/shop', '/stages', '/vote']) {
+test('rules, shop, progression and vote pages render', async ({ page }) => {
+  for (const path of ['/reglement', '/shop', '/progression', '/vote']) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
   }

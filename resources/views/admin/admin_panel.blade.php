@@ -10,6 +10,7 @@
             ['route' => 'launcherImages', 'key' => 'launcher_images', 'icon' => 'image'],
             ['route' => 'admin.progression', 'key' => 'progression_editor', 'icon' => 'tree'],
             ['route' => 'admin.progression.stats', 'key' => 'progression_stats', 'icon' => 'chart'],
+            ['route' => 'admin.tutorials.funnel', 'key' => 'tutorial_funnel', 'icon' => 'users'],
             ['route' => 'admin.crash-reports.index', 'key' => 'crash_reports', 'icon' => 'flame'],
         ];
     @endphp
