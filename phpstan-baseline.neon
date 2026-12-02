@@ -163,12 +163,6 @@ parameters:
 			path: app/Http/Controllers/ProgressionViewController.php
 
 		-
-			message: '#^Relation ''milestoneUnlock'' is not found in App\\Models\\Recipe model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RecipeController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ShopItemsController\:\:bestSellers\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\ShopItem\> but returns Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\User\>\.$#'
 			identifier: return.type
 			count: 1
