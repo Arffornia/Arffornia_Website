@@ -570,7 +570,7 @@ class StagesController extends Controller
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }
 
-        /**
+    /**
      * Update the position of a milestone.
      *
      * @param Request $request
