@@ -5,8 +5,12 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.E2E_PORT ?? 8001);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
+// Slow screenshot-proof specs: CI skips them on pull requests (E2E_SKIP_PROOF=1) and runs them on main and nightly.
+const slowProofSpecs = ['**/redesign2-proof.spec.ts', '**/polish-proof.spec.ts', '**/admin-proof.spec.ts'];
+
 export default defineConfig({
   testDir: './tests',
+  testIgnore: process.env.E2E_SKIP_PROOF ? slowProofSpecs : undefined,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
