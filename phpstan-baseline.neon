@@ -85,12 +85,6 @@ parameters:
 			path: app/Console/Commands/ConvertLegacyRewards.php
 
 		-
-			message: '#^Relation ''stage'' is not found in App\\Models\\Milestone model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/MigrateProgressionGraphs.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
 			identifier: property.notFound
 			count: 1
@@ -167,60 +161,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/ShopItemsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Milestone\:\:\$stage\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Progression\:\:\$maxStage\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$item_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\StagesController\:\:stagesList\(\) should return array but returns Illuminate\\Support\\Collection\<int, array\<string, int\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Parameter \#1 \$playerUuid of method App\\Http\\Controllers\\StagesController\:\:playerStagesInfo\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Relation ''activeProgression'' is not found in App\\Models\\User model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Relation ''stage'' is not found in App\\Models\\Milestone model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/StagesController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/StagesController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
@@ -505,12 +445,6 @@ parameters:
 			path: app/Services/NewsService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Progression\:\:\$maxStage\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ProfileService.php
-
-		-
 			message: '#^Relation ''activeProgression'' is not found in App\\Models\\User model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -521,24 +455,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/ProfileService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Milestone\:\:\$stage\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ProgressionService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Progression\:\:\$maxStage\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ProgressionService.php
-
-		-
-			message: '#^Relation ''stage'' is not found in App\\Models\\Milestone model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/ProgressionService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Recipe\:\:\$milestoneUnlock\.$#'

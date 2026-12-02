@@ -14,9 +14,10 @@ progression, teams, shop, votes). Consumers: the NeoForge mod (`Arffornia_Mods`)
 | Path | What |
 |---|---|
 | `routes/web.php`, `routes/api.php` | Web pages and `/api` routes (role middleware `anyRole`/`allRole`) |
-| `app/Http/Controllers/` | Controllers (`StagesController` keeps only the old routes the mod still calls) |
+| `app/Http/Controllers/` | Controllers (`PlayerGraphController`, `MilestoneDetailsController`, `GameMilestoneEditController` serve the old progression routes the mod still calls) |
+| `app/Http/Requests`, `app/Http/Resources` | FormRequests and API Resources; new endpoints validate and shape responses there |
 | `app/Services/`, `app/Repositories/` | Business logic and Eloquent queries (Controller -> Service -> Repository) |
-| `app/Models/` | Eloquent models; roles are a comma-separated `role` string on `User`/`ServiceAccount` |
+| `app/Models/` | Eloquent models; roles are a comma-separated string (`role` on `User`, `roles` on `ServiceAccount`), read through `Concerns\HasRoles` |
 | `app/Http/Middleware/CheckAnyRole.php` | Role checks |
 | `app/Console/Commands/SyncServiceAccounts.php` | Syncs `SVC_ACCOUNT_*` env vars into `service_accounts` |
 | `database/migrations`, `database/factories`, `database/seeders` | Schema, factories, demo seed |

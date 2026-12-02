@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasFrenchText;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Progression\Keys;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- *
- *
  * @property int $id
  * @property string $name
  * @property string $description
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property int $reward_progress_points
  * @property int $is_root
  * @property string $icon_type
+ *
  * @method static \Database\Factories\MilestoneFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|Milestone newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Milestone newQuery()
@@ -28,14 +30,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @method static \Illuminate\Database\Eloquent\Builder|Milestone whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Milestone whereRewardProgressPoints($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Milestone whereStageId($value)
+ *
  * @property int $x
  * @property int $y
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MilestoneRequirement> $requirements
+ * @property-read Collection<int, MilestoneRequirement> $requirements
  * @property-read int|null $requirements_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MilestoneUnlock> $unlocks
+ * @property-read Collection<int, MilestoneUnlock> $unlocks
  * @property-read int|null $unlocks_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Milestone whereX($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Milestone whereY($value)
+ *
  * @mixin \Eloquent
  */
 class Milestone extends Model
@@ -72,28 +77,25 @@ class Milestone extends Model
     {
         static::creating(function (Milestone $milestone) {
             if ($milestone->key === null && $milestone->name !== null) {
-                $milestone->key = \App\Progression\Keys::forNewMilestone($milestone);
+                $milestone->key = Keys::forNewMilestone($milestone);
             }
         });
     }
 
-    /**
-     * Get the items unlocked by this milestone.
-     */
+    /** @return HasMany<MilestoneUnlock, $this> */
     public function unlocks(): HasMany
     {
         return $this->hasMany(MilestoneUnlock::class)->orderBy('display_name', 'asc');
     }
 
-    /**
-     * Get the resources required to unlock this milestone.
-     */
+    /** @return HasMany<MilestoneRequirement, $this> */
     public function requirements(): HasMany
     {
         return $this->hasMany(MilestoneRequirement::class)->orderBy('display_name', 'asc');
     }
 
-    public function stage()
+    /** @return BelongsTo<Stage, $this> */
+    public function stage(): BelongsTo
     {
         return $this->belongsTo(Stage::class, 'stage_id');
     }

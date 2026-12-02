@@ -5,8 +5,11 @@ use App\Http\Controllers\AdminAchievementController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CrashReportController;
+use App\Http\Controllers\GameMilestoneEditController;
 use App\Http\Controllers\LauncherController;
+use App\Http\Controllers\MilestoneDetailsController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PlayerGraphController;
 use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionController;
 use App\Http\Controllers\ProgressionDraftController;
@@ -17,7 +20,6 @@ use App\Http\Controllers\ProgressionStatsController;
 use App\Http\Controllers\RecipeDatapackController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\ShopItemsController;
-use App\Http\Controllers\StagesController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TutorialEventController;
 use App\Http\Controllers\UserController;
@@ -32,8 +34,8 @@ Route::get('profile/{playerName}', [UserController::class, 'playerProfile']);
 Route::get('profile/uuid/{playerUuid}/', [UserController::class, 'playerProfileByUuid']);
 
 // Still read by the mod (target name sync, Space Elevator, /progression admin commands); the site no longer uses them.
-Route::get('stages/player/get/{playerUuid}', [StagesController::class, 'playerStagesJson']);
-Route::get('milestone/get/{milestone}', [StagesController::class, 'getMilestoneById']);
+Route::get('stages/player/get/{playerUuid}', [PlayerGraphController::class, 'show']);
+Route::get('milestone/get/{milestone}', [MilestoneDetailsController::class, 'show']);
 
 Route::get('progression/datapack', [RecipeDatapackController::class, 'show'])->middleware('throttle:recipe-datapack');
 Route::get('progression/model', [ProgressionModelController::class, 'show']);
@@ -129,11 +131,11 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(f
     Route::post('/progression/set-target', [ProgressionController::class, 'setTargetMilestone']);
     Route::post('progression/embed-tokens', [ProgressionEmbedController::class, 'issue']);
 
-    Route::post('milestones/{milestone}/add-unlock-from-game', [StagesController::class, 'storeUnlockFromGame']);
+    Route::post('milestones/{milestone}/add-unlock-from-game', [GameMilestoneEditController::class, 'storeUnlock']);
 
-    Route::post('milestones/{milestone}/set-requirements', [StagesController::class, 'setRequirementsFromGame']);
+    Route::post('milestones/{milestone}/set-requirements', [GameMilestoneEditController::class, 'setRequirements']);
 
-    Route::post('/milestone-items/move', [StagesController::class, 'moveMilestoneItem']);
+    Route::post('/milestone-items/move', [GameMilestoneEditController::class, 'moveItem']);
 
     Route::post('progressions/{progression}/events', [ProgressionStateController::class, 'events'])->whereNumber('progression');
     Route::post('players/playtime', [PlaytimeController::class, 'store']);
