@@ -29,11 +29,11 @@ build:
 fmt:
 	vendor/bin/pint
 
-# Not part of `check` yet: the code base has never been formatted with Pint (see the CI quality gate issue).
+# CI checks only the files a PR changes; the rest of the code base predates Pint.
 pint-test:
-	vendor/bin/pint --test
+	vendor/bin/pint --test --diff=origin/main
 
-# Not part of `check` yet: existing errors need a baseline first.
+# Existing errors live in phpstan-baseline.neon; regenerate it only after fixing some.
 phpstan:
 	vendor/bin/phpstan analyse --memory-limit=1G
 

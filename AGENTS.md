@@ -35,8 +35,8 @@ make check     # composer validate + npm run build + phpunit (what CI runs)
 make test      # vendor/bin/phpunit (sqlite :memory:)
 make build     # npm run build
 make lint      # composer validate + i18n lint (scripts/lint-i18n.php)
-make fmt       # pint (pint-test: check only, not gating yet)
-make phpstan   # larastan level 5 (existing errors, not gating yet)
+make fmt       # pint (pint-test: CI checks the files a PR changes)
+make phpstan   # larastan level 5 (gating in CI, errors baselined in phpstan-baseline.neon)
 php artisan serve
 php artisan route:list --path=api
 ```
@@ -190,7 +190,7 @@ php artisan route:list --path=api
   (scheduler) retires ended seasonal entries and recomputes rarity, shown only from 30 eligible players.
   `users.show_badges` hides a wall; the scoreboard and the home board also need `show_in_rankings`.
   Demo and E2E badges come from `Database\Seeders\DemoAchievements`.
-- phpstan currently reports many errors; do not add new ones.
+- phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.
 
 ## Related repos
 
