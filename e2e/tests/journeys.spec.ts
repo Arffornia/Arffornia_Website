@@ -18,6 +18,14 @@ const adminPages = [
 ];
 const widths = [1280, 400];
 
+const skin = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAlUlEQVR4nO3QsQ0AMAjAME7n83KGh2bwHmV29/1sdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAdoBiNPySh0y4VMAAAAASUVORK5CYII=', 'base64');
+
+// Skins come from minotar.net: a hundred page loads would get this run rate-limited and break the later specs that check every image.
+async function stubExternalImages(page: Page, baseURL: string) {
+  await page.route((url) => url.origin !== new URL(baseURL).origin, (route) =>
+    route.request().resourceType() === 'image' ? route.fulfill({ contentType: 'image/png', body: skin }) : route.continue());
+}
+
 async function expectFitsTheScreen(page: Page, path: string) {
   const fit = await page.evaluate(() => {
     const header = document.querySelector('[data-site-header]');
@@ -54,6 +62,7 @@ for (const [role, pages] of [['guest', publicPages], ['user', publicPages], ['ad
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
         await page.setViewportSize({ width, height: width < 600 ? 844 : 800 });
+        await stubExternalImages(page, baseURL!);
         await signIn(page, baseURL!, role, locale);
 
         for (const path of pages) {
