@@ -56,6 +56,8 @@ export interface ViewTransform {
 export interface ViewHandle {
   select(key: string | null): void;
   focus(key: string): void;
+  /** Flies to a milestone without selecting it, so the host's own marks stay in view. */
+  reveal(key: string): void;
   /** Applies a theme chosen by the host page, without calling onThemeChange back. */
   setTheme(theme: 'dark' | 'light'): void;
   openSearch(): void;
@@ -866,14 +868,25 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     return { k, x: (v.w - panelSpace) / 2 - c.x * k, y: v.h / 2 - c.y * k };
   }
 
-  function focus(key: string, animate = true) {
-    const m = byKey.get(key);
-    if (!m) return;
+  function showGraphOf(m: Milestone) {
     if (hidden.has(m.graph)) {
       hidden.delete(m.graph);
       syncChips();
       draw();
     }
+  }
+
+  function reveal(key: string) {
+    const m = byKey.get(key);
+    if (!m) return;
+    showGraphOf(m);
+    flyTo(viewFor(key));
+  }
+
+  function focus(key: string, animate = true) {
+    const m = byKey.get(key);
+    if (!m) return;
+    showGraphOf(m);
     select(key);
     const target = viewFor(key);
     if (animate) flyTo(target);
@@ -1213,6 +1226,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   return {
     select,
     focus: (key: string) => focus(key),
+    reveal,
     setTheme: applyTheme,
     openSearch: openPalette,
     fit,

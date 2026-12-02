@@ -12,6 +12,7 @@ return [
         'launcher_images' => 'Launcher images',
         'progression_editor' => 'Progression editor',
         'progression_stats' => 'Progression stats',
+        'tutorial_funnel' => 'Tutorial funnel',
         'crash_reports' => 'Crash reports',
     ],
     'dashboard' => [
@@ -23,6 +24,7 @@ return [
         'launcher_images' => 'Background images of the launcher, and which ones are live.',
         'progression_editor' => 'Edit the progression tree as a draft, review it, then publish it.',
         'progression_stats' => 'Where players are, where they stall, and what they finish.',
+        'tutorial_funnel' => 'Where players give up in the tutorials, step by step.',
         'crash_reports' => 'Game crashes sent from the launcher, with the crash file and the end of the log.',
     ],
     'launcher' => [

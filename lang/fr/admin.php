@@ -12,6 +12,7 @@ return [
         'launcher_images' => 'Images du launcher',
         'progression_editor' => 'Éditeur de progression',
         'progression_stats' => 'Statistiques de progression',
+        'tutorial_funnel' => 'Entonnoir des tutoriels',
         'crash_reports' => 'Rapports de plantage',
     ],
     'dashboard' => [
@@ -23,6 +24,7 @@ return [
         'launcher_images' => 'Images de fond du launcher, et celles qui sont en ligne.',
         'progression_editor' => 'Modifier l\'arbre de progression en brouillon, le relire, puis le publier.',
         'progression_stats' => 'Où en sont les joueurs, où ils bloquent, et ce qu\'ils terminent.',
+        'tutorial_funnel' => 'Où les joueurs abandonnent dans les tutoriels, étape par étape.',
         'crash_reports' => 'Les plantages envoyés depuis le launcher, avec le fichier crash-report et la fin du log.',
     ],
     'launcher' => [

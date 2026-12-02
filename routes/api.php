@@ -1,28 +1,29 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TeamController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\NewsController;
-use App\Http\Controllers\VoteController;
-use App\Http\Controllers\RecipeController;
-use App\Http\Controllers\RecipeDatapackController;
-use App\Http\Controllers\RewardController;
-use App\Http\Controllers\StagesController;
+use App\Http\Controllers\AchievementApiController;
+use App\Http\Controllers\AdminAchievementController;
 use App\Http\Controllers\AdminPanelManager;
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\LauncherController;
-use App\Http\Controllers\ShopItemsController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionController;
 use App\Http\Controllers\ProgressionDraftController;
 use App\Http\Controllers\ProgressionEmbedController;
 use App\Http\Controllers\ProgressionModelController;
 use App\Http\Controllers\ProgressionStateController;
-use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionStatsController;
-use App\Http\Controllers\AchievementApiController;
-use App\Http\Controllers\AdminAchievementController;
-use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\RecipeDatapackController;
+use App\Http\Controllers\RewardController;
+use App\Http\Controllers\ShopItemsController;
+use App\Http\Controllers\StagesController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TutorialEventController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\VoteController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('best_player_point/{size}', [UserController::class, 'bestPlayerByPointJson']);
 Route::get('best_player_vote/{size}', [VoteController::class, 'bestPlayerByVoteJson']);
@@ -181,8 +182,10 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(f
     Route::get('achievements/players/{playerUuid}', [AchievementApiController::class, 'record']);
     Route::post('achievements/admin/grant', [AchievementApiController::class, 'grant']);
     Route::post('achievements/admin/revoke', [AchievementApiController::class, 'revoke']);
-});
 
+    // Tutorial funnel events of the game server's outbox (spec 023)
+    Route::post('tutorial/events', [TutorialEventController::class, 'store']);
+});
 
 Route::middleware(['auth:sanctum', 'anyRole:admin,user_editor'])->group(function () {
     Route::post('/player/ensure-exists', [UserController::class, 'ensurePlayerExists']);
