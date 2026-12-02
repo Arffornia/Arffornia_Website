@@ -42,6 +42,17 @@ class SanctumExpirationTest extends TestCase
         $this->whoami()->assertOk();
     }
 
+    public function test_tokens_expire_after_one_day_by_default(): void
+    {
+        $this->assertSame(1440, config('sanctum.expiration'));
+
+        $this->travel(1439)->minutes();
+        $this->whoami()->assertOk();
+
+        $this->travel(2)->minutes();
+        $this->whoami()->assertUnauthorized();
+    }
+
     public function test_tokens_expire_after_the_configured_minutes(): void
     {
         config(['sanctum.expiration' => 60]);

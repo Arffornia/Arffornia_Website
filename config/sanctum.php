@@ -46,11 +46,9 @@ return [
     |
     */
 
-    // SANCTUM_EXPIRATION (minutes). Unset = tokens never expire. Before setting it, make sure every API
-    // client gets a new token on 401: the NeoForge mod caches its service token for the server lifetime.
-    'expiration' => env('SANCTUM_EXPIRATION') !== null && env('SANCTUM_EXPIRATION') !== ''
-        ? (int) env('SANCTUM_EXPIRATION')
-        : null,
+    // Minutes, default 24 h. 0 or empty disables expiry. The mod, the proxy and the launcher request a new
+    // token after a 401, so a lifetime shorter than the longest-running client is safe.
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 1440) ?: null,
 
     /*
     |--------------------------------------------------------------------------
