@@ -1,0 +1,132 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { signIn, type Role } from './proof';
+
+// Visitor, player and admin walk the main pages in both languages at a laptop and a phone width: no uncaught
+// script error, nothing running off the screen, the header on one line, and a full-page screenshot kept for review
+// (E2E_PROOF_DIR, uploaded by CI as the visual-smoke artifact).
+
+const publicPages = [
+  '/', '/news', '/news/1', '/wiki', '/wiki/machines/crafter', '/progression', '/progression/E2E_Gold',
+  '/profile/E2E_Gold', '/badges', '/badges/scoreboard', '/badges/arffornia:goal_getter', '/shop', '/mods',
+  '/vote', '/faq', '/reglement', '/legal',
+];
+const adminPages = [
+  '/admin', '/admin/news', '/admin/shop', '/admin/crash-reports', '/admin/crash-reports/1', '/admin/achievements',
+  '/admin/progression', '/admin/launcherImages',
+];
+const widths = [1280, 400];
+
+async function expectFitsTheScreen(page: Page, path: string) {
+  const fit = await page.evaluate(() => {
+    const header = document.querySelector('[data-site-header]');
+    const visible = (el: Element) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== 'none';
+    const inHeader = header ? [...header.querySelectorAll('.ui-nav__links a, .ui-nav__actions > *, .ui-brand')].filter(visible) : [];
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      header: !!header,
+      outside: inHeader.filter((el) => el.getBoundingClientRect().right > window.innerWidth + 0.5).map((el) => el.className || el.tagName),
+      wrapped: inHeader.filter((el) => el.matches('.ui-nav__links a') && el.getBoundingClientRect().height >= 44).map((el) => el.textContent!.trim()),
+    };
+  });
+  expect(fit.header, `${path} has the site header`).toBe(true);
+  expect(fit.overflow, `${path} scrolls sideways by`).toBeLessThanOrEqual(0);
+  expect(fit.outside, `${path} header items outside the screen`).toEqual([]);
+  expect(fit.wrapped, `${path} header links wrapped on two lines`).toEqual([]);
+}
+
+async function keepScreenshot(page: Page, name: string) {
+  const dir = process.env.E2E_PROOF_DIR;
+  if (!dir) return;
+  mkdirSync(dir, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true, animations: 'disabled' });
+}
+
+const slug = (path: string) => (path === '/' ? 'home' : path.slice(1).replace(/[/:]/g, '-'));
+
+for (const [role, pages] of [['guest', publicPages], ['user', publicPages], ['admin', [...publicPages, ...adminPages]]] as [Role, string[]][]) {
+  for (const locale of ['fr', 'en'] as const) {
+    for (const width of widths) {
+      test(`${role} walks ${pages.length} pages in ${locale} at ${width}px`, async ({ page, baseURL }) => {
+        test.slow();
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await page.setViewportSize({ width, height: width < 600 ? 844 : 800 });
+        await signIn(page, baseURL!, role, locale);
+
+        for (const path of pages) {
+          const response = await page.goto(path, { waitUntil: 'load' });
+          expect(response?.status(), `${path} status`).toBe(200);
+          await expectFitsTheScreen(page, path);
+          await keepScreenshot(page, `${role}-${locale}-${width}-${slug(path)}`);
+        }
+        expect(errors, 'uncaught script errors').toEqual([]);
+      });
+    }
+  }
+}
+
+test('a signed-in player who is not an admin is turned away from the admin panel', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'user', 'en');
+
+  const response = await page.goto('/admin');
+
+  expect(response?.status()).toBe(403);
+  await expect(page.locator('[data-site-header]')).toBeVisible();
+});
+
+for (const locale of ['fr', 'en'] as const) {
+  test(`a server failure shows the branded ${locale} page without internals`, async ({ page, baseURL }) => {
+    await signIn(page, baseURL!, 'guest', locale);
+
+    const response = await page.goto('/_e2e/boom');
+
+    expect(response?.status()).toBe(500);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('E2E secret failure detail');
+    await expect(page.locator('body')).not.toContainText('RuntimeException');
+    await keepScreenshot(page, `error-500-${locale}`);
+  });
+}
+
+test('switching language on the home page translates it and the choice follows to the next pages', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'guest', 'fr');
+  await page.goto('/news');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.getByText("Titre de l'actualité E2E")).toBeVisible();
+
+  await page.locator('.ui-nav__actions .ui-lang button[value="en"]').click();
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByText('E2E news title')).toBeVisible();
+  await page.goto('/shop');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.item-title', { hasText: 'E2E Diamond pack' }).first()).toBeVisible();
+});
+
+test('a news card opens its post in the visitor language', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'guest', 'fr');
+  await page.goto('/news');
+
+  await page.getByText('Le retour des caisses de série').first().click();
+
+  await expect(page).toHaveURL(/\/news\/\d+$/);
+  await expect(page.getByText('Passe chaque jour pour gagner une clé.')).toBeVisible();
+  await expect(page.getByText('Drop by every day for a key.')).toHaveCount(0);
+});
+
+test('a guide page names the items in the visitor language', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'guest', 'fr');
+  await page.goto('/wiki/machines/crafter');
+  await expect(page.locator('main')).toContainText('Bloc de fabrication');
+  await expect(page.locator('main')).not.toContainText('Crafter Block');
+
+  await page.locator('.ui-nav__actions .ui-lang button[value="en"]').click();
+
+  await expect(page).toHaveURL(/\/wiki\/machines\/crafter/);
+  await expect(page.locator('main')).toContainText('Crafter Block');
+  await expect(page.locator('main')).not.toContainText('Bloc de fabrication');
+});

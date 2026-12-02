@@ -48,6 +48,8 @@ jobs:
 
       - name: Run Playwright
         working-directory: e2e
+        env:
+          E2E_PROOF_DIR: ${{ github.workspace }}/e2e/visual-smoke
         run: npx playwright test
 
       - name: Upload report and traces
@@ -58,4 +60,13 @@ jobs:
           path: |
             e2e/playwright-report
             e2e/test-results
+          retention-days: 7
+
+      - name: Upload visual smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-smoke
+          path: e2e/visual-smoke
+          if-no-files-found: ignore
           retention-days: 7

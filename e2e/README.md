@@ -16,3 +16,8 @@ Set `E2E_BASE_URL` to run against an already running instance (for example docke
 Covered: anonymous browsing (home podium, profile, news, rules, shop, progression, vote), the login redirect,
 admin access denied. Next (issue #67): a testing-only login route, shop purchase, vote, stages editor and
 admin journeys, and an axe accessibility check.
+
+`tests/journeys.spec.ts` walks the public pages (and the admin pages for the admin) as guest, player and admin, in FR and
+EN, at 1280px and 400px: no uncaught script error, no sideways scroll, header on one line. With `E2E_PROOF_DIR` set it
+keeps a full-page screenshot of each page; CI sets it and uploads the `visual-smoke` artifact. `/_e2e/boom` (testing
+only) throws, to check the branded 500 page.
