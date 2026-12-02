@@ -16,14 +16,16 @@ use Illuminate\Support\Str;
 class ProgressionTeamViewTest extends ProgressionTestCase
 {
     private User $alice;
+
     private User $bob;
+
     private User $eve;
+
     private int $teamProgression;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['progression.viewer' => 'api']);
         foreach (['a', 'b', 'c', 'd', 'e'] as $name) {
             $this->milestone(['name' => $name]);
         }
@@ -52,7 +54,7 @@ class ProgressionTeamViewTest extends ProgressionTestCase
         $response = $this->get('/progression/Alice');
 
         $response->assertOk();
-        $response->assertSee('href="' . route('progression.player.stats', ['playerName' => 'Alice']) . '"', false);
+        $response->assertSee('href="'.route('progression.player.stats', ['playerName' => 'Alice']).'"', false);
     }
 
     public function test_player_page_hides_the_statistics_link_of_a_private_progression_from_outsiders(): void
@@ -75,7 +77,7 @@ class ProgressionTeamViewTest extends ProgressionTestCase
         $response = $this->get('/progression/Alice/stats');
 
         $response->assertOk();
-        $response->assertSee('href="' . route('progression.player.team', ['playerName' => 'Alice']) . '"', false);
+        $response->assertSee('href="'.route('progression.player.team', ['playerName' => 'Alice']).'"', false);
     }
 
     public function test_team_view_lists_who_did_what(): void
@@ -123,7 +125,7 @@ class ProgressionTeamViewTest extends ProgressionTestCase
 
     public function test_the_settings_tab_shows_to_the_player_and_whoever_may_flip_the_privacy(): void
     {
-        $settings = 'href="' . url('/profile/Alice') . '#privacy"';
+        $settings = 'href="'.url('/profile/Alice').'#privacy"';
 
         $this->actingAs($this->alice)->get('/progression/Alice/stats')->assertOk()->assertSee($settings, false);
         $this->actingAs($this->bob)->get('/progression/Alice/team')->assertOk()->assertSee($settings, false);
@@ -135,7 +137,7 @@ class ProgressionTeamViewTest extends ProgressionTestCase
     {
         $response = $this->get('/progression/Alice/team');
 
-        $response->assertSee('data-mc-skin="https://minotar.net/skin/' . $this->bob->uuid . '"', false);
+        $response->assertSee('data-mc-skin="https://minotar.net/skin/'.$this->bob->uuid.'"', false);
     }
 
     private function makeTeamPrivate(): void

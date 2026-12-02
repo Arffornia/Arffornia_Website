@@ -7,7 +7,6 @@ return [
     'shop' => 'Shop',
     'rules' => 'Rules',
     'wiki' => 'Guide',
-    'stages' => 'Stages',
     'progression' => 'Progression',
     'mods' => 'Mods',
     'admin' => 'Admin',

@@ -54,7 +54,7 @@ All routes are prefixed with `/api`. The source of truth is `routes/api.php` (`p
 |---|---|---|---|
 | GET | `best_player_point/{size}`, `best_player_vote/{size}`, `best_player_vote/all-time/{size}` | public | launcher |
 | GET | `profile/{playerName}`, `profile/uuid/{playerUuid}` | public | launcher, mod |
-| GET | `stages`, `stages/player/get/{uuid}`, `milestone/get/{id}`, `progression/datapack` (recipe datapack zip for the mod, ETag = sha256), `progression/{id}` | public | mod, site JS |
+| GET | `stages/player/get/{uuid}`, `milestone/get/{id}`, `progression/datapack` (recipe datapack zip for the mod, ETag = sha256), `progression/{id}` | public | mod |
 | GET | `launcherImages` | public | launcher |
 | GET | `shop/bestSallers/{size}`, `shop/newest/{size}`, `shop/sales/{size}`, `shop/item/{item}` | public | launcher, site JS |
 | POST | `auth/token/svc` | `client_id` + `client_secret` | mod, proxy |
@@ -67,7 +67,7 @@ All routes are prefixed with `/api`. The source of truth is `routes/api.php` (`p
 | POST | `rewards/day-streak` (body `player_uuid`) | role `admin` or `reward_service` | mod |
 | POST | `teams/player/join`, `teams/player/leave`, `teams/disband` | role `admin` or `team_editor` | mod |
 | GET/POST | `progression/*`, `milestones/{id}/add-unlock-from-game`, `milestones/{id}/set-requirements`, `milestone-items/move` | role `admin` or `progression_editor` | mod |
-| POST/PUT/DELETE | `stages*`, `graphs*`, `milestones*`, `milestone-closures`, `unlocks*`, `requirements*`, `launcherImages/{id}/toggle-prod` | role `admin` | admin panel, stages editor |
+| POST/PUT | `progression/drafts*` (spec 017 and the spec 019 editor), `launcherImages/{id}/toggle-prod` | role `admin` | admin panel, progression editor |
 
 Get a service token:
 

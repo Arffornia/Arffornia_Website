@@ -2,13 +2,12 @@
 
 namespace Tests\Feature\Progression;
 
-/** The viewer pages once PROGRESSION_VIEWER=api (spec 018 item 3 on the spec 017 API). */
+/** The viewer pages on the published snapshot and real player state (spec 018 item 3 on the spec 017 API). */
 class ProgressionViewerApiModeTest extends ProgressionTestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
-        config(['progression.viewer' => 'api']);
     }
 
     public function test_player_page_reads_the_published_model_and_the_player_state_by_uuid(): void

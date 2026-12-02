@@ -5,6 +5,7 @@ namespace Tests\Feature\I18n;
 use App\Models\Milestone;
 use App\Models\News;
 use App\Models\PendingReward;
+use App\Models\Progression;
 use App\Models\ProgressionGraph;
 use App\Models\ShopItem;
 use App\Models\Stage;
@@ -218,37 +219,13 @@ class DatabaseContentLocaleTest extends TestCase
         $this->getJson("/api/milestone/get/{$milestone->id}?locale=fr")->assertJsonPath('description', 'First steps');
     }
 
-    public function test_stage_graph_apis_answer_in_the_requested_locale(): void
-    {
-        $this->bilingualMilestone();
-
-        $this->getJson('/api/stages', ['Accept-Language' => 'fr'])->assertOk()
-            ->assertJsonPath('milestones.0.name', 'Machines de base')
-            ->assertJsonPath('graphs.0.name', 'Technologie');
-        $this->getJson('/api/stages')->assertOk()
-            ->assertJsonPath('milestones.0.name', 'Basic machines')
-            ->assertJsonPath('graphs.0.name', 'Technology');
-    }
-
     public function test_player_graph_api_used_by_the_mod_answers_in_the_players_game_language(): void
     {
         $this->bilingualMilestone();
-        $progression = \App\Models\Progression::create(['max_stage_id' => $this->stage->id, 'completed_milestones' => []]);
+        $progression = Progression::create(['max_stage_id' => $this->stage->id, 'completed_milestones' => []]);
         $player = User::factory()->create(['uuid' => '0123456789abcdef0123456789abcdef', 'solo_progression_id' => $progression->id, 'active_progression_id' => $progression->id]);
 
         $this->getJson("/api/stages/player/get/{$player->uuid}", ['Accept-Language' => 'fr-FR'])->assertOk()->assertJsonPath('graphs.0.name', 'Technologie');
         $this->getJson("/api/stages/player/get/{$player->uuid}")->assertOk()->assertJsonPath('graphs.0.name', 'Technology');
-    }
-
-    #[DataProvider('localeCodes')]
-    public function test_legacy_stages_page_shows_milestone_names_in_the_visitors_locale(string $locale): void
-    {
-        config(['progression.viewer' => 'off']);
-        $this->bilingualMilestone();
-
-        $this->withUnencryptedCookie('locale', $locale)->get('/stages')
-            ->assertOk()
-            ->assertSee($locale === 'fr' ? 'Machines de base' : 'Basic machines', false)
-            ->assertDontSee($locale === 'fr' ? 'Basic machines' : 'Machines de base', false);
     }
 }

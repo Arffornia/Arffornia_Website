@@ -13,7 +13,6 @@ class PlayerProgressPageTest extends ProgressionTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['progression.viewer' => 'api']);
         $this->owner = $this->player(['name' => 'Owner']);
     }
 

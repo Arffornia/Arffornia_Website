@@ -91,16 +91,4 @@ class AdminContentFormsTest extends TestCase
         $this->actingAs($player)->put("/admin/shop/{$item->id}", ['name' => 'x', 'description' => 'x'])->assertForbidden();
         $this->assertSame(0, News::count());
     }
-
-    public function test_milestone_update_api_accepts_french_text(): void
-    {
-        $token = $this->admin->createToken('t')->plainTextToken;
-        $milestone = \App\Models\Milestone::create(['name' => 'Basic', 'description' => 'First', 'stage_id' => Stage::first()->id, 'reward_progress_points' => 1, 'icon_type' => 'tech', 'x' => 0, 'y' => 0]);
-
-        $this->withToken($token)->putJson("/api/milestones/{$milestone->id}", [
-            'name' => 'Basic', 'name_fr' => 'Base', 'description' => 'First', 'description_fr' => 'Premier', 'reward_progress_points' => 1,
-        ])->assertOk();
-
-        $this->assertSame(['Base', 'Premier'], [$milestone->fresh()->name_fr, $milestone->fresh()->description_fr]);
-    }
 }

@@ -43,8 +43,7 @@ class ProgressionEmbedController extends Controller
 
     public function page(Request $request): View
     {
-        $mode = config('progression.viewer');
-        abort_unless(in_array($mode, ['fixture', 'api'], true), 404);
+        $mode = config('progression.source');
         $locale = in_array($request->query('locale'), ['en', 'fr'], true) ? $request->query('locale') : (app()->getLocale() === 'fr' ? 'fr' : 'en');
         app()->setLocale($locale);
         $fixture = asset('progression-fixture');

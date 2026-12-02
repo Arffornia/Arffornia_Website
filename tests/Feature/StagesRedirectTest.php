@@ -17,18 +17,16 @@ class StagesRedirectTest extends TestCase
         Stage::factory()->create(['number' => 1]);
     }
 
-    public function test_stages_page_redirects_to_progression_when_the_viewer_is_on(): void
+    public function test_stages_page_redirects_to_progression(): void
     {
-        config(['progression.viewer' => 'api']);
 
         $response = $this->get('/stages');
 
         $response->assertStatus(302)->assertRedirect(route('progression'));
     }
 
-    public function test_player_stages_page_redirects_to_the_player_progression_when_the_viewer_is_on(): void
+    public function test_player_stages_page_redirects_to_the_player_progression(): void
     {
-        config(['progression.viewer' => 'api']);
         $player = User::factory()->create(['name' => 'Redirected']);
 
         $response = $this->get("/stages/{$player->uuid}");
@@ -38,27 +36,17 @@ class StagesRedirectTest extends TestCase
 
     public function test_player_stages_redirect_is_404_for_an_unknown_player(): void
     {
-        config(['progression.viewer' => 'api']);
 
         $response = $this->get('/stages/00000000000000000000000000000000');
 
         $response->assertNotFound();
     }
 
-    public function test_navbar_has_no_stages_entry_when_the_viewer_is_on(): void
+    public function test_navbar_has_no_stages_entry(): void
     {
-        config(['progression.viewer' => 'api']);
 
         $response = $this->get('/');
 
-        $response->assertOk()->assertDontSee('href="/stages"', false)->assertSee('href="' . route('progression') . '"', false);
-    }
-
-    public function test_navbar_keeps_the_stages_entry_while_the_viewer_is_off(): void
-    {
-        config(['progression.viewer' => 'off']);
-
-        $this->get('/')->assertOk()->assertSee('href="/stages"', false);
-        $this->get('/stages')->assertOk();
+        $response->assertOk()->assertDontSee('href="/stages"', false)->assertSee('href="'.route('progression').'"', false);
     }
 }

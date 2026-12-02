@@ -19,7 +19,7 @@ export SESSION_DRIVER=file
 export CACHE_STORE=array
 export QUEUE_CONNECTION=sync
 export LOG_CHANNEL=stderr
-export PROGRESSION_VIEWER=fixture
+export PROGRESSION_SOURCE=fixture
 export E2E_LOGIN=true
 
 php artisan migrate:fresh --force --seeder='Database\Seeders\E2ESeeder' --seed

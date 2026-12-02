@@ -11,8 +11,7 @@ class ProgressionViewController extends Controller
 {
     public function __construct(
         private UserService $userService,
-    ) {
-    }
+    ) {}
 
     public function catalogView(): View
     {
@@ -29,8 +28,7 @@ class ProgressionViewController extends Controller
 
     private function render(?User $player): View
     {
-        $mode = config('progression.viewer');
-        abort_unless(in_array($mode, ['fixture', 'api'], true), 404);
+        $mode = config('progression.source');
         $fixture = asset('progression-fixture');
 
         return view('pages.progression', [
@@ -69,7 +67,7 @@ class ProgressionViewController extends Controller
     private function statsUrl(?User $player): ?string
     {
         $progression = $player?->activeProgression;
-        if ($progression === null || !app(ProgressionVisibility::class)->canSee($progression)) {
+        if ($progression === null || ! app(ProgressionVisibility::class)->canSee($progression)) {
             return null;
         }
 

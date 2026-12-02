@@ -2,44 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Stage;
-use Illuminate\Http\Request;
-use App\Services\UserService;
-use Illuminate\Http\Response;
-
+use App\Achievements\BadgeService;
 use App\Models\ServiceAccount;
-use App\Services\StagesService;
+use App\Models\User;
+use App\Progression\ProgressionVisibility;
+use App\Services\ProfileService;
 use App\Services\RewardService;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Contracts\Routing\ResponseFactory;
+use App\Services\UserService;
+use App\Support\Toast;
 use Arffornia\MinecraftOauth\Exceptions\MinecraftOauthException;
 use GuzzleHttp\Exception\GuzzleException;
-use App\Support\Toast;
-
-
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
     private UserService $userService;
-    private StagesService $stageService;
 
-    public function __construct(UserService $userService, StagesService $stageService, private readonly RewardService $rewardService)
+    public function __construct(UserService $userService, private readonly RewardService $rewardService)
     {
         $this->userService = $userService;
-        $this->stageService = $stageService;
     }
 
     /**
      * Get player profile information
      *
-     * @param string $playerName
      * @return JsonResponse
      */
     public function playerProfile(string $playerName)
@@ -64,7 +58,6 @@ class UserController extends Controller
     /**
      * Get player profile information
      *
-     * @param string $playerUuid
      * @return JsonResponse
      */
     public function playerProfileByUuid(string $playerUuid)
@@ -105,7 +98,6 @@ class UserController extends Controller
     /**
      * Log out the user and redirect the user to the home page
      *
-     * @param Request $request
      * @return void
      */
     public function logoutUser(Request $request)
@@ -123,16 +115,16 @@ class UserController extends Controller
     /**
      * Load the profile view
      *
-     * @param mixed $user
+     * @param  mixed  $user
      * @return View
      */
     public function profileView($user = null)
     {
-        if (!$user) {
+        if (! $user) {
             $user = auth()->user();
         }
 
-        if (!$user) {
+        if (! $user) {
             abort(404, __('api.user.not_found'));
         }
 
@@ -140,11 +132,11 @@ class UserController extends Controller
 
         return view('pages.users.profile', [
             'user' => $user,
-            'profile' => app(\App\Services\ProfileService::class)->profile($user, $viewer),
-            'privacy' => \App\Progression\ProgressionVisibility::switchFor($user, $viewer),
+            'profile' => app(ProfileService::class)->profile($user, $viewer),
+            'privacy' => ProgressionVisibility::switchFor($user, $viewer),
             'rankings' => $viewer?->id === $user->id ? ['url' => route('profile.rankings'), 'public' => $user->show_in_rankings] : null,
             'online' => $viewer?->id === $user->id ? ['url' => route('profile.online'), 'public' => $user->show_online] : null,
-            'badges' => app(\App\Achievements\BadgeService::class)->wall($user, $viewer),
+            'badges' => app(BadgeService::class)->wall($user, $viewer),
             'badgesSwitch' => $viewer?->id === $user->id ? ['url' => route('profile.badges'), 'public' => $user->show_badges] : null,
         ]);
     }
@@ -152,24 +144,26 @@ class UserController extends Controller
     /**
      * Load the profile view of a specific player
      *
-     * @param string $playerName
+     * @param  string  $playerName
      * @return View
      */
     public function profileViewByName($playerName)
     {
         $user = $this->userService->getUserByName($playerName);
+
         return $this->profileView($user);
     }
 
     /**
      * Load the profile view of a specific player
      *
-     * @param int $playerUuid
+     * @param  int  $playerUuid
      * @return View
      */
     public function profileViewByUuid($playerUuid)
     {
         $user = $this->userService->getUserByUuid($playerUuid);
+
         return $this->profileView($user);
     }
 
@@ -209,7 +203,7 @@ class UserController extends Controller
 
         try {
             $user = $this->userService->getUserFromMsAuthCallback($code);
-        } catch (MinecraftOauthException | GuzzleException $e) {
+        } catch (MinecraftOauthException|GuzzleException $e) {
             Log::warning('Microsoft OAuth code exchange failed.', [
                 'exception' => $e::class,
                 'message' => $e->getMessage(),
@@ -228,7 +222,6 @@ class UserController extends Controller
     /**
      * Get auth token using a Microsoft access_token
      *
-     * @param Request $request
      *
      * @return JsonResponse
      */
@@ -242,7 +235,7 @@ class UserController extends Controller
             // Validate the access token and get Mojang user
             $user = $this->userService->getUserWithAccessToken($request->input('access_token'));
 
-            if (!$user) {
+            if (! $user) {
                 return response()->json(['message' => __('api.auth.not_authenticated')], 401);
             }
 
@@ -257,7 +250,6 @@ class UserController extends Controller
     /**
      * Get auth token using the current user session (laravel session)
      *
-     * @param Request $request
      *
      * @return JsonResponse
      */
@@ -265,7 +257,7 @@ class UserController extends Controller
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json(['message' => __('api.auth.unauthenticated')], 401);
         }
 
@@ -276,9 +268,6 @@ class UserController extends Controller
 
     /**
      * Get auth token using service account credentials.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function getAuthTokenBySvcCredentials(Request $request): JsonResponse
     {
@@ -289,7 +278,7 @@ class UserController extends Controller
 
         $serviceAccount = ServiceAccount::where('client_id', $request->input('client_id'))->first();
 
-        if (!$serviceAccount || !Hash::check($request->input('client_secret'), $serviceAccount->client_secret)) {
+        if (! $serviceAccount || ! Hash::check($request->input('client_secret'), $serviceAccount->client_secret)) {
             return response()->json(['message' => __('api.auth.invalid_service_credentials')], 401);
         }
 
@@ -301,11 +290,8 @@ class UserController extends Controller
         return response()->json(['token' => $token]);
     }
 
-
     /**
      * Generate the API token with User's scope
-     * @param \App\Models\User $user
-     * @return string
      */
     private function genApiTokenWithUserScope(User $user): string
     {
@@ -315,7 +301,7 @@ class UserController extends Controller
     /**
      * Get size best player by points
      *
-     * @param int $size
+     * @param  int  $size
      * @return Collection<User>
      */
     public function bestPlayerByPoint($size): array
@@ -335,21 +321,18 @@ class UserController extends Controller
     /**
      * Get size best player by points as JSON
      *
-     * @param int $size
-     * @return JsonResponse
+     * @param  int  $size
      */
     public function bestPlayerByPointJson($size): JsonResponse
     {
         $data = $this->bestPlayerByPoint($size);
+
         return response()->json($data);
     }
 
     /**
      * Ensures a player exists in the database. If not, it creates them.
      * This is called by the Minecraft server on player join.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function ensurePlayerExists(Request $request): JsonResponse
     {
@@ -381,10 +364,12 @@ class UserController extends Controller
 
         try {
             $this->userService->createUser($username, $cleanUuid);
-            Log::info("User created on first join: " . $username);
+            Log::info('User created on first join: '.$username);
+
             return response()->json(['status' => 'created'], Response::HTTP_CREATED);
         } catch (\Exception $e) {
-            Log::error("Failed to create user on first join for UUID {$cleanUuid}: " . $e->getMessage());
+            Log::error("Failed to create user on first join for UUID {$cleanUuid}: ".$e->getMessage());
+
             return response()->json(['message' => __('api.user.create_failed')], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
