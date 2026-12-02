@@ -12,6 +12,7 @@ cd e2e && npx playwright test
 ```
 
 Set `E2E_BASE_URL` to run against an already running instance (for example docker compose).
+Set `E2E_SKIP_PROOF=1` to skip the slow `redesign2-proof`, `polish-proof` and `admin-proof` specs (CI does so on pull requests; main and the nightly run include them).
 
 Covered: anonymous browsing (home podium, profile, news, rules, shop, progression, vote), the login redirect,
 admin access denied. Next (issue #67): a testing-only login route, shop purchase, vote, stages editor and

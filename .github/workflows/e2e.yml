@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -50,6 +52,8 @@ jobs:
         working-directory: e2e
         env:
           E2E_SMOKE_DIR: ${{ github.workspace }}/e2e/visual-smoke
+          # The slow proof specs (redesign2, polish, admin) run on main and nightly, not on PRs.
+          E2E_SKIP_PROOF: ${{ github.event_name == 'pull_request' && '1' || '' }}
         run: npx playwright test
 
       - name: Upload report and traces
