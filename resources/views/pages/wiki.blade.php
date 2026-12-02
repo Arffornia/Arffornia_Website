@@ -7,8 +7,7 @@
 @endsection
 
 @php
-    $viewerOn = in_array(config('progression.viewer'), ['fixture', 'api'], true);
-    $treeUrl = $viewerOn ? route('progression') : url('/stages');
+    $treeUrl = route('progression');
     $here = $page->path;
 @endphp
 

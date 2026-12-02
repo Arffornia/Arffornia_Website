@@ -9,8 +9,7 @@
 
 @php
     $locale = app()->getLocale();
-    $viewerOn = in_array(config('progression.viewer'), ['fixture', 'api'], true);
-    $progressionUrl = $viewerOn ? route('progression.player', $user->name) : url('/stages/' . $user->uuid);
+    $progressionUrl = route('progression.player', $user->name);
     $iconUrl = fn (string $item, int $size = 128) => url('/icons/' . $size . '/' . implode('/', array_map('rawurlencode', explode('/', str_replace(':', '/', str_contains($item, ':') ? $item : 'minecraft:' . $item)))) . '.png');
     $streak = $profile['streak'];
     $date = fn ($value) => \Illuminate\Support\Carbon::parse($value)->locale($locale)->isoFormat('ll');

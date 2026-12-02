@@ -18,7 +18,7 @@ class HomeController extends Controller
             'news' => $this->homeService->news(3),
             'rankings' => $this->homeService->rankings(),
             'heroScenes' => config('site.hero_scenes'),
-            'treeUrl' => in_array(config('progression.viewer'), ['fixture', 'api'], true) ? route('progression') : url('/stages'),
+            'treeUrl' => route('progression'),
         ]);
     }
 

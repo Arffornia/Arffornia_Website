@@ -6,10 +6,9 @@
 
 @php
     $user = auth()->user();
-    $viewerOn = in_array(config('progression.viewer'), ['fixture', 'api'], true);
     // Progression, the guide, the shop and the vote are what players come for; the rest of the server sits in one menu.
     $links ??= array_values(array_filter([
-        $viewerOn ? ['href' => route('progression'), 'label' => __('nav.progression')] : ['href' => '/stages', 'label' => __('nav.stages')],
+        ['href' => route('progression'), 'label' => __('nav.progression')],
         ['href' => url('/wiki'), 'label' => __('nav.wiki')],
         ['href' => url('/shop'), 'label' => __('nav.shop')],
         ['href' => url('/vote'), 'label' => __('nav.vote')],

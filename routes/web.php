@@ -53,11 +53,11 @@ Route::view('/faq', 'pages.faq')->name('faq');
 // Guide wiki (spec 021), the same Markdown as the in-game guide
 Route::get('wiki/{path?}', [WikiController::class, 'show'])->where('path', '[a-z0-9_/-]+')->name('wiki');
 
-// Stages
-Route::get('stages', [StagesController::class, 'loadStagesView']);
-Route::get('stages/{playerUuid}', [StagesController::class, 'loadPlayerStageView']);
+// Old links to the page the progression viewer replaced
+Route::redirect('stages', '/progression');
+Route::get('stages/{playerUuid}', [StagesController::class, 'redirectPlayerStages']);
 
-// Progression graph viewer (spec 018 item 3), 404 unless config('progression.viewer') is enabled
+// Progression graph viewer (spec 018 item 3)
 Route::get('progression', [ProgressionViewController::class, 'catalogView'])->name('progression');
 Route::get('progression/{playerName}', [ProgressionViewController::class, 'playerView'])->name('progression.player');
 Route::get('progression/{playerName}/stats', [ProgressionStatsController::class, 'playerView'])->name('progression.player.stats');

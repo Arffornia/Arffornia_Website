@@ -26,7 +26,6 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['progression.viewer' => 'api']);
         foreach (['a', 'b', 'c'] as $name) {
             $this->milestone(['name' => $name]);
         }
@@ -175,6 +174,6 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
 
     private function assertCell(string $html, string $attribute, string $expected): void
     {
-        $this->assertMatchesRegularExpression('#' . preg_quote($attribute, '#') . '[^>]*>\s*' . preg_quote($expected, '#') . '\s*<#', $html);
+        $this->assertMatchesRegularExpression('#'.preg_quote($attribute, '#').'[^>]*>\s*'.preg_quote($expected, '#').'\s*<#', $html);
     }
 }

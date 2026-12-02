@@ -13,6 +13,6 @@ cd e2e && npx playwright test
 
 Set `E2E_BASE_URL` to run against an already running instance (for example docker compose).
 
-Covered: anonymous browsing (home podium, profile, news, rules, shop, stages, vote), the login redirect,
+Covered: anonymous browsing (home podium, profile, news, rules, shop, progression, vote), the login redirect,
 admin access denied. Next (issue #67): a testing-only login route, shop purchase, vote, stages editor and
 admin journeys, and an axe accessibility check.

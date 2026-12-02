@@ -14,7 +14,6 @@ use App\Http\Controllers\ProgressionEmbedController;
 use App\Http\Controllers\ProgressionModelController;
 use App\Http\Controllers\ProgressionStateController;
 use App\Http\Controllers\ProgressionStatsController;
-use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\RecipeDatapackController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\ShopItemsController;
@@ -32,7 +31,7 @@ Route::get('best_player_vote/all-time/{size}', [VoteController::class, 'bestPlay
 Route::get('profile/{playerName}', [UserController::class, 'playerProfile']);
 Route::get('profile/uuid/{playerUuid}/', [UserController::class, 'playerProfileByUuid']);
 
-Route::get('stages', [StagesController::class, 'stagesJson']);
+// Still read by the mod (target name sync, Space Elevator, /progression admin commands); the site no longer uses them.
 Route::get('stages/player/get/{playerUuid}', [StagesController::class, 'playerStagesJson']);
 Route::get('milestone/get/{milestone}', [StagesController::class, 'getMilestoneById']);
 
@@ -72,40 +71,6 @@ Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredent
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 
 Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
-    Route::post('stages/export', [StagesController::class, 'exportStages']);
-    Route::post('stages/import', [StagesController::class, 'importStages']);
-
-    // Graph Management
-    Route::post('graphs', [StagesController::class, 'storeGraph']);
-    Route::put('graphs/{graph}', [StagesController::class, 'updateGraph']);
-    Route::delete('graphs/{graph}', [StagesController::class, 'destroyGraph']);
-
-    // Stage Management
-    Route::post('stages', [StagesController::class, 'storeStage']);
-    Route::delete('stages/{stage}', [StagesController::class, 'destroyStage']);
-
-    // Milestone Management
-    Route::put('milestones/{milestone}', [StagesController::class, 'updateMilestone']);
-    Route::post('milestones', [StagesController::class, 'storeMilestone']);
-    Route::delete('milestones/{milestone}', [StagesController::class, 'destroyMilestone']);
-
-    Route::post('milestone-closures', [StagesController::class, 'storeLink']);
-    Route::delete('milestone-closures', [StagesController::class, 'destroyLink']);
-    Route::put('milestones/{milestone}/position', [StagesController::class, 'updateMilestonePosition']);
-
-    // Unlock Milestones managment
-    Route::post('milestones/{milestone}/unlocks', [StagesController::class, 'storeUnlock']);
-    Route::put('unlocks/{unlock}', [StagesController::class, 'updateUnlock']);
-    Route::delete('unlocks/{unlock}', [StagesController::class, 'destroyUnlock']);
-
-    // Required Milestones managment
-    Route::post('milestones/{milestone}/requirements', [StagesController::class, 'storeRequirement']);
-    Route::put('requirements/{requirement}', [StagesController::class, 'updateRequirement']);
-    Route::delete('requirements/{requirement}', [StagesController::class, 'destroyRequirement']);
-
-    // Recipe Management
-    Route::post('unlocks/{unlock}/recipe', [RecipeController::class, 'storeOrUpdate']);
-
     // Progression draft and publish (spec 017); one working draft for now, addressed as "current"
     Route::get('progression/drafts/current', [ProgressionModelController::class, 'draft']);
     Route::put('progression/drafts/current', [ProgressionModelController::class, 'replaceDraft']);
@@ -113,7 +78,7 @@ Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
     Route::post('progression/drafts/current/publish', [ProgressionModelController::class, 'publish']);
     Route::get('stats/progression', [ProgressionStateController::class, 'stats']);
 
-    // Admin editor drafts (spec 019), separate from the table draft above until the old editor is removed
+    // Admin editor drafts (spec 019), separate from the table draft above
     Route::post('progression/drafts', [ProgressionDraftController::class, 'open']);
     Route::get('progression/drafts/{draft}', [ProgressionDraftController::class, 'show'])->whereNumber('draft');
     Route::post('progression/drafts/{draft}/actions', [ProgressionDraftController::class, 'act'])->whereNumber('draft');
