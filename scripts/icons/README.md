@@ -23,7 +23,12 @@ read it once per page or once per game session, not per icon.
 ```bash
 scripts/icons/export.sh <pack-client-dir> <out-dir>   # ~1 min of rendering on a real display
 scripts/icons/publish.sh <out-dir>                      # PNGs, then manifest, then deletions
+scripts/item-names.sh <pack-client-dir> ~/.cache/arffornia/icon-export/mc <out-dir>/manifest.json
 ```
+
+Run it whenever the mod adds items, for example after a `scripts/wiki-sync.sh` that brings new guide
+pages: a guide item missing from the manifest shows as a broken image on `/wiki`. `item-names.sh`
+refreshes `resources/item-names/{en,fr}.json`, the item display names the site shows (commit them).
 
 - `export.sh` reads a launcher install of the pack (`mods/`, `config/`...) and runs the client on a
   throwaway copy with `-Darffornia.exportItemIcons` (Arffornia_Mods `client/icon/ItemIconExport`).

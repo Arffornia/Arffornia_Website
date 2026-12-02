@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Progression;
+use App\Models\User;
 use App\Progression\PlayerStatsService;
 use App\Progression\ProgressionStatsService;
 use App\Progression\ProgressionVisibility;
@@ -35,8 +36,9 @@ class ProgressionStatsController extends Controller
         abort_if($progression === null || !$this->visibility->canSee($progression), 404);
 
         return view('pages.progression_stats', [
-            'playerName' => $player->name,
+            'player' => $player,
             'stats' => $this->playerStats->stats($progression),
+            ...$this->profileChrome($player, $progression),
         ]);
     }
 
@@ -48,9 +50,26 @@ class ProgressionStatsController extends Controller
         abort_if($progression === null || !$this->visibility->canSee($progression), 404);
 
         return view('pages.progression_team', [
-            'playerName' => $player->name,
+            'player' => $player,
             'team' => $this->playerStats->team($progression),
+            ...$this->profileChrome($player, $progression),
         ]);
+    }
+
+    /**
+     * What the profile banner and tabs need: the members' UUIDs for their skins, and whether this visitor gets the
+     * settings tab (the player, or whoever may flip the progression's privacy).
+     *
+     * @return array{uuids: array<string, string>, settings: bool}
+     */
+    private function profileChrome(User $player, Progression $progression): array
+    {
+        $viewer = auth()->user();
+
+        return [
+            'uuids' => $this->users->uuidsByNameInProgression($progression->id),
+            'settings' => $viewer !== null && ($viewer->id === $player->id || ProgressionVisibility::switchFor($player, $viewer) !== null),
+        ];
     }
 
     public function show(string $progression): JsonResponse

@@ -10,6 +10,7 @@ use App\Http\Controllers\RecipeDatapackController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\StagesController;
 use App\Http\Controllers\AdminPanelManager;
+use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\MigrationController;
 use App\Http\Controllers\ShopItemsController;
@@ -20,6 +21,9 @@ use App\Http\Controllers\ProgressionModelController;
 use App\Http\Controllers\ProgressionStateController;
 use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionStatsController;
+use App\Http\Controllers\AchievementApiController;
+use App\Http\Controllers\AdminAchievementController;
+use App\Http\Controllers\BadgeController;
 
 Route::get('best_player_point/{size}', [UserController::class, 'bestPlayerByPointJson']);
 Route::get('best_player_vote/{size}', [VoteController::class, 'bestPlayerByVoteJson']);
@@ -27,7 +31,6 @@ Route::get('best_player_vote/all-time/{size}', [VoteController::class, 'bestPlay
 
 Route::get('profile/{playerName}', [UserController::class, 'playerProfile']);
 Route::get('profile/uuid/{playerUuid}/', [UserController::class, 'playerProfileByUuid']);
-Route::get('checkNewPlayer/{playerUuid}', [UserController::class, 'checkNewPlayer']);
 
 Route::get('stages', [StagesController::class, 'stagesJson']);
 Route::get('stages/player/get/{playerUuid}', [StagesController::class, 'playerStagesJson']);
@@ -55,10 +58,19 @@ Route::get('shop/newest/{size}', [ShopItemsController::class, 'newestJson']);
 Route::get('shop/sales/{size}', [ShopItemsController::class, 'salesJson']);
 Route::get('shop/item/{item}', [ShopItemsController::class, 'itemDetailsJson']);
 
+// Badges (spec 024), public; private walls are left out
+Route::get('badges', [BadgeController::class, 'catalogueJson']);
+Route::get('badges/scoreboard', [BadgeController::class, 'scoreboardJson']);
+Route::get('badges/{id}', [BadgeController::class, 'badgeJson'])->where('id', '[a-z0-9_.-]+:[a-z0-9_.-]+');
+Route::get('players/{playerUuid}/badges', [BadgeController::class, 'playerBadgesJson']);
+Route::put('players/me/badges/showcase', [BadgeController::class, 'updateShowcase'])->middleware('auth:sanctum');
+
 // Get auth token routes:
 Route::post('/auth/token/session', [UserController::class, 'getAuthTokenBySession'])->middleware(['auth:sanctum', 'throttle:session-token']);
 Route::post('/auth/token/ms', [UserController::class, 'getAuthTokenByMSAuth'])->middleware('throttle:auth-token');
 Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredentials'])->middleware('throttle:auth-token');
+
+Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 
 // Recipes
 Route::get('recipes', [RecipeController::class, 'index']);
@@ -122,6 +134,14 @@ Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
 
     // Launcher images Management
     Route::put('launcherImages/{image}/toggle-prod', [AdminPanelManager::class, 'toggleProdStatus']);
+
+    // Achievement editor (spec 024)
+    Route::post('admin/achievements', [AdminAchievementController::class, 'storeJson']);
+    Route::put('admin/achievements/{achievement}', [AdminAchievementController::class, 'updateJson']);
+    Route::post('admin/achievements/{achievement}/publish', [AdminAchievementController::class, 'publishJson']);
+    Route::post('admin/achievements/{achievement}/grant', [AdminAchievementController::class, 'grantJson']);
+    Route::post('admin/achievements/{achievement}/revoke', [AdminAchievementController::class, 'revokeJson']);
+    Route::post('admin/events/results', [AdminAchievementController::class, 'eventsJson']);
 });
 
 Route::middleware(['auth:sanctum', 'anyRole:nuvotifier_service'])->group(function () {
@@ -160,6 +180,16 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(f
 
     Route::post('progressions/{progression}/events', [ProgressionStateController::class, 'events'])->whereNumber('progression');
     Route::post('players/playtime', [PlaytimeController::class, 'store']);
+
+    // Achievements of the game server (spec 024): the Minecraft service account holds progression_editor
+    Route::get('achievements/catalogue', [AchievementApiController::class, 'catalogue']);
+    Route::post('achievements/unlocks', [AchievementApiController::class, 'unlocks']);
+    Route::post('achievements/progress', [AchievementApiController::class, 'progress']);
+    Route::get('achievements/notices/{playerUuid}', [AchievementApiController::class, 'notices']);
+    Route::post('achievements/notices/{playerUuid}/ack', [AchievementApiController::class, 'acknowledge']);
+    Route::get('achievements/players/{playerUuid}', [AchievementApiController::class, 'record']);
+    Route::post('achievements/admin/grant', [AchievementApiController::class, 'grant']);
+    Route::post('achievements/admin/revoke', [AchievementApiController::class, 'revoke']);
 });
 
 

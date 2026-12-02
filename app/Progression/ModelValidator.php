@@ -57,10 +57,10 @@ class ModelValidator
             $key = $milestone['key'];
             $perStage[$milestone['stage']] = ($perStage[$milestone['stage']] ?? 0) + 1;
             if (!in_array($milestone['stage'], $stages, true)) {
-                $findings[] = new Finding('error', 'unknown_stage', $key, "stage {$milestone['stage']} does not exist");
+                $findings[] = new Finding('error', 'unknown_stage', $key, "stage {$milestone['stage']} does not exist", ['stage' => $milestone['stage']]);
             }
             if (!in_array($milestone['graph'], $graphs, true)) {
-                $findings[] = new Finding('error', 'unknown_graph', $key, "graph {$milestone['graph']} does not exist");
+                $findings[] = new Finding('error', 'unknown_graph', $key, "graph {$milestone['graph']} does not exist", ['graph' => $milestone['graph']]);
             }
             if ($milestone['validation'] === null) {
                 $findings[] = new Finding('warning', 'no_validation', $key, 'nothing to deliver: no player can complete this milestone');
@@ -72,14 +72,14 @@ class ModelValidator
             foreach ($milestone['requires'] as $required) {
                 $parent = $byKey[$required] ?? null;
                 if ($parent === null) {
-                    $findings[] = new Finding('error', 'unknown_requirement', $key, "requires {$required}, which does not exist");
+                    $findings[] = new Finding('error', 'unknown_requirement', $key, "requires {$required}, which does not exist", ['required' => $required]);
                     continue;
                 }
                 if ($parent['stage'] > $milestone['stage']) {
-                    $findings[] = new Finding('error', 'requires_later_stage', $key, "stage {$milestone['stage']} requires {$required} from stage {$parent['stage']}");
+                    $findings[] = new Finding('error', 'requires_later_stage', $key, "stage {$milestone['stage']} requires {$required} from stage {$parent['stage']}", ['stage' => $milestone['stage'], 'required' => $required, 'required_stage' => $parent['stage']]);
                 }
                 if ($parent['graph'] !== $milestone['graph']) {
-                    $findings[] = new Finding('info', 'cross_graph', $key, "requires {$required} from another graph");
+                    $findings[] = new Finding('info', 'cross_graph', $key, "requires {$required} from another graph", ['required' => $required]);
                 }
             }
         }
@@ -88,7 +88,7 @@ class ModelValidator
 
         foreach ($stages as $number) {
             if (($perStage[$number] ?? 0) === 0) {
-                $findings[] = new Finding('warning', 'empty_stage', "stage {$number}", 'no milestone on this stage');
+                $findings[] = new Finding('warning', 'empty_stage', "stage {$number}", 'no milestone on this stage', ['stage' => $number]);
             }
         }
 
@@ -132,7 +132,7 @@ class ModelValidator
                 if (($state[$required] ?? null) === 'open') {
                     $from = array_search($required, $path, true);
                     $cycle = array_merge(array_slice($path, $from === false ? 0 : $from), [$required]);
-                    $findings[] = new Finding('error', 'cycle', $key, implode(' -> ', $cycle));
+                    $findings[] = new Finding('error', 'cycle', $key, implode(' -> ', $cycle), ['path' => implode(' -> ', $cycle)]);
                 } elseif (!isset($state[$required])) {
                     $state[$required] = 'open';
                     $stack[] = [$required, 0];

@@ -61,10 +61,35 @@ class ProgressionStatsPagesTest extends ProgressionTestCase
         $this->assertCell($html, 'data-stat="progressions"', '3');
         $this->assertCell($html, 'data-stat="active"', '2');
         $this->assertCell($html, 'data-stat="playtime-total"', '1 h 30');
-        $this->assertRow($html, 'data-stage="1"', ['data-col="at"' => '2', 'data-col="reached"' => '3', 'data-col="reached-rate"' => '100%']);
-        $this->assertRow($html, 'data-stage="2"', ['data-col="at"' => '1', 'data-col="reached"' => '1', 'data-col="reached-rate"' => '33%']);
+        $this->assertRow($html, 'data-stage="1"', ['data-col="at"' => '2', 'data-col="reached"' => '3', 'data-col="reached-rate"' => '100%'], 'tr');
+        $this->assertRow($html, 'data-stage="2"', ['data-col="at"' => '1', 'data-col="reached"' => '1', 'data-col="reached-rate"' => '33%'], 'tr');
         $this->assertRow($html, 'data-milestone="arffornia/e"', ['data-col="waiting"' => '2', 'data-col="completed"' => '0']);
         $this->assertRow($html, 'data-day="2026-11-12"', ['data-col="completed"' => '5']);
+    }
+
+    public function test_admin_page_draws_the_global_charts_before_the_milestone_detail(): void
+    {
+        $html = $this->actingAs($this->admin())->get('/admin/progression/stats')->assertOk()->getContent();
+
+        $charts = ['data-chart="histogram"', 'data-chart="distribution"', 'data-chart="curve"', 'data-chart="activity"', 'data-section="stages"', 'data-section="milestones"'];
+        $positions = array_map(fn (string $marker) => strpos($html, $marker), $charts);
+        $this->assertNotContains(false, $positions);
+        $sorted = $positions;
+        sort($sorted);
+        $this->assertSame($sorted, $positions, 'global charts first, per-stage and per-milestone detail below');
+        $this->assertRow($html, 'data-stage="1"', ['data-col="at"' => '2']);
+        $this->assertCell($html, 'data-col="share"', '67%');
+        $this->assertStringContainsString('data-stat="median-stage">Half of the progressions are at stage 1 or before.', $html);
+        $this->assertMatchesRegularExpression('#<g data-stage="2">.*?data-col="reached-rate">\s*33%\s*<#s', $html);
+        $this->assertRow($html, 'data-milestone="arffornia/f"', ['data-col="completed"' => '0', 'data-col="waiting"' => '1'], 'tr');
+    }
+
+    public function test_activity_chart_labels_never_touch(): void
+    {
+        $html = $this->actingAs($this->admin())->get('/admin/progression/stats')->getContent();
+
+        preg_match_all('#<li data-day="([0-9-]+)" class="[^"]*is-labeled#', $html, $labeled);
+        $this->assertSame(['2026-10-15', '2026-10-22', '2026-10-29', '2026-11-05', '2026-11-12'], $labeled[1]);
     }
 
     public function test_admin_page_is_for_admins_only(): void
@@ -84,8 +109,10 @@ class ProgressionStatsPagesTest extends ProgressionTestCase
         $this->assertCell($html, 'data-stat="rank"', '#1');
         $this->assertStringContainsString('among 2 progressions', $html);
         $this->assertCell($html, 'data-stat="playtime"', '1 h 30');
-        $this->assertRow($html, 'data-stage="1"', ['data-col="progress"' => '4 / 5', 'data-col="playtime"' => '1 h']);
-        $this->assertRow($html, 'data-stage="2"', ['data-col="progress"' => '0 / 1', 'data-col="playtime"' => '30 min']);
+        $this->assertRow($html, 'data-stage="1"', ['data-col="playtime"' => '1 h']);
+        $this->assertRow($html, 'data-stage="2"', ['data-col="playtime"' => '30 min']);
+        $this->assertMatchesRegularExpression('#data-stage="1".*?aria-valuetext="4 / 5"#s', $html);
+        $this->assertMatchesRegularExpression('#data-stage="2".*?aria-valuetext="0 / 1"#s', $html);
         $this->assertRow($html, 'data-milestone="arffornia/d"', []);
         $this->assertRow($html, 'data-day="2026-11-10"', []);
         $response->assertSeeInOrder(['Fast', '4'], false);
@@ -121,9 +148,9 @@ class ProgressionStatsPagesTest extends ProgressionTestCase
     }
 
     /** @param array<string, string> $cells */
-    private function assertRow(string $html, string $rowAttribute, array $cells): void
+    private function assertRow(string $html, string $rowAttribute, array $cells, string $tag = 'li'): void
     {
-        $this->assertSame(1, preg_match('#<li\b[^>]*' . preg_quote($rowAttribute, '#') . '[^>]*>(.*?)</li>#s', $html, $row), "row {$rowAttribute}");
+        $this->assertSame(1, preg_match('#<' . $tag . '\b[^>]*' . preg_quote($rowAttribute, '#') . '[^>]*>(.*?)</' . $tag . '>#s', $html, $row), "row {$rowAttribute}");
         foreach ($cells as $attribute => $expected) {
             $this->assertCell($row[1], $attribute, $expected);
         }

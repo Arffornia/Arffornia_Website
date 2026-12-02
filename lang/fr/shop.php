@@ -1,13 +1,13 @@
 <?php
 
 return [
-    'arrivals' => 'Nouveautés :',
-    'deals' => 'Promos de la semaine :',
-    'best_sellers' => 'Meilleures ventes :',
+    'arrivals' => 'Nouveautés',
+    'deals' => 'Promos de la semaine',
+    'best_sellers' => 'Meilleures ventes',
     'item_image' => 'Image de l\'article',
     'purchase' => 'Acheter',
     'crates' => [
-        'title' => 'Coffres :',
+        'title' => 'Coffres',
         'intro' => 'Ouvre les coffres avec leurs clés au spawn. Voici ce que chacun peut donner et les chances.',
         'item' => 'Objet',
         'count' => 'Quantité',
@@ -23,4 +23,8 @@ return [
         'unexpected_error' => 'Une erreur inattendue est survenue.',
         'auth_error' => 'Erreur d\'authentification. Recharge la page et réessaie.',
     ],
+    'eyebrow' => 'Boutique',
+    'title' => 'Cosmétiques et coffres',
+    'lead' => 'Tout ici est pour le style ou le confort : rien n’accélère la progression. Choisis un article pour le voir.',
+    'details' => 'Article choisi',
 ];

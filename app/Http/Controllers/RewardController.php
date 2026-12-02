@@ -107,6 +107,8 @@ class RewardController extends Controller
             'source' => $reward->source,
             'created_at' => $reward->created_at?->toIso8601String(),
             'contents' => $reward->contents,
+            'announce' => $reward->announce,
+            'label' => $reward->label,
         ];
     }
 }

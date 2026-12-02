@@ -120,6 +120,9 @@ class ModelSerializer
             'mod_id' => $graph->mod_id ?? self::dominantNamespace($milestones),
             'branch' => $graph->branch ?? 'neutral',
         ];
+        if (!empty($graph->tags)) {
+            $result['tags'] = array_values($graph->tags);
+        }
         if ($graph->icon_item_id && preg_match(Keys::ITEM_PATTERN, $graph->icon_item_id)) {
             $result['icon_item'] = $graph->icon_item_id;
         }
@@ -142,6 +145,7 @@ class ModelSerializer
                 'recipes_to_ban' => array_values(array_map('strval', $unlock->recipes_to_ban ?? [])),
                 'recipe' => $recipe ? array_filter([
                     'type' => $recipe->type,
+                    'machine' => $recipe->machine,
                     'ingredients' => $recipe->ingredients,
                     'result' => $recipe->result,
                     'energy' => $recipe->energy,

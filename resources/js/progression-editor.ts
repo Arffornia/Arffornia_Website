@@ -2,6 +2,7 @@ import { mountProgressionGraph } from '../../packages/progression-graph/src/inde
 import { computeLayout } from '../../packages/progression-graph/src/layout.ts';
 import type { Graph, Locale, Milestone, PickHit, Snapshot, Stage, Text, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { toast } from './toasts.ts';
 
 /** Admin progression editor (spec 019): the shared graph component on a draft, edited through the draft API. */
 
@@ -49,6 +50,7 @@ type PanelView =
 
 interface Finding {
   severity: 'error' | 'warning' | 'info';
+  params?: Record<string, string | number>;
   code: string;
   subject: string;
   message: string;
@@ -78,7 +80,8 @@ const root = document.getElementById('progression-editor');
 
 function t(key: string, params: Record<string, string | number> = {}): string {
   let text = config?.i18n[key] ?? key;
-  for (const [name, value] of Object.entries(params)) text = text.replaceAll(`:${name}`, String(value));
+  // Longest names first, so `:required` does not eat the start of `:required_stage`.
+  for (const [name, value] of Object.entries(params).sort(([a], [b]) => b.length - a.length)) text = text.replaceAll(`:${name}`, String(value));
   return text;
 }
 
@@ -105,19 +108,19 @@ function field(label: string, input: HTMLElement): HTMLLabelElement {
 }
 
 function input(name: string, value: string | number | undefined, attrs: Record<string, string | boolean | undefined> = {}): HTMLInputElement {
-  const el = h('input', { name, ...attrs });
+  const el = h('input', { name, class: 'ui-input', ...attrs });
   el.value = value === undefined || value === null ? '' : String(value);
   return el;
 }
 
 function textarea(name: string, value: string, rows = 3): HTMLTextAreaElement {
-  const el = h('textarea', { name, rows: String(rows) });
+  const el = h('textarea', { name, class: 'ui-input', rows: String(rows) });
   el.value = value;
   return el;
 }
 
 function select(name: string, options: [string, string][], value: string): HTMLSelectElement {
-  const el = h('select', { name });
+  const el = h('select', { name, class: 'ui-input' });
   for (const [v, label] of options) el.append(h('option', { value: v, selected: v === value }, label));
   return el;
 }
@@ -215,9 +218,9 @@ class Editor {
     return `${this.cfg.api}/${this.draft.id}${path}`;
   }
 
-  say(message: string, kind: 'info' | 'error' = 'info') {
+  /** The status line under the toolbar: the last edit and the hint of the current tool. */
+  say(message: string) {
     this.status.textContent = message;
-    this.status.dataset.kind = kind;
   }
 
   async act(action: string, payload: Record<string, unknown>): Promise<Draft | null> {
@@ -234,7 +237,7 @@ class Editor {
 
   async fail(error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
-    this.say(message, 'error');
+    toast({ type: 'error', message });
     if (error instanceof ApiError && error.status === 409) this.setDraft(await this.request<Draft>('GET', this.draftUrl()));
   }
 
@@ -349,15 +352,35 @@ class Editor {
     ];
   }
 
+  /** Findings grouped by severity then code, so a few errors are not lost among hundreds of notes. */
   findingList(findings: Finding[]): HTMLElement {
     if (!findings.length) return h('p', { class: 'pe-ok', 'data-valid': 'true' }, t('no_findings'));
-    const list = h('ul', { class: 'pe-findings', 'data-list': 'findings' });
+    const count = (severity: Finding['severity']) => findings.filter((f) => f.severity === severity).length;
+    const box = h('div', { class: 'pe-findings', 'data-list': 'findings' },
+      h('p', { class: 'pe-findings__summary', 'data-summary': true }, t('checks_summary', { errors: count('error'), warnings: count('warning'), infos: count('info') })));
+    const groups = new Map<string, Finding[]>();
     for (const f of findings) {
-      const target = this.milestone(f.subject) ? f.subject : null;
-      const subject = target ? button(f.subject, () => this.handle?.focus(target), { class: 'pe-link' }) : h('span', { class: 'pe-key' }, f.subject);
-      list.append(h('li', { 'data-severity': f.severity, 'data-code': f.code }, h('b', {}, t(`severity.${f.severity}`)), subject, h('span', {}, f.message)));
+      const key = `${f.severity}|${f.code}`;
+      groups.set(key, [...(groups.get(key) ?? []), f]);
     }
-    return list;
+    for (const [key, items] of groups) {
+      const [severity, code] = key.split('|');
+      const groupKey = `finding_group.${code}`;
+      const title = t(groupKey) === groupKey ? code : t(groupKey);
+      const list = h('ul');
+      for (const f of items) {
+        const target = this.milestone(f.subject) ? f.subject : null;
+        const subject = target ? button(f.subject, () => this.handle?.focus(target), { class: 'pe-link' }) : h('span', { class: 'pe-key' }, f.subject);
+        const messageKey = `finding.${f.code}`;
+        const message = t(messageKey) === messageKey ? f.message : t(messageKey, f.params ?? {});
+        list.append(h('li', { 'data-severity': f.severity, 'data-code': f.code }, subject, h('span', {}, message)));
+      }
+      const group = h('details', { class: 'pe-findings__group', 'data-severity': severity, 'data-group': code, open: severity !== 'info' },
+        h('summary', {}, h('b', {}, t(`severity.${severity}`)), h('span', {}, title), h('span', { class: 'pe-findings__count', 'data-count': items.length }, String(items.length))),
+        list);
+      box.append(group);
+    }
+    return box;
   }
 
   diffList(diff: Diff): HTMLElement[] {
@@ -404,7 +427,7 @@ class Editor {
       this.marks = null;
       this.panelView = { kind: 'none' };
       this.setDraft(await this.request<Draft>('POST', this.cfg.api, {}));
-      this.say(t('published', { version: result.version }));
+      toast({ type: 'success', message: t('published', { version: result.version }) });
     } catch (error) {
       await this.fail(error);
     }
@@ -417,7 +440,7 @@ class Editor {
     try {
       const document = JSON.parse(await chosen.text()) as Snapshot;
       const next = await this.request<Draft>('PUT', this.draftUrl('/document'), { revision: this.draft.revision, document });
-      this.say(t('imported'));
+      toast({ type: 'success', message: t('imported') });
       this.setDraft(next);
     } catch (error) {
       await this.fail(error instanceof SyntaxError ? new Error(t('import_not_json')) : error);
@@ -430,7 +453,7 @@ class Editor {
       await this.request('POST', this.draftUrl('/discard'));
       this.panelView = { kind: 'none' };
       this.setDraft(await this.request<Draft>('POST', this.cfg.api, {}));
-      this.say(t('discarded'));
+      toast({ type: 'success', message: t('discarded') });
     } catch (error) {
       await this.fail(error);
     }
@@ -753,10 +776,11 @@ class Editor {
     const list = h('ul', { class: 'pe-list', 'data-list': 'unlocks' });
     const editor = h('div', {});
     const open = (unlock?: Milestone['unlocks'][number]) => {
-      const recipe = unlock?.recipe as { ingredients?: { item?: string; tag?: string; count?: number }[]; result?: { item: string; count?: number }[]; energy?: number; time?: number } | null | undefined;
+      const recipe = unlock?.recipe as { ingredients?: { item?: string; tag?: string; count?: number }[]; result?: { item: string; count?: number }[]; machine?: string | null; energy?: number; time?: number } | null | undefined;
       const hasRecipe = h('input', { type: 'checkbox', name: 'has_recipe', checked: !!recipe });
       editor.replaceChildren(this.form('unlock', (form) => {
         const ingredients = parseCounts(formValue(form, 'ingredients')).map(({ item, count }) => (item.startsWith('#') ? { tag: item.slice(1), count } : { item, count }));
+        const machine = formValue(form, 'machine').trim();
         const energy = formValue(form, 'energy');
         const time = formValue(form, 'time');
         void this.act('unlock.upsert', {
@@ -765,13 +789,14 @@ class Editor {
           original_item: unlock?.item ?? null,
           gate_mode: formValue(form, 'gate_mode'),
           recipes_to_ban: formValue(form, 'recipes_to_ban').split('\n').map((s) => s.trim()).filter(Boolean),
-          recipe: hasRecipe.checked ? { ingredients, result: parseCounts(formValue(form, 'result')), energy: energy === '' ? null : Number(energy), time: time === '' ? null : Number(time) } : null,
+          recipe: hasRecipe.checked ? { ingredients, machine: machine === '' ? null : machine, result: parseCounts(formValue(form, 'result')), energy: energy === '' ? null : Number(energy), time: time === '' ? null : Number(time) } : null,
         });
       },
         field(t('item'), input('item', unlock?.item ?? '', { placeholder: 'mekanism:steel_casing', required: true })),
         field(t('gate_mode'), select('gate_mode', [['crafting', t('gate.crafting')], ['machine', t('gate.machine')], ['ingredient', t('gate.ingredient')]], unlock?.gate_mode ?? 'crafting')),
         field(t('recipes_to_ban'), textarea('recipes_to_ban', (unlock?.recipes_to_ban ?? []).join('\n'))),
         h('label', { class: 'pe-check' }, hasRecipe, t('machine_recipe')),
+        field(t('machine'), input('machine', recipe?.machine ?? '', { placeholder: 'arffornia:alloy_furnace' })),
         field(t('ingredients'), textarea('ingredients', formatCounts(recipe?.ingredients))),
         field(t('results'), textarea('result', formatCounts(recipe?.result))),
         h('div', { class: 'pe-row' }, field(t('energy'), input('energy', recipe?.energy, { type: 'number', min: '0' })), field(t('time'), input('time', recipe?.time, { type: 'number', min: '0' }))),

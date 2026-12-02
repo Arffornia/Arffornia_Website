@@ -10,14 +10,15 @@
     "require": {
         "php": "^8.5",
         "arffornia/minecraft-oauth": "dev-main",
-        "barryvdh/laravel-ide-helper": "^3.0",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "opis/json-schema": "^2.4",
-        "spatie/laravel-sitemap": "^8.0"
+        "spatie/laravel-sitemap": "^8.0",
+        "symfony/yaml": "^8.1"
     },
     "require-dev": {
+        "barryvdh/laravel-ide-helper": "^3.0",
         "fakerphp/faker": "^1.24",
         "larastan/larastan": "^3.3",
         "laravel/pint": "^1.18",

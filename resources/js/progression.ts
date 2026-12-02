@@ -2,6 +2,7 @@ import { mountProgressionGraph, nodeStates } from '../../packages/progression-gr
 import type { Locale, PlayerState, Snapshot, ViewHandle } from '../../packages/progression-graph/src/index.ts';
 import { fromApi, getJson, HttpError, withLayout, type ApiState } from './progression-data.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { bindPrivacySwitches } from './privacy-switch.ts';
 
 interface PageConfig {
   mode: 'fixture' | 'api';
@@ -11,7 +12,7 @@ interface PageConfig {
   iconBase: string;
   locale: Locale;
   title: string | null;
-  messages: { private: string; no_model: string; next_title: string; next_empty: string; privacy_failed: string };
+  messages: { private: string; no_model: string; next_title: string; next_empty: string };
   notice: { text: string; action?: { label: string; href: string } } | null;
 }
 
@@ -79,38 +80,11 @@ function showNext(snapshot: Snapshot, state: PlayerState, config: PageConfig, ha
   box.removeAttribute('hidden');
 }
 
-/** The public/private switch (spec 019 Q4); the page reverts it when the site refuses the change. */
-function bindPrivacy(config: PageConfig) {
-  const input = document.querySelector<HTMLInputElement>('[data-privacy-switch]');
-  if (!input) return;
-  input.addEventListener('change', async () => {
-    const wanted = input.checked;
-    input.disabled = true;
-    try {
-      const response = await fetch(input.dataset.url ?? '', {
-        method: 'PUT',
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': input.dataset.csrf ?? '' },
-        body: JSON.stringify({ public: wanted }),
-      });
-      if (!response.ok) throw new HttpError(response.status, input.dataset.url ?? '');
-      input.checked = ((await response.json()) as { public: boolean }).public;
-    } catch (error) {
-      input.checked = !wanted;
-      const hint = document.querySelector('[data-privacy-hint]');
-      if (hint) hint.textContent = config.messages.privacy_failed;
-      console.error(error);
-    } finally {
-      input.disabled = false;
-    }
-  });
-}
-
 async function main() {
   const root = document.getElementById('progression-root');
   const config = (window as unknown as { ArfforniaProgression?: PageConfig }).ArfforniaProgression;
   if (!root || !config) return;
-  bindPrivacy(config);
+  bindPrivacySwitches();
 
   try {
     let snapshot: Snapshot;

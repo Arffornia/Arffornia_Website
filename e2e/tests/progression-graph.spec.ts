@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { proof } from './proof';
 
 // Progression graph viewer (spec 018 item 3) on the committed fixture: the 31 Jul 2026 tree and a demo state.
 // Screenshots are attached to the report for a visual review; the assertions check behaviour only.
@@ -83,6 +84,8 @@ test('a later-stage requirement shows as a badge and its link only on hover', as
   await page.goto('/progression');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('.arf-pg__edge--back')).toHaveCount(0);
+  // The home view starts on the first rows: the milestone with the badge may be further down.
+  await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
 
   await page.locator('.arf-pg__node:has(.arf-pg__warn)').first().hover();
 
@@ -166,4 +169,32 @@ test('the player page has no centre tool when nothing is targeted', async ({ pag
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
 
   await expect(page.locator('.arf-pg__tool--target')).toHaveCount(0);
+});
+
+// Staging, 29 Nov 2026: the fixture's icon index pointed at display-name files that were never committed,
+// so every node fell back to its initials. Every icon the graph asks for must load.
+test('every icon the graph requests loads and every node with an item shows it', async ({ page }, testInfo) => {
+  const icons = new Map<string, number>();
+  page.on('response', (response) => {
+    if (/\/icons\/|item_textures/.test(response.url())) icons.set(response.url(), response.status());
+  });
+  page.on('requestfailed', (request) => {
+    if (/\/icons\/|item_textures/.test(request.url())) icons.set(request.url(), 0);
+  });
+
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.waitForLoadState('networkidle');
+
+  const broken = [...icons].filter(([, status]) => status !== 200);
+  expect(icons.size).toBeGreaterThan(150);
+  expect(broken).toEqual([]);
+  const withoutImage = await page.locator('.arf-pg__node').evaluateAll((nodes) =>
+    nodes.filter((n) => !n.querySelector('image.arf-pg__icon')).map((n) => (n as HTMLElement).dataset.key),
+  );
+  // These eight fixture milestones have no unlock and nothing to deliver: no item to draw, initials by design.
+  expect(withoutImage).toHaveLength(8);
+  const loaded = await page.locator('image.arf-pg__icon').count();
+  expect(loaded).toBe(186);
+  await proof(page, testInfo, '04-icons-after-local-fixture-1920');
 });

@@ -2,14 +2,18 @@
 
 namespace App\Services;
 
+use App\Achievements\WebEvaluator;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Repositories\VoteRepository;
 use App\Rewards\LegacyCommandConverter;
 use App\Rewards\RewardCatalog;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class VoteService
@@ -41,7 +45,7 @@ class VoteService
         if ($lastVote) {
             $cooldownEndsAt = $lastVote->created_at->addHours($siteConfig['cooldown_hours']);
             if (Carbon::now()->isBefore($cooldownEndsAt)) {
-                $timeLeft = Carbon::now()->diffForHumans($cooldownEndsAt, true);
+                $timeLeft = Carbon::now()->diffForHumans($cooldownEndsAt, syntax: CarbonInterface::DIFF_ABSOLUTE);
                 return ['success' => false, 'message' => __('messages.vote.cooldown', ['time' => $timeLeft])];
             }
         }
@@ -72,12 +76,21 @@ class VoteService
      * @param User $user The user who voted.
      * @param string $serviceName The name of the voting service (e.g., "Top-Serveurs").
      * @param string|null $ipAddress The IP address of the voter, if available.
+     * @param string|null $idempotencyKey Replays of the same key return success without a second vote or reward.
      * @return array ['success' => bool, 'message' => string]
      */
-    public function recordTrustedVoteAndReward(User $user, string $serviceName, ?string $ipAddress): array
+    public function recordTrustedVoteAndReward(User $user, string $serviceName, ?string $ipAddress, ?string $idempotencyKey = null): array
     {
-        $this->voteRepository->recordVote($user, $serviceName, $ipAddress);
-        $this->grantReward($user);
+        try {
+            DB::transaction(function () use ($user, $serviceName, $ipAddress, $idempotencyKey) {
+                $this->voteRepository->recordVote($user, $serviceName, $ipAddress, $idempotencyKey);
+                $this->grantReward($user);
+            });
+        } catch (UniqueConstraintViolationException) {
+            Log::info("Ignored duplicate trusted vote for user {$user->name} (idempotency key {$idempotencyKey})");
+
+            return ['success' => true, 'message' => __('api.vote.recorded')];
+        }
 
         Log::info("Recorded trusted vote for user {$user->name} from service {$serviceName}");
 
@@ -119,5 +132,6 @@ class VoteService
             'status' => PendingReward::STATUS_PENDING,
             'source' => PendingReward::SOURCE_VOTE,
         ]);
+        DB::afterCommit(fn () => WebEvaluator::evaluateSafely($user, 'vote_cast'));
     }
 }

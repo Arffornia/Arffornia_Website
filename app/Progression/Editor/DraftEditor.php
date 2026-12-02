@@ -36,6 +36,8 @@ final class DraftEditor
             'mod_id' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9_.-]+$/'],
             'branch' => ['sometimes', 'in:tech,magic,neutral'],
             'icon_item' => ['nullable', ...$item],
+            'tags' => ['sometimes', 'array', 'max:16'],
+            'tags.*' => ['string', 'max:32', 'distinct', 'regex:/^[a-z0-9_]+$/'],
         ];
         $stage = [
             'threshold' => ['sometimes', 'numeric', 'gt:0', 'max:1'],
@@ -77,6 +79,7 @@ final class DraftEditor
                 'recipe.result' => ['required_with:recipe', 'array', 'min:1'],
                 'recipe.result.*.item' => ['required', 'string', 'max:191'],
                 'recipe.result.*.count' => ['sometimes', 'integer', 'min:1'],
+                'recipe.machine' => ['nullable', 'string', 'max:191'],
                 'recipe.energy' => ['nullable', 'integer', 'min:0'],
                 'recipe.time' => ['nullable', 'integer', 'min:0'],
             ],
@@ -152,6 +155,12 @@ final class DraftEditor
             unset($graph['icon_item']);
             if ($p['icon_item'] !== null) {
                 $graph['icon_item'] = $p['icon_item'];
+            }
+        }
+        if (isset($p['tags'])) {
+            unset($graph['tags']);
+            if ($p['tags'] !== []) {
+                $graph['tags'] = array_values($p['tags']);
             }
         }
 
@@ -326,6 +335,7 @@ final class DraftEditor
         $recipe = $p['recipe'] ?? null;
         $unlock['recipe'] = $recipe === null ? null : array_filter([
             'type' => 'arffornia:' . str_replace(':', '_', $p['item']) . '_recipe',
+            'machine' => ($recipe['machine'] ?? null) === '' ? null : ($recipe['machine'] ?? null),
             'ingredients' => array_values($recipe['ingredients']),
             'result' => array_values($recipe['result']),
             'energy' => $recipe['energy'] ?? null,

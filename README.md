@@ -96,6 +96,33 @@ shop item without `contents`, so it cannot be bought). Each held reward is logge
 `php artisan rewards:release <id> '<contents JSON>'`. The legacy `commands` column is still written for game
 servers on a mod version that reads it over JDBC; it goes away once they are updated.
 
+## Importing a generated progression
+
+The generator of Arffornia/docs (`make progression-generate DUMP=<dump dir>`) writes a draft snapshot to
+`/tmp/arffornia-proposal.json`. Load it into the admin editor's draft, without publishing:
+
+```bash
+php artisan progression:import-draft /tmp/arffornia-proposal.json [--user=<admin id or player name>]
+```
+
+It replaces the open draft (or opens one), prints the editor checks (errors, warnings, notes) and touches only
+`progression_drafts`: the live tables, the mod and the published model change when an admin publishes from
+`/admin/progression` (Review and publish). The editor's **Import JSON** button does the same from a browser.
+To publish that draft without a browser, on staging through `kubectl exec`:
+
+```bash
+php artisan progression:publish-draft --note="<why>" [--user=<admin id or player name>] [--dry-run] [--force-warnings]
+```
+
+It runs the editor's Publish path (`DraftPublisher`: same checks, transaction, snapshot, history entry) and
+prints the checks and the editor's Changes list against the published version. Errors refuse it; warnings
+refuse it unless `--force-warnings` is passed. `--dry-run` prints and publishes nothing. The history entry
+reads `version <n> via cli` and names `--user` when given. With `APP_ENV=production` it refuses unless
+`--allow-production` is passed: publishing production stays a human decision.
+
+`tests/Feature/Progression/GeneratedSnapshotImportTest.php` imports a real generated snapshot; refresh its
+fixture and `resources/schemas/progression-model.schema.json` when the docs schema changes.
+
 Streak and vote rewards are set in `config/rewards.php` (`REWARDS_STREAK_TIMEZONE`, default `Europe/Paris`).
 
 ## Configuration
@@ -131,4 +158,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Security repo
 
 ## License
 
-No license file yet (tracked in #78). `composer.json` still carries the Laravel skeleton's MIT metadata.
+Code: [MIT](LICENSE), © Brian Perret and Arffornia contributors.
+Original art assets: [CC BY 4.0](LICENSE-ASSETS); credit "Brian Perret and Arffornia contributors".
+Minecraft textures, skins, screenshots and mod logos in `public/images/` stay with their owners (listed in `LICENSE-ASSETS`).
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

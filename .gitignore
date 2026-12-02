@@ -26,3 +26,7 @@ data/
 /e2e/playwright-report
 /database/e2e.sqlite
 /packages/progression-graph/dist/
+
+/_ide_helper.php
+/_ide_helper_models.php
+/.phpstorm.meta.php

@@ -22,7 +22,7 @@ class HtmlSanitizer
         'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [],
         'small' => [], 'sub' => [], 'sup' => [], 'mark' => [],
         'ul' => [], 'ol' => [], 'li' => [],
-        'blockquote' => [], 'pre' => [], 'code' => [],
+        'blockquote' => [], 'pre' => [], 'code' => [], 'figure' => [], 'figcaption' => [],
         'table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => [], 'td' => [],
         'a' => ['href', 'title'],
         'img' => ['src', 'alt', 'title', 'width', 'height'],

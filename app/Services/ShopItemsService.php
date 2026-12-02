@@ -39,7 +39,7 @@ class ShopItemsService
             $item->img_url = url($item->img_url);
         }
 
-        return $bestSellers;
+        return $bestSellers->map->inLocale();
     }
 
     /**
@@ -57,7 +57,7 @@ class ShopItemsService
             $item->img_url = url($item->img_url);
         }
 
-        return $newest;
+        return $newest->map->inLocale();
     }
 
     /**
@@ -75,7 +75,7 @@ class ShopItemsService
             $item->img_url = url($item->img_url);
         }
 
-        return $sales;
+        return $sales->map->inLocale();
     }
 
     /**
@@ -92,7 +92,7 @@ class ShopItemsService
             $item->img_url = url($item->img_url);
         }
 
-        return $item;
+        return $item?->inLocale();
     }
 
     /**
@@ -151,6 +151,8 @@ class ShopItemsService
                     'commands' => $item->commands ?? LegacyCommandConverter::toLegacyCommands($contents),
                     'status' => PendingReward::STATUS_PENDING,
                     'source' => PendingReward::SOURCE_SHOP,
+                    'announce' => true,
+                    'label' => ['en' => $item->localized('name', 'en'), 'fr' => $item->localized('name', 'fr')],
                 ]);
 
                 return null;
@@ -167,6 +169,22 @@ class ShopItemsService
         // Keep the caller's model in sync with the database
         $user->refresh();
 
-        return ['success' => true, 'message' => __('messages.shop.purchased', ['item' => $item->name])];
+        return ['success' => true, 'message' => __('messages.shop.purchased', ['item' => $item->localized('name')])];
+    }
+
+    /**
+     * Only the player-facing text; prices and contents are edited elsewhere. Blank English is stored as ''
+     * (NOT NULL column) and falls back to French.
+     *
+     * @param array<string, string|null> $data
+     */
+    public function saveText(ShopItem $item, array $data): void
+    {
+        $item->fill([
+            'name' => $data['name'] ?? '',
+            'name_fr' => $data['name_fr'] ?? null,
+            'description' => $data['description'] ?? '',
+            'description_fr' => $data['description_fr'] ?? null,
+        ])->save();
     }
 }

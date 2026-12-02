@@ -1,6 +1,8 @@
 import { translator, type Translator } from './i18n.ts';
 import { dependents, lineage, moduleProgress, nodeStates, pathTo, splitLinks, stageProgress, targetKey } from './state.ts';
 import { rank } from './search.ts';
+import { graphTags, graphsTagged, rowOrder } from './tags.ts';
+import { graphIcon as graphIconOf, milestoneIcon } from './icons.ts';
 import type { Graph, GraphLayout, ItemCount, Locale, Milestone, NodeState, PlayerState, Point, Snapshot } from './types.ts';
 
 export interface ViewOptions {
@@ -66,7 +68,12 @@ export interface ViewHandle {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
-const STAGE_HEAD = 44;
+/** World space kept above the first row for the stage band, which stays pinned to the top of the view. */
+const STAGE_HEAD = 36;
+const STAGE_BAND = 30;
+/** A row whose first milestone has no room on its left for the label gets a band above it instead. */
+const ROW_BAND = 26;
+const LABEL_GAP = 12;
 const MIN_ZOOM = 0.08;
 const MAX_ZOOM = 2.5;
 let instances = 0;
@@ -188,13 +195,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   let hovered: string | null = null;
   const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /** The old editor gave every graph the grass block: show the graph's first unlocked item instead. */
-  function graphIcon(g: Graph): string | null {
-    if (g.icon_item && g.icon_item !== 'minecraft:grass_block') return iconOf(g.icon_item);
-    const first = snapshot.milestones.filter((m) => m.graph === g.key && m.unlocks.length).sort((a, b) => a.stage - b.stage)[0];
-    const item = first?.unlocks[0]?.item ?? g.icon_item;
-    return item ? iconOf(item) : null;
-  }
+  const graphIcon = (g: Graph) => graphIconOf(g, snapshot.milestones, iconOf);
 
   container.replaceChildren();
   const root = html('div', 'arf-pg', container);
@@ -213,6 +214,11 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     root.classList.add('arf-pg--no-top');
   }
 
+  const tagCounts = graphTags(snapshot.graphs.filter((g) => layout.graphs[g.key]?.height));
+  const tagbar = tagCounts.length ? html('div', 'arf-pg__tagbar', root) : null;
+  if (tagbar) root.classList.add('arf-pg--tags');
+  tagbar?.setAttribute('role', 'group');
+  tagbar?.setAttribute('aria-label', tr.t('tags_label'));
   const toolbar = html('div', 'arf-pg__toolbar', root);
   const chips = html('div', 'arf-pg__chips', toolbar);
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -287,6 +293,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   const allChip = html('button', 'arf-pg__chip is-on', chips, tr.t('all'));
   allChip.type = 'button';
   allChip.addEventListener('click', () => {
+    activeTag = null;
     if (hidden.size === 0) snapshot.graphs.forEach((g) => hidden.add(g.key));
     else hidden.clear();
     syncChips();
@@ -308,6 +315,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     }
     chip.append(tr.text(g.name));
     chip.addEventListener('click', () => {
+      activeTag = null;
       if (hidden.has(g.key)) hidden.delete(g.key);
       else hidden.add(g.key);
       syncChips();
@@ -316,7 +324,31 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     });
     chipByGraph.set(g.key, chip);
   }
+  let activeTag: string | null = null;
+  const chipByTag = new Map<string, HTMLButtonElement>();
+  for (const { tag, count } of tagCounts) {
+    const chip = html('button', 'arf-pg__chip arf-pg__chip--tag', tagbar!, tr.tag(tag));
+    chip.type = 'button';
+    chip.dataset.tag = tag;
+    html('small', '', chip, String(count));
+    chip.addEventListener('click', () => {
+      activeTag = activeTag === tag ? null : tag;
+      const keys = activeTag ? graphsTagged(snapshot.graphs, activeTag) : null;
+      hidden.clear();
+      if (keys) snapshot.graphs.forEach((g) => !keys.includes(g.key) && hidden.add(g.key));
+      syncChips();
+      draw();
+      // A fit across every stage would be too small to read: start like the page does.
+      if (activeTag) home();
+      else fit();
+    });
+    chipByTag.set(tag, chip);
+  }
   function syncChips() {
+    for (const [tag, chip] of chipByTag) {
+      chip.classList.toggle('is-on', tag === activeTag);
+      chip.setAttribute('aria-pressed', String(tag === activeTag));
+    }
     allChip.classList.toggle('is-on', hidden.size === 0);
     for (const [key, chip] of chipByGraph) {
       chip.classList.toggle('is-on', !hidden.has(key));
@@ -327,7 +359,12 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   // ---- world ----
   const nodeEls = new Map<string, SVGGElement>();
   const edgeEls: { from: string; to: string; el: SVGPathElement }[] = [];
+  /** Where a row's milestone coordinates start, and the full band of the row (label band included). */
   const rowTop = new Map<string, number>();
+  const rowBand = new Map<string, { top: number; height: number }>();
+  /** Band labels follow the view to the left edge, between the row's first and last milestone. */
+  let bandLabels: { el: SVGGElement; y: number; min: number; max: number }[] = [];
+  const rows = rowOrder(snapshot);
   let worldHeight = 0;
   const worldWidth = layout.columns.reduce((w, c) => Math.max(w, c.x + c.width), 0);
 
@@ -336,39 +373,43 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     nodeEls.clear();
     edgeEls.length = 0;
     rowTop.clear();
-    let y = STAGE_HEAD;
-    for (const g of snapshot.graphs) {
-      const lg = layout.graphs[g.key];
-      if (!lg?.height || hidden.has(g.key)) continue;
-      rowTop.set(g.key, y);
-      y += lg.height;
-    }
-    worldHeight = y;
+    rowBand.clear();
+    bandLabels = [];
 
     const cols = svg('g', { class: 'arf-pg__cols' }, world);
-    for (const [i, c] of layout.columns.entries()) {
-      const current = state?.open_stage === c.stage;
-      svg('rect', { class: `arf-pg__col${i % 2 ? ' is-odd' : ''}${current ? ' is-current' : ''}`, x: c.x, y: 0, width: c.width, height: worldHeight }, cols);
-      const label = svg('text', { class: `arf-pg__col-label${current ? ' is-current' : ''}`, x: c.x + c.width / 2, y: 28, 'text-anchor': 'middle' }, cols);
-      const s = snapshot.stages.find((st) => st.number === c.stage);
-      label.textContent = tr.t('stage', { n: c.stage }).toUpperCase();
-      if (s) svg('title', {}, label).textContent = tr.text(s.name);
-    }
-
-    const rows = svg('g', { class: 'arf-pg__rows' }, world);
+    const rowsLayer = svg('g', { class: 'arf-pg__rows' }, world);
     const edgesLayer = svg('g', { class: 'arf-pg__edges' }, world);
     overlayLayer = svg('g', { class: 'arf-pg__overlay' }, world);
     const nodesLayer = svg('g', { class: 'arf-pg__nodes' }, world);
 
-    for (const [key, top] of rowTop) {
-      const g = graphByKey.get(key)!;
+    let y = STAGE_HEAD;
+    for (const key of rows) {
       const lg = layout.graphs[key];
-      svg('line', { class: 'arf-pg__row-rule', x1: 0, x2: worldWidth, y1: top, y2: top }, rows);
-      const head = svg('g', { class: 'arf-pg__row-head', transform: `translate(12 ${top + 10})` }, rows);
+      if (!lg?.height || hidden.has(key)) continue;
+      const g = graphByKey.get(key)!;
+      const head = svg('g', { class: 'arf-pg__row-head' }, rowsLayer);
       const src = graphIcon(g);
-      if (src) onMissing(svg('image', { href: src, x: 0, y: 0, width: 22, height: 22 }, head));
-      svg('text', { x: src ? 30 : 0, y: 16, class: 'arf-pg__row-label' }, head).textContent = tr.text(g.name);
+      if (src) onMissing(svg('image', { href: src, x: 0, y: -11, width: 22, height: 22 }, head));
+      const label = svg('text', { x: src ? 28 : 0, y: 5, class: 'arf-pg__row-label' }, head);
+      label.textContent = tr.text(g.name);
+      const width = measure(label) + (src ? 28 : 0);
 
+      const points = Object.values(lg.nodes);
+      const first = points.reduce((a, b) => (b.x < a.x || (b.x === a.x && b.y < a.y) ? b : a));
+      const firstTile = first.x + tileX;
+      const inline = firstTile - LABEL_GAP - width >= LABEL_GAP;
+      const extra = inline ? 0 : ROW_BAND;
+      rowBand.set(key, { top: y, height: lg.height + extra });
+      rowTop.set(key, y + extra);
+      svg('line', { class: 'arf-pg__row-rule', x1: 0, x2: worldWidth, y1: y, y2: y }, rowsLayer);
+      if (inline) {
+        head.setAttribute('transform', `translate(${firstTile - LABEL_GAP - width} ${y + extra + first.y + N.tile / 2})`);
+      } else {
+        bandLabels.push({ el: head, y: y + 19, min: firstTile, max: Math.max(firstTile, Math.max(...points.map((p) => p.x)) + tileX + N.tile - width) });
+      }
+      y += lg.height + extra;
+
+      const top = rowTop.get(key)!;
       for (const e of lg.edges) {
         const from = lg.nodes[e.from], to = lg.nodes[e.to];
         if (!from || !to || e.points.length < 2) continue;
@@ -392,8 +433,60 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
         if (m) nodesLayer.append(drawNode(m, pos.x, pos.y + top));
       }
     }
+    worldHeight = y;
 
+    for (const [i, c] of layout.columns.entries()) {
+      const current = state?.open_stage === c.stage;
+      svg('rect', { class: `arf-pg__col${i % 2 ? ' is-odd' : ''}${current ? ' is-current' : ''}`, x: c.x, y: 0, width: c.width, height: worldHeight }, cols);
+    }
+    drawStageBand();
     applyClasses();
+    placeBandLabels();
+  }
+
+  /** Text width before layout is known: the browser's measure, or an estimate where there is none (tests, hidden mount). */
+  function measure(text: SVGTextElement): number {
+    try {
+      const w = text.getComputedTextLength();
+      if (w > 0) return w;
+    } catch {
+      // Not rendered: estimate below.
+    }
+    return (text.textContent ?? '').length * 9;
+  }
+
+  /** Stage names pinned to the top of the view, over the columns they name, whatever the vertical scroll. */
+  const band = svg('g', { class: 'arf-pg__band' }, canvas);
+  const bandLabelsByStage = new Map<number, SVGTextElement>();
+  function drawStageBand() {
+    band.replaceChildren();
+    bandLabelsByStage.clear();
+    svg('rect', { class: 'arf-pg__band-bg', x: 0, y: 0, width: '100%', height: STAGE_BAND }, band);
+    for (const c of layout.columns) {
+      const current = state?.open_stage === c.stage;
+      const label = svg('text', { class: `arf-pg__col-label${current ? ' is-current' : ''}`, y: STAGE_BAND / 2 + 5, 'text-anchor': 'middle' }, band);
+      const s = snapshot.stages.find((st) => st.number === c.stage);
+      label.textContent = tr.t('stage', { n: c.stage }).toUpperCase();
+      if (s) svg('title', {}, label).textContent = tr.text(s.name);
+      bandLabelsByStage.set(c.stage, label);
+    }
+    placeStageBand();
+  }
+  function placeStageBand() {
+    const v = viewport();
+    for (const c of layout.columns) {
+      const label = bandLabelsByStage.get(c.stage);
+      if (!label) continue;
+      const left = view.x + c.x * view.k, right = left + c.width * view.k;
+      // Centred on the part of the column in view, so a column wider than the view keeps its name on screen.
+      const x = (Math.max(left, 0) + Math.min(right, v.w)) / 2;
+      label.setAttribute('x', String(x));
+      label.style.display = right - left < 90 || Math.min(right, v.w) - Math.max(left, 0) < 90 ? 'none' : '';
+    }
+  }
+  function placeBandLabels() {
+    const left = (16 - view.x) / view.k;
+    for (const b of bandLabels) b.el.setAttribute('transform', `translate(${Math.min(Math.max(left, b.min), b.max)} ${b.y})`);
   }
 
   let overlayLayer: SVGGElement | null = null;
@@ -440,8 +533,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     svg('rect', { class: 'arf-pg__hit', x: 0, y: 0, width: N.width, height: N.height, rx: 10 }, g);
     svg('rect', { class: 'arf-pg__glow', x: tileX - 4, y: -4, width: N.tile + 8, height: N.tile + 8, rx: 13 }, g);
     svg('rect', { class: 'arf-pg__tile', x: tileX, y: 0, width: N.tile, height: N.tile, rx: 10 }, g);
-    const item = m.unlocks[0]?.item ?? deliverItems(m)[0]?.item;
-    const src = item ? iconOf(item) : null;
+    const src = milestoneIcon(m, iconOf);
     const initials = () => {
       const t = svg('text', { class: 'arf-pg__fallback', x: N.width / 2, y: N.tile / 2 + 5, 'text-anchor': 'middle' });
       t.textContent = tr.text(m.title).slice(0, 2).toUpperCase();
@@ -596,8 +688,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
 
     const head = html('div', 'arf-pg__panel-head', panel);
     const tile = html('div', `arf-pg__panel-tile is-${st}`, head);
-    const item = m.unlocks[0]?.item;
-    const src = item ? iconOf(item) : null;
+    const src = milestoneIcon(m, iconOf);
     if (src) {
       const img = html('img', '', tile);
       img.src = src;
@@ -679,6 +770,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   const view = { x: 0, y: 0, k: 1 };
   function applyView() {
     world.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
+    placeStageBand();
+    placeBandLabels();
   }
   function viewport() {
     const r = canvas.getBoundingClientRect();
@@ -705,14 +798,22 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     view.y = Math.max(pad, (v.h - worldHeight * k) / 2);
     applyView();
   }
-  /** Readable start: the open stage (or the first one) at a zoom where captions are legible. */
+  /**
+   * Readable start: the open stage (or the first stage a shown row reaches) at the left, its first row
+   * at the top, at a zoom where captions are legible. The labels of rows starting there sit just left of it.
+   */
   function home() {
     const v = viewport();
-    const col = layout.columns.find((c) => c.stage === state?.open_stage) ?? layout.columns[0];
+    const shown = snapshot.milestones.filter((m) => rowTop.has(m.graph));
+    // A tag filter can leave the open stage empty: then start where the shown rows start.
+    const start = shown.some((m) => m.stage === state?.open_stage) ? state!.open_stage : Math.min(...shown.map((m) => m.stage));
+    const col = layout.columns.find((c) => c.stage === start) ?? layout.columns[0];
     view.k = 0.85;
     if (worldWidth * view.k <= v.w) view.x = (v.w - worldWidth * view.k) / 2;
-    else view.x = Math.min(16, Math.max(v.w - worldWidth * view.k - 16, v.w / 2 - (col.x + col.width / 2) * view.k));
-    view.y = 12;
+    else view.x = Math.max(v.w - worldWidth * view.k - 16, 16 - Math.max(0, col.x - 240) * view.k);
+    const firstRow = rows.find((key) => rowTop.has(key) && shown.some((m) => m.graph === key && m.stage === col.stage));
+    const top = firstRow ? rowBand.get(firstRow)!.top : STAGE_HEAD;
+    view.y = STAGE_BAND + 6 - top * view.k;
     applyView();
   }
 
@@ -800,8 +901,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const edge = edgeEl?.dataset.from && edgeEl.dataset.to ? { from: edgeEl.dataset.from, to: edgeEl.dataset.to } : null;
     const column = layout.columns.find((c) => wx >= c.x && wx < c.x + c.width);
     let graph: string | null = null;
-    for (const [key, top] of rowTop) {
-      if (wy >= top && wy < top + layout.graphs[key].height) graph = key;
+    for (const [key, band] of rowBand) {
+      if (wy >= band.top && wy < band.top + band.height) graph = key;
     }
     return { node, edge, graph, stage: column?.stage ?? null };
   }
@@ -927,8 +1028,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
 
   const entries: Entry[] = [];
   for (const m of snapshot.milestones) {
-    const item = m.unlocks[0]?.item;
-    entries.push({ kind: 'milestone', label: tr.text(m.title), meta: `${tr.text(graphByKey.get(m.graph)?.name)} · ${tr.t('stage_of', { n: m.stage })}`, key: m.key, icon: item ? iconOf(item) : null });
+    entries.push({ kind: 'milestone', label: tr.text(m.title), meta: `${tr.text(graphByKey.get(m.graph)?.name)} · ${tr.t('stage_of', { n: m.stage })}`, key: m.key, icon: milestoneIcon(m, iconOf) });
   }
   const itemHome = new Map<string, Milestone>();
   for (const m of snapshot.milestones) {
@@ -1036,6 +1136,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     closePalette();
     if (entry.kind === 'milestone' || entry.kind === 'item') focus(entry.key);
     else if (entry.kind === 'graph') {
+      activeTag = null;
       hidden.clear();
       for (const g of snapshot.graphs) if (g.key !== entry.graph) hidden.add(g.key);
       syncChips();
@@ -1122,6 +1223,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       applyView();
     },
     showGraphs(keys: string[] | null) {
+      activeTag = null;
       hidden.clear();
       if (keys) snapshot.graphs.forEach((g) => !keys.includes(g.key) && hidden.add(g.key));
       syncChips();

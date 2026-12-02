@@ -13,13 +13,21 @@ use App\Http\Controllers\ProgressionEmbedController;
 use App\Http\Controllers\ProgressionEditorController;
 use App\Http\Controllers\ProgressionStatsController;
 use App\Http\Controllers\AdminPanelManager;
+use App\Http\Controllers\AdminContentController;
+use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\ShopItemsController;
+use App\Http\Controllers\WikiController;
+use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\AdminAchievementController;
 
 // Language switcher (EN/FR), stores the choice in a cookie
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 
 // Home
 Route::get('/', [HomeController::class, 'homeView']);
+
+// Mod catalogue of the pack (resources/mods.json)
+Route::get('/mods', [HomeController::class, 'modsView'])->name('mods');
 
 // Profile
 Route::get('/profile', [UserController::class, 'profileView']);
@@ -33,11 +41,14 @@ Route::get('/reglement', function () {
 
 // Legal pages (text in lang/{en,fr}/legal.php). Bump the date when the text changes.
 Route::view('/legal', 'pages.legal', ['page' => 'notice', 'updated' => '2026-10-31'])->name('legal.notice');
-Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-10-31'])->name('legal.privacy');
+Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-11-30'])->name('legal.privacy');
 Route::view('/terms', 'pages.legal', ['page' => 'terms', 'updated' => '2026-10-31'])->name('legal.terms');
 
 // Player FAQ (text in lang/{en,fr}/faq.php)
 Route::view('/faq', 'pages.faq')->name('faq');
+
+// Guide wiki (spec 021), the same Markdown as the in-game guide
+Route::get('wiki/{path?}', [WikiController::class, 'show'])->where('path', '[a-z0-9_/-]+')->name('wiki');
 
 // Stages
 Route::get('stages', [StagesController::class, 'loadStagesView']);
@@ -51,9 +62,14 @@ Route::get('progression/{playerName}/team', [ProgressionStatsController::class, 
 // The same viewer in the game's embedded browser (spec 018 D2 a), without site chrome
 Route::get('embed/progression', [ProgressionEmbedController::class, 'page'])->name('embed.progression');
 
+// Badges (spec 024)
+Route::get('badges', [BadgeController::class, 'catalogueView'])->name('badges');
+Route::get('badges/scoreboard', [BadgeController::class, 'scoreboardView'])->name('badges.scoreboard');
+Route::get('badges/{id}', [BadgeController::class, 'badgeView'])->where('id', '[a-z0-9_.-]+:[a-z0-9_.-]+')->name('badges.show');
+
 // News
 Route::get('news', [NewsController::class, 'allNewsView']);
-Route::get('news/{newsId}', [NewsController::class, 'newsView']);
+Route::get('news/{newsId}', [NewsController::class, 'newsView'])->whereNumber('newsId');
 
 // Shop
 Route::get('shop', [ShopController::class, 'shopView']);
@@ -72,6 +88,10 @@ Route::get('/login', [UserController::class, 'msAuth'])->name('login');
 
 Route::middleware(['auth', "anyRole:user"])->group(callback: function () {
     Route::post('/profile/logout', [UserController::class, 'logoutUser']);
+    Route::put('/profile/rankings', [UserController::class, 'updateRankings'])->name('profile.rankings');
+    Route::put('/profile/online', [UserController::class, 'updateOnline'])->name('profile.online');
+    Route::put('/profile/badges', [BadgeController::class, 'updateVisibility'])->name('profile.badges');
+    Route::put('/profile/badges/showcase', [BadgeController::class, 'updateShowcase'])->name('profile.badges.showcase');
 });
 
 // Admin
@@ -82,6 +102,36 @@ Route::middleware(['auth', "anyRole:admin"])->group(callback: function () {
 
     Route::get('/admin/launcherImages', [AdminPanelManager::class, 'launcherImagesView'])->name("launcherImages");
     Route::post('/admin/launcherImages', [AdminPanelManager::class, 'uploadNewLauncherImage'])->name("launcherImages.upload");
+
+    Route::get('/admin/news', [AdminContentController::class, 'newsIndex'])->name('admin.news.index');
+    Route::get('/admin/news/create', [AdminContentController::class, 'newsCreate'])->name('admin.news.create');
+    Route::post('/admin/news', [AdminContentController::class, 'newsStore'])->name('admin.news.store');
+    Route::get('/admin/news/{news}/edit', [AdminContentController::class, 'newsEdit'])->name('admin.news.edit');
+    Route::put('/admin/news/{news}', [AdminContentController::class, 'newsUpdate'])->name('admin.news.update');
+    Route::get('/admin/shop', [AdminContentController::class, 'shopIndex'])->name('admin.shop.index');
+    Route::get('/admin/shop/{item}/edit', [AdminContentController::class, 'shopEdit'])->name('admin.shop.edit');
+    Route::put('/admin/shop/{item}', [AdminContentController::class, 'shopUpdate'])->name('admin.shop.update');
+
+    Route::get('/admin/crash-reports', [CrashReportController::class, 'adminIndex'])->name('admin.crash-reports.index');
+    Route::get('/admin/crash-reports/{crashReport}', [CrashReportController::class, 'adminShow'])->whereNumber('crashReport')->name('admin.crash-reports.show');
+
+    Route::prefix('admin/achievements')->name('admin.achievements.')->controller(AdminAchievementController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::post('/preview', 'preview')->name('preview');
+        Route::get('/events', 'eventsView')->name('events');
+        Route::post('/events', 'events')->name('events.store');
+        Route::post('/players/{user}/unpause', 'unpause')->name('unpause');
+        Route::get('/{achievement}', 'show')->name('show');
+        Route::get('/{achievement}/edit', 'edit')->name('edit');
+        Route::put('/{achievement}', 'update')->name('update');
+        Route::post('/{achievement}/publish', 'publish')->name('publish');
+        Route::post('/{achievement}/retire', 'retire')->name('retire');
+        Route::post('/{achievement}/backfill', 'backfill')->name('backfill');
+        Route::post('/{achievement}/grant', 'grant')->name('grant');
+        Route::post('/{achievement}/revoke', 'revoke')->name('revoke');
+    });
 });
 
 // Playwright only (e2e/serve.sh sets APP_ENV=testing and E2E_LOGIN=true): log in as a seeded user.
@@ -91,5 +141,12 @@ if (app()->environment('testing') && config('app.e2e_login')) {
         request()->session()->regenerate();
 
         return redirect('/');
+    })->where('name', 'E2E_[A-Za-z]+');
+
+    // "Online" means seen in the last 7 minutes: the seed's timestamp is stale once the suite runs longer than that.
+    Route::get('/_e2e/seen/{name}', function (string $name) {
+        \App\Models\User::where('name', $name)->firstOrFail()->forceFill(['last_connexion' => now()])->save();
+
+        return response()->noContent();
     })->where('name', 'E2E_[A-Za-z]+');
 }

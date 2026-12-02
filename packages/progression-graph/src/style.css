@@ -88,6 +88,10 @@
 .arf-pg__chips { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: thin; padding-bottom: 2px; }
 .arf-pg__chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--pg-line); background: transparent; color: var(--pg-muted); font: 600 12px var(--pg-body); cursor: pointer; }
 .arf-pg__chip img { width: 18px; height: 18px; }
+.arf-pg__tagbar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px 0; background: var(--pg-surface); scrollbar-width: thin; }
+.arf-pg__chip--tag { height: 26px; padding: 0 10px; }
+.arf-pg__chip--tag small { font: 600 11px var(--pg-body); color: var(--pg-faint); font-variant-numeric: tabular-nums; }
+.arf-pg__chip--tag.is-on { border-color: var(--pg-orange); color: var(--pg-orange); }
 .arf-pg__chip.is-on { background: var(--pg-raised); color: var(--pg-text); border-color: var(--pg-faint); }
 .arf-pg__chip:focus-visible, .arf-pg__tool:focus-visible, .arf-pg__link:focus-visible, .arf-pg__close:focus-visible { outline: 2px solid var(--pg-orange); outline-offset: 2px; }
 .arf-pg__search { flex: 0 1 300px; min-width: 160px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid var(--pg-line); background: var(--pg-raised); color: var(--pg-faint); font: 13px var(--pg-body); cursor: text; text-align: left; }
@@ -102,7 +106,9 @@
 .arf-pg__col { fill: transparent; }
 .arf-pg__col.is-odd { fill: var(--pg-col); }
 .arf-pg__col.is-current { fill: var(--pg-col-current); }
-.arf-pg__col-label { font: 700 15px var(--pg-display); letter-spacing: .14em; fill: var(--pg-muted); }
+.arf-pg__band { pointer-events: none; }
+.arf-pg__band-bg { fill: var(--pg-canvas); stroke: var(--pg-line-soft); }
+.arf-pg__col-label { font: 700 13px var(--pg-display); letter-spacing: .14em; fill: var(--pg-muted); }
 .arf-pg__col-label.is-current { fill: var(--pg-orange); }
 .arf-pg__row-rule { stroke: var(--pg-line-soft); stroke-width: 1; }
 .arf-pg__row-label { font: 700 15px var(--pg-display); letter-spacing: .04em; fill: var(--pg-text); }
@@ -134,10 +140,15 @@
 .arf-pg__node.is-available .arf-pg__tile { stroke: var(--pg-orange); }
 .arf-pg__node.is-available .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: .28; }
 .arf-pg__node.is-locked .arf-pg__tile { fill: var(--pg-surface); stroke-dasharray: 4 3; }
-.arf-pg__node.is-locked .arf-pg__icon { filter: saturate(.8); opacity: .85; }
 .arf-pg__node.is-locked .arf-pg__caption { fill: var(--pg-muted); }
+/* The whole graph stays visible, but only what the player can select stands out: locked milestones recede.
+   Some colour stays so items that differ only by colour (the Green Thumb seeds) still read apart. */
+.arf-pg__node.is-locked { opacity: .4; filter: saturate(.35); }
+.arf-pg__node.is-locked:hover, .arf-pg__node.is-locked:focus-visible, .arf-pg__node.is-locked.is-active,
+.arf-pg__node.is-locked.is-selected, .arf-pg__node.is-locked.is-upstream, .arf-pg__node.is-locked.is-downstream,
+.arf-pg__node.is-locked.is-mark-target { opacity: 1; filter: none; }
 .arf-pg__node:hover .arf-pg__tile, .arf-pg__node:focus-visible .arf-pg__tile { stroke: var(--pg-text); }
-.arf-pg__node { transition: opacity var(--arf-motion-fast, 120ms); }
+.arf-pg__node { transition: opacity var(--arf-motion-fast, 120ms), filter var(--arf-motion-fast, 120ms); }
 .arf-pg__node.is-active .arf-pg__glow { stroke: var(--pg-text); stroke-opacity: .55; stroke-width: 2.5; }
 .arf-pg__node.is-selected .arf-pg__glow { stroke: var(--pg-text); stroke-opacity: .9; stroke-width: 2.5; }
 .arf-pg__node.is-mark-target .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: 1; stroke-width: 3.5; }
@@ -165,6 +176,8 @@
 .arf-pg__legend-item--back::before { content: "!"; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--pg-danger); color: #fff; font: 800 10px var(--pg-display); }
 
 .arf-pg--no-top { grid-template-rows: auto 1fr; }
+.arf-pg--tags { grid-template-rows: auto auto auto 1fr; }
+.arf-pg--tags.arf-pg--no-top { grid-template-rows: auto auto 1fr; }
 .arf-pg__notice { position: absolute; right: 12px; bottom: 62px; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100% - 24px)); padding: 8px 8px 8px 14px; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 12px; box-shadow: var(--pg-shadow); color: var(--pg-muted); font: 13px var(--pg-body); animation: arf-pg-notice-in 240ms ease-out; }
 .arf-pg__notice p { margin: 0; flex: 1; min-width: 0; }
 .arf-pg__notice-action { flex: none; padding: 5px 10px; border-radius: 8px; background: var(--pg-orange); color: #fff; font-weight: 650; text-decoration: none; }

@@ -5,8 +5,9 @@ import type { GraphLayout, LayoutEdge, LayoutGraph, Point, Snapshot } from './ty
 export const NODE = { width: 112, height: 84, tile: 48 } as const;
 /** Links attach to the middle of the icon tile, not of the caption block. */
 export const PORT_Y = NODE.tile / 2;
-const ROW_HEAD = 40;
-const ROW_FOOT = 16;
+/** Row labels sit beside a row's first milestone (the viewer adds a head band when there is no room). */
+const ROW_HEAD = 12;
+const ROW_FOOT = 8;
 const COLUMN_PAD = 28;
 
 const ELK_OPTIONS: Record<string, string> = {
@@ -129,7 +130,8 @@ function alignColumns(snapshot: Snapshot, raws: RawGraph[]): GraphLayout {
     for (const col of columns) {
       const e = extent(raw, col.stage);
       if (!e) continue;
-      const left = col.x + (col.width - (e.max - e.min)) / 2;
+      // Left-aligned, not centred: a graph's first milestones sit at the start of their stage, next to its label.
+      const left = col.x + COLUMN_PAD;
       anchors.push({ from: e.min, to: left }, { from: e.max, to: left + (e.max - e.min) });
     }
     const map = (v: number): number => {

@@ -8,6 +8,7 @@ use App\Models\Vote;
 use App\Models\Stage;
 use App\Models\ShopItem;
 use App\Models\Milestone;
+use App\Models\Recipe;
 use App\Models\LauncherImage;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -181,24 +182,56 @@ class DatabaseSeeder extends Seeder
             'image_path' => 'minecraft_iron_ingot.png'
         ]);
 
+        $alloyRecipes = [
+            ['bronze_ingot', [['tag' => 'c:ingots/copper', 'count' => 3], ['tag' => 'c:ingots/tin', 'count' => 1]], 'mekanism:ingot_bronze', 'Bronze Ingot', 4],
+            ['brass_ingot', [['tag' => 'c:ingots/copper', 'count' => 1], ['tag' => 'c:ingots/zinc', 'count' => 1]], 'create:brass_ingot', 'Brass Ingot', 2],
+            ['constantan_ingot', [['tag' => 'c:ingots/copper', 'count' => 1], ['tag' => 'c:ingots/nickel', 'count' => 1]], 'immersiveengineering:ingot_constantan', 'Constantan Ingot', 2],
+            ['electrum_ingot', [['tag' => 'c:ingots/gold', 'count' => 1], ['tag' => 'c:ingots/silver', 'count' => 1]], 'immersiveengineering:ingot_electrum', 'Electrum Ingot', 2],
+        ];
+        foreach ($alloyRecipes as [$name, $ingredients, $resultItem, $displayName, $count]) {
+            $alloyUnlock = MilestoneUnlock::create([
+                'milestone_id' => 2,
+                'item_id' => $resultItem,
+                'display_name' => $displayName,
+                'recipes_to_ban' => [],
+            ]);
+            Recipe::create([
+                'milestone_unlock_id' => $alloyUnlock->id,
+                'type' => "arffornia:alloy_furnace/{$name}",
+                'machine' => 'arffornia:alloy_furnace',
+                'ingredients' => $ingredients,
+                'result' => [['item' => $resultItem, 'count' => $count]],
+                'energy' => 2000,
+                'time' => 200,
+            ]);
+        }
+
         News::create([
-            'title' => "Un magnifique article 1 !",
-            'content' => "<h1>Salut je suis un titre de l'article 1</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
+            'title' => "A wonderful article 1!",
+            'title_fr' => "Un magnifique article 1 !",
+            'content' => "<h1>Hi, I am the heading of article 1</h1><p>And I am paragraph 1</p><p>And I am paragraph 2</p>",
+            'content_fr' => "<h1>Salut je suis un titre de l'article 1</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
             'imgUrl' => "images/screenshots1920x1080/caveBg1920x1080.jpg",
         ]);
         News::create([
-            'title' => "Un autre magnifique article 2 !",
-            'content' => "<h1>Salut je suis un titre de l'article 2</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
+            'title' => "Another wonderful article 2!",
+            'title_fr' => "Un autre magnifique article 2 !",
+            'content' => "<h1>Hi, I am the heading of article 2</h1><p>And I am paragraph 1</p><p>And I am paragraph 2</p>",
+            'content_fr' => "<h1>Salut je suis un titre de l'article 2</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
             'imgUrl' => "images/screenshots1920x1080/Cherry-blossomBg1920x1080.png",
         ]);
         News::create([
-            'title' => "Un tres long titre pour voir ce que ca fait 3",
-            'content' => "<h1>Salut je suis un titre de l'article 3</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
+            'title' => "A very long title to see how it looks 3",
+            'title_fr' => "Un tres long titre pour voir ce que ca fait 3",
+            'content' => "<h1>Hi, I am the heading of article 3</h1><p>And I am paragraph 1</p><p>And I am paragraph 2</p>",
+            'content_fr' => "<h1>Salut je suis un titre de l'article 3</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
             'imgUrl' => "images/screenshots1920x1080/caveBg1920x1080.jpg",
         ]);
         News::create([
-            'title' => "je suis short 4",
-            'content' => "<h1>Salut je suis un titre de l'article 4</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
+            'title' => "I am short 4",
+            'title_fr' => "je suis short 4",
+            'content' => "<h1>Hi, I am the heading of article 4</h1><p>And I am paragraph 1</p><p>And I am paragraph 2</p>",
+            'content_fr' => "<h1>Salut je suis un titre de l'article 4</h1><p>Et moi je suis le paragraphe 1</p><p>Et moi je suis le paragraphe 2</p>",
             'imgUrl' => "images/screenshots1920x1080/Cherry-blossomBg1920x1080.png",
         ]);
 
@@ -214,7 +247,9 @@ class DatabaseSeeder extends Seeder
 
         ShopItem::create([
             'name' => "AE2 Kit",
+            'name_fr' => "Kit AE2",
             'description' => "Make your brain great again !",
+            'description_fr' => "Rends sa grandeur à ton cerveau !",
             'img_url' => "images/shop_items/ae2_icon.png",
             'category_id' => 0,
             'real_price' => 1250,
@@ -235,7 +270,9 @@ class DatabaseSeeder extends Seeder
 
         ShopItem::create([
             'name' => "Meka Kit",
+            'name_fr' => "Kit Meka",
             'description' => "Let's unlock the nuclear power !",
+            'description_fr' => "Débloque l'énergie nucléaire !",
             'img_url' => "images/shop_items/meka_icon.png",
             'category_id' => 0,
             'real_price' => 1250,
@@ -255,7 +292,9 @@ class DatabaseSeeder extends Seeder
 
         ShopItem::create([
             'name' => "Kitten Pet",
+            'name_fr' => "Chaton de compagnie",
             'description' => "Let this kawaii kitten seduce you.",
+            'description_fr' => "Laisse ce chaton kawaii te séduire.",
             'img_url' => "images/shop_items/kitten_pet.png",
             'category_id' => 0,
             'real_price' => 500,
@@ -271,7 +310,9 @@ class DatabaseSeeder extends Seeder
 
         ShopItem::create([
             'name' => "Dragon Pet",
+            'name_fr' => "Dragon de compagnie",
             'description' => "Who says a pet dragon isn't impressive ?",
+            'description_fr' => "Qui a dit qu'un dragon de compagnie n'impressionnait pas ?",
             'img_url' => "images/shop_items/dragon_pet.png",
             'category_id' => 0,
             'real_price' => 750,
@@ -287,7 +328,9 @@ class DatabaseSeeder extends Seeder
 
         ShopItem::create([
             'name' => "Dinosaur Pet",
+            'name_fr' => "Dinosaure de compagnie",
             'description' => "The last of his species !",
+            'description_fr' => "Le dernier de son espèce !",
             'img_url' => "images/shop_items/dinosaur_pet.png",
             'category_id' => 0,
             'real_price' => 750,

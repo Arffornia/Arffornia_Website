@@ -1,339 +1,74 @@
-body {
-    background-image: url('../../images/screenshots1920x1080/old_spawn.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    display: flex;
-    flex-direction: column;
+/* Shop (direction 6): crates and item cards on the left, the selected item in a sticky panel on the right. */
+.shop-content-container { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.shop { display: grid; gap: 34px; min-width: 0; }
+
+.shop-section .section-title { margin-bottom: 14px; }
+
+.crates { padding: 22px 24px 24px; }
+.crates .section-title { margin-bottom: 6px; }
+.crates-intro { margin: 0 0 16px; font-size: 14px; color: var(--ui-muted); }
+.crates-container { display: grid; gap: 8px; }
+
+.crate { background: var(--ui-s2); clip-path: var(--ui-chamfer); --ui-cut: 8px; }
+.crate-name { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; font: 600 16px var(--ui-display); list-style: none; }
+.crate-name::-webkit-details-marker { display: none; }
+.crate-name::after { content: "▾"; margin-left: auto; color: var(--ui-dim); }
+.crate[open] .crate-name::after { content: "▴"; }
+.crate-name .ui-px { width: 30px; height: 30px; }
+.crate-empty { margin: 0; padding: 0 16px 14px; font-size: 14px; color: var(--ui-dim); }
+
+.crate-loot { width: 100%; border-collapse: collapse; font-size: 14px; }
+.crate-loot th { padding: 8px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ui-dim); border-top: 1px solid var(--ui-b1); }
+.crate-loot td { padding: 8px 16px; border-top: 1px solid var(--ui-b1); color: var(--ui-text); }
+.crate-loot th:not(:first-child), .crate-loot td:not(:first-child) { text-align: right; white-space: nowrap; }
+.crate-item { display: flex; align-items: center; gap: 10px; }
+.crate-item img { width: 28px; height: 28px; }
+.crate-rare { padding: 1px 9px; font-size: 11px; font-weight: 700; color: #1a0900; background: linear-gradient(180deg, var(--ui-gold), var(--ui-orange)); clip-path: var(--ui-hexend); }
+.crate-loot tr.rare td { background: rgba(255, 115, 0, 0.06); }
+
+.items-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+
+.shop-item { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; text-align: center; color: var(--ui-text); font: inherit; }
+.shop-item:hover { background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255, 140, 60, 0.16), transparent 70%), var(--ui-s2); }
+.shop-item:focus-visible { outline: 2px solid var(--arf-focus); outline-offset: -2px; }
+.item-container { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 14px 16px; }
+.item-icon { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
+.item-title { max-width: 100%; font: 600 15px/1.25 var(--ui-display); overflow-wrap: anywhere; }
+.item-price, #details-price { font: 700 18px var(--ui-display); color: var(--ui-accent); }
+.item-price-sale { margin-right: 6px; font-weight: 500; font-size: 0.85em; color: var(--ui-dim); text-decoration: line-through; }
+
+.details-panel-container { position: sticky; top: 88px; }
+#item-details-panel { padding: 22px 24px 26px; min-height: 420px; }
+#item-details-content { flex-direction: column; align-items: center; gap: 12px; margin-top: 16px; text-align: center; }
+#details-image { width: 160px; height: 160px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.4)); }
+.details-header { display: grid; gap: 4px; }
+#details-name { margin: 0; font: 700 26px/1.15 var(--ui-display); overflow-wrap: anywhere; }
+#details-price { margin: 0; }
+#details-description { margin: 0; font-size: 14px; color: var(--ui-muted); }
+#buy-button { width: 100%; margin-top: 8px; }
+#buy-button:disabled { cursor: not-allowed; filter: grayscale(0.6); opacity: 0.6; }
+#item-details-content .error-message, #item-details-content > p:only-child { color: var(--ui-muted); }
+
+#item-details-loader { flex-direction: column; align-items: center; gap: 12px; margin-top: 16px; }
+#item-details-loader .skeleton-img { width: 160px; height: 160px; background: var(--ui-s2); clip-path: var(--ui-chamfer); animation: shop-pulse 1s ease-in-out infinite alternate; }
+#item-details-loader .skeleton-line { width: 80%; height: 14px; background: var(--ui-s2); animation: shop-pulse 1s ease-in-out infinite alternate; }
+#item-details-loader .skeleton-line.heading { width: 60%; height: 24px; }
+
+@keyframes shop-pulse { from { opacity: 0.45; } to { opacity: 1; } }
+
+@media (max-width: 1100px) {
+    .shop-content-container { grid-template-columns: minmax(0, 1fr); }
+    .details-panel-container { position: static; order: -1; }
+    #item-details-panel { min-height: 0; }
 }
 
-header {
-    flex-shrink: 0;
+@media (max-width: 860px) {
+    .items-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .item-icon { width: 64px; height: 64px; }
+    .crates { padding: 18px 14px; }
+    .crate-loot th, .crate-loot td { padding: 8px 10px; }
 }
 
-.shop-wrapper {
-    padding: 20px 5%;
-}
-
-footer {
-    flex-shrink: 0;
-    color: white;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
-}
-
-header .contentContainer a {
-    color: white;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
-}
-
-.shop-content-container {
-    display: flex;
-    gap: 30px;
-    align-items: flex-start;
-}
-
-.shop {
-    flex: 1;
-    padding-top: 70px;
-    font-family: var(--arf-font-body);
-}
-
-.details-panel-container {
-    flex-basis: 35%;
-    max-width: 450px;
-    min-width: 350px;
-}
-
-#item-details-panel {
-    position: fixed;
-    top: 90px;
-    right: 5%;
-    width: 35%;
-    max-width: 450px;
-    min-width: 350px;
-    background: linear-gradient(135deg, rgba(15, 15, 15, 0.8) 0%, rgba(10, 10, 10, 0.6) 100%);
-    backdrop-filter: blur(10px);
-    border: 3px solid var(--arf-color-brand-orange);
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    padding: 30px 30px;
-    color: #fff;
-    overflow-y: auto;
-    font-family: var(--arf-font-body);
-    transition: none;
-}
-
-#item-details-loader {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-}
-
-.shop-item {
-    cursor: pointer;
-}
-
-.shop-section {
-    display: flex;
-    flex-direction: column;
-}
-
-.section-title {
-    color: #ffffff;
-    font-size: 200%;
-    font-weight: 700;
-    margin: 0;
-    padding-left: 10px;
-    margin-bottom: 15px;
-    border-left: 4px solid var(--arf-color-brand-orange);
-    border-top-left-radius: 3px;
-    border-bottom-left-radius: 3px;
-}
-
-.items-container {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-    margin-bottom: 75px;
-    max-width: 35%;
-}
-
-.item-container {
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(135deg,
-            rgba(33, 33, 33, 0.737) 0%,
-            rgba(29, 29, 29, 0.236) 100%);
-    box-shadow: rgba(14, 30, 37, 0.12) 0px 2px 4px 0px,
-        rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
-    backdrop-filter: blur(4px);
-    border-radius: 15px;
-    border: 2px solid var(--arf-color-brand-orange);
-    padding: 15px;
-    text-align: center;
-    align-items: center;
-    width: 130px;
-}
-
-.item-icon {
-    max-width: 90px;
-    height: 90px;
-    object-fit: contain;
-}
-
-.item-title {
-    color: #fff;
-    font-size: 118%;
-    font-weight: 730;
-    margin: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.item-price {
-    font-size: 115%;
-    font-weight: 700;
-    color: var(--arf-color-state-warning);
-    margin: 0;
-}
-
-.item-price-sale {
-    color: #a0a0a0;
-    text-decoration: line-through;
-    text-decoration-color: #ff0000;
-    text-decoration-thickness: 3px;
-}
-
-#item-details-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-
-#details-image {
-    width: 150px;
-    height: 150px;
-    object-fit: contain;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.05);
-    padding: 10px;
-}
-
-.details-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    width: 100%;
-    border-bottom: 2px solid var(--arf-color-brand-orange);
-    padding-bottom: 10px;
-    margin-bottom: 15px;
-}
-
-
-#details-name {
-    font-size: 2rem;
-    font-weight: 700;
-    text-align: left;
-    border-bottom: none;
-    padding-bottom: 0;
-    margin-bottom: 0;
-}
-
-#details-description {
-    font-size: 1rem;
-    color: #ccc;
-    line-height: 1.6;
-    margin-bottom: 30px;
-    width: 100%;
-    /* text-align: left; */
-}
-
-.price-section {
-    display: none;
-}
-
-
-.price-section span {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #fff;
-}
-
-#details-price {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--arf-color-state-warning);
-    white-space: nowrap;
-    margin-left: 15px;
-}
-
-#details-price .item-price-sale {
-    font-size: 1.2rem;
-}
-
-#buy-button,
-.login-prompt-btn {
-    width: 100%;
-    padding: 15px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    color: white;
-    background-color: var(--arf-color-brand-orange);
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s;
-    text-decoration: none;
-    display: inline-block;
-    text-align: center;
-}
-
-#buy-button:hover,
-.login-prompt-btn:hover {
-    background-color: var(--arf-color-brand-orange-strong);
-    transform: scale(1.03);
-}
-
-#buy-button:disabled {
-    background-color: #555;
-    cursor: not-allowed;
-    opacity: 0.6;
-}
-
-#buy-button:disabled:hover {
-    background-color: #555;
-    transform: none;
-    box-shadow: none;
-}
-
-.error-message {
-    color: #e74c3c;
-    text-align: center;
-}
-
-/* Header controls over the background image: same treatment as the links, in both themes. */
-header .theme-toggle,
-header .locale-switcher__select {
-    color: white;
-    border-color: white;
-    background-color: rgba(0, 0, 0, 0.25);
-}
-
-header .locale-switcher__select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E");
-}
-
-.crates-intro {
-    color: #ffffff;
-    margin: 0 0 15px 10px;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
-}
-
-.crates-container {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 30px;
-}
-
-.crate {
-    background: rgba(10, 10, 10, 0.7);
-    border: 2px solid var(--arf-color-brand-orange);
-    border-radius: 12px;
-    padding: 12px 16px;
-    color: #ffffff;
-}
-
-.crate-name {
-    cursor: pointer;
-    font-size: 130%;
-    font-weight: 700;
-}
-
-.crate-empty {
-    margin: 10px 0 0;
-    opacity: 0.8;
-}
-
-.crate-loot {
-    width: 100%;
-    margin-top: 10px;
-    border-collapse: collapse;
-}
-
-.crate-loot th,
-.crate-loot td {
-    padding: 4px 8px;
-    text-align: left;
-}
-
-.crate-loot th:not(:first-child),
-.crate-loot td:not(:first-child) {
-    text-align: right;
-    white-space: nowrap;
-}
-
-.crate-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.crate-loot tr.rare {
-    color: var(--arf-color-brand-orange);
-}
-
-.crate-rare {
-    font-size: 80%;
-    border: 1px solid currentColor;
-    border-radius: 4px;
-    padding: 0 4px;
+@media (prefers-reduced-motion: reduce) {
+    #item-details-loader .skeleton-img, #item-details-loader .skeleton-line { animation: none; }
 }

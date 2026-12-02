@@ -1,0 +1,15 @@
+/* Rules, FAQ and legal pages: a page heading, then one chamfered card per section. */
+.text-page__sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.text-page__card { padding: 30px 36px; }
+.text-page__card h2:first-child, .text-page__first { margin-top: 0; }
+.text-page__card > ul:last-child, .text-page__card > ol:last-child, .text-page__card > p:last-child { margin-bottom: 0; }
+.text-page .ui-prose li::marker { color: var(--ui-accent); }
+.text-page .ui-prose h2 { font-size: 22px; }
+.text-page .ui-prose h2 a { color: var(--ui-text); }
+.text-page .ui-prose h2 a:hover { color: var(--ui-accent); }
+.text-page .ui-prose section:target, .text-page__card:target { box-shadow: inset 0 0 0 1px var(--ui-orange); }
+
+@media (max-width: 860px) {
+    .text-page__card { padding: 22px 18px; }
+    .text-page .ui-prose h2 { font-size: 19px; }
+}

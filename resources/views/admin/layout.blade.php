@@ -1,64 +1,59 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <x-themeScript />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/admin.css') }}">
 
-    <link rel="icon" type="image/x-icon" href="{{ asset('images/Crafting_Table100x100.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ui/logo.png') }}">
 
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/toasts.ts'])
 
     @yield('extraHead')
 
-    <title>Arffornia</title>
+    {{-- The title section is already escaped by @section. --}}
+    <title>{!! (View::hasSection('title') ? View::getSection('title') . ' · ' : '') . e(__('admin.eyebrow')) . ' · Arffornia' !!}</title>
 </head>
 
-<header>
-    <div class="headerContainer">
-        <div class="iconContainer">
-            <a href="/"><img id=navBarIcon src="{{ asset('images/Crafting_Table100x100.png') }}"
-                    alt=""></a>
+@php
+    $adminSections = [
+        ['route' => 'adminPanel', 'active' => 'adminPanel', 'label' => __('admin.nav.dashboard'), 'icon' => 'cube'],
+        ['route' => 'admin.news.index', 'active' => 'admin.news.*', 'label' => __('admin.nav.news'), 'icon' => 'scroll'],
+        ['route' => 'admin.shop.index', 'active' => 'admin.shop.*', 'label' => __('admin.nav.shop'), 'icon' => 'crate'],
+        ['route' => 'admin.achievements.index', 'active' => 'admin.achievements.*', 'label' => __('admin.nav.achievements'), 'icon' => 'trophy'],
+        ['route' => 'launcherImages', 'active' => 'launcherImages*', 'label' => __('admin.nav.launcher_images'), 'icon' => 'image'],
+        ['route' => 'admin.progression', 'active' => 'admin.progression', 'label' => __('admin.nav.progression_editor'), 'icon' => 'tree'],
+        ['route' => 'admin.progression.stats', 'active' => 'admin.progression.stats', 'label' => __('admin.nav.progression_stats'), 'icon' => 'chart'],
+        ['route' => 'admin.crash-reports.index', 'active' => 'admin.crash-reports.*', 'label' => __('admin.nav.crash_reports'), 'icon' => 'flame'],
+    ];
+@endphp
+
+<body class="ui-admin">
+    <x-ui.navbar />
+    <x-ui.toasts />
+
+    <nav class="ui-admin-nav" aria-label="{{ __('admin.sections') }}">
+        <div class="ui-wrap ui-admin-nav__bar">
+            @foreach ($adminSections as $section)
+                <a href="{{ route($section['route']) }}" @if (request()->routeIs($section['active'])) aria-current="page" @endif>
+                    <x-ui.px-icon :name="$section['icon']" /><span>{{ $section['label'] }}</span>
+                </a>
+            @endforeach
         </div>
+    </nav>
 
-        <div class="contentContainer">
-            <a href="{{ route('adminPanel') }}">{{ __('nav.admin_panel') }}</a>
-            <a href="{{ route('launcherImages') }}">{{ __('nav.launcher_images') }}</a>
-            <a href="{{ route('admin.progression') }}">{{ __('nav.progression_editor') }}</a>
-            <a href="{{ route('admin.progression.stats') }}">{{ __('nav.progression_stats') }}</a>
-        </div>
+    <main>
+        @yield('content')
+    </main>
 
-        <div class="headerActions">
-            <x-themeToggle />
-            <x-localeSwitcher />
+    <x-ui.footer />
 
-        <div class="profileImageContainer">
-            @if (auth()->check())
-                <a href="/profile" title="{{ __('nav.profile') }}"><img id=profileImage src="https://minotar.net/avatar/{{ auth()->user()->name }}/50"
-                        alt="{{ __('nav.profile') }}"></a>
-            @else
-                <a href="/login" title="{{ __('nav.login') }}"><img id=profileImage src="https://minotar.net/avatar/Steve/50" alt="{{ __('nav.login') }}"></a>
-            @endif
-
-        </div>
-        </div>
-    </div>
-</header>
-
-<body>
-    @yield('content')
+    @yield('script')
 </body>
 
-<footer>
-    <div class="copyright">
-        <p>{{ __('common.copyright') }}</p>
-    </div>
-</footer>
-
 </html>
-
-@yield('script')

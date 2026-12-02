@@ -32,6 +32,7 @@ class Vote extends Model
         'user_id',
         'site',
         'ip_address',
+        'idempotency_key',
     ];
 
     public function user(): BelongsTo

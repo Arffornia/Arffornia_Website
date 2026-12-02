@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetApiLocale
 {
-    public const QUERY = 'locale';
+    public const QUERY = SetLocale::QUERY;
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -33,11 +33,6 @@ class SetApiLocale
 
     public static function resolve(Request $request): string
     {
-        $query = $request->query(self::QUERY);
-        if (is_string($query) && in_array(strtolower($query), SetLocale::supported(), true)) {
-            return strtolower($query);
-        }
-
-        return SetLocale::negotiate($request, config('app.api_default_locale', 'en'));
+        return SetLocale::fromQuery($request) ?? SetLocale::negotiate($request, config('app.api_default_locale', 'en'));
     }
 }

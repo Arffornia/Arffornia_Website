@@ -13,6 +13,7 @@ const STRINGS = {
     module_hint: 'Delivered with the stage threshold, it opens stage :next',
     catalog: 'All milestones, without a player',
     all: 'All',
+    tags_label: 'Filter mods by tag',
     done: 'Done',
     available: 'Available',
     locked: 'Locked',
@@ -56,46 +57,47 @@ const STRINGS = {
   },
   fr: {
     title: 'Progression',
-    stage: 'Stage :n',
-    milestones: ':done / :total milestones',
-    threshold_left: 'Encore {b}:left milestones{/b} pour le seuil de :pct %, puis livre le module pour ouvrir le stage :next',
-    threshold_met: 'Seuil de :pct % atteint : livre le module pour ouvrir le stage :next',
+    stage: 'Palier :n',
+    milestones: ':done / :total jalons',
+    threshold_left: 'Encore {b}:left jalons{/b} pour le seuil de :pct %, puis livre le module pour ouvrir le palier :next',
+    threshold_met: 'Seuil de :pct % atteint : livre le module pour ouvrir le palier :next',
     elevator: 'Ascenseur orbital',
     elevator_phase: 'Phase :n / :total',
-    module_empty: "Pas encore de module pour ce stage",
-    module_hint: 'Livré avec le seuil du stage, il ouvre le stage :next',
-    catalog: 'Toutes les milestones, sans joueur',
+    module_empty: "Pas encore de module pour ce palier",
+    module_hint: 'Livré avec le seuil du palier, il ouvre le palier :next',
+    catalog: 'Tous les jalons, sans joueur',
     all: 'Tout',
+    tags_label: 'Filtrer les mods par thème',
     done: 'Fait',
     available: 'Disponible',
     locked: 'Verrouillé',
     incoming: 'Nécessaire avant (en amont)',
     outgoing: 'Ouvert ensuite (en aval)',
-    backward: 'Prérequis placé à un stage ultérieur : erreur de données, visible au survol',
-    backward_tip: 'Demande « :title » du stage :from, plus tard que cette milestone (stage :to) : erreur de données dans l’arbre',
+    backward: 'Prérequis placé à un palier ultérieur : erreur de données, visible au survol',
+    backward_tip: 'Demande « :title » du palier :from, plus tard que ce jalon (palier :to) : erreur de données dans l’arbre',
     data_errors: 'Erreurs de données',
     search_button: 'Rechercher',
-    palette_placeholder: 'Chercher une milestone, un item, un mod ou un stage',
+    palette_placeholder: 'Chercher un jalon, un item, un mod ou un palier',
     palette_empty: 'Aucun résultat',
     palette_keys: '↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer',
-    kind_milestone: 'Milestone',
+    kind_milestone: 'Jalon',
     kind_item: 'Item',
     kind_graph: 'Mod',
-    kind_stage: 'Stage',
+    kind_stage: 'Palier',
     item_in: 'dans :title',
     graph_only: 'n’afficher que ce mod',
     path: 'Chemin depuis ta progression',
-    path_left: ':n milestones à faire avant celle-ci',
+    path_left: ':n jalons à faire avant celui-ci',
     path_more: '+ :n autres',
     path_ready: 'Plus rien à faire avant',
     zoom_in: 'Zoomer',
     zoom_out: 'Dézoomer',
     fit: 'Tout afficher',
-    center_target: 'Centrer sur la milestone ciblée (T)',
+    center_target: 'Centrer sur le jalon ciblé (T)',
     theme_dark: 'Passer au thème sombre',
     theme_light: 'Passer au thème clair',
     close: 'Fermer',
-    stage_of: 'Stage :n',
+    stage_of: 'Palier :n',
     validate_deliver: 'Livrer',
     validate_none: 'Rien à livrer pour le moment',
     unlocks: 'Débloque',
@@ -104,10 +106,23 @@ const STRINGS = {
     other_graph: 'autre graph : :graph',
     gate_machine: 'recette machine',
     gate_ingredient: 'ingrédient Arffornia',
-    gate_crafting: 'verrouillé jusqu’au stage',
+    gate_crafting: 'verrouillé jusqu’au palier',
     nothing: 'Rien',
   },
 } as const;
+
+const TAGS = {
+  en: {
+    tech: 'Tech', magic: 'Magic', farming: 'Farming', food: 'Food', storage: 'Storage', logistics: 'Logistics',
+    power: 'Power', processing: 'Processing', automation: 'Automation', tools: 'Tools', mobility: 'Mobility',
+    combat: 'Combat', building: 'Building', exploration: 'Exploration', decoration: 'Decoration',
+  },
+  fr: {
+    tech: 'Tech', magic: 'Magie', farming: 'Agriculture', food: 'Nourriture', storage: 'Stockage', logistics: 'Logistique',
+    power: 'Énergie', processing: 'Traitement', automation: 'Automatisation', tools: 'Outils', mobility: 'Mobilité',
+    combat: 'Combat', building: 'Construction', exploration: 'Exploration', decoration: 'Décoration',
+  },
+} as const satisfies Record<Locale, Record<string, string>>;
 
 export type MessageKey = keyof (typeof STRINGS)['en'];
 
@@ -123,6 +138,10 @@ export function translator(locale: Locale) {
     text(value: Text | undefined): string {
       if (!value) return '';
       return (locale === 'fr' && value.fr) || value.en;
+    },
+    tag(tag: string): string {
+      const names: Record<string, string> = TAGS[locale] ?? TAGS.en;
+      return names[tag] ?? tag.charAt(0).toUpperCase() + tag.slice(1).replace(/_/g, ' ');
     },
     number: (n: number) => fmt.format(n),
   };

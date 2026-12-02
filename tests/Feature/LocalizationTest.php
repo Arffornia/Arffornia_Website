@@ -70,7 +70,7 @@ class LocalizationTest extends TestCase
             $this->withUnencryptedCookie('locale', $locale)
                 ->get('/profile/' . $user->name)
                 ->assertOk()
-                ->assertSee(__('profile.username', [], $locale));
+                ->assertSee(__('profile.facts.joined', [], $locale));
         }
         $this->assertSame([], $this->missingKeys);
     }
@@ -130,8 +130,8 @@ class LocalizationTest extends TestCase
     {
         $this->get('/')
             ->assertSee('action="' . route('locale.switch') . '"', false)
-            ->assertSee('<option value="en" lang="en"', false)
-            ->assertSee('<option value="fr" lang="fr"', false);
+            ->assertSee('name="locale" value="en" lang="en"', false)
+            ->assertSee('name="locale" value="fr" lang="fr"', false);
     }
 
     public function test_api_routes_default_to_english_without_a_locale_hint(): void
@@ -146,7 +146,7 @@ class LocalizationTest extends TestCase
     {
         $response = $this->withUnencryptedCookie('locale', 'fr')->get('/reglement');
 
-        $response->assertSee('<select name="locale" class="locale-switcher__select"', false);
-        $response->assertSee('<option value="fr" lang="fr" title="Français" selected>FR</option>', false);
+        $response->assertSee('title="Français" aria-pressed="true">FR</button>', false);
+        $response->assertSee('title="English" aria-pressed="false">EN</button>', false);
     }
 }

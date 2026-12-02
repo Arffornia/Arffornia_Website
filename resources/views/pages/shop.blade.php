@@ -1,23 +1,25 @@
 @extends('layout')
 
+@section('title', __('shop.eyebrow'))
+
 @section('extraHead')
     <link rel="stylesheet" href="{{ asset('css/pages/shop.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/components/skeleton.css') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @endsection
 
 @section('content')
-    <div class="shop-wrapper">
-        <div class="shop-content-container">
+    <div class="ui-wrap ui-page shop-wrapper">
+        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="__('shop.title')" :lead="__('shop.lead')" />
 
+        <div class="shop-content-container">
             <div class="shop">
-                <div class="shop-section crates">
-                    <p class="section-title">{{ __('shop.crates.title') }}</p>
+                <x-ui.panel as="section" lines class="shop-section crates">
+                    <h2 class="section-title ui-h3">{{ __('shop.crates.title') }}</h2>
                     <p class="crates-intro">{{ __('shop.crates.intro') }}</p>
                     <div class="crates-container">
                         @foreach ($crates as $crate)
                             <details class="crate" data-crate-id="{{ $crate['id'] }}">
-                                <summary class="crate-name">{{ __('crates.' . $crate['translate']) }}</summary>
+                                <summary class="crate-name"><x-ui.px-icon :name="match ($crate['id']) { 'arffornia:vote' => 'vkey', 'arffornia:legendary' => 'lkey', default => 'key' }" /><span>{{ __('crates.' . $crate['translate']) }}</span></summary>
                                 @if (empty($crate['loot']))
                                     <p class="crate-empty">{{ __('shop.crates.contents_soon') }}</p>
                                 @else
@@ -34,7 +36,7 @@
                                                 @php([$ns, $path] = explode(':', $entry['item'], 2))
                                                 <tr @class(['rare' => $entry['rare']])>
                                                     <td class="crate-item">
-                                                        <img src="{{ url('/icons/36/' . $ns . '/' . $path . '.png') }}" alt="" width="36" height="36" loading="lazy" />
+                                                        <img src="{{ url('/icons/36/' . $ns . '/' . $path . '.png') }}" alt="" width="28" height="28" loading="lazy" />
                                                         <span>{{ \App\Rewards\RewardLabel::itemName($entry['item']) }}</span>
                                                         @if ($entry['rare'])
                                                             <span class="crate-rare">{{ __('shop.crates.rare') }}</span>
@@ -50,76 +52,69 @@
                             </details>
                         @endforeach
                     </div>
-                </div>
+                </x-ui.panel>
 
-                <div class="shop-section">
-                    <p class="section-title">{{ __('shop.arrivals') }}</p>
+                @if ($newestItems->isNotEmpty())
+                <section class="shop-section">
+                    <h2 class="section-title ui-h3">{{ __('shop.arrivals') }}</h2>
                     <div class="items-container">
                         @foreach ($newestItems as $item)
-                            <div class="shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
-                                <div class="item-container">
-                                    <img class="item-icon" src="{{ $item->img_url }}" alt="{{ $item->name }}" />
-                                    <p class="item-title">{{ $item->name }}</p>
-                                    <p class="item-price">{{ $item->real_price }}</p>
-                                </div>
-                            </div>
+                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
+                                <span class="item-container">
+                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
+                                    <span class="item-title">{{ $item->name }}</span>
+                                    <span class="item-price"><x-number :value="$item->real_price" /></span>
+                                </span>
+                            </button>
                         @endforeach
                     </div>
-                </div>
+                </section>
+                @endif
 
-                <div class="shop-section">
-                    <p class="section-title">{{ __('shop.deals') }}</p>
+                @if ($saleItems->isNotEmpty())
+                <section class="shop-section">
+                    <h2 class="section-title ui-h3">{{ __('shop.deals') }}</h2>
                     <div class="items-container">
                         @foreach ($saleItems as $item)
-                            <div class="shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
-                                <div class="item-container">
-                                    <img class="item-icon" src="{{ $item->img_url }}" alt="{{ $item->name }}" />
-                                    <p class="item-title">{{ $item->name }}</p>
-                                    <p class="item-price">
-                                        <span class="item-price-sale">{{ $item->real_price }}</span>
-                                        {{ $item->promo_price }}
-                                    </p>
-                                </div>
-                            </div>
+                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
+                                <span class="item-container">
+                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
+                                    <span class="item-title">{{ $item->name }}</span>
+                                    <span class="item-price"><s class="item-price-sale"><x-number :value="$item->real_price" /></s> <x-number :value="$item->promo_price" /></span>
+                                </span>
+                            </button>
                         @endforeach
                     </div>
-                </div>
+                </section>
+                @endif
 
-                <div class="shop-section">
-                    <p class="section-title">{{ __('shop.best_sellers') }}</p>
+                @if ($bestSellerItems->isNotEmpty())
+                <section class="shop-section">
+                    <h2 class="section-title ui-h3">{{ __('shop.best_sellers') }}</h2>
                     <div class="items-container">
                         @foreach ($bestSellerItems as $item)
-                            <div class="shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
-                                <div class="item-container">
-                                    <img class="item-icon" src="{{ $item->img_url }}" alt="{{ $item->name }}" />
-                                    <p class="item-title">{{ $item->name }}</p>
-                                    <p class="item-price">{{ $item->real_price }}</p>
-                                </div>
-                            </div>
+                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
+                                <span class="item-container">
+                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
+                                    <span class="item-title">{{ $item->name }}</span>
+                                    <span class="item-price"><x-number :value="$item->real_price" /></span>
+                                </span>
+                            </button>
                         @endforeach
                     </div>
-                </div>
+                </section>
+                @endif
             </div>
 
-            <div class="details-panel-container">
-                <div id="item-details-panel">
-
+            <aside class="details-panel-container" aria-label="{{ __('shop.details') }}">
+                <x-ui.panel lines id="item-details-panel">
+                    <x-ui.eyebrow>{{ __('shop.details') }}</x-ui.eyebrow>
                     <div id="item-details-loader" class="skeleton" style="display: none;">
-                        <div class="skeleton-img"
-                            style="height: 180px; width: 180px; margin: 0 auto 20px auto; border-radius: 15px;"></div>
-
-                        <div class="details-header-skeleton">
-                            <div class="skeleton-line heading" style="width: 60%; margin: 0;"></div>
-                            <div class="skeleton-line" style="width: 25%; height: 1.5rem; margin: 0;"></div>
-                        </div>
-
-                        <div class="skeleton-line" style="width: 90%; margin-left: 5%; margin-top: 15px;"></div>
-                        <div class="skeleton-line" style="width: 80%; margin-left: 10%;"></div>
-
-                        <div class="skeleton-button"
-                            style="width: 100%; height: 45px; margin-top: 30px; border-radius: 8px;"></div>
+                        <div class="skeleton-img"></div>
+                        <div class="skeleton-line heading"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
                     </div>
-
 
                     <div id="item-details-content" style="display: none;">
                         <img id="details-image" src="" alt="{{ __('shop.item_image') }}" />
@@ -131,13 +126,13 @@
 
                         <p id="details-description"></p>
 
-                        <button type="button" id="buy-button" data-item-id=""
+                        <button type="button" id="buy-button" class="ui-btn ui-btn--primary" data-item-id=""
                             @guest disabled title="{{ __('shop.js.login_required') }}" @endguest>
                             {{ __('shop.purchase') }}
                         </button>
                     </div>
-                </div>
-            </div>
+                </x-ui.panel>
+            </aside>
         </div>
     </div>
 @endsection

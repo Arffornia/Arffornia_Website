@@ -75,6 +75,7 @@
         "name": {"$ref": "#/$defs/text"},
         "mod_id": {"type": ["string", "null"], "pattern": "^[a-z0-9_.-]+$"},
         "branch": {"enum": ["tech", "magic", "neutral"]},
+        "tags": {"type": "array", "description": "Tags of the graph's mod (mod-tags.json), for the viewer filters; magic puts it on the magic branch.", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}},
         "icon_item": {"$ref": "#/$defs/itemId"}
       }
     },

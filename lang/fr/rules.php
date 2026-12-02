@@ -10,7 +10,7 @@ return [
             'title' => 'Préambule :',
             'items' => [
                 'Tout joueur se connectant à l\'infrastructure d\'Arffornia est considéré comme approuvant le règlement.',
-                'Le règlement peut être modifié dans le futur, les modifications vous seront transmises via Discord ou l\'onglet "news".',
+                'Le règlement peut être modifié dans le futur, les modifications te seront transmises via Discord ou l\'onglet "news".',
             ],
         ],
         [
@@ -21,7 +21,7 @@ return [
                 'L\'usage d\'un double compte ou le prêt d\'un compte Minecraft est interdit.',
                 'La vente de services, stuff, argent ... par d\'autres moyens que ceux mis en place (site web, argent du jeu) est interdite.',
                 'Toutes formes d\'arnaques sont prohibées.',
-                'Le don de stuff (en dehors de votre team) est interdit.',
+                'Le don de stuff (en dehors de ta team) est interdit.',
                 'En cas de litige avec un autre joueur ou un membre du personnel, merci d\'en informer le salon de support Discord en fournissant des preuves (vidéos ou captures d\'écran).',
                 'Ce règlement n\'est pas exhaustif, des sanctions peuvent être appliquées en cas de comportement inapproprié non répertorié.',
             ],
@@ -38,22 +38,22 @@ return [
                 'L’utilisation d’un système tiers quelconque est interdite : macro, vm, proxy, vpn, etc...',
                 'La modification du launcher ou d’un autre que celui officiel d’Arffornia pour se connecter au serveur est interdite.',
                 'Toutes formes d\'anti AFK, d\'auto click sont interdites (cela comprend l\'objet bloquant un bouton).',
-                'Un comportement inapproprié envers les autres joueurs peut entraîner des sanctions; veillez à maintenir une atmosphère respectueuse et conviviale.',
+                'Un comportement inapproprié envers les autres joueurs peut entraîner des sanctions; veille à maintenir une atmosphère respectueuse et conviviale.',
             ],
         ],
         [
             'title' => 'III - Optimisation :',
             'items' => [
                 [
-                    'text' => 'Arffornia étant un serveur avec de nombreux mods n\'étant pas forcément très optimisés, nous vous demanderons de bien faire attention à optimiser vos bases, farm, etc.. Voici une liste non exhaustive des points à respecter.',
+                    'text' => 'Arffornia étant un serveur avec de nombreux mods n\'étant pas forcément très optimisés, on te demande de bien faire attention à optimiser tes bases, farms, etc. Voici une liste non exhaustive des points à respecter.',
                     'sub' => [
                         'Auto-coupure d\'une machine (pour ne pas qu\'elle tourne pour rien).',
                         'Gestion efficace des déchets (destruction dans une poubelle, lave, ...). Il est interdit de simplement dropper les items par terre.',
                     ],
                 ],
-                'Un membre du staff peut vous avertir qu\'une machine/base cause trop de lags puis vous sanctionner (ex : destruction de la machine) si aucune optimisation sérieuse n\'est demandée.',
-                'Il est fortement recommandé d\'installer un switch on/off sur vos machines / base.',
-                'Vous avez le droit à un maximum de 20 entités par chunk. Dépasser ce nombre, vous pouvez être sanctionné.',
+                'Un membre du staff peut t\'avertir qu\'une machine/base cause trop de lags puis te sanctionner (ex : destruction de la machine) si aucune optimisation sérieuse n\'est demandée.',
+                'Il est fortement recommandé d\'installer un switch on/off sur tes machines / ta base.',
+                'Tu as droit à un maximum de 20 entités par chunk. Au-delà, tu peux être sanctionné.',
             ],
         ],
         [
@@ -61,17 +61,17 @@ return [
             'items' => [
                 'Le spam, flood, majuscules abusives sont interdits.',
                 'Toutes formes de haine, insulte, discrimination sont fortement sanctionnées.',
-                'Les messages se plaignant du serveur ne sont pas les bienvenus. Vous pouvez donner un retour sur le salon support du Discord.',
+                'Les messages se plaignant du serveur ne sont pas les bienvenus. Tu peux donner ton avis sur le salon support du Discord.',
                 'La pub pour des services autres que liés au serveur est interdite.',
                 'La demande de don est interdite.',
-                'Merci de faire attention à votre orthographe dans le chat.',
+                'Merci de faire attention à ton orthographe dans le chat.',
             ],
         ],
         [
             'title' => 'V - Boutique :',
             'items' => [
                 'Tout achat dans la boutique n\'est pas remboursable.',
-                'En cas de problème via un achat (ex : si vous ne le recevez pas), merci de contacter le support.',
+                'En cas de problème via un achat (ex : si tu ne le reçois pas), contacte le support.',
                 'La vente de code promo pour la boutique est interdite.',
             ],
         ],
@@ -96,4 +96,6 @@ return [
             ],
         ],
     ],
+    'eyebrow' => 'Règlement',
+    'lead' => 'Une courte liste pour que chacun construise en paix. Dans le doute, demande à un membre du staff.',
 ];

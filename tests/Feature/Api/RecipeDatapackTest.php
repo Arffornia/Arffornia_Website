@@ -208,4 +208,51 @@ class RecipeDatapackTest extends ApiTestCase
 
         $this->assertSame([], array_values(array_filter(array_keys($entries), fn (string $path) => str_contains($path, '/advancement/'))));
     }
+
+    public function test_recipe_naming_a_machine_is_published_for_that_machine(): void
+    {
+        $unlock = $this->unlock([]);
+        Recipe::factory()->create([
+            'type' => 'arffornia:alloy_furnace/bronze_ingot',
+            'machine' => 'arffornia:alloy_furnace',
+            'milestone_unlock_id' => $unlock->id,
+            'ingredients' => [['tag' => 'c:ingots/copper', 'count' => 3], ['tag' => 'c:ingots/tin', 'count' => 1]],
+            'result' => [['item' => 'mekanism:ingot_bronze', 'count' => 4]],
+            'energy' => 2000,
+            'time' => 200,
+        ]);
+
+        $entries = $this->entries($this->get('/api/progression/datapack')->getContent());
+
+        $this->assertSame([
+            'type' => 'arffornia:machine',
+            'machine' => 'arffornia:alloy_furnace',
+            'stage' => 'arffornia:milestone/' . $unlock->milestone->key,
+            'ingredients' => [
+                ['ingredient' => ['tag' => 'c:ingots/copper'], 'count' => 3],
+                ['ingredient' => ['tag' => 'c:ingots/tin'], 'count' => 1],
+            ],
+            'results' => [['id' => 'mekanism:ingot_bronze', 'count' => 4]],
+            'energy' => 2000,
+            'time' => 200,
+        ], $entries['data/arffornia/recipe/alloy_furnace/bronze_ingot.json']);
+    }
+
+    public function test_recipe_without_a_machine_is_published_for_the_crafter(): void
+    {
+        Recipe::factory()->create(['type' => 'arffornia:plain', 'machine' => null, 'milestone_unlock_id' => $this->unlock([])->id]);
+
+        $entries = $this->entries($this->get('/api/progression/datapack')->getContent());
+
+        $this->assertSame('arffornia:crafter', $entries['data/arffornia/recipe/plain.json']['machine']);
+    }
+
+    public function test_recipe_with_an_invalid_machine_id_is_skipped(): void
+    {
+        Recipe::factory()->create(['type' => 'arffornia:bad_machine', 'machine' => 'Alloy Furnace', 'milestone_unlock_id' => $this->unlock([])->id]);
+
+        $entries = $this->entries($this->get('/api/progression/datapack')->getContent());
+
+        $this->assertArrayNotHasKey('data/arffornia/recipe/bad_machine.json', $entries);
+    }
 }

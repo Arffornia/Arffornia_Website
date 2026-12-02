@@ -169,6 +169,11 @@ class RecipeDatapackService
             $results[] = ['id' => $result['item'], 'count' => $count];
         }
 
+        $machine = $recipe->machine ?? self::CRAFTER;
+        if (! self::isResourceId($machine)) {
+            return null;
+        }
+
         $milestoneKey = $recipe->milestoneUnlock?->milestone?->key;
         if ($ingredients === [] || $results === [] || ! self::isGateKey($milestoneKey)) {
             return null;
@@ -176,7 +181,7 @@ class RecipeDatapackService
 
         $body = [
             'type' => 'arffornia:machine',
-            'machine' => self::CRAFTER,
+            'machine' => $machine,
             'stage' => self::milestoneStage($milestoneKey),
             'ingredients' => array_values($ingredients),
             'results' => $results,

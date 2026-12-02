@@ -9,18 +9,6 @@ use Illuminate\Support\Collection;
 
 class UserRepository
 {
-
-    /**
-     * Get size best user by progress points
-     *
-     * @param integer $size
-     * @return Collection<User>
-     */
-    public function getBestUsersByProgressPoints(int $size)
-    {
-        return User::orderBy('progress_point', 'desc')->take($size)->get();
-    }
-
     /**
      * Get user by username
      *
@@ -30,6 +18,12 @@ class UserRepository
     public function getUserByName($username)
     {
         return User::where('name', $username)->first();
+    }
+
+    /** @return array<string, string> UUID by name of the players sharing a progression */
+    public function uuidsByNameInProgression(int $progressionId): array
+    {
+        return User::where('active_progression_id', $progressionId)->pluck('uuid', 'name')->all();
     }
 
     /**

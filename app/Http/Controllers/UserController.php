@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Arffornia\MinecraftOauth\Exceptions\MinecraftOauthException;
 use GuzzleHttp\Exception\GuzzleException;
+use App\Support\Toast;
 
 
 
@@ -85,25 +86,20 @@ class UserController extends Controller
         return response()->json(['error' => __('api.player.name_not_found')], Response::HTTP_NOT_FOUND);
     }
 
-    /**
-     * Check new player
-     * Update the player name if it change
-     *
-     * @param string $playerUuid
-     * @return void
-     */
-    public function checkNewPlayer(string $playerUuid)
+    /** "Appear in rankings" switch of the profile (components/privacy-switch), for the signed-in player. */
+    public function updateRankings(Request $request): JsonResponse
     {
-        $playerUuid = $this->userService->getCleanPlayerUuid($playerUuid);
-        $user = $this->userService->getUserByUuid($playerUuid);
+        $wanted = $request->validate(['public' => ['required', 'boolean']])['public'];
 
-        if (!$user) {
-            // check if name and uuid is valid
-            $pseudo = $this->userService->getPlayerNameFromUuid($playerUuid);
-            if ($pseudo) {
-                $this->userService->createUser($pseudo, $playerUuid);
-            }
-        }
+        return response()->json(['public' => $this->userService->setShowInRankings($request->user(), (bool) $wanted)]);
+    }
+
+    /** "Show when I'm online" switch of the profile, for the signed-in player. */
+    public function updateOnline(Request $request): JsonResponse
+    {
+        $wanted = $request->validate(['public' => ['required', 'boolean']])['public'];
+
+        return response()->json(['public' => $this->userService->setShowOnline($request->user(), (bool) $wanted)]);
     }
 
     /**
@@ -119,7 +115,9 @@ class UserController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('error', __('messages.auth.logged_out'));
+        Toast::info(__('messages.auth.logged_out'));
+
+        return redirect('/');
     }
 
     /**
@@ -138,14 +136,16 @@ class UserController extends Controller
             abort(404, __('api.user.not_found'));
         }
 
-        $user->load('activeProgression.maxStage');
-        $visible = app(\App\Progression\ProgressionVisibility::class)->canSee($user->activeProgression);
+        $viewer = auth()->user();
 
         return view('pages.users.profile', [
             'user' => $user,
-            'stage_number' => $visible ? ($user->activeProgression->maxStage->number ?? 1) : __('profile.private'),
-            'current_milestone_name' => $visible ? ($user->activeProgression->currentTargetedMilestone->name ?? 'None') : __('profile.private'),
-            'streak' => $this->rewardService->streakCalendar($user),
+            'profile' => app(\App\Services\ProfileService::class)->profile($user, $viewer),
+            'privacy' => \App\Progression\ProgressionVisibility::switchFor($user, $viewer),
+            'rankings' => $viewer?->id === $user->id ? ['url' => route('profile.rankings'), 'public' => $user->show_in_rankings] : null,
+            'online' => $viewer?->id === $user->id ? ['url' => route('profile.online'), 'public' => $user->show_online] : null,
+            'badges' => app(\App\Achievements\BadgeService::class)->wall($user, $viewer),
+            'badgesSwitch' => $viewer?->id === $user->id ? ['url' => route('profile.badges'), 'public' => $user->show_badges] : null,
         ]);
     }
 
@@ -193,14 +193,18 @@ class UserController extends Controller
         if (! $this->userService->isValidOAuthState($request->query('state'))) {
             Log::warning('Microsoft OAuth callback with a missing or invalid state.');
 
-            return redirect('/')->with('error', __('messages.auth.failed'));
+            Toast::error(__('messages.auth.failed'));
+
+            return redirect('/');
         }
 
         $code = $request->query('code');
         if ($request->has('error') || ! is_string($code) || $code === '') {
             Log::info('Microsoft OAuth callback without a code.', ['error' => $request->query('error')]);
 
-            return redirect('/')->with('error', __('messages.auth.failed'));
+            Toast::error(__('messages.auth.failed'));
+
+            return redirect('/');
         }
 
         try {
@@ -211,10 +215,14 @@ class UserController extends Controller
                 'message' => $e->getMessage(),
             ]);
 
-            return redirect('/')->with('error', __('messages.auth.failed'));
+            Toast::error(__('messages.auth.failed'));
+
+            return redirect('/');
         }
 
-        return redirect('/')->with('message', __('messages.auth.welcome', ['name' => $user->name]));
+        Toast::success(__('messages.auth.welcome', ['name' => $user->name]));
+
+        return redirect('/');
     }
 
     /**

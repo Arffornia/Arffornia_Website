@@ -24,7 +24,14 @@ handle.focus('mekanism/mekanism_advanced_tank');
 
 ## What it draws
 
-- One row per graph, stages as shared columns, the open stage highlighted.
+- One row per graph, stages as shared columns, the open stage highlighted. Rows start with the tutorial,
+  then follow the stage a graph opens at, then its tag group (the most used tag, magic graphs together),
+  then the name. A row is as tall as its milestones; its name sits just left of its first milestone, or
+  in a band above the row when there is no room there (a graph that opens at the first stage).
+- Stage names stay pinned to the top of the view while scrolling. The view opens on the open stage (or
+  the first stage a shown row reaches) and its first row, at a readable zoom.
+- A milestone's tile is its first unlocked item that has a render, else the item it asks for, else the
+  title's initials.
 - Done, available and locked milestones; links done in teal.
 - Hovering a milestone highlights its whole lineage: everything it needs (upstream, blue) and
   everything it opens (downstream, orange); the rest dims. A click pins it and opens the detail panel.
@@ -32,7 +39,8 @@ handle.focus('mekanism/mekanism_advanced_tank');
   the reason in its tooltip and in the panel; the link is drawn (orthogonal, dashed red) only while
   the milestone is hovered or selected.
 - Header: progress of the open stage against its threshold, and the Space Elevator module deliveries.
-- Graph filter chips, pan, wheel zoom, fit, sun/moon theme switch bottom right, Escape to close.
+- Tag chips (`graphs[].tags`: tech, magic, farming...) above the graph chips: one shows only the graphs
+  with that tag, again to show all. Graph filter chips, pan, wheel zoom, fit, sun/moon theme switch bottom right, Escape to close.
 - `target` (the milestone the player targets): orange ring, and a map tool (key T) that flies to it and
   opens it. No tool without a target, or when the snapshot no longer has that milestone.
 - Ctrl+K (Cmd+K): command palette over milestones, items, mods and stages; Enter flies to the result
@@ -62,7 +70,13 @@ npm run typecheck                 # tsc on the package
 npm test                          # node --test: state rules and layout invariants on the current tree
 npm run build:progression-graph   # dist/progression-graph.js (IIFE, global ArfforniaProgressionGraph) + .css
 node packages/progression-graph/scripts/build-fixture.ts <model-v1.json> <backup.json> <item_textures dir> public/progression-fixture
+node packages/progression-graph/scripts/fetch-fixture-icons.ts https://staging.arffornia.com public/progression-fixture
 ```
+
+`fetch-fixture-icons.ts` copies the 36 px icon of every item the fixture tree names from a host that serves the
+item-icons bucket (`scripts/icons/README.md`) into `public/progression-fixture/icons/`, and writes `icons.json` in
+the bucket manifest format, so the fixture viewer and the e2e tests load real icons without the network. Run it
+after `build-fixture.ts`.
 
 The fixture in `public/progression-fixture` is the 31 Jul 2026 tree converted by
 `scripts/progression.py convert` in Arffornia/docs, with demo stage modules and a demo player

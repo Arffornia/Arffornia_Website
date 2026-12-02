@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'title_short' => 'Mods',
+    'eyebrow' => 'The pack',
+    'title' => ':count mods, one progression',
+    'lead' => 'Every mod in the Arffornia pack. The :tagged tagged ones each have a place in the progression; the other :others are libraries and quality-of-life helpers.',
+    'search_label' => 'Search the mods',
+    'search' => 'Search :count mods',
+    'tags_label' => 'Filter by tag',
+    'all' => 'All',
+    'shown' => ':shown of :total mods shown',
+    'empty' => 'No mod matches. Try another word or tag.',
+    'others' => 'Plus :count libraries, APIs and client helpers.',
+    'others_show' => 'Show them',
+    'tags' => [
+        'tech' => 'Tech',
+        'magic' => 'Magic',
+        'farming' => 'Farming',
+        'food' => 'Food',
+        'storage' => 'Storage',
+        'logistics' => 'Logistics',
+        'power' => 'Power',
+        'processing' => 'Processing',
+        'automation' => 'Automation',
+        'tools' => 'Tools',
+        'mobility' => 'Mobility',
+        'combat' => 'Combat',
+        'building' => 'Building',
+        'exploration' => 'Exploration',
+        'decoration' => 'Decoration',
+    ],
+];

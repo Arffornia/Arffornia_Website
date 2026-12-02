@@ -1,4 +1,4 @@
-import { showNotification } from './notification.js';
+import { toast } from './toasts.ts';
 import { t } from './i18n.js';
 
 const i18n = window.VoteI18n;
@@ -36,14 +36,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await response.json();
 
             if (response.ok) {
-                showNotification(result.message, 'success');
+                toast({ type: 'reward', message: result.message, icon: 'vkey' });
             } else {
                 const errorMessage = result.message || result.error || t(i18n, 'unknown_error');
-                showNotification(errorMessage, 'error');
+                toast({ type: response.status === 429 ? 'warning' : 'error', message: errorMessage });
             }
         } catch (error) {
             console.error('Error verifying vote:', error);
-            showNotification(t(i18n, 'network_error'), 'error');
+            toast({ type: 'error', message: t(i18n, 'network_error') });
         } finally {
             verifyButton.innerHTML = originalIcon;
             verifyButton.disabled = false;

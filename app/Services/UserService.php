@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\UserRepository;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,33 +21,6 @@ class UserService
         $this->repository = $repository;
     }
 
-
-    /*
-        Mojang api
-    */
-
-    /**
-     * Get player name by uuid from mojang api
-     *
-     * @param string $uuid
-     * @return string|null
-     */
-    public function getPlayerNameFromUuid(string $uuid)
-    {
-        $url = 'https://api.mojang.com/user/profiles/' . $uuid . '/names';
-        $response = Http::get($url);
-
-        if ($response->successful()) {
-            $names = $response->json();
-            if (is_array($names) && count($names) > 0) {
-                $pseudo = end($names)['name'];
-                return $pseudo;
-            }
-        }
-
-        return null;
-    }
-
     /**
      * Format the player uuid
      *
@@ -61,17 +33,6 @@ class UserService
     }
 
     /**
-     * Get size best user by progress points
-     *
-     * @param int $size
-     * @return Collection<User>
-     */
-    public function getBestUsersByProgressPoints($size)
-    {
-        return $this->repository->getBestUsersByProgressPoints($size);
-    }
-
-    /**
      * Get user by name
      *
      * @param  string  $name
@@ -80,6 +41,12 @@ class UserService
     public function getUserByName(string $name)
     {
         return $this->repository->getUserByName($name);
+    }
+
+    /** @return array<string, string> */
+    public function uuidsByNameInProgression(int $progressionId): array
+    {
+        return $this->repository->uuidsByNameInProgression($progressionId);
     }
 
     /**
@@ -203,7 +170,6 @@ class UserService
         return $user;
     }
 
-
     /**
      * Get an User with a MS access token
      *
@@ -238,5 +204,21 @@ class UserService
         }
 
         return $user;
+    }
+
+    /** Whether the player appears on the home page podiums and streak board; returns the stored value. */
+    public function setShowInRankings(User $user, bool $show): bool
+    {
+        $user->forceFill(['show_in_rankings' => $show])->save();
+        \Illuminate\Support\Facades\Cache::forget(HomeService::RANKINGS_CACHE_KEY);
+
+        return $user->show_in_rankings;
+    }
+
+    public function setShowOnline(User $user, bool $show): bool
+    {
+        $user->forceFill(['show_online' => $show])->save();
+
+        return $user->show_online;
     }
 }

@@ -15,14 +15,16 @@ class VoteRepository
      * @param User $user
      * @param string $siteKey
      * @param string $ipAddress
+     * @param string|null $idempotencyKey
      * @return Vote
      */
-    public function recordVote(User $user, string $siteKey, string $ipAddress): Vote
+    public function recordVote(User $user, string $siteKey, string $ipAddress, ?string $idempotencyKey = null): Vote
     {
         return Vote::create([
             'user_id' => $user->id,
             'site' => $siteKey,
             'ip_address' => $ipAddress,
+            'idempotency_key' => $idempotencyKey,
         ]);
     }
 
@@ -52,7 +54,8 @@ class VoteRepository
     {
         $query = User::query()
             ->selectRaw('users.name, users.uuid, count(votes.id) as votes_count')
-            ->join('votes', 'users.id', '=', 'votes.user_id');
+            ->join('votes', 'users.id', '=', 'votes.user_id')
+            ->where('users.show_in_rankings', true);
 
         if ($startDate) {
             $query->where('votes.created_at', '>=', $startDate);

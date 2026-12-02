@@ -58,6 +58,7 @@ class RecipeController extends Controller
             'result.*.item' => 'required|string',
             'result.*.count' => 'sometimes|integer|min:1',
 
+            'machine' => 'nullable|string|max:191',
             'energy' => 'nullable|integer|min:0',
             'time' => 'nullable|integer|min:0',
         ]);
@@ -77,6 +78,7 @@ class RecipeController extends Controller
                 'result' => $validatedData['result'],
                 'energy' => $validatedData['energy'],
                 'time' => $validatedData['time'],
+                ...(array_key_exists('machine', $validatedData) ? ['machine' => $validatedData['machine']] : []),
             ]
         );
 

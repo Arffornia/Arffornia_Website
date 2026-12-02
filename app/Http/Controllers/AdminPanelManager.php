@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Toast;
 use Illuminate\Http\Request;
 use App\Models\LauncherImage;
 use Illuminate\Http\JsonResponse;
@@ -60,7 +61,9 @@ class AdminPanelManager extends Controller
 
         $this->adminPanelService->uploadNewLauncherImage($in_prod, $file, $playerName);
 
-        return back()->with('message', __('messages.admin.uploaded'));
+        Toast::success(__('messages.admin.uploaded'));
+
+        return back();
     }
 
     /**

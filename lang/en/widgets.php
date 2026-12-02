@@ -7,5 +7,4 @@ return [
     'discord_online' => ':count members online',
     'slideshow_empty' => 'No images to show.',
     'slideshow_error' => 'Could not load the images.',
-    'notification_icon' => 'Notification icon',
 ];
