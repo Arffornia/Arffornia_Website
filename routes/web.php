@@ -148,7 +148,7 @@ if (app()->environment('testing') && config('app.e2e_login')) {
     })->where('name', 'E2E_[A-Za-z]+');
 
     Route::get('/_e2e/boom', function () {
-        throw new \RuntimeException('E2E secret failure detail');
+        throw new RuntimeException('E2E secret failure detail');
     });
 
     // "Online" means seen in the last 7 minutes: the seed's timestamp is stale once the suite runs longer than that.
