@@ -6,8 +6,8 @@ use App\Models\CrashReport;
 use App\Models\LauncherImage;
 use App\Models\Milestone;
 use App\Models\MilestoneRequirement;
-use App\Models\PendingReward;
 use App\Models\News;
+use App\Models\PendingReward;
 use App\Models\Progression;
 use App\Models\ShopItem;
 use App\Models\Stage;
@@ -15,9 +15,9 @@ use App\Models\Team;
 use App\Models\User;
 use App\Progression\ModelService;
 use App\Progression\ProgressionStateService;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Seeder;
 
 /**
  * Deterministic data for the Playwright end-to-end tests (e2e/).
@@ -27,6 +27,8 @@ class E2ESeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(TutorialFunnelFixtureSeeder::class);
+
         $stage = Stage::create([
             'number' => 1,
             'name' => 'Stage 1',
@@ -49,7 +51,7 @@ class E2ESeeder extends Seeder
             $progression = Progression::create(['max_stage_id' => $stage->id, 'completed_milestones' => []]);
             $team ??= Team::create(['id' => '00000000-0000-0000-0000-0000000000aa', 'name' => 'Brass Works', 'progression_id' => $progression->id]);
 
-            $user = new User();
+            $user = new User;
             $user->forceFill([
                 'name' => $player['name'],
                 'uuid' => $player['uuid'],
@@ -99,11 +101,11 @@ class E2ESeeder extends Seeder
             'comment' => 'E2E crash comment',
             'first_exception' => 'java.lang.Throwable: Manually triggered debug crash',
             'crash_report' => "---- Minecraft Crash Report ----\nDescription: Manually triggered debug crash\n\njava.lang.Throwable: Manually triggered debug crash\n"
-                . implode("\n", array_map(fn ($i) => "\tat e2e.Frame.call{$i}(Frame.java:{$i})", range(1, 120))) . "\nE2E crash file last line",
-            'latest_log' => implode("\n", array_map(fn ($i) => "[21:00:00] [Render thread/INFO]: E2E log line {$i}", range(1, 400))) . "\nE2E log last line",
+                .implode("\n", array_map(fn ($i) => "\tat e2e.Frame.call{$i}(Frame.java:{$i})", range(1, 120)))."\nE2E crash file last line",
+            'latest_log' => implode("\n", array_map(fn ($i) => "[21:00:00] [Render thread/INFO]: E2E log line {$i}", range(1, 400)))."\nE2E log last line",
         ]);
 
-        $news = new News();
+        $news = new News;
         $news->forceFill([
             'title' => 'E2E news title',
             'title_fr' => 'Titre de l\'actualité E2E',
@@ -116,11 +118,11 @@ class E2ESeeder extends Seeder
             ['A calmer start for new players', 'Un début plus calme pour les nouveaux', '<p>The first stage now asks for fewer parts.</p>', '<p>Le premier palier demande moins de pièces.</p>', 'images/screenshots1920x1080/caveBg1920x1080.jpg', '2026-11-18 18:00:00'],
             ['Streak crates are back', 'Le retour des caisses de série', '<p>Drop by every day for a key.</p>', '<p>Passe chaque jour pour gagner une clé.</p>', 'images/screenshots1920x1080/old_spawn.png', '2026-11-15 18:00:00'],
         ] as [$title, $titleFr, $content, $contentFr, $image, $date]) {
-            (new News())->forceFill(['title' => $title, 'title_fr' => $titleFr, 'content' => $content, 'content_fr' => $contentFr, 'imgUrl' => $image, 'created_at' => $date, 'updated_at' => $date])->save();
+            (new News)->forceFill(['title' => $title, 'title_fr' => $titleFr, 'content' => $content, 'content_fr' => $contentFr, 'imgUrl' => $image, 'created_at' => $date, 'updated_at' => $date])->save();
         }
 
         foreach (['old_spawn.png', 'caveBg1920x1080.jpg'] as $file) {
-            LauncherImage::create(['path' => 'images/screenshots1920x1080/' . $file, 'in_prod' => true, 'player_name' => 'E2E_Gold']);
+            LauncherImage::create(['path' => 'images/screenshots1920x1080/'.$file, 'in_prod' => true, 'player_name' => 'E2E_Gold']);
         }
 
         ShopItem::create([
@@ -216,7 +218,7 @@ class E2ESeeder extends Seeder
             'contents' => [['type' => 'key', 'crate' => 'arffornia:streak', 'count' => 3]],
         ]);
 
-        $teammate = new User();
+        $teammate = new User;
         $teammate->forceFill([
             'name' => 'E2E_Teammate', 'uuid' => '00000000000000000000000000000005', 'progress_point' => 0, 'money' => 0, 'stage_id' => $stage->id,
             'day_streak' => 0, 'grade' => 'citizen', 'role' => 'user', 'solo_progression_id' => $progressionId, 'active_progression_id' => $progressionId,

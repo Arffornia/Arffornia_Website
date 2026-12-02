@@ -152,6 +152,11 @@
 .arf-pg__node.is-active .arf-pg__glow { stroke: var(--pg-text); stroke-opacity: .55; stroke-width: 2.5; }
 .arf-pg__node.is-selected .arf-pg__glow { stroke: var(--pg-text); stroke-opacity: .9; stroke-width: 2.5; }
 .arf-pg__node.is-mark-target .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: 1; stroke-width: 3.5; }
+/* A tutorial step points at one milestone (spec 023): that card pulses and every other card recedes. */
+.arf-pg:has(.arf-pg__node.is-mark-tutorial) .arf-pg__node:not(.is-mark-tutorial) { opacity: .2; }
+.arf-pg__node.is-mark-tutorial, .arf-pg__node.is-locked.is-mark-tutorial { opacity: 1; filter: none; }
+.arf-pg__node.is-mark-tutorial .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: 1; stroke-width: 5; animation: arf-pg-pulse 1.3s ease-in-out infinite; }
+@keyframes arf-pg-pulse { 50% { stroke-opacity: .3; stroke-width: 9; } }
 .arf-pg__node.is-upstream .arf-pg__tile { stroke: var(--pg-in); }
 .arf-pg__node.is-downstream .arf-pg__tile { stroke: var(--pg-out); }
 .has-focus .arf-pg__node:not(.is-active):not(.is-upstream):not(.is-downstream) { opacity: .35; }
@@ -248,6 +253,7 @@
 @media (prefers-reduced-motion: reduce) {
   .arf-pg__palette, .arf-pg__palette-box { animation: none; }
   .arf-pg__node, .arf-pg__edge { transition: none; }
+  .arf-pg__node.is-mark-tutorial .arf-pg__glow { animation: none; }
 }
 
 @media (max-width: 640px) {

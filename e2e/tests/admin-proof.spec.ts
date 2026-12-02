@@ -18,6 +18,7 @@ const pages: { name: string; path: string }[] = [
   { name: 'shop-edit', path: '/admin/shop/1/edit' },
   { name: 'progression-stats', path: '/admin/progression/stats' },
   { name: 'progression-editor', path: '/admin/progression' },
+  { name: 'tutorial-funnel', path: '/admin/tutorials' },
   // The player statistics pages share progression-stats.css with the admin one.
   { name: 'player-stats', path: '/progression/E2E_Gold/stats' },
   { name: 'player-team', path: '/progression/E2E_Gold/team' },

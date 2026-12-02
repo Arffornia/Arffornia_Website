@@ -1,24 +1,27 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminAchievementController;
+use App\Http\Controllers\AdminContentController;
+use App\Http\Controllers\AdminPanelManager;
+use App\Http\Controllers\AdminTutorialFunnelController;
+use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\ProgressionEditorController;
+use App\Http\Controllers\ProgressionEmbedController;
+use App\Http\Controllers\ProgressionStatsController;
+use App\Http\Controllers\ProgressionViewController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\ShopItemsController;
+use App\Http\Controllers\StagesController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
-use App\Http\Controllers\StagesController;
-use App\Http\Controllers\ProgressionViewController;
-use App\Http\Controllers\ProgressionEmbedController;
-use App\Http\Controllers\ProgressionEditorController;
-use App\Http\Controllers\ProgressionStatsController;
-use App\Http\Controllers\AdminPanelManager;
-use App\Http\Controllers\AdminContentController;
-use App\Http\Controllers\CrashReportController;
-use App\Http\Controllers\ShopItemsController;
 use App\Http\Controllers\WikiController;
-use App\Http\Controllers\BadgeController;
-use App\Http\Controllers\AdminAchievementController;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 // Language switcher (EN/FR), stores the choice in a cookie
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
@@ -41,7 +44,7 @@ Route::get('/reglement', function () {
 
 // Legal pages (text in lang/{en,fr}/legal.php). Bump the date when the text changes.
 Route::view('/legal', 'pages.legal', ['page' => 'notice', 'updated' => '2026-10-31'])->name('legal.notice');
-Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-11-30'])->name('legal.privacy');
+Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-12-02'])->name('legal.privacy');
 Route::view('/terms', 'pages.legal', ['page' => 'terms', 'updated' => '2026-10-31'])->name('legal.terms');
 
 // Player FAQ (text in lang/{en,fr}/faq.php)
@@ -86,7 +89,7 @@ Route::get('/login/connect', [UserController::class, 'msAuthCallback']);
 
 Route::get('/login', [UserController::class, 'msAuth'])->name('login');
 
-Route::middleware(['auth', "anyRole:user"])->group(callback: function () {
+Route::middleware(['auth', 'anyRole:user'])->group(callback: function () {
     Route::post('/profile/logout', [UserController::class, 'logoutUser']);
     Route::put('/profile/rankings', [UserController::class, 'updateRankings'])->name('profile.rankings');
     Route::put('/profile/online', [UserController::class, 'updateOnline'])->name('profile.online');
@@ -95,13 +98,14 @@ Route::middleware(['auth', "anyRole:user"])->group(callback: function () {
 });
 
 // Admin
-Route::middleware(['auth', "anyRole:admin"])->group(callback: function () {
-    Route::get('/admin', [AdminPanelManager::class, 'adminPanelView'])->name("adminPanel");
+Route::middleware(['auth', 'anyRole:admin'])->group(callback: function () {
+    Route::get('/admin', [AdminPanelManager::class, 'adminPanelView'])->name('adminPanel');
     Route::get('/admin/progression', [ProgressionEditorController::class, 'editorView'])->name('admin.progression');
     Route::get('/admin/progression/stats', [ProgressionStatsController::class, 'adminView'])->name('admin.progression.stats');
+    Route::get('/admin/tutorials', [AdminTutorialFunnelController::class, 'show'])->name('admin.tutorials.funnel');
 
-    Route::get('/admin/launcherImages', [AdminPanelManager::class, 'launcherImagesView'])->name("launcherImages");
-    Route::post('/admin/launcherImages', [AdminPanelManager::class, 'uploadNewLauncherImage'])->name("launcherImages.upload");
+    Route::get('/admin/launcherImages', [AdminPanelManager::class, 'launcherImagesView'])->name('launcherImages');
+    Route::post('/admin/launcherImages', [AdminPanelManager::class, 'uploadNewLauncherImage'])->name('launcherImages.upload');
 
     Route::get('/admin/news', [AdminContentController::class, 'newsIndex'])->name('admin.news.index');
     Route::get('/admin/news/create', [AdminContentController::class, 'newsCreate'])->name('admin.news.create');
@@ -137,7 +141,7 @@ Route::middleware(['auth', "anyRole:admin"])->group(callback: function () {
 // Playwright only (e2e/serve.sh sets APP_ENV=testing and E2E_LOGIN=true): log in as a seeded user.
 if (app()->environment('testing') && config('app.e2e_login')) {
     Route::get('/_e2e/login/{name}', function (string $name) {
-        \Illuminate\Support\Facades\Auth::login(\App\Models\User::where('name', $name)->firstOrFail());
+        Auth::login(User::where('name', $name)->firstOrFail());
         request()->session()->regenerate();
 
         return redirect('/');
@@ -145,7 +149,7 @@ if (app()->environment('testing') && config('app.e2e_login')) {
 
     // "Online" means seen in the last 7 minutes: the seed's timestamp is stale once the suite runs longer than that.
     Route::get('/_e2e/seen/{name}', function (string $name) {
-        \App\Models\User::where('name', $name)->firstOrFail()->forceFill(['last_connexion' => now()])->save();
+        User::where('name', $name)->firstOrFail()->forceFill(['last_connexion' => now()])->save();
 
         return response()->noContent();
     })->where('name', 'E2E_[A-Za-z]+');
