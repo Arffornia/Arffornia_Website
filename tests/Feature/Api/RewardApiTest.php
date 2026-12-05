@@ -41,7 +41,7 @@ class RewardApiTest extends ApiTestCase
         $this->reward($player, ['status' => PendingReward::STATUS_ON_HOLD, 'contents' => null, 'hold_reason' => 'x']);
         $this->reward($this->player());
 
-        $response = $this->asService('reward_service')->getJson('/api/rewards/pending?player_uuid=' . $player->uuid);
+        $response = $this->asService('reward_service')->getJson('/api/rewards/pending?player_uuid='.$player->uuid);
 
         $response->assertOk()
             ->assertJsonPath('rewards.*.id', [$first->id, $second->id])
@@ -56,7 +56,7 @@ class RewardApiTest extends ApiTestCase
         $this->reward($player, ['announce' => true, 'label' => ['en' => 'Pack', 'fr' => 'Pack FR']]);
         $this->reward($player, ['source' => PendingReward::SOURCE_VOTE]);
 
-        $response = $this->asService('reward_service')->getJson('/api/rewards/pending?player_uuid=' . $player->uuid);
+        $response = $this->asService('reward_service')->getJson('/api/rewards/pending?player_uuid='.$player->uuid);
 
         $response->assertOk()
             ->assertJsonPath('rewards.0.announce', true)
@@ -69,7 +69,7 @@ class RewardApiTest extends ApiTestCase
     {
         $uuid = str_replace('-', '', (string) Str::uuid());
 
-        $this->asService('reward_service')->getJson('/api/rewards/pending?player_uuid=' . $uuid)->assertNotFound();
+        $this->asService('reward_service')->getJson('/api/rewards/pending?player_uuid='.$uuid)->assertNotFound();
     }
 
     public function test_pending_rejects_a_malformed_uuid(): void

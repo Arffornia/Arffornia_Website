@@ -6,6 +6,7 @@ use App\Models\Milestone;
 use App\Models\MilestoneClosure;
 use App\Models\Stage;
 use App\Models\User;
+use Illuminate\Testing\TestResponse;
 use Tests\Feature\Api\ApiTestCase;
 
 abstract class ProgressionTestCase extends ApiTestCase
@@ -32,13 +33,13 @@ abstract class ProgressionTestCase extends ApiTestCase
         return User::factory()->create(['role' => 'admin']);
     }
 
-    protected function publish(bool $acceptRuleErrors = false): \Illuminate\Testing\TestResponse
+    protected function publish(bool $acceptRuleErrors = false): TestResponse
     {
         return $this->asService('admin')->postJson('/api/progression/drafts/current/publish', ['accept_rule_errors' => $acceptRuleErrors]);
     }
 
     /** @param list<array<string, mixed>> $events */
-    protected function sendEvents(int $progressionId, array $events): \Illuminate\Testing\TestResponse
+    protected function sendEvents(int $progressionId, array $events): TestResponse
     {
         return $this->asService('progression_editor')->postJson("/api/progressions/{$progressionId}/events", ['events' => $events]);
     }

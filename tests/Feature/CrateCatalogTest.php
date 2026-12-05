@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Rewards\CrateCatalog;
+use Illuminate\Support\Facades\Lang;
 use Tests\TestCase;
 
 class CrateCatalogTest extends TestCase
@@ -40,7 +41,7 @@ class CrateCatalogTest extends TestCase
         foreach (app(CrateCatalog::class)->all() as $crate) {
             foreach (['en', 'fr'] as $locale) {
                 $this->assertTrue(
-                    \Illuminate\Support\Facades\Lang::has('crates.' . $crate['translate'], $locale, false),
+                    Lang::has('crates.'.$crate['translate'], $locale, false),
                     "{$crate['id']} has no {$locale} name"
                 );
             }

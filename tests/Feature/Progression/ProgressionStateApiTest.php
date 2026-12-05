@@ -4,7 +4,6 @@ namespace Tests\Feature\Progression;
 
 use App\Models\Progression;
 use App\Models\Team;
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;

@@ -16,7 +16,7 @@ class ComputeAchievementRarity extends Command
     {
         $retired = $catalogue->retireExpired();
         $levels = $rarity->compute();
-        $this->info("retired {$retired}, rarity of {$levels} levels computed for " . count($rarity->eligibleUsers()) . ' eligible players');
+        $this->info("retired {$retired}, rarity of {$levels} levels computed for ".count($rarity->eligibleUsers()).' eligible players');
 
         return self::SUCCESS;
     }

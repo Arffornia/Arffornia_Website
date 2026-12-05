@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Services\UserService;
 use App\Services\VoteService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 class VoteController extends Controller
 {
     private VoteService $voteService;
+
     private UserService $userService;
 
     public function __construct(VoteService $voteService, UserService $userService)
@@ -42,9 +43,6 @@ class VoteController extends Controller
 
     /**
      * Handles incoming votes from the NuVotifier proxy plugin.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function handleNuvotifierVote(Request $request): JsonResponse
     {
@@ -63,8 +61,9 @@ class VoteController extends Controller
         $idempotencyKey = $validated['idempotency_key'] ?? $request->header('Idempotency-Key');
         $user = $this->userService->getUserByName($validated['username']);
 
-        if (!$user) {
-            Log::warning("Received NuVotifier vote for non-existent user: " . $validated['username']);
+        if (! $user) {
+            Log::warning('Received NuVotifier vote for non-existent user: '.$validated['username']);
+
             return response()->json(['message' => __('api.vote.user_not_found')], Response::HTTP_OK);
         }
 
@@ -84,7 +83,7 @@ class VoteController extends Controller
     public function bestPlayerByVoteJson($size): JsonResponse
     {
         $data = $this->voteService->getCurrentMonthTopVoters($size)
-            ->map(fn($user) => ['name' => $user->name, 'uuid' => $user->uuid, 'value' => $user->votes_count]);
+            ->map(fn ($user) => ['name' => $user->name, 'uuid' => $user->uuid, 'value' => $user->votes_count]);
 
         return response()->json($data);
     }
@@ -95,7 +94,7 @@ class VoteController extends Controller
     public function bestPlayerByVoteAllTimeJson($size): JsonResponse
     {
         $data = $this->voteService->getAllTimeTopVoters($size)
-            ->map(fn($user) => ['name' => $user->name, 'uuid' => $user->uuid, 'value' => $user->votes_count]);
+            ->map(fn ($user) => ['name' => $user->name, 'uuid' => $user->uuid, 'value' => $user->votes_count]);
 
         return response()->json($data);
     }

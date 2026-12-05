@@ -10,7 +10,7 @@ final class RankReward implements RewardType
     public static function rules(): array
     {
         return [
-            'group' => ['required', 'string', 'regex:' . self::GROUP_PATTERN],
+            'group' => ['required', 'string', 'regex:'.self::GROUP_PATTERN],
         ];
     }
 

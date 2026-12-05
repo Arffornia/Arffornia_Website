@@ -3,16 +3,17 @@
 namespace Database\Factories;
 
 use App\Models\Milestone;
+use App\Models\MilestoneUnlock;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\MilestoneUnlock>
+ * @extends Factory<MilestoneUnlock>
  */
 class MilestoneUnlockFactory extends Factory
 {
     public function definition(): array
     {
-        $item = 'mekanism:' . $this->faker->unique()->lexify('item_????');
+        $item = 'mekanism:'.$this->faker->unique()->lexify('item_????');
 
         return [
             'milestone_id' => Milestone::factory(),

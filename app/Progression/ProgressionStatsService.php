@@ -11,13 +11,13 @@ use Illuminate\Support\Facades\DB;
 class ProgressionStatsService
 {
     private const TTL_SECONDS = 300;
+
     private const ACTIVITY_DAYS = 30;
 
     public function __construct(
         private readonly ProgressionStateService $states,
         private readonly SnapshotStore $snapshots,
-    ) {
-    }
+    ) {}
 
     /** @return array<string, mixed>|null null while no snapshot is published */
     public function stats(): ?array
@@ -27,7 +27,7 @@ class ProgressionStatsService
             return null;
         }
 
-        return Cache::remember('progression-stats:s3:v' . $snapshot->version, self::TTL_SECONDS, fn () => $this->compute($snapshot));
+        return Cache::remember('progression-stats:s3:v'.$snapshot->version, self::TTL_SECONDS, fn () => $this->compute($snapshot));
     }
 
     private function compute(Snapshot $snapshot): array
@@ -49,7 +49,7 @@ class ProgressionStatsService
                     continue;
                 }
                 foreach ($snapshot->milestones as $key => $milestone) {
-                    if (!isset($done[$key]) && ProgressionStateService::isAvailable($milestone, $done, $stage)) {
+                    if (! isset($done[$key]) && ProgressionStateService::isAvailable($milestone, $done, $stage)) {
                         $waiting[$key] = ($waiting[$key] ?? 0) + 1;
                     }
                 }

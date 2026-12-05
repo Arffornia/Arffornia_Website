@@ -11,7 +11,8 @@ class NewsController extends Controller
 {
     private NewsService $newsService;
 
-    public function __construct(NewsService $newsService) {
+    public function __construct(NewsService $newsService)
+    {
         $this->newsService = $newsService;
     }
 
@@ -20,7 +21,8 @@ class NewsController extends Controller
      *
      * @return View
      */
-    public function allNewsView() {
+    public function allNewsView()
+    {
         return view('pages.news.allNews',
             [
                 'newsList' => $this->newsService->getAllNewestNews(),
@@ -30,10 +32,11 @@ class NewsController extends Controller
     /**
      * Load single new view
      *
-     * @param int $newsId
+     * @param  int  $newsId
      * @return View
      */
-    public function newsView($newsId) {
+    public function newsView($newsId)
+    {
         $news = $this->newsService->getNews($newsId);
 
         return view('pages.news.news', ['news' => $news, ...$this->newsService->neighbours($news)]);

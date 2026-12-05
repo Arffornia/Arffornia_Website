@@ -3,17 +3,13 @@
 namespace App\Repositories;
 
 use App\Models\LauncherImage;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
-
 
 class AdminPanelRepository
 {
     /**
      * Create a new launcher image
      *
-     * @param boolean $in_prod
-     * @param string $filePath
      * @return ?LauncherImage
      */
     public function createNewLauncherImage(bool $in_prod, string $filePath, ?string $playerName)

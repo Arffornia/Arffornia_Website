@@ -12,9 +12,7 @@ use RuntimeException;
  */
 final class CrateCatalog
 {
-    public function __construct(private readonly string $path)
-    {
-    }
+    public function __construct(private readonly string $path) {}
 
     /**
      * @return list<array{id: string, translate: string, loot: list<array{item: string, min: int, max: int, rare: bool, odds: float}>}>
@@ -41,7 +39,7 @@ final class CrateCatalog
     /**
      * Chance of each entry in percent, rounded to two decimals.
      *
-     * @param list<array{item: string, weight: int, min?: int, max?: int, rare?: bool}> $entries
+     * @param  list<array{item: string, weight: int, min?: int, max?: int, rare?: bool}>  $entries
      * @return list<array{item: string, min: int, max: int, rare: bool, odds: float}>
      */
     public static function odds(array $entries): array

@@ -68,7 +68,7 @@ final class DemoAchievements
                 continue;
             }
             foreach ($unlocks as $name => [$top, $daysAgo]) {
-                $doc = $catalogue->document('arffornia:' . $name);
+                $doc = $catalogue->document('arffornia:'.$name);
                 foreach ($doc->levels() as $level) {
                     if ($level['level'] > $top) {
                         break;
@@ -82,10 +82,10 @@ final class DemoAchievements
                 }
             }
             foreach (self::PROGRESS[$role] ?? [] as $name => $value) {
-                DB::table('achievement_progress')->updateOrInsert(['user_id' => $userId, 'achievement_id' => 'arffornia:' . $name], ['value' => $value, 'updated_at' => $now]);
+                DB::table('achievement_progress')->updateOrInsert(['user_id' => $userId, 'achievement_id' => 'arffornia:'.$name], ['value' => $value, 'updated_at' => $now]);
             }
             foreach (self::SHOWCASE[$role] ?? [] as $slot => $name) {
-                DB::table('user_badge_showcase')->updateOrInsert(['user_id' => $userId, 'slot' => $slot + 1], ['achievement_id' => 'arffornia:' . $name, 'level' => self::UNLOCKS[$role][$name][0]]);
+                DB::table('user_badge_showcase')->updateOrInsert(['user_id' => $userId, 'slot' => $slot + 1], ['achievement_id' => 'arffornia:'.$name, 'level' => self::UNLOCKS[$role][$name][0]]);
             }
             app(ScoreService::class)->refresh($userId);
         }

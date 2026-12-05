@@ -63,7 +63,7 @@ class HomeRepository
     /** Items each player delivered to the Space Elevator, from the delivery events they sent. */
     public function topByDeliveries(int $limit): Collection
     {
-        $count = 'cast(' . DB::getQueryGrammar()->wrap('payload->count') . ' as bigint)';
+        $count = 'cast('.DB::getQueryGrammar()->wrap('payload->count').' as bigint)';
         $counts = DB::table('progression_events')->where('type', ProgressionStateService::EVENT_MODULE)->whereNotNull('actor')
             ->select('actor', DB::raw("sum({$count}) as delivered"))->groupBy('actor')
             ->havingRaw("sum({$count}) > 0")

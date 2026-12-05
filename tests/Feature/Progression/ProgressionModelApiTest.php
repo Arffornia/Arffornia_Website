@@ -79,7 +79,7 @@ class ProgressionModelApiTest extends ProgressionTestCase
 
         $this->asService('admin')->putJson('/api/progression/drafts/current', ['document' => $document])->assertOk();
 
-        $this->assertSame(' Padded ', \App\Models\Milestone::first()->name);
+        $this->assertSame(' Padded ', Milestone::first()->name);
     }
 
     public function test_a_draft_that_breaks_the_schema_is_rejected_and_changes_nothing(): void

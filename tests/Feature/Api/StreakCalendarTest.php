@@ -10,7 +10,9 @@ use Illuminate\Testing\TestResponse;
 class StreakCalendarTest extends ApiTestCase
 {
     private const STREAK_KEY = ['type' => 'key', 'crate' => 'arffornia:streak', 'count' => 1];
+
     private const VOTE_KEY = ['type' => 'key', 'crate' => 'arffornia:vote', 'count' => 1];
+
     private const LEGENDARY_KEY = ['type' => 'key', 'crate' => 'arffornia:legendary', 'count' => 1];
 
     protected function setUp(): void
@@ -117,7 +119,7 @@ class StreakCalendarTest extends ApiTestCase
 
     public function test_unknown_player_is_404(): void
     {
-        $this->asService('reward_service')->getJson('/api/players/' . str_repeat('b', 32) . '/rewards/streak')
+        $this->asService('reward_service')->getJson('/api/players/'.str_repeat('b', 32).'/rewards/streak')
             ->assertNotFound()
             ->assertJsonStructure(['message']);
     }

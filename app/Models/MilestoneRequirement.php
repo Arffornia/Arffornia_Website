@@ -4,16 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
- *
- *
  * @property int $id
  * @property int $milestone_id
  * @property string $item_id
  * @property int $amount
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneRequirement newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneRequirement newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneRequirement query()
@@ -23,11 +23,13 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneRequirement whereItemId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneRequirement whereMilestoneId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneRequirement whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class MilestoneRequirement extends Model
 {
     use HasFactory;
+
     protected $fillable = ['milestone_id', 'item_id', 'display_name', 'image_path', 'amount'];
 
     /**
@@ -39,15 +41,14 @@ class MilestoneRequirement extends Model
 
     /**
      * Get the full URL to the item's image.
-     *
-     * @return string|null
      */
     public function getImageUrlAttribute(): ?string
     {
         if ($this->image_path) {
             // Encode each segment separately to handle spaces and special chars
             $encodedPath = implode('/', array_map('rawurlencode', explode('/', $this->image_path)));
-            return asset('images/item_textures/' . $encodedPath);
+
+            return asset('images/item_textures/'.$encodedPath);
         }
 
         if ($this->item_id) {
@@ -75,10 +76,11 @@ class MilestoneRequirement extends Model
                 ];
 
                 foreach ($candidates as $candidate) {
-                    if (file_exists(public_path('images/item_textures/' . $candidate))) {
+                    if (file_exists(public_path('images/item_textures/'.$candidate))) {
                         // Encode each path segment to produce a valid URL (handles spaces, etc.)
                         $encodedCandidate = implode('/', array_map('rawurlencode', explode('/', $candidate)));
-                        return asset('images/item_textures/' . $encodedCandidate);
+
+                        return asset('images/item_textures/'.$encodedCandidate);
                     }
                 }
             }

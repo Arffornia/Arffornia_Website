@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('stages', function (Blueprint $table) {
             $table->id();
-            $table->unsignedInteger("number");
-            $table->string("name");
-            $table->text("description");
-            $table->unsignedBigInteger("reward_progress_points");
+            $table->unsignedInteger('number');
+            $table->string('name');
+            $table->text('description');
+            $table->unsignedBigInteger('reward_progress_points');
         });
     }
 

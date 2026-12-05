@@ -19,7 +19,8 @@ class ReleaseHeldReward extends Command
         try {
             $contents = RewardCatalog::validate($contents);
         } catch (ValidationException $e) {
-            $this->error('Invalid contents: ' . json_encode($e->errors()));
+            $this->error('Invalid contents: '.json_encode($e->errors()));
+
             return self::FAILURE;
         }
 
@@ -29,10 +30,12 @@ class ReleaseHeldReward extends Command
 
         if ($updated === 0) {
             $this->error('No on-hold reward with this id.');
+
             return self::FAILURE;
         }
 
         $this->info('Reward released.');
+
         return self::SUCCESS;
     }
 }

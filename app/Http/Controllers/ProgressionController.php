@@ -3,23 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\Milestone;
-use Illuminate\Http\Request;
-use App\Services\UserService;
 use App\Models\Progression;
-use Illuminate\Http\JsonResponse;
-use App\Services\ProgressionService;
+use App\Models\User;
 use App\Progression\Keys;
 use App\Progression\ProgressionVisibility;
 use App\Repositories\TeamRepository;
+use App\Services\ProgressionService;
+use App\Services\UserService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Log;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\User;
 
 class ProgressionController extends Controller
 {
     protected ProgressionService $progressionService;
+
     protected UserService $userService;
+
     protected TeamRepository $teamRepository;
 
     public function __construct(ProgressionService $progressionService, UserService $userService, TeamRepository $teamRepository, private readonly ProgressionVisibility $visibility)
@@ -34,7 +35,7 @@ class ProgressionController extends Controller
         $uuid = $request->input('player_uuid');
 
         Validator::make(['player_uuid' => $uuid], [
-            'player_uuid' => 'required|string|size:32'
+            'player_uuid' => 'required|string|size:32',
         ])->validate();
 
         return $this->userService->getUserByUuid($uuid);
@@ -44,10 +45,11 @@ class ProgressionController extends Controller
     public function getProgressionById(string $progression): JsonResponse
     {
         $progression = Progression::find($progression);
-        if ($progression === null || !$this->visibility->canSee($progression)) {
+        if ($progression === null || ! $this->visibility->canSee($progression)) {
             return response()->json(['message' => __('api.progression.not_found')], Response::HTTP_NOT_FOUND);
         }
         $progression->load('currentTargetedMilestone');
+
         return response()->json(array_merge($progression->toArray(), [
             'retired' => $this->teamRepository->isProgressionRetired($progression->id),
         ]));
@@ -56,30 +58,31 @@ class ProgressionController extends Controller
     public function removeMilestone(Request $request): JsonResponse
     {
         $user = $this->getUserFromRequest($request);
-        if (!$user) {
+        if (! $user) {
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 
         $milestoneId = $request->input('milestone_id');
-        if (!is_numeric($milestoneId)) {
+        if (! is_numeric($milestoneId)) {
             return response()->json(['message' => __('api.progression.invalid_milestone_id')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $this->progressionService->removeMilestone($user, $milestoneId);
+
         return response()->json(['message' => __('api.progression.milestone_removed')]);
     }
 
     public function listMilestones(Request $request): JsonResponse
     {
         $user = $this->getUserFromRequest($request);
-        if (!$user) {
+        if (! $user) {
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 
         $user->load('activeProgression');
 
         return response()->json([
-            'completed_milestones' => $user->activeProgression->completed_milestones ?? []
+            'completed_milestones' => $user->activeProgression->completed_milestones ?? [],
         ]);
     }
 
@@ -92,11 +95,11 @@ class ProgressionController extends Controller
         $validated = $request->validate([
             // The milestone_id can be nullable to allow clearing the target
             'milestone_id' => 'nullable|integer|exists:milestones,id',
-            'milestone_key' => ['sometimes', 'nullable', 'string', 'max:128', 'regex:' . Keys::MILESTONE_PATTERN],
+            'milestone_key' => ['sometimes', 'nullable', 'string', 'max:128', 'regex:'.Keys::MILESTONE_PATTERN],
         ]);
 
         $user = $this->getUserFromRequest($request);
-        if (!$user instanceof User) {
+        if (! $user instanceof User) {
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 

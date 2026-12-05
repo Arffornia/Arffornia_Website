@@ -6,6 +6,7 @@ use App\Achievements\AchievementDocument;
 use App\Achievements\AchievementLint;
 use App\Achievements\RarityService;
 use App\Progression\Finding;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AchievementLintTest extends TestCase
@@ -22,7 +23,7 @@ class AchievementLintTest extends TestCase
     /** @return list<string> */
     private function codes(array $document, array $others = []): array
     {
-        return array_map(fn (Finding $f) => $f->code, (new AchievementLint())->lint($document, $others));
+        return array_map(fn (Finding $f) => $f->code, (new AchievementLint)->lint($document, $others));
     }
 
     public static function cases(): array
@@ -41,7 +42,7 @@ class AchievementLintTest extends TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('cases')]
+    #[DataProvider('cases')]
     public function test_the_lint_flags(array $overrides, string $code): void
     {
         $document = $this->base($overrides);

@@ -19,7 +19,7 @@ class OutputEscapingTest extends TestCase
 
     private function news(string $content): News
     {
-        $news = new News();
+        $news = new News;
         $news->title = 'Title';
         $news->content = $content;
         $news->imgUrl = 'images/a.png';
@@ -32,7 +32,7 @@ class OutputEscapingTest extends TestCase
     {
         $news = $this->news('<h1>Patch notes</h1><p>New <strong>mods</strong></p>');
 
-        $this->get('/news/' . $news->id)
+        $this->get('/news/'.$news->id)
             ->assertOk()
             ->assertSee('<h1>Patch notes</h1><p>New <strong>mods</strong></p>', false);
     }
@@ -41,7 +41,7 @@ class OutputEscapingTest extends TestCase
     {
         $news = $this->news('<p>Hello</p><script>window.pwned=1</script><img src="x" onerror="window.pwned=1"><a href="javascript:window.pwned=1">x</a>');
 
-        $response = $this->get('/news/' . $news->id)->assertOk();
+        $response = $this->get('/news/'.$news->id)->assertOk();
 
         $response->assertSee('<p>Hello</p>', false);
         $response->assertDontSee('window.pwned', false);

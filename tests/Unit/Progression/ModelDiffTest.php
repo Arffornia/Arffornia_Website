@@ -21,7 +21,7 @@ class ModelDiffTest extends TestCase
 
     public function test_v1_to_v2_gives_the_known_changes(): void
     {
-        $diff = (new ModelDiff())->between(self::fixture('diff-v1'), self::fixture('diff-v2'));
+        $diff = (new ModelDiff)->between(self::fixture('diff-v1'), self::fixture('diff-v2'));
 
         $this->assertSame(['added' => [3], 'removed' => [], 'changed' => [['key' => 2, 'fields' => ['threshold']]]], $diff['stages']);
         $this->assertSame(['added' => [], 'removed' => [], 'changed' => [['key' => 'mek', 'fields' => ['name']]]], $diff['graphs']);
@@ -46,6 +46,6 @@ class ModelDiffTest extends TestCase
 
     public function test_a_document_against_itself_has_no_changes(): void
     {
-        $this->assertTrue((new ModelDiff())->between(self::fixture('diff-v1'), self::fixture('diff-v1'))['empty']);
+        $this->assertTrue((new ModelDiff)->between(self::fixture('diff-v1'), self::fixture('diff-v1'))['empty']);
     }
 }

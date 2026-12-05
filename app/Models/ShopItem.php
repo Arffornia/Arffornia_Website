@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Concerns\HasFrenchText;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
- * 
- *
  * @property int $id
  * @property string $name
  * @property string $description
@@ -17,10 +17,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $real_price
  * @property int $promo_price
  * @property bool $is_unique
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserSale> $userSales
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, UserSale> $userSales
  * @property-read int|null $user_sales_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem query()
@@ -33,10 +34,13 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem wherePromoPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereRealPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereUpdatedAt($value)
+ *
  * @property array<array-key, mixed>|null $commands
  * @property list<array<string, mixed>>|null $contents
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereCommands($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereIsUnique($value)
+ *
  * @mixin \Eloquent
  */
 class ShopItem extends Model

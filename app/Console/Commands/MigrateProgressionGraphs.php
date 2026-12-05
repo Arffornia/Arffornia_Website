@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Milestone;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 class MigrateProgressionGraphs extends Command
 {
     protected $signature = 'progression:migrate-graphs';
+
     protected $description = 'Splits existing milestones into distinct graphs based on visual Y-coordinate proximity and normalizes heights.';
 
     public function handle()
@@ -25,7 +26,8 @@ class MigrateProgressionGraphs extends Command
             })->get();
 
             if ($rootMilestones->isEmpty()) {
-                $this->warn("No root milestones (Stage 1) found!");
+                $this->warn('No root milestones (Stage 1) found!');
+
                 return;
             }
 
@@ -45,7 +47,7 @@ class MigrateProgressionGraphs extends Command
                 $graphMap[$root->id] = [
                     'graph_id' => $graphId,
                     'root_y' => $root->y,
-                    'name' => $root->name
+                    'name' => $root->name,
                 ];
             }
 
@@ -77,7 +79,7 @@ class MigrateProgressionGraphs extends Command
 
                     $milestone->save();
 
-                    if (!isset($stats[$closestRootId])) {
+                    if (! isset($stats[$closestRootId])) {
                         $stats[$closestRootId] = 0;
                     }
                     $stats[$closestRootId]++;
@@ -86,14 +88,14 @@ class MigrateProgressionGraphs extends Command
 
             foreach ($graphMap as $rootId => $data) {
                 $count = $stats[$rootId] ?? 0;
-                $this->info("Migrated graph: '{$data['name']}' with {$count} nodes. Applied DeltaY: " . (0 - $data['root_y']));
+                $this->info("Migrated graph: '{$data['name']}' with {$count} nodes. Applied DeltaY: ".(0 - $data['root_y']));
             }
 
             DB::commit();
-            $this->info("Migration completed successfully.");
+            $this->info('Migration completed successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->error("Migration failed: " . $e->getMessage());
+            $this->error('Migration failed: '.$e->getMessage());
         }
     }
 }

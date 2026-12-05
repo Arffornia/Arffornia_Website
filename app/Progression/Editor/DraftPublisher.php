@@ -25,8 +25,7 @@ class DraftPublisher
         private readonly ModelDiff $diff,
         private readonly DraftService $drafts,
         private readonly DraftHistory $history,
-    ) {
-    }
+    ) {}
 
     /** @return list<Finding> errors first, then warnings, then notes */
     public function findings(ProgressionDraft $draft): array
@@ -62,20 +61,20 @@ class DraftPublisher
     {
         return DB::transaction(function () use ($draft, $userId, $notes, $confirmWarnings, $via) {
             $locked = ProgressionDraft::whereKey($draft->id)->lockForUpdate()->firstOrFail();
-            if (!$locked->isOpen()) {
+            if (! $locked->isOpen()) {
                 throw new DraftActionRefused('draft_closed');
             }
             $findings = $this->findings($locked);
             if (array_any($findings, fn (Finding $f) => $f->isError())) {
                 throw new PublishRefused('publish_errors', $findings);
             }
-            if (!$confirmWarnings && array_any($findings, fn (Finding $f) => $f->severity === 'warning')) {
+            if (! $confirmWarnings && array_any($findings, fn (Finding $f) => $f->severity === 'warning')) {
                 throw new PublishRefused('publish_needs_confirmation', $findings);
             }
 
             $document = $locked->document;
             $written = $this->models->replaceDraft($document);
-            if (!$written['applied']) {
+            if (! $written['applied']) {
                 throw new PublishRefused('publish_errors', $written['findings']);
             }
             $result = $this->models->publish($userId, $notes, acceptRuleErrors: false);
@@ -87,7 +86,7 @@ class DraftPublisher
             $locked->status = ProgressionDraft::STATUS_PUBLISHED;
             $locked->published_version = $result['snapshot']->version;
             $locked->save();
-            $this->history->log($locked, $userId, 'publish', "version {$result['snapshot']->version}" . ($via === null ? '' : " via {$via}"));
+            $this->history->log($locked, $userId, 'publish', "version {$result['snapshot']->version}".($via === null ? '' : " via {$via}"));
 
             return [$result['snapshot']->version, $findings];
         });

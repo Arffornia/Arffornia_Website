@@ -53,8 +53,8 @@ class ErrorPagesTest extends TestCase
     {
         $response = $this->withHeader('Accept-Language', 'en')->get('/nope-xyz');
 
-        $response->assertSee('href="' . url('/') . '" class="ui-btn ui-btn--primary"', false);
-        $response->assertSee('href="' . url('/wiki') . '" class="ui-btn ui-btn--ghost"', false);
+        $response->assertSee('href="'.url('/').'" class="ui-btn ui-btn--primary"', false);
+        $response->assertSee('href="'.url('/wiki').'" class="ui-btn ui-btn--ghost"', false);
     }
 
     public function test_404_without_a_session_shows_the_guest_navbar(): void
@@ -69,7 +69,7 @@ class ErrorPagesTest extends TestCase
     {
         $response = $this->withHeader('Accept-Language', 'en')->get('/nope-xyz');
 
-        $response->assertSee('action="' . url('/nope-xyz') . '" method="GET"', false);
+        $response->assertSee('action="'.url('/nope-xyz').'" method="GET"', false);
         $response->assertDontSee('name="_token"', false);
     }
 

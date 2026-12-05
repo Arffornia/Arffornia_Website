@@ -28,15 +28,12 @@ class VoteService
     /**
      * Verify a vote and grant rewards if successful.
      *
-     * @param User $user
-     * @param string $siteKey
-     * @param Request $request
      * @return array ['success' => bool, 'message' => string]
      */
     public function verifyAndReward(User $user, string $siteKey, Request $request): array
     {
         $siteConfig = config("voting.sites.{$siteKey}");
-        if (!$siteConfig) {
+        if (! $siteConfig) {
             return ['success' => false, 'message' => __('messages.vote.unknown_site')];
         }
 
@@ -46,20 +43,22 @@ class VoteService
             $cooldownEndsAt = $lastVote->created_at->addHours($siteConfig['cooldown_hours']);
             if (Carbon::now()->isBefore($cooldownEndsAt)) {
                 $timeLeft = Carbon::now()->diffForHumans($cooldownEndsAt, syntax: CarbonInterface::DIFF_ABSOLUTE);
+
                 return ['success' => false, 'message' => __('messages.vote.cooldown', ['time' => $timeLeft])];
             }
         }
 
         // 2. External API Verification using the site-specific verifier
         $verifierClass = $siteConfig['verifier_class'];
-        if (!class_exists($verifierClass)) {
+        if (! class_exists($verifierClass)) {
             Log::error("Vote Verifier class not found: {$verifierClass}");
+
             return ['success' => false, 'message' => __('messages.vote.server_error')];
         }
         /** @var VoteVerifierInterface $verifier */
         $verifier = app($verifierClass);
 
-        if (!$verifier->verify($user, $request)) {
+        if (! $verifier->verify($user, $request)) {
             return ['success' => false, 'message' => __('messages.vote.not_confirmed')];
         }
 
@@ -73,10 +72,10 @@ class VoteService
     /**
      * Records a vote from a trusted source (like NuVotifier) and grants a reward.
      *
-     * @param User $user The user who voted.
-     * @param string $serviceName The name of the voting service (e.g., "Top-Serveurs").
-     * @param string|null $ipAddress The IP address of the voter, if available.
-     * @param string|null $idempotencyKey Replays of the same key return success without a second vote or reward.
+     * @param  User  $user  The user who voted.
+     * @param  string  $serviceName  The name of the voting service (e.g., "Top-Serveurs").
+     * @param  string|null  $ipAddress  The IP address of the voter, if available.
+     * @param  string|null  $idempotencyKey  Replays of the same key return success without a second vote or reward.
      * @return array ['success' => bool, 'message' => string]
      */
     public function recordTrustedVoteAndReward(User $user, string $serviceName, ?string $ipAddress, ?string $idempotencyKey = null): array
@@ -99,9 +98,6 @@ class VoteService
 
     /**
      * Get the top voters for the current month.
-     *
-     * @param int $size
-     * @return Collection
      */
     public function getCurrentMonthTopVoters(int $size): Collection
     {
@@ -110,9 +106,6 @@ class VoteService
 
     /**
      * Get the top voters of all time.
-     *
-     * @param int $size
-     * @return Collection
      */
     public function getAllTimeTopVoters(int $size): Collection
     {

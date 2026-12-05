@@ -18,9 +18,8 @@
  *
  * Usage: php scripts/lint-i18n.php   (exit code 1 when something is found)
  */
-
 $root = dirname(__DIR__);
-$ignoreFile = $root . '/.i18n-lint-ignore';
+$ignoreFile = $root.'/.i18n-lint-ignore';
 $ignoredTexts = [];
 $ignoredFiles = [];
 if (is_file($ignoreFile)) {
@@ -37,11 +36,11 @@ if (is_file($ignoreFile)) {
     }
 }
 
-$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/resources/views'));
+$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/resources/views'));
 $problems = [];
 
 foreach ($iterator as $file) {
-    if (!$file->isFile() || !str_ends_with($file->getFilename(), '.blade.php')) {
+    if (! $file->isFile() || ! str_ends_with($file->getFilename(), '.blade.php')) {
         continue;
     }
     $relative = substr($file->getPathname(), strlen($root) + 1);
@@ -68,7 +67,7 @@ foreach ($iterator as $file) {
     ];
 
     foreach ($patterns as $pattern) {
-        if (!preg_match_all($pattern, $clean, $matches, PREG_OFFSET_CAPTURE)) {
+        if (! preg_match_all($pattern, $clean, $matches, PREG_OFFSET_CAPTURE)) {
             continue;
         }
         foreach ($matches[1] as [$text, $offset]) {
@@ -89,11 +88,11 @@ $phpPatterns = [
     '/\babort\(\s*\d+\s*,\s*([\'"])((?:(?!\1).)*\p{L}(?:(?!\1).)*)\1/u',
 ];
 foreach ($phpDirs as $dir) {
-    if (!is_dir($root . '/' . $dir)) {
+    if (! is_dir($root.'/'.$dir)) {
         continue;
     }
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/' . $dir)) as $file) {
-        if (!$file->isFile() || !str_ends_with($file->getFilename(), '.php')) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$dir)) as $file) {
+        if (! $file->isFile() || ! str_ends_with($file->getFilename(), '.php')) {
             continue;
         }
         $relative = substr($file->getPathname(), strlen($root) + 1);
@@ -105,14 +104,14 @@ foreach ($phpDirs as $dir) {
                 continue;
             }
             foreach ($phpPatterns as $pattern) {
-                if (!preg_match_all($pattern, $line, $matches)) {
+                if (! preg_match_all($pattern, $line, $matches)) {
                     continue;
                 }
                 foreach ($matches[2] as $text) {
                     if (in_array($text, $ignoredTexts, true)) {
                         continue;
                     }
-                    $problems[] = "$relative:" . ($index + 1) . ": hardcoded API message \"$text\" (use __('api.*') and lang/{en,fr}/api.php)";
+                    $problems[] = "$relative:".($index + 1).": hardcoded API message \"$text\" (use __('api.*') and lang/{en,fr}/api.php)";
                 }
             }
         }
@@ -120,8 +119,8 @@ foreach ($phpDirs as $dir) {
 }
 
 if ($problems) {
-    fwrite(STDERR, implode("\n", $problems) . "\n");
-    fwrite(STDERR, count($problems) . " hardcoded string(s). See AGENTS.md (i18n) or add a justified entry to .i18n-lint-ignore.\n");
+    fwrite(STDERR, implode("\n", $problems)."\n");
+    fwrite(STDERR, count($problems)." hardcoded string(s). See AGENTS.md (i18n) or add a justified entry to .i18n-lint-ignore.\n");
     exit(1);
 }
 

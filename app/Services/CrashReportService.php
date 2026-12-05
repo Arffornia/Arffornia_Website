@@ -13,7 +13,7 @@ class CrashReportService
     private const EXCEPTION_LINE = '/(?<![\w.$])(?<!at )(?:Caused by: )?(?:[a-z_$][\w$]*\.)+(?:[A-Z][\w$]*(?:Exception|Error)|Throwable)(?![\w.$])(?::[^\r\n]*)?/';
 
     /**
-     * @param array{environment: string, launcher_version?: string|null, exit_code?: int|null, comment?: string|null, crash_report?: string|null, latest_log?: string|null} $data
+     * @param  array{environment: string, launcher_version?: string|null, exit_code?: int|null, comment?: string|null, crash_report?: string|null, latest_log?: string|null}  $data
      */
     public function store(User $user, array $data): CrashReport
     {

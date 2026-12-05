@@ -50,7 +50,7 @@ class HtmlSanitizer
         $previous = libxml_use_internal_errors(true);
         // The XML encoding hint makes libxml read the input as UTF-8.
         $document->loadHTML(
-            '<?xml encoding="UTF-8"?><div id="__sanitizer_root">' . $html . '</div>',
+            '<?xml encoding="UTF-8"?><div id="__sanitizer_root">'.$html.'</div>',
             LIBXML_NONET | LIBXML_HTML_NODEFDTD | LIBXML_HTML_NOIMPLIED
         );
         libxml_clear_errors();

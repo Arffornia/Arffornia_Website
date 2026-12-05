@@ -15,7 +15,7 @@ return new class extends Migration
                 "SELECT conname FROM pg_constraint WHERE conrelid = 'pending_rewards'::regclass AND contype = 'c' AND pg_get_constraintdef(oid) LIKE '%status%'"
             );
             foreach ($checks as $check) {
-                DB::statement('ALTER TABLE pending_rewards DROP CONSTRAINT "' . str_replace('"', '""', $check->conname) . '"');
+                DB::statement('ALTER TABLE pending_rewards DROP CONSTRAINT "'.str_replace('"', '""', $check->conname).'"');
             }
         }
 

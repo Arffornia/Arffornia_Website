@@ -45,7 +45,7 @@ final class ModelDiff
             }
         }
         foreach ($old as $key => $milestone) {
-            if (!isset($new[$key])) {
+            if (! isset($new[$key])) {
                 foreach ($milestone['requires'] as $required) {
                     $links['removed'][] = ['from' => $required, 'to' => $key];
                 }
@@ -87,8 +87,9 @@ final class ModelDiff
         $old = self::byKey($before, 'item');
         $new = self::byKey($after, 'item');
         foreach ($new as $item => $unlock) {
-            if (!isset($old[$item])) {
+            if (! isset($old[$item])) {
                 $result['added'][] = ['milestone' => $milestone, 'item' => $item];
+
                 continue;
             }
             $fields = array_values(array_filter(['gate_mode', 'recipes_to_ban', 'recipe'], fn ($f) => ($old[$item][$f] ?? null) !== ($unlock[$f] ?? null)));
@@ -105,7 +106,7 @@ final class ModelDiff
     {
         $changed = [];
         foreach ($new as $key => $entity) {
-            if (!isset($old[$key])) {
+            if (! isset($old[$key])) {
                 continue;
             }
             $fields = array_values(array_filter(array_unique([...array_keys($entity), ...array_keys($old[$key])]), fn ($f) => ($old[$key][$f] ?? null) !== ($entity[$f] ?? null)));

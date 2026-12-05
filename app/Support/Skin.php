@@ -14,6 +14,6 @@ final class Skin
             ? strtolower(str_replace('-', '', $uuid))
             : $name;
 
-        return 'https://minotar.net/skin/' . rawurlencode($key);
+        return 'https://minotar.net/skin/'.rawurlencode($key);
     }
 }

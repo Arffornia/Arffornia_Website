@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Milestone;
 use App\Models\MilestoneUnlock;
-use App\Progression\Keys;
 use App\Models\Recipe;
+use App\Progression\Keys;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -33,7 +33,7 @@ class RecipeDatapackService
 
     public static function milestoneStage(string $milestoneKey): string
     {
-        return 'arffornia:milestone/' . $milestoneKey;
+        return 'arffornia:milestone/'.$milestoneKey;
     }
 
     /** The mod reads an all-digit `milestone/<n>` as a legacy row id, so such a key would gate on the wrong milestone. */
@@ -61,6 +61,7 @@ class RecipeDatapackService
             $body = $path !== null ? $this->machineRecipe($recipe) : null;
             if ($body === null) {
                 Log::warning('Recipe datapack: skipping unusable recipe', ['id' => $recipe->id, 'type' => $recipe->type]);
+
                 continue;
             }
             $files[$path] = $body;
@@ -79,7 +80,7 @@ class RecipeDatapackService
      */
     public function current(): array
     {
-        $key = 'recipe-datapack:' . sha1(json_encode([
+        $key = 'recipe-datapack:'.sha1(json_encode([
             Recipe::count(), Recipe::max('updated_at'), Recipe::max('id'),
             MilestoneUnlock::count(), MilestoneUnlock::max('updated_at'), MilestoneUnlock::max('id'),
             Milestone::orderBy('id')->get(['id', 'key'])->toArray(),
@@ -99,13 +100,13 @@ class RecipeDatapackService
             + $this->files();
 
         $tmp = tempnam(sys_get_temp_dir(), 'arffornia-datapack');
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($tmp === false || $zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException('Cannot create the datapack archive');
         }
         try {
             foreach ($entries as $name => $body) {
-                $zip->addFromString($name, json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+                $zip->addFromString($name, json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
                 $zip->setMtimeName($name, self::FIXED_MTIME);
                 $zip->setCompressionName($name, ZipArchive::CM_DEFLATE);
             }
@@ -122,7 +123,7 @@ class RecipeDatapackService
     /** A `namespace:path` id the mod accepts: no `..` anywhere, no empty or `.` segment. */
     public static function isResourceId(string $id): bool
     {
-        $pattern = '/^' . self::NAMESPACE . ':' . self::PATH_SEGMENT . '(\\/' . self::PATH_SEGMENT . ')*$/';
+        $pattern = '/^'.self::NAMESPACE.':'.self::PATH_SEGMENT.'(\\/'.self::PATH_SEGMENT.')*$/';
         if (! preg_match($pattern, $id) || str_contains($id, '..')) {
             return false;
         }
@@ -154,7 +155,7 @@ class RecipeDatapackService
             if (! is_string($value) || ! self::isResourceId($value)) {
                 return null;
             }
-            $id = $key . '|' . $value;
+            $id = $key.'|'.$value;
             $ingredients[$id] ??= ['ingredient' => [$key => $value], 'count' => 0];
             $ingredients[$id]['count'] += max(1, (int) ($ingredient['count'] ?? 1));
         }

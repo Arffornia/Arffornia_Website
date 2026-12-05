@@ -16,8 +16,7 @@ class ProgressionModelController extends Controller
     public function __construct(
         private readonly SnapshotStore $snapshots,
         private readonly ModelService $models,
-    ) {
-    }
+    ) {}
 
     /** The published snapshot, byte for byte as frozen; clients cache it by version and revalidate with the ETag. */
     public function show(Request $request): Response
@@ -57,7 +56,7 @@ class ProgressionModelController extends Controller
         $document = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR)['document'];
         ['applied' => $applied, 'findings' => $findings] = $this->models->replaceDraft($document);
 
-        if (!$applied) {
+        if (! $applied) {
             return response()->json(['message' => __('api.progression.draft_invalid'), 'findings' => $findings], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
@@ -69,7 +68,7 @@ class ProgressionModelController extends Controller
         $findings = $this->models->draft()['findings'];
 
         return response()->json([
-            'valid' => !array_any($findings, fn (Finding $f) => $f->isError()),
+            'valid' => ! array_any($findings, fn (Finding $f) => $f->isError()),
             'findings' => $findings,
         ]);
     }

@@ -41,10 +41,10 @@ class ProgressionVisibility
     public static function switchFor(?User $player, mixed $viewer): ?array
     {
         $progression = $player?->activeProgression;
-        if ($progression === null || !($viewer instanceof User)) {
+        if ($progression === null || ! ($viewer instanceof User)) {
             return null;
         }
-        if (!$viewer->hasRole('admin') && !self::isMember($viewer, $progression)) {
+        if (! $viewer->hasRole('admin') && ! self::isMember($viewer, $progression)) {
             return null;
         }
 

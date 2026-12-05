@@ -25,7 +25,7 @@ final class DraftEditor
     /** Laravel validation rules of each action's payload. */
     public static function rules(string $action): array
     {
-        $item = ['string', 'max:191', 'regex:' . Keys::ITEM_PATTERN];
+        $item = ['string', 'max:191', 'regex:'.Keys::ITEM_PATTERN];
         $key = ['required', 'string', 'max:128'];
         $text = fn (string $field, bool $required) => [
             $field => $required ? ['required', 'array'] : ['sometimes', 'nullable', 'array'],
@@ -48,11 +48,11 @@ final class DraftEditor
         $milestone = [
             'stage' => ['sometimes', 'integer', 'min:1'],
             'graph' => ['sometimes', 'string', 'max:64'],
-            'icon_type' => ['sometimes', 'in:' . implode(',', self::ICON_TYPES)],
+            'icon_type' => ['sometimes', 'in:'.implode(',', self::ICON_TYPES)],
         ];
 
         return match ($action) {
-            'graph.create' => [...$text('name', true), 'key' => ['nullable', 'string', 'max:64', 'regex:' . Keys::GRAPH_PATTERN], ...$graph],
+            'graph.create' => [...$text('name', true), 'key' => ['nullable', 'string', 'max:64', 'regex:'.Keys::GRAPH_PATTERN], ...$graph],
             'graph.update' => ['key' => $key, ...$text('name', false), ...$graph],
             'graph.delete', 'milestone.delete' => ['key' => $key],
             'stage.create' => [...$text('name', true), ...$text('description', false), ...$stage],
@@ -117,7 +117,7 @@ final class DraftEditor
     private function createGraph(array $doc, array $p): array
     {
         $taken = array_flip(array_column($doc['graphs'], 'key'));
-        if (!empty($p['key']) && isset($taken[$p['key']])) {
+        if (! empty($p['key']) && isset($taken[$p['key']])) {
             throw new DraftActionRefused('graph_exists', ['key' => $p['key']]);
         }
         $key = $p['key'] ?? null;
@@ -142,7 +142,7 @@ final class DraftEditor
 
     private function graphFields(array $graph, array $p): array
     {
-        if (!empty($p['name']['en'])) {
+        if (! empty($p['name']['en'])) {
             $graph['name'] = self::text($p['name']);
         }
         if (array_key_exists('mod_id', $p)) {
@@ -182,7 +182,7 @@ final class DraftEditor
     {
         $number = max([0, ...array_column($doc['stages'], 'number')]) + 1;
         $stage = ['number' => $number, 'name' => self::text($p['name'])];
-        if (!empty($p['description']['en'])) {
+        if (! empty($p['description']['en'])) {
             $stage['description'] = self::text($p['description']);
         }
         $stage['threshold'] = (float) ($p['threshold'] ?? 0.8);
@@ -196,12 +196,12 @@ final class DraftEditor
     {
         $i = $this->stageIndex($doc, (int) $p['number']);
         $stage = $doc['stages'][$i];
-        if (!empty($p['name']['en'])) {
+        if (! empty($p['name']['en'])) {
             $stage['name'] = self::text($p['name']);
         }
         if (array_key_exists('description', $p)) {
             unset($stage['description']);
-            if (!empty($p['description']['en'])) {
+            if (! empty($p['description']['en'])) {
                 $stage['description'] = self::text($p['description']);
             }
         }
@@ -232,7 +232,7 @@ final class DraftEditor
         $this->graphIndex($doc, $p['graph']);
         $this->stageIndex($doc, (int) $p['stage']);
         $taken = array_flip(array_column($doc['milestones'], 'key'));
-        $key = Keys::uniqueMilestoneKey($p['graph'] . '/' . Keys::slug($p['title']['en']), fn (string $k) => isset($taken[$k]));
+        $key = Keys::uniqueMilestoneKey($p['graph'].'/'.Keys::slug($p['title']['en']), fn (string $k) => isset($taken[$k]));
         $milestone = [
             'key' => $key,
             'graph' => $p['graph'],
@@ -246,7 +246,7 @@ final class DraftEditor
             'source' => 'manual',
             'icon_type' => $p['icon_type'] ?? 'tech',
         ];
-        if (!empty($p['description']['en'])) {
+        if (! empty($p['description']['en'])) {
             $milestone['description'] = self::text($p['description']);
         }
         $doc['milestones'][] = $milestone;
@@ -258,12 +258,12 @@ final class DraftEditor
     {
         $i = $this->milestoneIndex($doc, $p['key']);
         $m = $doc['milestones'][$i];
-        if (!empty($p['title']['en'])) {
+        if (! empty($p['title']['en'])) {
             $m['title'] = self::text($p['title']);
         }
         if (array_key_exists('description', $p)) {
             unset($m['description']);
-            if (!empty($p['description']['en'])) {
+            if (! empty($p['description']['en'])) {
                 $m['description'] = self::text($p['description']);
             }
         }
@@ -314,7 +314,7 @@ final class DraftEditor
     private function unlink(array $doc, string $from, string $to): array
     {
         $i = $this->milestoneIndex($doc, $to);
-        if (!in_array($from, $doc['milestones'][$i]['requires'], true)) {
+        if (! in_array($from, $doc['milestones'][$i]['requires'], true)) {
             throw new DraftActionRefused('link_missing');
         }
         $doc['milestones'][$i]['requires'] = array_values(array_diff($doc['milestones'][$i]['requires'], [$from]));
@@ -334,7 +334,7 @@ final class DraftEditor
         $unlock = ['item' => $p['item'], 'gate_mode' => $p['gate_mode'], 'recipes_to_ban' => array_values(array_filter(array_map('trim', $p['recipes_to_ban'] ?? []), 'strlen'))];
         $recipe = $p['recipe'] ?? null;
         $unlock['recipe'] = $recipe === null ? null : array_filter([
-            'type' => 'arffornia:' . str_replace(':', '_', $p['item']) . '_recipe',
+            'type' => 'arffornia:'.str_replace(':', '_', $p['item']).'_recipe',
             'machine' => ($recipe['machine'] ?? null) === '' ? null : ($recipe['machine'] ?? null),
             'ingredients' => array_values($recipe['ingredients']),
             'result' => array_values($recipe['result']),

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Env;
 use Tests\TestCase;
 
 class SecurityHeadersTest extends TestCase
@@ -21,7 +22,7 @@ class SecurityHeadersTest extends TestCase
         }
 
         try {
-            \Illuminate\Support\Env::enablePutenv();
+            Env::enablePutenv();
             $config = require base_path('config/session.php');
 
             return $config['secure'];

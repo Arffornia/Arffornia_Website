@@ -10,7 +10,5 @@ return new class extends Migration
         Artisan::call('rewards:convert-legacy');
     }
 
-    public function down(): void
-    {
-    }
+    public function down(): void {}
 };

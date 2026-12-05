@@ -15,8 +15,7 @@ class WebEvaluator
     public function __construct(
         private readonly AchievementCatalogue $catalogue,
         private readonly UnlockService $unlocks,
-    ) {
-    }
+    ) {}
 
     /** Runs the evaluation and reports a failure instead of throwing: callers are votes and streaks, which must not fail. */
     public static function evaluateSafely(User $user, ?string $trigger = null): void

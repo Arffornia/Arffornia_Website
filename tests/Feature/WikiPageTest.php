@@ -15,8 +15,8 @@ class WikiPageTest extends TestCase
     {
         $this->get('/wiki')
             ->assertOk()
-            ->assertSee('href="' . url('/wiki/machines/crafter') . '"', false)
-            ->assertSee('href="' . url('/wiki/multiblocks/smelter') . '"', false);
+            ->assertSee('href="'.url('/wiki/machines/crafter').'"', false)
+            ->assertSee('href="'.url('/wiki/multiblocks/smelter').'"', false);
     }
 
     public function test_a_multiblock_page_shows_block_counts_and_one_grid_per_layer(): void
@@ -24,7 +24,7 @@ class WikiPageTest extends TestCase
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/multiblocks/smelter')->assertOk();
 
         $response->assertSee('<h1>Smelter</h1>', false)
-            ->assertSee('src="' . url('/icons/128/arffornia/machine_casing.png') . '"', false)
+            ->assertSee('src="'.url('/icons/128/arffornia/machine_casing.png').'"', false)
             ->assertSee('Layer 3');
         // The whole structure is one widget with a button, a grid and a bill of materials per layer, then
         // "layer by layer" draws each layer on its own.
@@ -42,7 +42,7 @@ class WikiPageTest extends TestCase
     {
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/machines/crafter')->assertOk();
 
-        $response->assertSee('src="' . url('/icons/128/minecraft/lava_bucket.png') . '"', false)
+        $response->assertSee('src="'.url('/icons/128/minecraft/lava_bucket.png').'"', false)
             ->assertSee('class="ui-panel wiki-recipe"', false)
             ->assertSeeInOrder(['Station', 'Crafting Table', 'Shape', 'Shaped'])
             ->assertSee('class="wiki-head__lead"', false);
@@ -51,7 +51,7 @@ class WikiPageTest extends TestCase
     public function test_an_item_link_points_to_the_page_that_owns_the_item(): void
     {
         $this->withUnencryptedCookie('locale', 'en')->get('/wiki/machines/crafter')
-            ->assertSee('<a class="wiki-item" href="' . url('/wiki/machines/crafter') . '">', false);
+            ->assertSee('<a class="wiki-item" href="'.url('/wiki/machines/crafter').'">', false);
     }
 
     public function test_the_french_page_is_served_to_a_french_visitor(): void
@@ -73,7 +73,7 @@ class WikiPageTest extends TestCase
 
     public function test_an_item_name_falls_back_to_english_then_to_the_id(): void
     {
-        $root = sys_get_temp_dir() . '/wiki-' . bin2hex(random_bytes(4));
+        $root = sys_get_temp_dir().'/wiki-'.bin2hex(random_bytes(4));
         mkdir("$root/lang", 0777, true);
         mkdir("$root/names", 0777, true);
         file_put_contents("$root/lang/fr.json", json_encode(['item.arffornia.seed_core' => 'Noyau de graine']));
@@ -111,7 +111,7 @@ class WikiPageTest extends TestCase
 
     public function test_raw_html_and_unknown_tags_in_a_page_are_not_rendered(): void
     {
-        $root = sys_get_temp_dir() . '/wiki-' . bin2hex(random_bytes(4));
+        $root = sys_get_temp_dir().'/wiki-'.bin2hex(random_bytes(4));
         mkdir("$root/guide", 0777, true);
         file_put_contents("$root/guide/index.md", "# Home\n\n<script>alert(1)</script>\n\n<Video id=\"x\" />\n");
         $repository = new WikiRepository($root, []);

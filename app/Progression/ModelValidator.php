@@ -19,7 +19,7 @@ class ModelValidator
     /** @return list<Finding> schema violations, each an error */
     public function schemaErrors(array $document): array
     {
-        $validator = new Validator();
+        $validator = new Validator;
         $validator->setMaxErrors(50);
         $validator->resolver()->registerFile(self::SCHEMA_ID, resource_path('schemas/progression-model.schema.json'));
 
@@ -29,7 +29,7 @@ class ModelValidator
         }
 
         $findings = [];
-        foreach ((new ErrorFormatter())->format($result->error(), true) as $pointer => $messages) {
+        foreach ((new ErrorFormatter)->format($result->error(), true) as $pointer => $messages) {
             foreach ((array) $messages as $message) {
                 $findings[] = new Finding('error', 'schema', $pointer === '' ? '/' : $pointer, $message);
             }
@@ -56,10 +56,10 @@ class ModelValidator
         foreach ($document['milestones'] as $milestone) {
             $key = $milestone['key'];
             $perStage[$milestone['stage']] = ($perStage[$milestone['stage']] ?? 0) + 1;
-            if (!in_array($milestone['stage'], $stages, true)) {
+            if (! in_array($milestone['stage'], $stages, true)) {
                 $findings[] = new Finding('error', 'unknown_stage', $key, "stage {$milestone['stage']} does not exist", ['stage' => $milestone['stage']]);
             }
-            if (!in_array($milestone['graph'], $graphs, true)) {
+            if (! in_array($milestone['graph'], $graphs, true)) {
                 $findings[] = new Finding('error', 'unknown_graph', $key, "graph {$milestone['graph']} does not exist", ['graph' => $milestone['graph']]);
             }
             if ($milestone['validation'] === null) {
@@ -73,6 +73,7 @@ class ModelValidator
                 $parent = $byKey[$required] ?? null;
                 if ($parent === null) {
                     $findings[] = new Finding('error', 'unknown_requirement', $key, "requires {$required}, which does not exist", ['required' => $required]);
+
                     continue;
                 }
                 if ($parent['stage'] > $milestone['stage']) {
@@ -122,18 +123,19 @@ class ModelValidator
                     $state[$key] = 'done';
                     array_pop($stack);
                     array_pop($path);
+
                     continue;
                 }
                 $stack[array_key_last($stack)][1]++;
                 $required = $requires[$index];
-                if (!isset($byKey[$required])) {
+                if (! isset($byKey[$required])) {
                     continue;
                 }
                 if (($state[$required] ?? null) === 'open') {
                     $from = array_search($required, $path, true);
                     $cycle = array_merge(array_slice($path, $from === false ? 0 : $from), [$required]);
                     $findings[] = new Finding('error', 'cycle', $key, implode(' -> ', $cycle), ['path' => implode(' -> ', $cycle)]);
-                } elseif (!isset($state[$required])) {
+                } elseif (! isset($state[$required])) {
                     $state[$required] = 'open';
                     $stack[] = [$required, 0];
                     $path[] = $required;

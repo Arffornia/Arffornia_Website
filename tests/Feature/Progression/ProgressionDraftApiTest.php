@@ -6,6 +6,7 @@ use App\Models\Milestone;
 use App\Models\MilestoneUnlock;
 use App\Models\ProgressionDraft;
 use App\Models\User;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -96,7 +97,7 @@ class ProgressionDraftApiTest extends ProgressionTestCase
 
         $this->assertCount(1, $draft->json('document.milestones'));
         $this->assertSame(1, $draft->json('base_version'));
-        $this->actingAs($this->admin, 'sanctum')->postJson('/api/progression/drafts/' . $draft->json('id') . '/discard')->assertOk();
+        $this->actingAs($this->admin, 'sanctum')->postJson('/api/progression/drafts/'.$draft->json('id').'/discard')->assertOk();
         $this->actingAs($this->admin, 'sanctum')->postJson('/api/progression/drafts', ['from_version' => 9])->assertUnprocessable();
     }
 
@@ -292,7 +293,7 @@ class ProgressionDraftApiTest extends ProgressionTestCase
         $this->assertNotEmpty($reasons);
         foreach (array_unique($reasons) as $reason) {
             foreach (['en', 'fr'] as $locale) {
-                $this->assertTrue(\Illuminate\Support\Facades\Lang::hasForLocale("api.progression_editor.{$reason}", $locale), "{$reason} missing in {$locale}");
+                $this->assertTrue(Lang::hasForLocale("api.progression_editor.{$reason}", $locale), "{$reason} missing in {$locale}");
             }
         }
     }

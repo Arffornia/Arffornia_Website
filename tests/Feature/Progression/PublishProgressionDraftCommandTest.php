@@ -71,7 +71,7 @@ class PublishProgressionDraftCommandTest extends ProgressionTestCase
         return collect($tables)->mapWithKeys(fn (string $table) => [$table => DB::table($table)->orderBy('id')->get()
             ->map(fn ($row) => array_filter(
                 array_diff_key((array) $row, array_flip($volatile)),
-                fn (string $column) => $column !== 'id' && !str_ends_with($column, '_id'),
+                fn (string $column) => $column !== 'id' && ! str_ends_with($column, '_id'),
                 ARRAY_FILTER_USE_KEY,
             ))->all()])->all();
     }

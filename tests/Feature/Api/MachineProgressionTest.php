@@ -39,7 +39,7 @@ class MachineProgressionTest extends ApiTestCase
         $teamUuid = (string) Str::uuid();
         $this->sync($player, $teamUuid, 1_000)->assertOk();
 
-        $this->getJson('/api/progression/' . Team::find($teamUuid)->progression_id)
+        $this->getJson('/api/progression/'.Team::find($teamUuid)->progression_id)
             ->assertOk()
             ->assertJsonPath('retired', false);
     }

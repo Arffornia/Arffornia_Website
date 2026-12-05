@@ -22,9 +22,7 @@ class WikiRepository
     /** @var array<string, array<string, string>> */
     private array $packNames = [];
 
-    public function __construct(private readonly string $root, private readonly array $localeFolders, private readonly ?string $itemNamesPath = null)
-    {
-    }
+    public function __construct(private readonly string $root, private readonly array $localeFolders, private readonly ?string $itemNamesPath = null) {}
 
     public static function fromConfig(): self
     {
@@ -45,7 +43,7 @@ class WikiRepository
             return $this->pages[$locale];
         }
 
-        $guide = $this->root . '/guide';
+        $guide = $this->root.'/guide';
         $pages = [];
         foreach ($this->markdownFiles($guide, skipTranslations: true) as $relative) {
             $pages[$relative] = $this->load($guide, $relative, $locale);
@@ -95,7 +93,7 @@ class WikiRepository
     }
 
     /**
-     * @param array<string, mixed> $recipe
+     * @param  array<string, mixed>  $recipe
      * @return list<string> distinct ingredient item ids, tags left out
      */
     public static function ingredientItems(array $recipe): array
@@ -112,7 +110,7 @@ class WikiRepository
     {
         if ($this->recipes === null) {
             $this->recipes = [];
-            foreach (glob($this->root . '/recipes/*.json') ?: [] as $file) {
+            foreach (glob($this->root.'/recipes/*.json') ?: [] as $file) {
                 $recipe = json_decode((string) file_get_contents($file), true);
                 $result = $recipe['result']['id'] ?? $recipe['result']['item'] ?? null;
                 if (is_string($result)) {
@@ -131,8 +129,8 @@ class WikiRepository
     {
         [$namespace, $path] = array_pad(explode(':', $itemId, 2), -2, 'minecraft');
         foreach (array_unique([$locale, 'en']) as $candidate) {
-            $names = $this->names[$candidate] ??= self::readJson($this->root . '/lang/' . $candidate . '.json');
-            $packNames = $this->packNames[$candidate] ??= $this->itemNamesPath === null ? [] : self::readJson($this->itemNamesPath . '/' . $candidate . '.json');
+            $names = $this->names[$candidate] ??= self::readJson($this->root.'/lang/'.$candidate.'.json');
+            $packNames = $this->packNames[$candidate] ??= $this->itemNamesPath === null ? [] : self::readJson($this->itemNamesPath.'/'.$candidate.'.json');
             $name = $names["block.$namespace.$path"] ?? $names["item.$namespace.$path"] ?? $packNames["$namespace:$path"] ?? null;
             if ($name !== null) {
                 return $name;

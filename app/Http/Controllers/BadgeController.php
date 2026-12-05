@@ -14,9 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 /** Public badge pages and API (spec 024): catalogue, badge page, scoreboard, a player's wall and showcase. */
 class BadgeController extends Controller
 {
-    public function __construct(private readonly BadgeService $badges)
-    {
-    }
+    public function __construct(private readonly BadgeService $badges) {}
 
     public function catalogueView(): View
     {
@@ -85,7 +83,7 @@ class BadgeController extends Controller
     {
         $user = self::player($request->user());
         abort_if($user === null, Response::HTTP_FORBIDDEN);
-        $ids = $request->validate(['ids' => ['present', 'array', 'list', 'max:' . config('achievements.showcase_size')], 'ids.*' => ['string', 'max:96']])['ids'];
+        $ids = $request->validate(['ids' => ['present', 'array', 'list', 'max:'.config('achievements.showcase_size')], 'ids.*' => ['string', 'max:96']])['ids'];
         $saved = $this->badges->setShowcase($user, $ids);
         Cache::forget(HomeService::RANKINGS_CACHE_KEY);
 

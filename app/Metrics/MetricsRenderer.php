@@ -27,7 +27,7 @@ class MetricsRenderer
         $this->gauge($out, 'arffornia_users_total', 'Registered players.', [['', DB::table('users')->count()]]);
         $this->gauge($out, 'arffornia_scheduler_last_heartbeat_timestamp_seconds', 'Unix time of the last scheduler tick.', [['', (int) Cache::get(config('metrics.scheduler_heartbeat_key'), 0)]]);
 
-        return implode("\n", $out) . "\n";
+        return implode("\n", $out)."\n";
     }
 
     private function httpFamilies(array &$out): void
@@ -37,8 +37,8 @@ class MetricsRenderer
             $out[] = "# HELP $family $help";
             $out[] = "# TYPE $family $type";
             foreach ($rows as $row) {
-                if ($row->name === $family || str_starts_with($row->name, $family . '_')) {
-                    $out[] = $row->name . '{' . $row->labels . '} ' . $this->number($row->value);
+                if ($row->name === $family || str_starts_with($row->name, $family.'_')) {
+                    $out[] = $row->name.'{'.$row->labels.'} '.$this->number($row->value);
                 }
             }
         }
@@ -50,7 +50,7 @@ class MetricsRenderer
         $out[] = "# HELP $name $help";
         $out[] = "# TYPE $name $type";
         foreach ($samples as [$labels, $value]) {
-            $out[] = $name . ($labels === '' ? '' : '{' . $labels . '}') . ' ' . $this->number($value);
+            $out[] = $name.($labels === '' ? '' : '{'.$labels.'}').' '.$this->number($value);
         }
     }
 
@@ -61,7 +61,7 @@ class MetricsRenderer
             ->groupBy('status', 'source')
             ->orderBy('status')->orderBy('source')
             ->get()
-            ->map(fn ($row) => ['status="' . $this->escape($row->status) . '",source="' . $this->escape((string) $row->source) . '"', $row->total])
+            ->map(fn ($row) => ['status="'.$this->escape($row->status).'",source="'.$this->escape((string) $row->source).'"', $row->total])
             ->all();
     }
 
@@ -79,7 +79,7 @@ class MetricsRenderer
             ->groupBy($column)
             ->orderBy($column)
             ->get()
-            ->map(fn ($row) => [$label . '="' . $this->escape((string) $row->{$column}) . '"', $row->total])
+            ->map(fn ($row) => [$label.'="'.$this->escape((string) $row->{$column}).'"', $row->total])
             ->all();
     }
 

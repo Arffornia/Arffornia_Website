@@ -6,9 +6,11 @@ use App\Models\CrashReport;
 use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class CrashReportApiTest extends TestCase
@@ -121,7 +123,7 @@ class CrashReportApiTest extends TestCase
 
     public function test_discord_connection_error_still_answers_created(): void
     {
-        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('no route to ' . self::WEBHOOK));
+        Http::fake(fn () => throw new ConnectionException('no route to '.self::WEBHOOK));
         Sanctum::actingAs($this->player, ['user']);
 
         $this->postJson('/api/crash-reports', $this->body())->assertCreated();
@@ -180,7 +182,7 @@ class CrashReportApiTest extends TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('invalidBodies')]
+    #[DataProvider('invalidBodies')]
     public function test_invalid_report_is_refused_and_not_stored(array $overrides, string $field): void
     {
         Http::fake();

@@ -92,6 +92,7 @@ class PublishProgressionSnapshotV1 extends Command
                     $key = $keyById[(int) $id] ?? null;
                     if ($key === null) {
                         $unknown++;
+
                         continue;
                     }
                     $moved += DB::table('progression_milestones')->insertOrIgnore([

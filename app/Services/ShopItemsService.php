@@ -3,20 +3,19 @@
 namespace App\Services;
 
 use App\Models\PendingReward;
-use App\Rewards\LegacyCommandConverter;
-use App\Rewards\RewardCatalog;
-use Illuminate\Validation\ValidationException;
 use App\Models\ShopItem;
 use App\Models\User;
 use App\Models\UserSale;
 use App\Repositories\ShopItemsRepository;
+use App\Rewards\LegacyCommandConverter;
+use App\Rewards\RewardCatalog;
+use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Exception;
+use Illuminate\Validation\ValidationException;
 
 class ShopItemsService
 {
-
     private ShopItemsRepository $repository;
 
     public function __construct(ShopItemsRepository $repository)
@@ -80,9 +79,6 @@ class ShopItemsService
 
     /**
      * Get a single shop item by ID
-     *
-     * @param integer $id
-     * @return ShopItem|null
      */
     public function getItemById(int $id): ?ShopItem
     {
@@ -97,10 +93,6 @@ class ShopItemsService
 
     /**
      * Handles the purchase of an item by a user.
-     *
-     * @param User $user
-     * @param ShopItem $item
-     * @return array
      */
     public function purchaseItem(User $user, ShopItem $item): array
     {
@@ -159,6 +151,7 @@ class ShopItemsService
             });
         } catch (Exception $e) {
             report($e);
+
             return ['success' => false, 'message' => __('messages.shop.transaction_error')];
         }
 
@@ -176,7 +169,7 @@ class ShopItemsService
      * Only the player-facing text; prices and contents are edited elsewhere. Blank English is stored as ''
      * (NOT NULL column) and falls back to French.
      *
-     * @param array<string, string|null> $data
+     * @param  array<string, string|null>  $data
      */
     public function saveText(ShopItem $item, array $data): void
     {

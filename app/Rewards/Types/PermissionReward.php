@@ -10,7 +10,7 @@ final class PermissionReward implements RewardType
     public static function rules(): array
     {
         return [
-            'node' => ['required', 'string', 'max:128', 'regex:' . self::NODE_PATTERN],
+            'node' => ['required', 'string', 'max:128', 'regex:'.self::NODE_PATTERN],
             'value' => ['sometimes', 'boolean'],
         ];
     }

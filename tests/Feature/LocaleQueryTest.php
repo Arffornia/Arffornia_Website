@@ -29,10 +29,10 @@ class LocaleQueryTest extends TestCase
     #[DataProvider('queryLocales')]
     public function test_query_locale_renders_the_page_in_that_locale(string $query, string $locale): void
     {
-        $response = $this->withUnencryptedCookie('locale', $locale === 'en' ? 'fr' : 'en')->get('/?locale=' . $query);
+        $response = $this->withUnencryptedCookie('locale', $locale === 'en' ? 'fr' : 'en')->get('/?locale='.$query);
 
         $response->assertOk();
-        $response->assertSee('<html lang="' . $locale . '"', false);
+        $response->assertSee('<html lang="'.$locale.'"', false);
     }
 
     public function test_query_locale_is_stored_in_the_cookie_like_the_switch(): void

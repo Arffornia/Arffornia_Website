@@ -6,11 +6,8 @@ use App\Models\LauncherImage;
 use App\Repositories\LauncherRepository;
 use Illuminate\Database\Eloquent\Collection;
 
-
-
 class LauncherService
 {
-
     private LauncherRepository $repository;
 
     public function __construct(LauncherRepository $repository)

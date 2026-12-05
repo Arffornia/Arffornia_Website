@@ -31,7 +31,7 @@ class SeedShowcaseNews extends Command
                 'created_at' => Carbon::parse($post['date'], 'Europe/Paris')->utc(),
             ])->save();
 
-            $this->line(($created ? 'created ' : 'updated ') . $post['slug'] . " (#{$news->id})");
+            $this->line(($created ? 'created ' : 'updated ').$post['slug']." (#{$news->id})");
         }
 
         return self::SUCCESS;

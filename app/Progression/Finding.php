@@ -11,8 +11,7 @@ final readonly class Finding implements \JsonSerializable
         public string $message,
         /** @var array<string, string|int> values for the translated message (lang progression_editor.js.finding.<code>) */
         public array $params = [],
-    ) {
-    }
+    ) {}
 
     public function isError(): bool
     {

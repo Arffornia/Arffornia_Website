@@ -28,7 +28,7 @@ class BackfillAchievement extends Command
         if ($this->option('dry-run')) {
             $candidates = $backfill->candidates($doc);
             $players = count(array_unique(array_map(fn ($c) => $c['user']->id, $candidates)));
-            $this->info("{$players} players would get " . count($candidates) . ' levels.');
+            $this->info("{$players} players would get ".count($candidates).' levels.');
 
             return self::SUCCESS;
         }

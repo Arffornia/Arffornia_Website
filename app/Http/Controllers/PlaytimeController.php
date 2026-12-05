@@ -11,16 +11,14 @@ use Symfony\Component\HttpFoundation\Response;
 /** Daily playtime per player, sent by the game server (spec 019 Q5) for fair stage-time statistics. */
 class PlaytimeController extends Controller
 {
-    public function __construct(private readonly UserService $users)
-    {
-    }
+    public function __construct(private readonly UserService $users) {}
 
     /** The game sends the day's running total; a late or replayed report never lowers it. */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'player_uuid' => ['required', 'string', 'regex:/^[0-9a-f]{32}$/'],
-            'day' => ['required', 'date_format:Y-m-d', 'after_or_equal:2020-01-01', 'before_or_equal:' . now()->addDay()->toDateString()],
+            'day' => ['required', 'date_format:Y-m-d', 'after_or_equal:2020-01-01', 'before_or_equal:'.now()->addDay()->toDateString()],
             'seconds' => ['required', 'integer', 'min:0', 'max:86400'],
         ]);
 

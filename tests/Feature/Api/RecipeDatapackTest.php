@@ -26,7 +26,7 @@ class RecipeDatapackTest extends ApiTestCase
     {
         $path = tempnam(sys_get_temp_dir(), 'pack');
         file_put_contents($path, $zipBytes);
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $this->assertTrue($zip->open($path) === true);
         $entries = [];
         for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -65,7 +65,7 @@ class RecipeDatapackTest extends ApiTestCase
         $this->assertSame([
             'type' => 'arffornia:machine',
             'machine' => 'arffornia:crafter',
-            'stage' => 'arffornia:milestone/' . $unlock->milestone->key,
+            'stage' => 'arffornia:milestone/'.$unlock->milestone->key,
             'ingredients' => [
                 ['ingredient' => ['item' => 'minecraft:iron_ingot'], 'count' => 2],
                 ['ingredient' => ['tag' => 'c:glass_blocks'], 'count' => 2],
@@ -107,7 +107,7 @@ class RecipeDatapackTest extends ApiTestCase
         $response = $this->get('/api/progression/datapack');
         $etag = $response->headers->get('ETag');
 
-        $this->assertSame('"' . hash('sha256', $response->getContent()) . '"', $etag);
+        $this->assertSame('"'.hash('sha256', $response->getContent()).'"', $etag);
         $this->get('/api/progression/datapack', ['If-None-Match' => $etag])->assertStatus(304);
     }
 
@@ -227,7 +227,7 @@ class RecipeDatapackTest extends ApiTestCase
         $this->assertSame([
             'type' => 'arffornia:machine',
             'machine' => 'arffornia:alloy_furnace',
-            'stage' => 'arffornia:milestone/' . $unlock->milestone->key,
+            'stage' => 'arffornia:milestone/'.$unlock->milestone->key,
             'ingredients' => [
                 ['ingredient' => ['tag' => 'c:ingots/copper'], 'count' => 3],
                 ['ingredient' => ['tag' => 'c:ingots/tin'], 'count' => 1],

@@ -25,7 +25,7 @@ class ImportProgressionDraft extends Command
     public function handle(DraftService $drafts, DraftPublisher $publisher): int
     {
         $path = (string) $this->argument('file');
-        if (!is_file($path) || !is_readable($path)) {
+        if (! is_file($path) || ! is_readable($path)) {
             $this->error("Cannot read {$path}.");
 
             return self::FAILURE;
@@ -37,7 +37,7 @@ class ImportProgressionDraft extends Command
 
             return self::FAILURE;
         }
-        if (!is_array($document)) {
+        if (! is_array($document)) {
             $this->error("{$path} is not a JSON object.");
 
             return self::FAILURE;
@@ -47,7 +47,7 @@ class ImportProgressionDraft extends Command
         if ($this->option('user') !== null) {
             $reference = (string) $this->option('user');
             $user = ctype_digit($reference) ? User::find((int) $reference) : User::where('name', $reference)->first();
-            if ($user === null || !$user->hasRole('admin')) {
+            if ($user === null || ! $user->hasRole('admin')) {
                 $this->error("No admin {$reference}.");
 
                 return self::FAILURE;
@@ -59,7 +59,7 @@ class ImportProgressionDraft extends Command
             [$draft, $created] = $drafts->openOrCreate($userId, null);
             [$draft, $changes] = $drafts->import($draft, $draft->revision, $userId, $document);
         } catch (DraftActionRefused $e) {
-            $this->error("Import refused ({$e->reason}): " . ($e->params['detail'] ?? json_encode($e->params)));
+            $this->error("Import refused ({$e->reason}): ".($e->params['detail'] ?? json_encode($e->params)));
 
             return self::FAILURE;
         }

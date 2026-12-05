@@ -14,7 +14,7 @@ class ProgressionEditorController extends Controller
                 'api' => url('/api/progression/drafts'),
                 'csrf' => csrf_token(),
                 'iconsUrl' => url('/icons/manifest.json'),
-                'iconBase' => url('/icons/128') . '/',
+                'iconBase' => url('/icons/128').'/',
                 'locale' => app()->getLocale() === 'fr' ? 'fr' : 'en',
                 'i18n' => __('progression_editor.js'),
             ],

@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Progression;
 use App\Models\User;
 use App\Progression\Keys;
-use App\Progression\ProgressionVisibility;
 use App\Progression\ProgressionStateService;
 use App\Progression\ProgressionStatsService;
+use App\Progression\ProgressionVisibility;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,8 +22,7 @@ class ProgressionStateController extends Controller
         private readonly ProgressionStatsService $stats,
         private readonly UserService $users,
         private readonly ProgressionVisibility $visibility,
-    ) {
-    }
+    ) {}
 
     /** A private progression answers exactly as a missing one. */
     public function show(string $progression): JsonResponse
@@ -33,7 +32,7 @@ class ProgressionStateController extends Controller
 
     private function stateOf(?Progression $progression): JsonResponse
     {
-        if ($progression === null || !$this->visibility->canSee($progression)) {
+        if ($progression === null || ! $this->visibility->canSee($progression)) {
             return response()->json(['message' => __('api.progression.not_found')], Response::HTTP_NOT_FOUND);
         }
         $state = $this->states->state($progression);
@@ -56,7 +55,7 @@ class ProgressionStateController extends Controller
     {
         $validated = $request->validate(['public' => 'required|boolean']);
         $viewer = $request->user();
-        if (!($viewer instanceof User) || (!$viewer->hasRole('admin') && !ProgressionVisibility::isMember($viewer, $progression))) {
+        if (! ($viewer instanceof User) || (! $viewer->hasRole('admin') && ! ProgressionVisibility::isMember($viewer, $progression))) {
             return response()->json(['message' => __('api.forbidden')], Response::HTTP_FORBIDDEN);
         }
 
@@ -77,11 +76,11 @@ class ProgressionStateController extends Controller
             'events' => 'required|array|min:1|max:100',
             'events.*.id' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{8,64}$/', 'distinct'],
             'events.*.type' => ['required', Rule::in([ProgressionStateService::EVENT_MILESTONE, ProgressionStateService::EVENT_MODULE])],
-            'events.*.milestone' => ['required_if:events.*.type,' . ProgressionStateService::EVENT_MILESTONE, 'string', 'max:128', 'regex:' . Keys::MILESTONE_PATTERN],
-            'events.*.stage' => ['required_if:events.*.type,' . ProgressionStateService::EVENT_MODULE, 'integer', 'min:1'],
-            'events.*.item' => ['required_if:events.*.type,' . ProgressionStateService::EVENT_MODULE, 'string', 'max:191', 'regex:' . Keys::ITEM_PATTERN],
-            'events.*.count' => ['required_if:events.*.type,' . ProgressionStateService::EVENT_MODULE, 'integer', 'min:1', 'max:1000000000'],
-            'events.*.occurred_at' => ['sometimes', 'integer', 'min:1577836800000', 'max:' . (now()->addDay()->getTimestampMs())],
+            'events.*.milestone' => ['required_if:events.*.type,'.ProgressionStateService::EVENT_MILESTONE, 'string', 'max:128', 'regex:'.Keys::MILESTONE_PATTERN],
+            'events.*.stage' => ['required_if:events.*.type,'.ProgressionStateService::EVENT_MODULE, 'integer', 'min:1'],
+            'events.*.item' => ['required_if:events.*.type,'.ProgressionStateService::EVENT_MODULE, 'string', 'max:191', 'regex:'.Keys::ITEM_PATTERN],
+            'events.*.count' => ['required_if:events.*.type,'.ProgressionStateService::EVENT_MODULE, 'integer', 'min:1', 'max:1000000000'],
+            'events.*.occurred_at' => ['sometimes', 'integer', 'min:1577836800000', 'max:'.(now()->addDay()->getTimestampMs())],
             'events.*.actor' => ['sometimes', 'nullable', 'string', 'regex:/^[0-9a-f]{32}$/'],
         ]);
 

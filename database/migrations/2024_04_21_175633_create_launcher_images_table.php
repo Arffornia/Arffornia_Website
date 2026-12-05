@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('launcher_images', function (Blueprint $table) {
             $table->id();
-            $table->text("path");
-            $table->boolean("in_prod");
+            $table->text('path');
+            $table->boolean('in_prod');
             $table->string('player_name')->nullable();
             $table->timestamps();
         });

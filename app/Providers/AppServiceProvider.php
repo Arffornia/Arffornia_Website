@@ -46,35 +46,35 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('auth-token', function (Request $request) {
-            return Limit::perMinute(config('ratelimit.auth_token'))->by('auth-token|' . $request->ip());
+            return Limit::perMinute(config('ratelimit.auth_token'))->by('auth-token|'.$request->ip());
         });
 
         RateLimiter::for('session-token', function (Request $request) {
             return Limit::perMinute(config('ratelimit.session_token'))
-                ->by('session-token|' . ($request->user()?->getAuthIdentifier() ?: $request->ip()));
+                ->by('session-token|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));
         });
 
         RateLimiter::for('shop-buy', function (Request $request) {
             return Limit::perMinute(config('ratelimit.shop_buy'))
-                ->by('shop-buy|' . ($request->user()?->getAuthIdentifier() ?: $request->ip()));
+                ->by('shop-buy|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));
         });
 
         RateLimiter::for('vote-verify', function (Request $request) {
             return Limit::perMinute(config('ratelimit.vote_verify'))
-                ->by('vote-verify|' . ($request->user()?->getAuthIdentifier() ?: $request->ip()));
+                ->by('vote-verify|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));
         });
 
         RateLimiter::for('progression-embed', function (Request $request) {
-            return Limit::perMinute(config('ratelimit.progression_embed'))->by('progression-embed|' . $request->ip());
+            return Limit::perMinute(config('ratelimit.progression_embed'))->by('progression-embed|'.$request->ip());
         });
 
         RateLimiter::for('crash-report', function (Request $request) {
             return Limit::perHour(config('ratelimit.crash_report'))
-                ->by('crash-report|' . ($request->user()?->getAuthIdentifier() ?: $request->ip()));
+                ->by('crash-report|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));
         });
 
         RateLimiter::for('recipe-datapack', function (Request $request) {
-            return Limit::perMinute(config('ratelimit.recipe_datapack'))->by('recipe-datapack|' . $request->ip());
+            return Limit::perMinute(config('ratelimit.recipe_datapack'))->by('recipe-datapack|'.$request->ip());
         });
     }
 }

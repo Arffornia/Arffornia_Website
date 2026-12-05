@@ -2,18 +2,18 @@
 
 namespace App\Repositories;
 
-use App\Models\User;
+use App\Models\Progression;
 use App\Models\Stage;
+use App\Models\User;
 use Illuminate\Support\Collection;
-
 
 class UserRepository
 {
     /**
      * Get user by username
      *
-     * @param string $username
-     * @return user
+     * @param  string  $username
+     * @return User
      */
     public function getUserByName($username)
     {
@@ -29,7 +29,7 @@ class UserRepository
     /**
      * Get user by uuid
      *
-     * @param int $uuid
+     * @param  int  $uuid
      * @return User
      */
     public function getUserByUuid($uuid)
@@ -40,7 +40,6 @@ class UserRepository
     /**
      * Get size top voter player
      *
-     * @param integer $size
      * @return Collection<User>
      */
     public function getTopVoters(int $size)
@@ -54,7 +53,6 @@ class UserRepository
     /**
      * Get size top user by points
      *
-     * @param integer $size
      * @return Collection<User>
      */
     public function getTopUsersByPoint(int $size)
@@ -67,15 +65,13 @@ class UserRepository
     /**
      * Create a new user and return it
      *
-     * @param string $name
-     * @param string $uuid
      * @return User
      */
     public function createUser(string $name, string $uuid)
     {
         $startStageId = Stage::where('number', 1)->first()->id;
 
-        $progression = \App\Models\Progression::create([
+        $progression = Progression::create([
             'max_stage_id' => $startStageId,
             'completed_milestones' => [],
         ]);
@@ -90,7 +86,7 @@ class UserRepository
             'grade' => 'citizen',
             'role' => 'user',
             'solo_progression_id' => $progression->id,
-            'active_progression_id' => $progression->id, # Default active progression is the player's solo progression
+            'active_progression_id' => $progression->id, // Default active progression is the player's solo progression
         ]);
 
         return $user;

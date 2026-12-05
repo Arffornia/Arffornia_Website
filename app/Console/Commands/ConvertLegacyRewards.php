@@ -24,10 +24,10 @@ class ConvertLegacyRewards extends Command
             $result = $converter->convert($this->commandList($item->getRawOriginal('commands')), null);
             $convertible = $result['unsupported'] === [] && $result['entries'] !== [];
 
-            if ($convertible && !$dryRun) {
+            if ($convertible && ! $dryRun) {
                 $item->forceFill(['contents' => $result['entries']])->save();
             }
-            if (!$convertible) {
+            if (! $convertible) {
                 Log::warning('Shop item left without typed contents: it cannot be bought until fixed.', ['shop_item_id' => $item->id]);
             }
             $report[] = ['shop_item', $item->id, $convertible ? 'converted' : 'not purchasable', $this->summary($result)];
@@ -45,13 +45,13 @@ class ConvertLegacyRewards extends Command
                     $outcome = 'converted';
                 } else {
                     $reason = $result['unsupported'] !== []
-                        ? 'Legacy command not convertible: ' . implode(' | ', $result['unsupported'])
+                        ? 'Legacy command not convertible: '.implode(' | ', $result['unsupported'])
                         : 'Legacy reward has nothing deliverable.';
                     $changes = ['status' => PendingReward::STATUS_ON_HOLD, 'hold_reason' => Str::limit($reason, 250)];
                     $outcome = 'on hold';
                 }
 
-                if (!$dryRun) {
+                if (! $dryRun) {
                     $updated = PendingReward::whereKey($reward->id)
                         ->where('status', PendingReward::STATUS_PENDING)
                         ->whereNull('contents')
@@ -67,6 +67,7 @@ class ConvertLegacyRewards extends Command
 
         if ($report === []) {
             $this->info('No legacy rewards to convert.');
+
             return self::SUCCESS;
         }
 
@@ -89,12 +90,12 @@ class ConvertLegacyRewards extends Command
     /** @param array{entries: list<array>, dropped: list<string>, unsupported: list<string>} $result */
     private function summary(array $result): string
     {
-        $parts = [count($result['entries']) . ' entries'];
+        $parts = [count($result['entries']).' entries'];
         if ($result['dropped'] !== []) {
-            $parts[] = 'dropped: ' . implode(' | ', $result['dropped']);
+            $parts[] = 'dropped: '.implode(' | ', $result['dropped']);
         }
         if ($result['unsupported'] !== []) {
-            $parts[] = 'unsupported: ' . implode(' | ', $result['unsupported']);
+            $parts[] = 'unsupported: '.implode(' | ', $result['unsupported']);
         }
 
         return Str::limit(implode('; ', $parts), 200);

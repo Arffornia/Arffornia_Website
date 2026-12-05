@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Stage;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Sanctum\Sanctum;
@@ -25,7 +26,7 @@ class RateLimitTest extends TestCase
             'ratelimit.vote_verify' => 2,
         ]);
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
     private function user(): User
@@ -38,7 +39,7 @@ class RateLimitTest extends TestCase
     private function assertLimitedAfter(int $allowed, callable $request): void
     {
         for ($i = 0; $i < $allowed; $i++) {
-            $this->assertNotSame(429, $request()->getStatusCode(), "request #" . ($i + 1) . " should not be limited");
+            $this->assertNotSame(429, $request()->getStatusCode(), 'request #'.($i + 1).' should not be limited');
         }
 
         $request()->assertStatus(429);

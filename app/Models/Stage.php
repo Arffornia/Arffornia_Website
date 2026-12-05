@@ -2,19 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Concerns\HasFrenchText;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- *
- *
  * @property int $id
  * @property int $number
  * @property string $name
  * @property string $description
  * @property int $reward_progress_points
+ *
  * @method static \Database\Factories\StageFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|Stage newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Stage newQuery()
@@ -24,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @method static \Illuminate\Database\Eloquent\Builder|Stage whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Stage whereNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Stage whereRewardProgressPoints($value)
+ *
  * @mixin \Eloquent
  */
 class Stage extends Model
@@ -34,6 +34,7 @@ class Stage extends Model
     protected array $frenchText = ['name', 'description'];
 
     public $timestamps = false;
+
     protected $fillable = ['id', 'number', 'name', 'description', 'reward_progress_points', 'threshold', 'module', 'name_fr', 'description_fr'];
 
     protected $casts = ['threshold' => 'float', 'module' => 'array'];

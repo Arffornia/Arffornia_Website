@@ -6,6 +6,7 @@ use App\Achievements\AchievementCatalogue;
 use App\Achievements\AchievementDocument;
 use App\Models\Achievement;
 use App\Models\User;
+use Illuminate\Testing\TestResponse;
 use Tests\Feature\Api\ApiTestCase;
 
 abstract class AchievementTestCase extends ApiTestCase
@@ -20,7 +21,7 @@ abstract class AchievementTestCase extends ApiTestCase
 
     protected function doc(string $name): AchievementDocument
     {
-        return app(AchievementCatalogue::class)->document('arffornia:' . $name);
+        return app(AchievementCatalogue::class)->document('arffornia:'.$name);
     }
 
     /** A minimal valid document, overridable. */
@@ -34,10 +35,10 @@ abstract class AchievementTestCase extends ApiTestCase
         ], $overrides);
     }
 
-    protected function unlock(User $player, string $name, int $level = 1, array $extra = []): \Illuminate\Testing\TestResponse
+    protected function unlock(User $player, string $name, int $level = 1, array $extra = []): TestResponse
     {
         return $this->asService(self::GAME)->postJson('/api/achievements/unlocks', ['unlocks' => [[
-            'player_uuid' => $player->uuid, 'achievement_id' => 'arffornia:' . $name, 'level' => $level, 'occurred_at' => now()->subMinute()->toIso8601String(), ...$extra,
+            'player_uuid' => $player->uuid, 'achievement_id' => 'arffornia:'.$name, 'level' => $level, 'occurred_at' => now()->subMinute()->toIso8601String(), ...$extra,
         ]]]);
     }
 

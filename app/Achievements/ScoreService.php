@@ -11,13 +11,11 @@ use Illuminate\Support\Facades\DB;
  */
 class ScoreService
 {
-    public function __construct(private readonly AchievementCatalogue $catalogue)
-    {
-    }
+    public function __construct(private readonly AchievementCatalogue $catalogue) {}
 
     public static function points(string $tier): int
     {
-        return (int) config('achievements.points.' . $tier, 0);
+        return (int) config('achievements.points.'.$tier, 0);
     }
 
     public function refresh(int $userId): int

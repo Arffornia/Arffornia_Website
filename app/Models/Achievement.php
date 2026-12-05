@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Achievements\AchievementDocument;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * One catalogue entry of spec 024. `document` is the JSON of the schema; `status` is the column, which wins over the
@@ -14,13 +15,15 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed> $document
  * @property string $status
  * @property int $catalogue_revision
- * @property \Illuminate\Support\Carbon|null $published_at
+ * @property Carbon|null $published_at
  * @property string|null $updated_by
  */
 class Achievement extends Model
 {
     public const DRAFT = 'draft';
+
     public const PUBLISHED = 'published';
+
     public const RETIRED = 'retired';
 
     public $incrementing = false;

@@ -33,7 +33,7 @@ class ModelSerializer
         $graphKeys = $graphs->pluck('key', 'id')->all();
         $this->keysById = $milestones->pluck('key', 'id')->all();
         $documentGraphs = $graphs->map(fn (ProgressionGraph $graph) => $this->graph($graph, $milestones->where('graph_id', $graph->id)))->values()->all();
-        if ($milestones->contains(fn (Milestone $m) => $m->graph_id === null || !isset($graphKeys[$m->graph_id]))) {
+        if ($milestones->contains(fn (Milestone $m) => $m->graph_id === null || ! isset($graphKeys[$m->graph_id]))) {
             $documentGraphs[] = ['key' => Keys::FALLBACK_GRAPH, 'name' => ['en' => 'Arffornia'], 'mod_id' => null, 'branch' => 'neutral'];
         }
 
@@ -44,17 +44,19 @@ class ModelSerializer
             $child = $milestoneKeys[$link->descendant_id] ?? null;
             if ($parent === null || $child === null) {
                 $this->finding('warning', 'dangling_link', "link {$link->id}", 'points to a milestone that no longer exists; left out');
+
                 continue;
             }
-            if (!in_array($parent, $requires[$link->descendant_id] ?? [], true)) {
+            if (! in_array($parent, $requires[$link->descendant_id] ?? [], true)) {
                 $requires[$link->descendant_id][] = $parent;
             }
         }
 
         $documentMilestones = [];
         foreach ($milestones as $milestone) {
-            if (!isset($stageNumbers[$milestone->stage_id])) {
+            if (! isset($stageNumbers[$milestone->stage_id])) {
                 $this->finding('error', 'unknown_stage', (string) $milestone->key, "stage row {$milestone->stage_id} does not exist; left out");
+
                 continue;
             }
             $documentMilestones[] = $this->milestone(
@@ -105,7 +107,7 @@ class ModelSerializer
         $used = array_flip(array_filter($milestones->pluck('key')->all()));
         foreach ($milestones as $milestone) {
             if ($milestone->key === null) {
-                $base = ($graphKeys[$milestone->graph_id] ?? Keys::FALLBACK_GRAPH) . '/' . Keys::slug($milestone->name);
+                $base = ($graphKeys[$milestone->graph_id] ?? Keys::FALLBACK_GRAPH).'/'.Keys::slug($milestone->name);
                 $milestone->key = Keys::uniqueMilestoneKey($base, fn (string $key) => isset($used[$key]));
                 $used[$milestone->key] = true;
             }
@@ -120,7 +122,7 @@ class ModelSerializer
             'mod_id' => $graph->mod_id ?? self::dominantNamespace($milestones),
             'branch' => $graph->branch ?? 'neutral',
         ];
-        if (!empty($graph->tags)) {
+        if (! empty($graph->tags)) {
             $result['tags'] = array_values($graph->tags);
         }
         if ($graph->icon_item_id && preg_match(Keys::ITEM_PATTERN, $graph->icon_item_id)) {
@@ -134,8 +136,9 @@ class ModelSerializer
     {
         $unlocks = [];
         foreach ($milestone->unlocks->sortBy('id') as $unlock) {
-            if (!preg_match(Keys::ITEM_PATTERN, (string) $unlock->item_id)) {
+            if (! preg_match(Keys::ITEM_PATTERN, (string) $unlock->item_id)) {
                 $this->finding('warning', 'bad_item_id', $milestone->key, "unlock item '{$unlock->item_id}' is not a valid id; left out");
+
                 continue;
             }
             $recipe = $unlock->recipe;

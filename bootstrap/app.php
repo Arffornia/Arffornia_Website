@@ -1,23 +1,30 @@
 <?php
 
+use App\Http\Controllers\MetricsController;
+use App\Http\Middleware\CheckAllRole;
+use App\Http\Middleware\CheckAnyRole;
+use App\Http\Middleware\MetricsListenerOnly;
+use App\Http\Middleware\RecordHttpMetrics;
+use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php',
-        commands: __DIR__ . '/../routes/console.php',
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
             RateLimiter::for('api', function (Request $request) {
@@ -25,30 +32,30 @@ return Application::configure(basePath: dirname(__DIR__))
             });
 
             // Reached only through the internal nginx listener (METRICS_LISTENER), never the public one.
-            Route::get('/_internal/metrics', \App\Http\Controllers\MetricsController::class)
-                ->middleware(\App\Http\Middleware\MetricsListenerOnly::class);
+            Route::get('/_internal/metrics', MetricsController::class)
+                ->middleware(MetricsListenerOnly::class);
         }
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->append(\App\Http\Middleware\RecordHttpMetrics::class);
+        $middleware->append(RecordHttpMetrics::class);
 
         $middleware->group('api', [
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            EnsureFrontendRequestsAreStateful::class,
             'throttle:api',
-            \App\Http\Middleware\SetApiLocale::class,
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            SetApiLocale::class,
+            SubstituteBindings::class,
         ]);
 
         // Website locale (EN/FR). The `locale` cookie only holds "en" or "fr" (validated on read),
         // so it is not encrypted.
         $middleware->encryptCookies(except: ['locale']);
         $middleware->web(append: [
-            \App\Http\Middleware\SetLocale::class,
+            SetLocale::class,
         ]);
 
         $middleware->alias(aliases: [
-            'anyRole' => \App\Http\Middleware\CheckAnyRole::class,
-            'allRole' => \App\Http\Middleware\CheckAllRole::class,
+            'anyRole' => CheckAnyRole::class,
+            'allRole' => CheckAllRole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

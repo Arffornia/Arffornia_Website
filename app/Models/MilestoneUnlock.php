@@ -2,15 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Carbon;
 
 /**
- *
- *
  * @property int $id
  * @property int $milestone_id
  * @property string $item_id
@@ -18,9 +16,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string $recipe_id_to_ban
  * @property int|null $shop_price
  * @property string|null $image_path
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read string|null $image_url
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneUnlock newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneUnlock newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneUnlock query()
@@ -33,11 +32,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneUnlock whereRecipeIdToBan($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneUnlock whereShopPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MilestoneUnlock whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class MilestoneUnlock extends Model
 {
     use HasFactory;
+
     protected $fillable = ['milestone_id', 'item_id', 'display_name', 'recipes_to_ban', 'shop_price', 'image_path', 'gate_mode'];
 
     /**
@@ -63,15 +64,14 @@ class MilestoneUnlock extends Model
 
     /**
      * Get the full URL to the item's image.
-     *
-     * @return string|null
      */
     public function getImageUrlAttribute(): ?string
     {
         if ($this->image_path) {
             // Encode each segment separately to handle spaces and special chars
             $encodedPath = implode('/', array_map('rawurlencode', explode('/', $this->image_path)));
-            return asset('images/item_textures/' . $encodedPath);
+
+            return asset('images/item_textures/'.$encodedPath);
         }
 
         if ($this->item_id) {
@@ -99,10 +99,11 @@ class MilestoneUnlock extends Model
                 ];
 
                 foreach ($candidates as $candidate) {
-                    if (file_exists(public_path('images/item_textures/' . $candidate))) {
+                    if (file_exists(public_path('images/item_textures/'.$candidate))) {
                         // Encode each path segment to produce a valid URL (handles spaces, etc.)
                         $encodedCandidate = implode('/', array_map('rawurlencode', explode('/', $candidate)));
-                        return asset('images/item_textures/' . $encodedCandidate);
+
+                        return asset('images/item_textures/'.$encodedCandidate);
                     }
                 }
             }
