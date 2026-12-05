@@ -47,11 +47,12 @@ class News extends Model
         return trim(preg_replace('/\s+/u', ' ', $text));
     }
 
-    /** The first paragraph, so a heading never runs into the teaser; the whole text when there is none. */
+    /** The first paragraph, so a heading never runs into the teaser; the whole text when there is none. Markdown marks are dropped too. */
     public function excerpt(int $limit): string
     {
         $source = preg_match('/<p\b[^>]*>(.*?)<\/p>/is', (string) $this->content, $match) ? $match[1] : (string) $this->content;
         $text = html_entity_decode(strip_tags($source), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace(['/!?\[([^\]]*)\]\([^)]*\)/u', '/^\s*(#{1,6}|>|[-*+])\s+/mu', '/(\*\*|__|`)/u'], ['$1', '', ''], $text);
 
         return Str::limit(trim(preg_replace('/\s+/u', ' ', $text)), $limit, '…', preserveWords: true);
     }

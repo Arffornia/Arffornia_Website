@@ -49,6 +49,7 @@ Route::get('embed/progression/state', [ProgressionEmbedController::class, 'state
 Route::put('progressions/{progression}/visibility', [ProgressionStateController::class, 'visibility'])->whereNumber('progression')->middleware('auth:sanctum');
 
 Route::get('news/latest', [NewsController::class, 'latestJson']);
+Route::get('news/latest/{size}', [NewsController::class, 'latestForLauncherJson'])->whereNumber('size');
 
 Route::get('launcherImages', [LauncherController::class, 'getLauncherImages']);
 
