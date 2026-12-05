@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\LauncherNewsResource;
 use App\Services\NewsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -57,5 +58,12 @@ class NewsController extends Controller
         return response()
             ->json(['news' => $news])
             ->header('Cache-Control', 'public, max-age=300');
+    }
+
+    public function latestForLauncherJson(int $size): JsonResponse
+    {
+        $news = $this->newsService->getNewestNews(max(1, min($size, 10)));
+
+        return response()->json(LauncherNewsResource::collection($news)->resolve())->header('Cache-Control', 'public, max-age=300');
     }
 }
