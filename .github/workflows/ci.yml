@@ -119,9 +119,8 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Pint on files changed by the PR
-        if: github.event_name == 'pull_request'
-        run: vendor/bin/pint --test --diff=origin/${{ github.base_ref }}
+      - name: Pint
+        run: vendor/bin/pint --test
 
       - name: phpstan
         run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress

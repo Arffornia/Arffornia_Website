@@ -29,9 +29,8 @@ build:
 fmt:
 	vendor/bin/pint
 
-# CI checks only the files a PR changes; the rest of the code base predates Pint.
 pint-test:
-	vendor/bin/pint --test --diff=origin/main
+	vendor/bin/pint --test
 
 # Existing errors live in phpstan-baseline.neon; regenerate it only after fixing some.
 phpstan:
