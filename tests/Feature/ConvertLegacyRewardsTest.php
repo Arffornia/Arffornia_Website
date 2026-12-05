@@ -7,6 +7,7 @@ use App\Models\ShopItem;
 use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ConvertLegacyRewardsTest extends TestCase
@@ -90,7 +91,7 @@ class ConvertLegacyRewardsTest extends TestCase
     public function test_a_scalar_commands_value_is_reported_unsupported_instead_of_crashing(): void
     {
         $reward = $this->legacyReward([]);
-        \Illuminate\Support\Facades\DB::table('pending_rewards')->where('id', $reward->id)->update(['commands' => json_encode('op {player}')]);
+        DB::table('pending_rewards')->where('id', $reward->id)->update(['commands' => json_encode('op {player}')]);
 
         $this->artisan('rewards:convert-legacy')->assertSuccessful();
 

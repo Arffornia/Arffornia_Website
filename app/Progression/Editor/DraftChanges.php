@@ -22,14 +22,14 @@ final class DraftChanges
             $old = self::keyed($type, $before[$list] ?? []);
             $new = self::keyed($type, $after[$list] ?? []);
             foreach ($old as $key => [$index, $entity]) {
-                if (!isset($new[$key])) {
+                if (! isset($new[$key])) {
                     $changes[] = ['type' => $type, 'key' => (string) $key, 'index' => $index, 'before' => $entity, 'after' => null];
                 } elseif ($new[$key][1] !== $entity) {
                     $changes[] = ['type' => $type, 'key' => (string) $key, 'index' => $index, 'before' => $entity, 'after' => $new[$key][1]];
                 }
             }
             foreach ($new as $key => [$index, $entity]) {
-                if (!isset($old[$key])) {
+                if (! isset($old[$key])) {
                     $changes[] = ['type' => $type, 'key' => (string) $key, 'index' => $index, 'before' => null, 'after' => $entity];
                 }
             }

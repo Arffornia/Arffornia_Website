@@ -7,7 +7,7 @@ return [
     'wiki' => 'Ouvrir le wiki',
     'not_found' => [
         'title' => 'Perdu dans les grottes',
-        'text' => "Nous avons fouillé tous les chunks sans trouver cette page. Elle a peut-être déménagé, ou le lien contient une faute de frappe.",
+        'text' => 'Nous avons fouillé tous les chunks sans trouver cette page. Elle a peut-être déménagé, ou le lien contient une faute de frappe.',
     ],
     'forbidden' => [
         'title' => 'Ce coffre est verrouillé',

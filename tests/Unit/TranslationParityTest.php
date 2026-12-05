@@ -15,7 +15,7 @@ class TranslationParityTest extends TestCase
 
     private static function langPath(string ...$parts): string
     {
-        return dirname(__DIR__, 2) . '/lang/' . implode('/', $parts);
+        return dirname(__DIR__, 2).'/lang/'.implode('/', $parts);
     }
 
     /**
@@ -77,7 +77,7 @@ class TranslationParityTest extends TestCase
     }
 
     /**
-     * @param array<mixed> $array
+     * @param  array<mixed>  $array
      * @return array<string, string>
      */
     private static function flatten(array $array, string $prefix = ''): array

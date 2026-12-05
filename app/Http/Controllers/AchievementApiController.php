@@ -29,8 +29,7 @@ class AchievementApiController extends Controller
         private readonly UnlockService $unlocks,
         private readonly RarityService $rarity,
         private readonly ScoreService $scores,
-    ) {
-    }
+    ) {}
 
     /** The published and retired entries, with rarity per level; `?since=` the mod's version answers `unchanged`. */
     public function catalogue(Request $request): JsonResponse
@@ -59,7 +58,7 @@ class AchievementApiController extends Controller
             'unlocks.*.player_uuid' => ['required', 'string', self::UUID],
             'unlocks.*.achievement_id' => ['required', 'string', 'max:96'],
             'unlocks.*.level' => ['required', 'integer', 'min:1', 'max:10'],
-            'unlocks.*.occurred_at' => ['required', 'date', 'before_or_equal:' . now()->addMinutes(5)->toIso8601String()],
+            'unlocks.*.occurred_at' => ['required', 'date', 'before_or_equal:'.now()->addMinutes(5)->toIso8601String()],
             'unlocks.*.team_id' => ['nullable', 'string', 'max:64'],
             'unlocks.*.toasted' => ['sometimes', 'boolean'],
         ]);
@@ -165,7 +164,7 @@ class AchievementApiController extends Controller
             return response()->json(['message' => __('api.achievement.not_found')], Response::HTTP_NOT_FOUND);
         }
         $level = (int) ($validated['level'] ?? count($doc->levels()));
-        $granted = $this->unlocks->grantUpTo($user, $doc, $level, UserAchievement::SOURCE_ADMIN, now(), null, 'game:' . $validated['actor'], $validated['reason']);
+        $granted = $this->unlocks->grantUpTo($user, $doc, $level, UserAchievement::SOURCE_ADMIN, now(), null, 'game:'.$validated['actor'], $validated['reason']);
 
         return response()->json(['granted' => $granted]);
     }
@@ -184,7 +183,7 @@ class AchievementApiController extends Controller
             return $user;
         }
 
-        return response()->json(['revoked' => $this->unlocks->revoke($user, $validated['achievement_id'], (int) ($validated['level'] ?? 1), $validated['reason'], 'game:' . $validated['actor'])]);
+        return response()->json(['revoked' => $this->unlocks->revoke($user, $validated['achievement_id'], (int) ($validated['level'] ?? 1), $validated['reason'], 'game:'.$validated['actor'])]);
     }
 
     /** @return array<string, mixed> */

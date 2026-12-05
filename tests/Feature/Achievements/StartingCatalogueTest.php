@@ -48,13 +48,13 @@ class StartingCatalogueTest extends TestCase
         // Arrange
         $documents = $this->documents();
         $all = array_map(fn (array $d) => new AchievementDocument($d), $documents);
-        $lint = new AchievementLint();
+        $lint = new AchievementLint;
 
         // Act
         $findings = [];
         foreach ($documents as $document) {
             foreach ($lint->lint($document, $all) as $finding) {
-                $findings[] = $document['id'] . ': ' . $finding->message;
+                $findings[] = $document['id'].': '.$finding->message;
             }
         }
 

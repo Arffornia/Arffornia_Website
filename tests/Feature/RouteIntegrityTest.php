@@ -20,10 +20,10 @@ class RouteIntegrityTest extends TestCase
 
             [$class, $method] = str_contains($action, '@') ? explode('@', $action, 2) : [$action, '__invoke'];
             if (! class_exists($class) || ! method_exists($class, $method)) {
-                $missing[] = $route->methods()[0] . ' ' . $route->uri() . ' -> ' . $action;
+                $missing[] = $route->methods()[0].' '.$route->uri().' -> '.$action;
             }
         }
 
-        $this->assertSame([], $missing, "Routes pointing to missing controller methods:\n" . implode("\n", $missing));
+        $this->assertSame([], $missing, "Routes pointing to missing controller methods:\n".implode("\n", $missing));
     }
 }

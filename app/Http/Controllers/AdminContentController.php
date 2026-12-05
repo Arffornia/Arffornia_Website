@@ -14,9 +14,7 @@ use Illuminate\Http\Request;
 /** Admin forms for editorial content: each text has an English and a French field side by side (#100). */
 class AdminContentController extends Controller
 {
-    public function __construct(private readonly NewsService $news, private readonly ShopItemsService $shopItems)
-    {
-    }
+    public function __construct(private readonly NewsService $news, private readonly ShopItemsService $shopItems) {}
 
     public function newsIndex(): View
     {
@@ -25,12 +23,12 @@ class AdminContentController extends Controller
 
     public function newsCreate(): View
     {
-        return view('admin.news_form', ['news' => new News()]);
+        return view('admin.news_form', ['news' => new News]);
     }
 
     public function newsStore(Request $request): RedirectResponse
     {
-        $news = $this->news->save(new News(), $this->validateNews($request));
+        $news = $this->news->save(new News, $this->validateNews($request));
 
         Toast::success(__('admin.saved'));
 

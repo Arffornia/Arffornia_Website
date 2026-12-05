@@ -4,13 +4,12 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\UserRepository;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
-
-use Arffornia\MinecraftOauth\MinecraftOauth;
 use Arffornia\MinecraftOauth\Exceptions\MinecraftOauthException;
+use Arffornia\MinecraftOauth\MinecraftOauth;
 use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class UserService
 {
@@ -24,7 +23,6 @@ class UserService
     /**
      * Format the player uuid
      *
-     * @param string $uuid
      * @return string
      */
     public function getCleanPlayerUuid(string $uuid)
@@ -35,7 +33,6 @@ class UserService
     /**
      * Get user by name
      *
-     * @param  string  $name
      * @return User
      */
     public function getUserByName(string $name)
@@ -52,7 +49,6 @@ class UserService
     /**
      * Get user by uuid
      *
-     * @param  string  $uuid
      * @return User|null
      */
     public function getUserByUuid(string $uuid)
@@ -63,32 +59,30 @@ class UserService
     /**
      * Get size top voters
      *
-     * @param integer $size
      * @return Collection<User>
      */
     public function getTopVoters(int $size)
     {
         $size = min(max(0, $size), 25);
+
         return $this->repository->getTopVoters($size);
     }
 
     /**
      * Get size user by progress points
      *
-     * @param integer $size
      * @return Collection<User>
      */
     public function getTopUsersByPoint(int $size)
     {
         $size = min(max(0, $size), 25);
+
         return $this->repository->getTopUsersByPoint($size);
     }
 
     /**
      * Create a new user, and return it
      *
-     * @param string $name
-     * @param string $uuid
      * @return User
      */
     public function createUser(string $name, string $uuid)
@@ -129,8 +123,7 @@ class UserService
      * Check the `state` returned by Microsoft against the one stored in the session.
      * The stored value is consumed, so a state can only be used once.
      *
-     * @param mixed $state
-     * @return bool
+     * @param  mixed  $state
      */
     public function isValidOAuthState($state): bool
     {
@@ -142,7 +135,7 @@ class UserService
     /**
      * Get an User with MS OAuth UI Flow
      *
-     * @param string $code Authorization code returned by Microsoft
+     * @param  string  $code  Authorization code returned by Microsoft
      * @return User
      *
      * @throws MinecraftOauthException
@@ -173,7 +166,7 @@ class UserService
     /**
      * Get an User with a MS access token
      *
-     * @param mixed $access_token
+     * @param  mixed  $access_token
      * @return User
      *
      * @throws MinecraftOauthException
@@ -193,9 +186,9 @@ class UserService
         $cleanUuid = $this->getCleanPlayerUuid($profile->uuid());
         $user = $this->getUserByUuid($cleanUuid);
 
-        if (!$user) {
+        if (! $user) {
             // register new player
-            $user =  $this->repository->createUser($profile->username(), $cleanUuid);
+            $user = $this->repository->createUser($profile->username(), $cleanUuid);
         }
 
         if ($user->name !== $profile->username()) {
@@ -210,7 +203,7 @@ class UserService
     public function setShowInRankings(User $user, bool $show): bool
     {
         $user->forceFill(['show_in_rankings' => $show])->save();
-        \Illuminate\Support\Facades\Cache::forget(HomeService::RANKINGS_CACHE_KEY);
+        Cache::forget(HomeService::RANKINGS_CACHE_KEY);
 
         return $user->show_in_rankings;
     }

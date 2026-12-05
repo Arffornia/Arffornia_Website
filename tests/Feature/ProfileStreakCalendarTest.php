@@ -38,7 +38,7 @@ class ProfileStreakCalendarTest extends TestCase
         config(['rewards.streak.as_keys' => true]);
         $user = $this->playerWithStreak(3, 12);
 
-        $this->withUnencryptedCookie('locale', 'en')->get('/profile/' . $user->name)
+        $this->withUnencryptedCookie('locale', 'en')->get('/profile/'.$user->name)
             ->assertOk()
             ->assertSeeInOrder(['Streak', '3', 'days in a row', 'Best streak', '12', 'days'])
             ->assertSeeInOrder(['This week', 'data-day="1"', 'claimed', 'data-day="3"', 'Today', 'data-day="7"', '+ Vote crate'], false)
@@ -49,7 +49,7 @@ class ProfileStreakCalendarTest extends TestCase
     {
         $user = $this->playerWithStreak(3, 3);
 
-        $content = $this->withUnencryptedCookie('locale', 'en')->get('/profile/' . $user->name)->assertOk()->getContent();
+        $content = $this->withUnencryptedCookie('locale', 'en')->get('/profile/'.$user->name)->assertOk()->getContent();
 
         // Day 3 was claimed today, Monday 9 Nov 2026: day 1 was Saturday, day 4 is Tuesday.
         $this->assertMatchesRegularExpression('/class="profile-day profile-day--done profile-day--today" data-day="3"/', $content);
@@ -63,7 +63,7 @@ class ProfileStreakCalendarTest extends TestCase
         config(['rewards.streak.as_keys' => false]);
         $user = $this->playerWithStreak(1, 1);
 
-        $this->withUnencryptedCookie('locale', 'fr')->get('/profile/' . $user->name)
+        $this->withUnencryptedCookie('locale', 'fr')->get('/profile/'.$user->name)
             ->assertOk()
             ->assertSee('Cette semaine')
             ->assertSee('jour d’affilée')

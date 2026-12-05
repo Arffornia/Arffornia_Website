@@ -10,6 +10,7 @@ use App\Services\HomeService;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -25,8 +26,7 @@ class UnlockService
     public function __construct(
         private readonly AchievementCatalogue $catalogue,
         private readonly ScoreService $scores,
-    ) {
-    }
+    ) {}
 
     /**
      * Grants one level. Returns the new unlock, or null when the player already had it.
@@ -115,7 +115,7 @@ class UnlockService
     /**
      * Game unlocks from the mod's outbox, idempotent per player, achievement and level.
      *
-     * @param list<array{player_uuid: string, achievement_id: string, level: int, occurred_at: string, team_id?: string|null, toasted?: bool}> $items
+     * @param  list<array{player_uuid: string, achievement_id: string, level: int, occurred_at: string, team_id?: string|null, toasted?: bool}>  $items
      * @return list<array{player_uuid: string, achievement_id: string, level: int, status: string, reason?: string}>
      */
     public function recordGameUnlocks(array $items): array
@@ -129,6 +129,7 @@ class UnlockService
             $refusal = $this->refusal($users[$item['player_uuid']] ?? null, $item);
             if ($refusal !== null) {
                 $results[] = [...$result, 'status' => $refusal === 'duplicate' ? 'duplicate' : 'refused', ...($refusal === 'duplicate' ? [] : ['reason' => $refusal])];
+
                 continue;
             }
             $user = $users[$item['player_uuid']];
@@ -193,7 +194,7 @@ class UnlockService
     /**
      * Unlocks the game has not toasted yet: web, admin and backfilled ones.
      *
-     * @return \Illuminate\Support\Collection<int, UserAchievement>
+     * @return Collection<int, UserAchievement>
      */
     public function notices(User $user)
     {
@@ -209,8 +210,8 @@ class UnlockService
     /**
      * Event results (spec 024 Events): the participation badge for everyone listed, the winner badge for the podium.
      *
-     * @param list<string> $participants player names
-     * @param list<string> $winners player names
+     * @param  list<string>  $participants  player names
+     * @param  list<string>  $winners  player names
      * @return array{granted: int, unknown: list<string>}
      */
     public function eventResults(?AchievementDocument $participation, ?AchievementDocument $winner, array $participants, array $winners, string $actor, string $reason): array
@@ -225,6 +226,7 @@ class UnlockService
                 $user = User::where('name', $name)->first();
                 if ($user === null) {
                     $unknown[] = $name;
+
                     continue;
                 }
                 $granted += $this->grantUpTo($user, $doc, count($doc->levels()), UserAchievement::SOURCE_ADMIN, now(), null, $actor, $reason);

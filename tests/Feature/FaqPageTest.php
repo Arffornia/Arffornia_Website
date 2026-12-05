@@ -37,6 +37,6 @@ class FaqPageTest extends TestCase
     {
         Stage::factory()->create();
 
-        $this->get('/')->assertOk()->assertSee('href="' . route('faq') . '"', false);
+        $this->get('/')->assertOk()->assertSee('href="'.route('faq').'"', false);
     }
 }

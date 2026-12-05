@@ -100,7 +100,7 @@ class ApiLocaleTest extends TestCase
 
     public function test_every_api_key_used_in_app_exists_in_both_locales(): void
     {
-        $root = dirname(__DIR__, 2) . '/app';
+        $root = dirname(__DIR__, 2).'/app';
         $keys = [];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root)) as $file) {
             if ($file->isFile() && str_ends_with($file->getFilename(), '.php')) {

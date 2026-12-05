@@ -28,8 +28,8 @@ class WikiController extends Controller
         // The page's own item gets its recipe even when the guide page does not draw it.
         $recipes = '';
         foreach ($page->itemIds as $itemId) {
-            $drawn = preg_match('#<RecipeFor\b[^>]*\bid=["\']' . preg_quote($itemId, '#') . '["\']#', $page->body) === 1;
-            if ($repository->recipeFor($itemId) !== null && !$drawn) {
+            $drawn = preg_match('#<RecipeFor\b[^>]*\bid=["\']'.preg_quote($itemId, '#').'["\']#', $page->body) === 1;
+            if ($repository->recipeFor($itemId) !== null && ! $drawn) {
                 $recipes .= $renderer->recipeFor($itemId, $locale);
             }
         }
@@ -61,7 +61,7 @@ class WikiController extends Controller
     {
         [$namespace, $path] = array_pad(explode(':', $itemId, 2), -2, 'minecraft');
 
-        return url(config('wiki.icon_base') . '/' . rawurlencode($namespace) . '/' . implode('/', array_map('rawurlencode', explode('/', $path))) . '.png');
+        return url(config('wiki.icon_base').'/'.rawurlencode($namespace).'/'.implode('/', array_map('rawurlencode', explode('/', $path))).'.png');
     }
 
     private static function modName(string $namespace): string
@@ -112,7 +112,7 @@ class WikiController extends Controller
                     'result' => $result,
                     'name' => $repository->itemName($result, $locale),
                     'ingredients' => WikiRepository::ingredientItems($recipe),
-                    'station' => __('wiki.station.' . (str_contains((string) ($recipe['type'] ?? ''), 'crafting') ? 'crafting' : 'machine')),
+                    'station' => __('wiki.station.'.(str_contains((string) ($recipe['type'] ?? ''), 'crafting') ? 'crafting' : 'machine')),
                     'page' => $repository->pageForItem($result, $locale),
                 ];
             }

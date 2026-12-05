@@ -4,6 +4,7 @@ namespace Tests\Feature\Metrics;
 
 use App\Metrics\HttpMetrics;
 use App\Models\PendingReward;
+use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -72,7 +73,7 @@ class MetricsEndpointTest extends TestCase
 
     public function test_pending_rewards_are_exposed_by_status_and_source(): void
     {
-        $player = User::factory()->create(['stage_id' => \App\Models\Stage::factory()->create()->id]);
+        $player = User::factory()->create(['stage_id' => Stage::factory()->create()->id]);
         PendingReward::create([
             'user_id' => $player->id,
             'contents' => [['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 1]],

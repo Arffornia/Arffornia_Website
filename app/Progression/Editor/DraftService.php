@@ -19,8 +19,7 @@ class DraftService
         private readonly ModelValidator $validator,
         private readonly SnapshotStore $snapshots,
         private readonly DraftHistory $history,
-    ) {
-    }
+    ) {}
 
     public function open(): ?ProgressionDraft
     {
@@ -73,7 +72,7 @@ class DraftService
     {
         return DB::transaction(function () use ($draft, $revision, $work) {
             $locked = ProgressionDraft::whereKey($draft->id)->lockForUpdate()->firstOrFail();
-            if (!$locked->isOpen()) {
+            if (! $locked->isOpen()) {
                 throw new DraftActionRefused('draft_closed');
             }
             if ($locked->revision !== $revision) {
@@ -151,7 +150,7 @@ class DraftService
         $document = RetiredValidations::strip($document);
         $errors = $this->validator->schemaErrors($document);
         if ($errors !== []) {
-            throw new DraftActionRefused('import_invalid', ['detail' => $errors[0]->subject . ': ' . $errors[0]->message]);
+            throw new DraftActionRefused('import_invalid', ['detail' => $errors[0]->subject.': '.$errors[0]->message]);
         }
         $document['status'] = 'draft';
 
@@ -160,7 +159,7 @@ class DraftService
 
     public function discard(ProgressionDraft $draft, ?int $userId): void
     {
-        if (!$draft->isOpen()) {
+        if (! $draft->isOpen()) {
             throw new DraftActionRefused('draft_closed');
         }
         $draft->status = ProgressionDraft::STATUS_DISCARDED;

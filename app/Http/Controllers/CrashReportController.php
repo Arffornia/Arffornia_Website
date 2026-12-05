@@ -14,9 +14,7 @@ class CrashReportController extends Controller
     // Two texts of 1 MB keep a request near the 2 MB budget agreed for the beta.
     private const MAX_TEXT = 1_048_576;
 
-    public function __construct(private CrashReportService $crashReports)
-    {
-    }
+    public function __construct(private CrashReportService $crashReports) {}
 
     public function store(Request $request): JsonResponse
     {
@@ -25,8 +23,8 @@ class CrashReportController extends Controller
             'launcher_version' => ['nullable', 'string', 'max:64'],
             'exit_code' => ['nullable', 'integer', 'between:-4294967296,4294967295'],
             'comment' => ['nullable', 'string', 'max:2000'],
-            'crash_report' => ['nullable', 'required_without:latest_log', 'string', 'max:' . self::MAX_TEXT],
-            'latest_log' => ['nullable', 'required_without:crash_report', 'string', 'max:' . self::MAX_TEXT],
+            'crash_report' => ['nullable', 'required_without:latest_log', 'string', 'max:'.self::MAX_TEXT],
+            'latest_log' => ['nullable', 'required_without:crash_report', 'string', 'max:'.self::MAX_TEXT],
         ]);
 
         $report = $this->crashReports->store($request->user(), $data);

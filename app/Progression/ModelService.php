@@ -17,8 +17,7 @@ class ModelService
         private readonly DraftWriter $writer,
         private readonly SnapshotStore $snapshots,
         private readonly ProgressionStateService $states,
-    ) {
-    }
+    ) {}
 
     /** Rows created before keys existed get one, in id order, as docs/scripts/progression.py `convert` does. */
     public function ensureKeys(): int
@@ -77,7 +76,7 @@ class ModelService
     {
         $this->ensureKeys();
         ['document' => $document, 'findings' => $findings] = $this->draft();
-        $blocking = array_filter($findings, fn (Finding $f) => $f->isError() && ($f->code === 'schema' || !$acceptRuleErrors));
+        $blocking = array_filter($findings, fn (Finding $f) => $f->isError() && ($f->code === 'schema' || ! $acceptRuleErrors));
         if ($blocking !== []) {
             return ['snapshot' => null, 'findings' => $findings];
         }

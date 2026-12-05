@@ -11,12 +11,6 @@ class VoteRepository
 {
     /**
      * Record a new vote in the database.
-     *
-     * @param User $user
-     * @param string $siteKey
-     * @param string $ipAddress
-     * @param string|null $idempotencyKey
-     * @return Vote
      */
     public function recordVote(User $user, string $siteKey, string $ipAddress, ?string $idempotencyKey = null): Vote
     {
@@ -30,10 +24,6 @@ class VoteRepository
 
     /**
      * Find the last vote for a specific user on a specific site.
-     *
-     * @param User $user
-     * @param string $siteKey
-     * @return Vote|null
      */
     public function findLastVote(User $user, string $siteKey): ?Vote
     {
@@ -45,10 +35,6 @@ class VoteRepository
 
     /**
      * Get the top voters within a given date range.
-     *
-     * @param int $limit
-     * @param Carbon|null $startDate
-     * @return Collection
      */
     public function getTopVoters(int $limit, ?Carbon $startDate = null): Collection
     {

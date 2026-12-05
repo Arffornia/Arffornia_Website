@@ -28,7 +28,7 @@ class PublishProgressionDraft extends Command
 
     public function handle(DraftService $drafts, DraftPublisher $publisher): int
     {
-        if ($this->laravel->environment('production') && !$this->option('allow-production')) {
+        if ($this->laravel->environment('production') && ! $this->option('allow-production')) {
             $this->error('Refusing to publish in production without --allow-production: production publishing is a human decision.');
 
             return self::FAILURE;
@@ -44,7 +44,7 @@ class PublishProgressionDraft extends Command
         if ($this->option('user') !== null) {
             $reference = (string) $this->option('user');
             $user = ctype_digit($reference) ? User::find((int) $reference) : User::where('name', $reference)->first();
-            if ($user === null || !$user->hasRole('admin')) {
+            if ($user === null || ! $user->hasRole('admin')) {
                 $this->error("No admin {$reference}.");
 
                 return self::FAILURE;
@@ -70,7 +70,7 @@ class PublishProgressionDraft extends Command
 
             return self::FAILURE;
         }
-        if ($warnings !== [] && !$this->option('force-warnings')) {
+        if ($warnings !== [] && ! $this->option('force-warnings')) {
             $this->error('Refused: the checks report warnings. Pass --force-warnings to publish anyway.');
 
             return self::FAILURE;

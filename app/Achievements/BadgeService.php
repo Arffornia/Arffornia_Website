@@ -4,6 +4,8 @@ namespace App\Achievements;
 
 use App\Models\User;
 use App\Models\UserAchievement;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -22,8 +24,7 @@ class BadgeService
         private readonly AchievementCatalogue $catalogue,
         private readonly RarityService $rarity,
         private readonly ScoreService $scores,
-    ) {
-    }
+    ) {}
 
     public static function canSeeWall(User $owner, ?User $viewer): bool
     {
@@ -33,7 +34,7 @@ class BadgeService
     /**
      * One badge card. `$earned` maps the player's active levels to their unlock time; null is the catalogue view.
      *
-     * @param array<int, \Carbon\CarbonInterface>|null $earned
+     * @param  array<int, CarbonInterface>|null  $earned
      * @return array<string, mixed>
      */
     public function card(AchievementDocument $doc, ?array $earned = null, ?int $progress = null, ?string $locale = null): array
@@ -79,7 +80,7 @@ class BadgeService
         ];
     }
 
-    /** @return array<int, \Carbon\CarbonInterface> level => unlock time, per achievement id */
+    /** @return array<int, CarbonInterface> level => unlock time, per achievement id */
     private function earnedBy(User $user): array
     {
         $earned = [];
@@ -111,6 +112,7 @@ class BadgeService
             $retired = ($doc->data['status'] ?? null) === 'retired';
             if ($mine === null && ($retired || $doc->visibility() === 'secret')) {
                 $secretsLeft += ! $retired && $doc->visibility() === 'secret' ? 1 : 0;
+
                 continue;
             }
             $count += $mine === null ? 0 : count($mine);
@@ -167,7 +169,7 @@ class BadgeService
      * Saves the player's picks: achievements they hold, at most three, in order. An empty list goes back to the
      * default (the most impressive).
      *
-     * @param list<string> $ids
+     * @param  list<string>  $ids
      * @return list<string> the saved ids
      */
     public function setShowcase(User $owner, array $ids): array
@@ -244,7 +246,7 @@ class BadgeService
     /**
      * The ten latest public earners, one line per player at the highest level they reached.
      *
-     * @return list<array{name: string, uuid: ?string, team: ?string, level: int, unlocked_at: \Illuminate\Support\Carbon}>
+     * @return list<array{name: string, uuid: ?string, team: ?string, level: int, unlocked_at: Carbon}>
      */
     private function recentEarners(string $id): array
     {
@@ -255,7 +257,7 @@ class BadgeService
         $users = User::with('team')->whereIn('id', $rows->pluck('user_id'))->get()->keyBy('id');
 
         return $rows->map(fn ($row) => ['name' => $users[$row->user_id]->name, 'uuid' => $users[$row->user_id]->uuid, 'team' => $users[$row->user_id]->team?->name,
-            'level' => (int) $row->level, 'unlocked_at' => \Illuminate\Support\Carbon::parse($row->unlocked_at)])->values()->all();
+            'level' => (int) $row->level, 'unlocked_at' => Carbon::parse($row->unlocked_at)])->values()->all();
     }
 
     /**

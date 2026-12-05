@@ -5,8 +5,8 @@ namespace App\Wiki;
 final class WikiPage
 {
     /**
-     * @param array<string, mixed> $meta
-     * @param list<string> $itemIds
+     * @param  array<string, mixed>  $meta
+     * @param  list<string>  $itemIds
      */
     public function __construct(
         public readonly string $path,
@@ -18,6 +18,5 @@ final class WikiPage
         public readonly string $navTitle,
         public readonly ?string $icon,
         public readonly array $itemIds,
-    ) {
-    }
+    ) {}
 }

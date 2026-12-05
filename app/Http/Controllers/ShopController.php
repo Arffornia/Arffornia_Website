@@ -18,8 +18,6 @@ class ShopController extends Controller
 
     /**
      * Load the shop view
-     *
-     * @return View
      */
     public function shopView(): View
     {
@@ -28,9 +26,6 @@ class ShopController extends Controller
 
     /**
      * Load the shop view with a specific item pre-selected.
-     *
-     * @param ShopItem $item
-     * @return View
      */
     public function shopItemView(ShopItem $item): View
     {
@@ -39,9 +34,6 @@ class ShopController extends Controller
 
     /**
      * Helper to load the shop view with optional initial item.
-     *
-     * @param int|null $initialItemId
-     * @return View
      */
     private function loadShop(?int $initialItemId = null): View
     {

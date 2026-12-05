@@ -3,6 +3,7 @@
 namespace Tests\Feature\News;
 
 use App\Models\News;
+use App\Support\HtmlSanitizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -46,14 +47,14 @@ class ShowcaseNewsTest extends TestCase
             foreach ($sources[1] as $source) {
                 $this->assertFileExists(public_path($source), $file);
             }
-            $this->assertSame(substr_count($html, '<figure>'), substr_count(\App\Support\HtmlSanitizer::clean($html), '<figure>'), $file);
+            $this->assertSame(substr_count($html, '<figure>'), substr_count(HtmlSanitizer::clean($html), '<figure>'), $file);
         }
     }
 
     public function test_news_page_shows_byline_reading_time_and_links_to_its_neighbours(): void
     {
         $older = News::factory()->create(['title' => 'Older post', 'created_at' => Carbon::parse('2026-11-01')]);
-        $middle = News::factory()->create(['title' => 'Middle post', 'content' => '<p>' . str_repeat('word ', 450) . '</p>', 'created_at' => Carbon::parse('2026-11-02')]);
+        $middle = News::factory()->create(['title' => 'Middle post', 'content' => '<p>'.str_repeat('word ', 450).'</p>', 'created_at' => Carbon::parse('2026-11-02')]);
         $newer = News::factory()->create(['title' => 'Newer post', 'created_at' => Carbon::parse('2026-11-03')]);
 
         $this->withUnencryptedCookie('locale', 'en')->get("/news/{$middle->id}")

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Toast;
-use Illuminate\Http\Request;
 use App\Models\LauncherImage;
-use Illuminate\Http\JsonResponse;
 use App\Services\AdminPanelService;
+use App\Support\Toast;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class AdminPanelManager extends Controller
 {
@@ -44,7 +44,6 @@ class AdminPanelManager extends Controller
     /**
      * Handle the upload of a new launcher image
      *
-     * @param Request $request
      * @return RedirectResponse
      */
     public function uploadNewLauncherImage(Request $request)
@@ -55,7 +54,7 @@ class AdminPanelManager extends Controller
             'player_name' => 'nullable|string|max:255',
         ]);
 
-        $in_prod = $request->has("in_prod");
+        $in_prod = $request->has('in_prod');
         $file = $request->file('launcher_file');
         $playerName = $request->input('player_name');
 
@@ -68,13 +67,10 @@ class AdminPanelManager extends Controller
 
     /**
      * Update `in_prod` status of a launcher image
-     *
-     * @param LauncherImage $image
-     * @return JsonResponse
      */
     public function toggleProdStatus(LauncherImage $image): JsonResponse
     {
-        $image->in_prod = !$image->in_prod;
+        $image->in_prod = ! $image->in_prod;
         $image->save();
 
         return response()->json([

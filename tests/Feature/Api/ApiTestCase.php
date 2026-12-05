@@ -60,7 +60,7 @@ abstract class ApiTestCase extends TestCase
     protected function serviceToken(string $roles): string
     {
         $account = ServiceAccount::create([
-            'name' => 'svc-' . Str::random(6),
+            'name' => 'svc-'.Str::random(6),
             'client_id' => (string) Str::uuid(),
             'client_secret' => Hash::make('secret'),
             'roles' => $roles,

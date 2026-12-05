@@ -10,7 +10,9 @@ use Tests\TestCase;
 class StreakCycleTest extends TestCase
 {
     private const STREAK_KEY = ['type' => 'key', 'crate' => 'arffornia:streak', 'count' => 1];
+
     private const VOTE_KEY = ['type' => 'key', 'crate' => 'arffornia:vote', 'count' => 1];
+
     private const LEGENDARY_KEY = ['type' => 'key', 'crate' => 'arffornia:legendary', 'count' => 1];
 
     public static function cycleDays(): array

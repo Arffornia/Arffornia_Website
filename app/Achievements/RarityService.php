@@ -52,9 +52,9 @@ class RarityService
 
         DB::transaction(function () use ($levels, $holders, $total, $now) {
             DB::table('achievement_stats')->delete();
-            $byKey = $holders->keyBy(fn ($row) => $row->achievement_id . '#' . $row->level);
+            $byKey = $holders->keyBy(fn ($row) => $row->achievement_id.'#'.$row->level);
             foreach ($levels as $level) {
-                $count = (int) ($byKey[$level->achievement_id . '#' . $level->level]->holders ?? 0);
+                $count = (int) ($byKey[$level->achievement_id.'#'.$level->level]->holders ?? 0);
                 DB::table('achievement_stats')->insert([
                     'achievement_id' => $level->achievement_id, 'level' => $level->level, 'holders' => $count,
                     'eligible' => $total, 'share' => $total === 0 ? 0 : $count / $total, 'computed_at' => $now,
@@ -80,8 +80,8 @@ class RarityService
             return null;
         }
         $this->stats ??= DB::table('achievement_stats')->get()
-            ->mapWithKeys(fn ($row) => [$row->achievement_id . '#' . $row->level => (float) $row->share])->all();
+            ->mapWithKeys(fn ($row) => [$row->achievement_id.'#'.$row->level => (float) $row->share])->all();
 
-        return $this->stats[$achievementId . '#' . $level] ?? 0.0;
+        return $this->stats[$achievementId.'#'.$level] ?? 0.0;
     }
 }

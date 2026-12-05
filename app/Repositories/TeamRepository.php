@@ -2,9 +2,9 @@
 
 namespace App\Repositories;
 
-use App\Models\Team;
-use App\Models\Stage;
 use App\Models\Progression;
+use App\Models\Stage;
+use App\Models\Team;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
 
@@ -14,9 +14,8 @@ class TeamRepository
      * Finds a team by its UUID or creates it if it doesn't exist.
      * Creation includes a new progression entity.
      *
-     * @param string $teamUuid The UUID of the FTB team.
-     * @param string $teamName The name of the team.
-     * @return Team
+     * @param  string  $teamUuid  The UUID of the FTB team.
+     * @param  string  $teamName  The name of the team.
      */
     public function findOrCreateTeam(string $teamUuid, string $teamName): Team
     {
@@ -54,9 +53,6 @@ class TeamRepository
 
     /**
      * Finds a team by its UUID.
-     *
-     * @param string $teamUuid
-     * @return Team|null
      */
     public function findByUuid(string $teamUuid): ?Team
     {
@@ -65,9 +61,6 @@ class TeamRepository
 
     /**
      * Performs a soft delete on a team.
-     *
-     * @param string $teamUuid
-     * @return bool
      */
     public function softDelete(string $teamUuid): bool
     {
@@ -75,6 +68,7 @@ class TeamRepository
         if ($team) {
             return $team->delete();
         }
+
         return false;
     }
 
@@ -84,6 +78,6 @@ class TeamRepository
     public function isProgressionRetired(int $progressionId): bool
     {
         return Team::onlyTrashed()->where('progression_id', $progressionId)->exists()
-            && !Team::where('progression_id', $progressionId)->exists();
+            && ! Team::where('progression_id', $progressionId)->exists();
     }
 }

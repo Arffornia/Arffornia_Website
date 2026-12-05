@@ -121,7 +121,7 @@ class HomePageTest extends TestCase
     public function test_the_hero_serves_sized_stills_and_leaves_the_loop_to_the_script(): void
     {
         $response = $this->get('/');
-        $v = '?v=' . config('site.hero_version');
+        $v = '?v='.config('site.hero_version');
         preg_match('/data-scenes="([^"]+)"/', $response->getContent(), $m);
         $scene = json_decode(html_entity_decode($m[1]), true)[0];
 

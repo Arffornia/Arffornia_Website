@@ -9,7 +9,7 @@ return [
     'reading_time' => ':minutes min de lecture',
     'newer' => 'Plus récente',
     'older' => 'Plus ancienne',
-    'more' => "Autres news",
+    'more' => 'Autres news',
     'empty' => 'Pas encore de news. Reviens bientôt !',
     'eyebrow' => 'News',
     'lead' => 'Mises à jour, évènements et changements sur le serveur.',

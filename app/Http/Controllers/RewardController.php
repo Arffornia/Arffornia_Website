@@ -17,9 +17,7 @@ class RewardController extends Controller
 {
     private const PLAYER_UUID_RULES = ['required', 'string', 'regex:/^[0-9a-f]{32}$/'];
 
-    public function __construct(private readonly RewardService $rewardService)
-    {
-    }
+    public function __construct(private readonly RewardService $rewardService) {}
 
     public function pending(Request $request): JsonResponse
     {

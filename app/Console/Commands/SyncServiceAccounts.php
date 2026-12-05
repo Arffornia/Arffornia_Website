@@ -34,6 +34,7 @@ class SyncServiceAccounts extends Command
         $expectedAccounts = $this->parseAccountsFromEnv();
         if (empty($expectedAccounts)) {
             $this->warn('No service account environment variables found (e.g., SVC_ACCOUNT_MINECRAFT_CLIENT_ID).');
+
             return 0;
         }
 
@@ -41,7 +42,8 @@ class SyncServiceAccounts extends Command
 
         foreach ($expectedAccounts as $clientId => $accountData) {
             if (empty($clientId) || empty($accountData['client_secret']) || empty($accountData['roles']) || empty($accountData['name'])) {
-                $this->warn('Skipping invalid service account entry for client_id: ' . $clientId);
+                $this->warn('Skipping invalid service account entry for client_id: '.$clientId);
+
                 continue;
             }
 
@@ -50,7 +52,7 @@ class SyncServiceAccounts extends Command
                 [
                     'name' => $accountData['name'],
                     'client_secret' => Hash::make($accountData['client_secret']),
-                    'roles' => $accountData['roles']
+                    'roles' => $accountData['roles'],
                 ]
             );
 
@@ -58,7 +60,6 @@ class SyncServiceAccounts extends Command
         }
 
         $staleAccounts = ServiceAccount::whereNotIn('client_id', $expectedClientIds)->get();
-
 
         if ($staleAccounts->isNotEmpty()) {
             $this->info('Deleting stale service accounts...');
@@ -70,6 +71,7 @@ class SyncServiceAccounts extends Command
         }
 
         $this->info('Service account synchronization finished.');
+
         return 0;
     }
 
@@ -77,8 +79,6 @@ class SyncServiceAccounts extends Command
      * Scans environment variables and builds an array of service accounts.
      * Expects variables like:
      * SVC_ACCOUNT_MINECRAFT_CLIENT_ID, SVC_ACCOUNT_MINECRAFT_CLIENT_SECRET, etc.
-     *
-     * @return array
      */
     private function parseAccountsFromEnv(): array
     {
@@ -89,7 +89,7 @@ class SyncServiceAccounts extends Command
         $environmentVariables = getenv();
 
         foreach (array_keys($environmentVariables) as $key) {
-            if (preg_match('/^' . $prefix . '([A-Z0-9]+)_.+/', $key, $matches)) {
+            if (preg_match('/^'.$prefix.'([A-Z0-9]+)_.+/', $key, $matches)) {
                 $accountKeys[$matches[1]] = true;
             }
         }

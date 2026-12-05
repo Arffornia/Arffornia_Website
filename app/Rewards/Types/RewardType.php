@@ -2,9 +2,11 @@
 
 namespace App\Rewards\Types;
 
+use App\Rewards\RewardCatalog;
+
 /**
  * One kind of reward the game server knows how to deliver. A new kind (pets, cosmetics) is a new class
- * registered in {@see \App\Rewards\RewardCatalog::TYPES}; the mod skips types it does not know yet.
+ * registered in {@see RewardCatalog::TYPES}; the mod skips types it does not know yet.
  */
 interface RewardType
 {

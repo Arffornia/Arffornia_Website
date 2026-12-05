@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('shop_items', function (Blueprint $table) {
             $table->id();
-            $table->string("name");
-            $table->string("description");
-            $table->string("img_url");
-            $table->unsignedBigInteger("category_id");
-            $table->integer("real_price");
-            $table->integer("promo_price");
-            $table->boolean("is_unique")->default(false);
+            $table->string('name');
+            $table->string('description');
+            $table->string('img_url');
+            $table->unsignedBigInteger('category_id');
+            $table->integer('real_price');
+            $table->integer('promo_price');
+            $table->boolean('is_unique')->default(false);
             $table->json('commands')->nullable();
             $table->timestamps();
         });

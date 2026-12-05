@@ -25,7 +25,7 @@ class ProgressionReviewFixesTest extends ProgressionTestCase
         $progressionId = $this->player()->active_progression_id;
         $events = [];
         foreach (range(1, 21) as $i) {
-            $events[] = $this->completed(sprintf('evt-%08d', $i), 'arffornia/' . ['a', 'b', 'c', 'd', 'e', 'f'][$i % 6]);
+            $events[] = $this->completed(sprintf('evt-%08d', $i), 'arffornia/'.['a', 'b', 'c', 'd', 'e', 'f'][$i % 6]);
         }
         $request = $this->asService('progression_editor');
         app('cache')->flush();
@@ -125,7 +125,7 @@ class ProgressionReviewFixesTest extends ProgressionTestCase
         $this->publish()->assertCreated();
         $etag = trim($this->getJson('/api/progression/model')->headers->get('ETag'), '"');
 
-        $this->withHeader('If-None-Match', 'W/"' . $etag . '"')->get('/api/progression/model')->assertStatus(304);
+        $this->withHeader('If-None-Match', 'W/"'.$etag.'"')->get('/api/progression/model')->assertStatus(304);
         $this->withHeader('If-None-Match', '*')->get('/api/progression/model')->assertStatus(304);
         $this->assertStringContainsString('immutable', $this->getJson('/api/progression/model?version=1')->headers->get('Cache-Control'));
     }

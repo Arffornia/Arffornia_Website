@@ -32,8 +32,7 @@ class ProfileService
         private readonly ProgressionStateService $states,
         private readonly ProgressionVisibility $visibility,
         private readonly RewardService $rewards,
-    ) {
-    }
+    ) {}
 
     /** @return array<string, mixed> */
     public function profile(User $user, ?User $viewer): array
@@ -144,7 +143,9 @@ class ProfileService
                 $column[] = [
                     'date' => $date->toDateString(),
                     'minutes' => intdiv($total, 60),
-                    'level' => match (true) { $total === 0 => 0, $total < 1800 => 1, $total < 7200 => 2, default => 3 },
+                    'level' => match (true) {
+                        $total === 0 => 0, $total < 1800 => 1, $total < 7200 => 2, default => 3
+                    },
                 ];
             }
             $weeks[] = $column;

@@ -17,9 +17,7 @@ class AchievementCatalogue
     /** @var array<string, list<AchievementDocument>> */
     private array $memo = [];
 
-    public function __construct(private readonly AchievementLint $lint)
-    {
-    }
+    public function __construct(private readonly AchievementLint $lint) {}
 
     public function version(): int
     {
@@ -152,6 +150,7 @@ class AchievementCatalogue
                 $existing = Achievement::find($document['id']);
                 if ($existing !== null && $existing->version >= $document['version']) {
                     $counts['unchanged']++;
+
                     continue;
                 }
                 $status = $existing?->status ?? Achievement::PUBLISHED;

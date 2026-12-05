@@ -21,8 +21,8 @@ final class AchievementLint
     public const REWARD_TYPES = ['key', 'permission'];
 
     /**
-     * @param array<string, mixed> $document
-     * @param list<AchievementDocument> $others the published catalogue without this id
+     * @param  array<string, mixed>  $document
+     * @param  list<AchievementDocument>  $others  the published catalogue without this id
      * @return list<Finding>
      */
     public function lint(array $document, array $others = []): array
@@ -39,7 +39,7 @@ final class AchievementLint
     /** @return list<Finding> */
     private function schema(array $document): array
     {
-        $validator = new Validator();
+        $validator = new Validator;
         $validator->setMaxErrors(20);
         $validator->resolver()->registerFile(self::SCHEMA_ID, resource_path('schemas/achievement.schema.json'));
         $result = $validator->validate(json_decode(json_encode($document, JSON_THROW_ON_ERROR)), self::SCHEMA_ID);
@@ -48,7 +48,7 @@ final class AchievementLint
         }
 
         $findings = [];
-        foreach ((new ErrorFormatter())->format($result->error(), true) as $pointer => $messages) {
+        foreach ((new ErrorFormatter)->format($result->error(), true) as $pointer => $messages) {
             foreach ((array) $messages as $message) {
                 $findings[] = new Finding('error', 'schema', $pointer === '' ? '/' : $pointer, $message, ['detail' => $message]);
             }
@@ -125,7 +125,7 @@ final class AchievementLint
             try {
                 RewardCatalog::validate($level['rewards']);
             } catch (ValidationException $exception) {
-                $findings[] = new Finding('error', 'reward_invalid', $id, "level {$n}: " . collect($exception->errors())->flatten()->first(), ['level' => $n]);
+                $findings[] = new Finding('error', 'reward_invalid', $id, "level {$n}: ".collect($exception->errors())->flatten()->first(), ['level' => $n]);
             }
         }
 
@@ -142,7 +142,7 @@ final class AchievementLint
     }
 
     /**
-     * @param list<AchievementDocument> $others
+     * @param  list<AchievementDocument>  $others
      * @return list<Finding>
      */
     private function catalogue(AchievementDocument $doc, array $others): array
@@ -152,7 +152,7 @@ final class AchievementLint
 
         $hidden = count(array_filter($all, fn (AchievementDocument $a) => $a->visibility() !== 'visible'));
         if ($hidden * 5 > count($all)) {
-            $findings[] = new Finding('error', 'hidden_share', $doc->id(), "{$hidden} of " . count($all) . ' achievements would be hidden or secret, more than one in five', ['hidden' => $hidden, 'total' => count($all)]);
+            $findings[] = new Finding('error', 'hidden_share', $doc->id(), "{$hidden} of ".count($all).' achievements would be hidden or secret, more than one in five', ['hidden' => $hidden, 'total' => count($all)]);
         }
 
         $keys = self::keys($all);

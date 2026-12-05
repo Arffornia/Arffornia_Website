@@ -13,7 +13,7 @@ trait HasFrenchText
 {
     public function localized(string $column, ?string $locale = null): ?string
     {
-        return LocalizedText::pick($this->getAttribute($column), $this->getAttribute($column . '_fr'), $locale ?? app()->getLocale());
+        return LocalizedText::pick($this->getAttribute($column), $this->getAttribute($column.'_fr'), $locale ?? app()->getLocale());
     }
 
     /**

@@ -76,6 +76,7 @@ class DraftWriter
         foreach (Stage::whereNotIn('id', array_values($ids))->get() as $stale) {
             if (in_array($stale->id, $referenced, true)) {
                 $findings[] = new Finding('warning', 'stage_kept', "stage {$stale->number}", 'not in the document but progressions still point to it; kept');
+
                 continue;
             }
             $stale->delete();
@@ -153,7 +154,7 @@ class DraftWriter
                 foreach ($before as $id) {
                     $key = $keyByOldId[(int) $id] ?? null;
                     $mapped = $key === null ? (int) $id : ($idByKey[$key] ?? null);
-                    if ($mapped !== null && !in_array($mapped, $after, true)) {
+                    if ($mapped !== null && ! in_array($mapped, $after, true)) {
                         $after[] = $mapped;
                     }
                 }
@@ -190,8 +191,9 @@ class DraftWriter
             $kept[] = $row->id;
 
             $recipe = $unlock['recipe'] ?? null;
-            if ($recipe === null || !isset($recipe['type'], $recipe['ingredients'], $recipe['result'])) {
+            if ($recipe === null || ! isset($recipe['type'], $recipe['ingredients'], $recipe['result'])) {
                 Recipe::where('milestone_unlock_id', $row->id)->delete();
+
                 continue;
             }
             Recipe::where('type', $recipe['type'])->where('milestone_unlock_id', '!=', $row->id)->delete();

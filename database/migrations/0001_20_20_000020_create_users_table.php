@@ -18,13 +18,13 @@ return new class extends Migration
             $table->foreignId('active_progression_id')->nullable()->constrained('progressions');
             $table->uuid('team_id')->nullable()->constrained('teams')->onDelete('set null');
 
-            $table->string("name");
-            $table->string("uuid");
-            $table->string("role");
-            $table->string("grade");
-            $table->float("money");
-            $table->unsignedBigInteger("progress_point");
-            $table->unsignedBigInteger("stage_id");
+            $table->string('name');
+            $table->string('uuid');
+            $table->string('role');
+            $table->string('grade');
+            $table->float('money');
+            $table->unsignedBigInteger('progress_point');
+            $table->unsignedBigInteger('stage_id');
             $table->unsignedInteger('day_streak');
             $table->dateTime('last_connexion')->nullable();
             $table->rememberToken();

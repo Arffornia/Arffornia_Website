@@ -3,16 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProgressionDraft;
+use App\Models\ProgressionDraftEntry;
 use App\Models\User;
 use App\Progression\Editor\DraftActionRefused;
 use App\Progression\Editor\DraftConflict;
 use App\Progression\Editor\DraftEditor;
 use App\Progression\Editor\DraftHistory;
 use App\Progression\Editor\DraftPublisher;
+use App\Progression\Editor\DraftService;
 use App\Progression\Editor\PublishRefused;
 use App\Progression\Finding;
-use App\Models\ProgressionDraftEntry;
-use App\Progression\Editor\DraftService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -25,8 +25,7 @@ class ProgressionDraftController extends Controller
         private readonly DraftService $drafts,
         private readonly DraftHistory $history,
         private readonly DraftPublisher $publisher,
-    ) {
-    }
+    ) {}
 
     public function open(Request $request): JsonResponse
     {
@@ -48,7 +47,7 @@ class ProgressionDraftController extends Controller
     {
         $request->validate([
             'revision' => 'required|integer|min:0',
-            'action' => 'required|string|in:' . implode(',', DraftEditor::ACTIONS),
+            'action' => 'required|string|in:'.implode(',', DraftEditor::ACTIONS),
             'payload' => 'present|array',
         ]);
         $action = $request->input('action');
@@ -120,7 +119,7 @@ class ProgressionDraftController extends Controller
         $findings = $this->publisher->findings($draft);
 
         return response()->json([
-            'valid' => !array_any($findings, fn (Finding $f) => $f->isError()),
+            'valid' => ! array_any($findings, fn (Finding $f) => $f->isError()),
             'warnings' => count(array_filter($findings, fn (Finding $f) => $f->severity === 'warning')),
             'findings' => $findings,
         ]);

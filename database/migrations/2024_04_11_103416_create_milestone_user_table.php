@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('milestone_user', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger("milestone_id");
-            $table->unsignedBigInteger("user_id");
+            $table->unsignedBigInteger('milestone_id');
+            $table->unsignedBigInteger('user_id');
             $table->timestamps();
         });
     }

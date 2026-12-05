@@ -32,16 +32,16 @@ final class RewardCatalog
      * inventory slots is refused: items and keys count one slot per stack of 64, a lucky box one slot per roll,
      * permissions and ranks none.
      *
-     * @param mixed $entries
      * @return list<array<string, mixed>>
+     *
      * @throws ValidationException
      */
     public static function validate(mixed $entries): array
     {
         Validator::make(['entries' => $entries], [
-            'entries' => ['required', 'array', 'list', 'max:' . self::MAX_ENTRIES],
+            'entries' => ['required', 'array', 'list', 'max:'.self::MAX_ENTRIES],
             'entries.*' => ['required', 'array'],
-            'entries.*.type' => ['required', 'string', 'in:' . implode(',', array_keys(self::TYPES))],
+            'entries.*.type' => ['required', 'string', 'in:'.implode(',', array_keys(self::TYPES))],
         ])->validate();
 
         $normalized = [];

@@ -10,7 +10,6 @@ class ShopItemsRepository
     /**
      * Get best seller
      *
-     * @param integer $size
      * @return Collection<ShopItem>
      */
     public function getBestSellers(int $size)
@@ -24,7 +23,6 @@ class ShopItemsRepository
     /**
      * Get size newest items
      *
-     * @param integer $size
      * @return Collection<ShopItem>
      */
     public function getNewest(int $size)
@@ -37,7 +35,6 @@ class ShopItemsRepository
     /**
      * Get size discounts items
      *
-     * @param integer $size
      * @return Collection<ShopItem>
      */
     public function getDiscounts(int $size)
@@ -51,9 +48,6 @@ class ShopItemsRepository
 
     /**
      * Find a single shop item by its ID.
-     *
-     * @param int $id
-     * @return ShopItem|null
      */
     public function findItemById(int $id): ?ShopItem
     {

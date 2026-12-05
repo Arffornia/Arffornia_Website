@@ -15,14 +15,16 @@ use RuntimeException;
 class RewardService
 {
     public const CLAIM_OK = 'claimed';
+
     public const CLAIM_REPLAYED = 'replayed';
+
     public const CLAIM_NOT_FOUND = 'not_found';
+
     public const CLAIM_ALREADY_CLAIMED = 'already_claimed';
+
     public const CLAIM_NOT_CLAIMABLE = 'not_claimable';
 
-    public function __construct(private readonly RewardRepository $rewards)
-    {
-    }
+    public function __construct(private readonly RewardRepository $rewards) {}
 
     public function findPlayer(string $uuid): ?User
     {

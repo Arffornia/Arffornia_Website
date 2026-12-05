@@ -38,7 +38,7 @@ class HttpMetrics
 
     public static function record(string $group, int $status, float $seconds): void
     {
-        $statusClass = intdiv($status, 100) . 'xx';
+        $statusClass = intdiv($status, 100).'xx';
         $rows = [
             self::row('arffornia_http_requests_total', "group=\"$group\",status_class=\"$statusClass\"", 1),
             self::row('arffornia_http_request_duration_seconds_sum', "group=\"$group\"", $seconds),

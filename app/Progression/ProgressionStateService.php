@@ -26,8 +26,7 @@ class ProgressionStateService
     public function __construct(
         private readonly SnapshotStore $snapshots,
         private readonly TeamRepository $teams,
-    ) {
-    }
+    ) {}
 
     public function snapshot(): ?Snapshot
     {
@@ -53,7 +52,7 @@ class ProgressionStateService
         if ($snapshot === null) {
             return null;
         }
-        if (!self::evaluatedWith($progression, $snapshot)) {
+        if (! self::evaluatedWith($progression, $snapshot)) {
             $progression = $this->evaluateLocked($progression->id, $snapshot) ?? $progression;
         }
 
@@ -85,7 +84,7 @@ class ProgressionStateService
 
         $next = [];
         foreach ($snapshot->milestones as $key => $milestone) {
-            if (!isset($done[$key]) && self::isAvailable($milestone, $done, $open)) {
+            if (! isset($done[$key]) && self::isAvailable($milestone, $done, $open)) {
                 $next[] = $key;
             }
         }
@@ -137,6 +136,7 @@ class ProgressionStateService
                 $id = $event['id'];
                 if (isset($seen[$id])) {
                     $results[$index] = ['id' => $id, 'status' => 'duplicate'];
+
                     continue;
                 }
                 $seen[$id] = true;
@@ -145,26 +145,31 @@ class ProgressionStateService
 
                 if ($event['type'] === self::EVENT_MILESTONE) {
                     $key = $event['milestone'];
-                    if (!isset($snapshot->milestones[$key])) {
+                    if (! isset($snapshot->milestones[$key])) {
                         $results[$index] = ['id' => $id, 'status' => 'rejected', 'reason' => 'unknown_milestone'];
+
                         continue;
                     }
-                    if (!isset($done[$key]) && !self::isAvailable($snapshot->milestones[$key], $done, $open)) {
+                    if (! isset($done[$key]) && ! self::isAvailable($snapshot->milestones[$key], $done, $open)) {
                         $unavailable[$index] = [$id, $key, $at, $actor];
+
                         continue;
                     }
                     $results[$index] = $this->completeFromEvent($progression, $snapshot, $id, $key, $at, $actor, $done, $eventRows, $completions);
+
                     continue;
                 }
 
                 $stage = $snapshot->stages[$event['stage']] ?? null;
-                if ($stage === null || !in_array($event['item'], array_column($stage['module'], 'item'), true)) {
+                if ($stage === null || ! in_array($event['item'], array_column($stage['module'], 'item'), true)) {
                     $results[$index] = ['id' => $id, 'status' => 'rejected', 'reason' => 'not_in_module'];
+
                     continue;
                 }
                 // Only the module of the highest open stage counts: it is the one that opens the next stage.
                 if ((int) $event['stage'] !== $open) {
                     $results[$index] = ['id' => $id, 'status' => 'rejected', 'reason' => 'stage_not_current'];
+
                     continue;
                 }
                 $row = ['progression_id' => $progression->id, 'stage_number' => $open, 'item' => $event['item']];
@@ -231,7 +236,7 @@ class ProgressionStateService
         }
         $done = array_flip(DB::table('progression_milestones')->where('progression_id', $progression->id)->pluck('milestone_key')->all());
 
-        return !isset($done[$key]) && self::isAvailable($milestone, $done, $this->openStage($progression, $snapshot));
+        return ! isset($done[$key]) && self::isAvailable($milestone, $done, $this->openStage($progression, $snapshot));
     }
 
     /** Rule 3 of spec 017: the milestone's stage is open and all its prerequisites are done. */
@@ -368,7 +373,7 @@ class ProgressionStateService
             DB::table('progression_events')->insert($opened);
         }
 
-        if ($initial === null || (int) $initial !== $open || !self::evaluatedWith($progression, $snapshot)) {
+        if ($initial === null || (int) $initial !== $open || ! self::evaluatedWith($progression, $snapshot)) {
             $progression->open_stage = $open;
             $progression->evaluated_version = $snapshot->version;
             $stageId = Stage::where('number', $open)->value('id');

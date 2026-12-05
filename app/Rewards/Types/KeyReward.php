@@ -13,8 +13,8 @@ final class KeyReward implements RewardType
     public static function rules(): array
     {
         return [
-            'crate' => ['required', 'string', 'max:128', 'regex:' . ItemReward::ID_PATTERN],
-            'count' => ['required', 'integer', 'min:1', 'max:' . self::MAX_COUNT],
+            'crate' => ['required', 'string', 'max:128', 'regex:'.ItemReward::ID_PATTERN],
+            'count' => ['required', 'integer', 'min:1', 'max:'.self::MAX_COUNT],
         ];
     }
 

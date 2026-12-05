@@ -23,6 +23,7 @@ final class Keys
         foreach (mb_str_split((string) $text) as $char) {
             if (strlen($char) === 1) {
                 $ascii .= $char;
+
                 continue;
             }
             // Python's NFKD + ascii-ignore keeps the base letter of an accented one and drops the rest (’, œ, ß).
@@ -48,7 +49,7 @@ final class Keys
     {
         $graphKey = $milestone->graph_id ? ProgressionGraph::whereKey($milestone->graph_id)->value('key') : null;
 
-        return self::uniqueMilestoneKey(($graphKey ?? self::FALLBACK_GRAPH) . '/' . self::slug($milestone->name), fn (string $key) => Milestone::where('key', $key)->exists());
+        return self::uniqueMilestoneKey(($graphKey ?? self::FALLBACK_GRAPH).'/'.self::slug($milestone->name), fn (string $key) => Milestone::where('key', $key)->exists());
     }
 
     /** @param callable(string): bool $taken */

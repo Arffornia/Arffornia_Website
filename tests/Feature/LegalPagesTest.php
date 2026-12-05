@@ -61,7 +61,7 @@ class LegalPagesTest extends TestCase
 
         $response = $this->withUnencryptedCookie('locale', $locale)->get('/')->assertOk();
         foreach (['legal.notice', 'legal.privacy', 'legal.terms'] as $route) {
-            $response->assertSee('href="' . route($route) . '"', false);
+            $response->assertSee('href="'.route($route).'"', false);
         }
     }
 

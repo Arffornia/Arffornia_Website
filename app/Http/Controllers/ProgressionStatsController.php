@@ -20,8 +20,7 @@ class ProgressionStatsController extends Controller
         private readonly PlayerStatsService $playerStats,
         private readonly ProgressionVisibility $visibility,
         private readonly UserService $users,
-    ) {
-    }
+    ) {}
 
     public function adminView(): View
     {
@@ -33,7 +32,7 @@ class ProgressionStatsController extends Controller
     {
         $player = $this->users->getUserByName($playerName);
         $progression = $player?->activeProgression;
-        abort_if($progression === null || !$this->visibility->canSee($progression), 404);
+        abort_if($progression === null || ! $this->visibility->canSee($progression), 404);
 
         return view('pages.progression_stats', [
             'player' => $player,
@@ -47,7 +46,7 @@ class ProgressionStatsController extends Controller
     {
         $player = $this->users->getUserByName($playerName);
         $progression = $player?->activeProgression;
-        abort_if($progression === null || !$this->visibility->canSee($progression), 404);
+        abort_if($progression === null || ! $this->visibility->canSee($progression), 404);
 
         return view('pages.progression_team', [
             'player' => $player,
@@ -75,7 +74,7 @@ class ProgressionStatsController extends Controller
     public function show(string $progression): JsonResponse
     {
         $found = Progression::find($progression);
-        if ($found === null || !$this->visibility->canSee($found)) {
+        if ($found === null || ! $this->visibility->canSee($found)) {
             return response()->json(['message' => __('api.progression.not_found')], Response::HTTP_NOT_FOUND);
         }
         $stats = $this->playerStats->stats($found);

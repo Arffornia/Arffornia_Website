@@ -13,9 +13,7 @@ final readonly class AchievementDocument
 {
     public const TIERS = ['bronze', 'silver', 'gold', 'diamond'];
 
-    public function __construct(public array $data)
-    {
-    }
+    public function __construct(public array $data) {}
 
     public function id(): string
     {
@@ -118,7 +116,7 @@ final readonly class AchievementDocument
     {
         $name = (string) $this->text('name', $locale);
 
-        return $level !== null && $this->hasLevels() ? $name . ' ' . self::roman($level) : $name;
+        return $level !== null && $this->hasLevels() ? $name.' '.self::roman($level) : $name;
     }
 
     public function description(?string $locale = null, ?int $level = null): string
@@ -141,7 +139,7 @@ final readonly class AchievementDocument
         }
         $item = $this->iconItem() ?? 'minecraft:barrier';
 
-        return url('/icons/' . $size . '/' . implode('/', array_map('rawurlencode', explode('/', str_replace(':', '/', $item)))) . '.png');
+        return url('/icons/'.$size.'/'.implode('/', array_map('rawurlencode', explode('/', str_replace(':', '/', $item)))).'.png');
     }
 
     /** @return array{from: CarbonImmutable, until: CarbonImmutable}|null */

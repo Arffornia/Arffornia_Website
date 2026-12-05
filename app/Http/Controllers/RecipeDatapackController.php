@@ -8,15 +8,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RecipeDatapackController extends Controller
 {
-    public function __construct(private readonly RecipeDatapackService $datapacks)
-    {
-    }
+    public function __construct(private readonly RecipeDatapackService $datapacks) {}
 
     /** The recipe datapack as a zip; the ETag is the sha256 of the body so the mod can verify and skip unchanged packs. */
     public function show(Request $request): Response
     {
         [$zip, $sha] = $this->datapacks->current();
-        $etag = '"' . $sha . '"';
+        $etag = '"'.$sha.'"';
 
         if (in_array($etag, $request->getETags(), true)) {
             return response('', Response::HTTP_NOT_MODIFIED)->setEtag(trim($etag, '"'));

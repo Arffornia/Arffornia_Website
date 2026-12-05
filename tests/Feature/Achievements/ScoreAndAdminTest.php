@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Achievements;
 
+use App\Achievements\AchievementCatalogue;
 use App\Achievements\BackfillService;
 use App\Achievements\BadgeService;
 use App\Achievements\RarityService;
@@ -9,7 +10,6 @@ use App\Achievements\UnlockService;
 use App\Achievements\WebEvaluator;
 use App\Models\Achievement;
 use App\Models\PendingReward;
-use App\Models\User;
 use App\Models\UserAchievement;
 use Illuminate\Support\Facades\DB;
 
@@ -197,7 +197,7 @@ class ScoreAndAdminTest extends AchievementTestCase
     {
         $admin = $this->player(['role' => 'user,admin']);
         $this->player(['name' => 'Builder']);
-        app(\App\Achievements\AchievementCatalogue::class)->save($this->document(), 'test');
+        app(AchievementCatalogue::class)->save($this->document(), 'test');
 
         $this->actingAs($admin)->post('/admin/achievements/arffornia:test_badge/grant', ['player' => 'Builder', 'reason' => 'try'])->assertSessionHasErrors('player');
 

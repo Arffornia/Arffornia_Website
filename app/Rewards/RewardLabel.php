@@ -22,7 +22,7 @@ final class RewardLabel
     /** The crate's name from lang/<locale>/crates.php, keyed like the mod's `crate.<ns>.<path>`. */
     public static function crateName(string $crateId): string
     {
-        $key = 'crates.crate.' . str_replace([':', '/'], '.', $crateId);
+        $key = 'crates.crate.'.str_replace([':', '/'], '.', $crateId);
 
         return Lang::has($key) ? __($key) : $crateId;
     }

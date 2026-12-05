@@ -10,8 +10,8 @@ final class LuckyBoxReward implements RewardType
     public static function rules(): array
     {
         return [
-            'box' => ['required', 'string', 'max:128', 'regex:' . ItemReward::ID_PATTERN],
-            'count' => ['required', 'integer', 'min:1', 'max:' . self::MAX_COUNT],
+            'box' => ['required', 'string', 'max:128', 'regex:'.ItemReward::ID_PATTERN],
+            'count' => ['required', 'integer', 'min:1', 'max:'.self::MAX_COUNT],
         ];
     }
 

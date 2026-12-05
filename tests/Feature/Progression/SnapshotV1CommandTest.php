@@ -31,7 +31,7 @@ class SnapshotV1CommandTest extends TestCase
             }
             foreach ($m['unlocks'] as $u) {
                 $unlockId = DB::table('milestone_unlocks')->insertGetId(['milestone_id' => $m['id'], 'item_id' => $u['item_id'], 'display_name' => $u['display_name'] ?? null, 'recipes_to_ban' => json_encode($u['recipes_to_ban'] ?? []), 'shop_price' => $u['shop_price'] ?? null]);
-                if (!empty($u['recipe'])) {
+                if (! empty($u['recipe'])) {
                     $recipe = $u['recipe'];
                     DB::table('recipes')->insert(['type' => $recipe['type'], 'ingredients' => json_encode($recipe['ingredients']), 'result' => json_encode($recipe['result']), 'energy' => $recipe['energy'] ?? null, 'time' => $recipe['time'] ?? null, 'milestone_unlock_id' => $unlockId]);
                 }

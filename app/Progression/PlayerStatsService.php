@@ -12,11 +12,10 @@ use Illuminate\Support\Facades\DB;
 class PlayerStatsService
 {
     private const RECENT_COMPLETIONS = 6;
+
     private const PLAYTIME_DAYS = 14;
 
-    public function __construct(private readonly ProgressionStateService $states)
-    {
-    }
+    public function __construct(private readonly ProgressionStateService $states) {}
 
     /** @return array<string, mixed>|null null while no snapshot is published */
     public function stats(Progression $progression): ?array
@@ -71,7 +70,7 @@ class PlayerStatsService
     }
 
     /**
-     * @param list<array{key: string, completed_at: string}> $completed oldest first
+     * @param  list<array{key: string, completed_at: string}>  $completed  oldest first
      * @return list<array{key: string, title: string, stage: int, completed_at: string, item: ?string}>
      */
     private function recent(array $completed, Snapshot $snapshot): array
@@ -115,7 +114,7 @@ class PlayerStatsService
         $rows = DB::table('progression_milestones')->where('progression_id', $progression->id)
             ->orderByDesc('completed_at')->orderByDesc('id')->get(['milestone_key', 'completed_at', 'completed_by']);
         foreach ($rows as $row) {
-            if (!isset($snapshot->milestones[$row->milestone_key])) {
+            if (! isset($snapshot->milestones[$row->milestone_key])) {
                 continue;
             }
             $milestone = self::milestoneRow($snapshot, $row->milestone_key, Carbon::parse($row->completed_at)->toIso8601ZuluString());
@@ -144,7 +143,7 @@ class PlayerStatsService
         $validation = $milestone['validation']['items'][0] ?? null;
         $item = $milestone['unlocks'][0]['item'] ?? (is_array($validation) ? ($validation['item'] ?? null) : $validation);
 
-        return is_string($item) && !str_starts_with($item, '#') && preg_match(Keys::ITEM_PATTERN, $item) ? $item : null;
+        return is_string($item) && ! str_starts_with($item, '#') && preg_match(Keys::ITEM_PATTERN, $item) ? $item : null;
     }
 
     /** @return list<array{day: string, seconds: int}> one entry per day, oldest first, today included */
@@ -167,7 +166,7 @@ class PlayerStatsService
     /** Snapshot texts are per locale with English required (ADR-0009). */
     public static function localized(mixed $text): ?string
     {
-        if (!is_array($text)) {
+        if (! is_array($text)) {
             return is_string($text) ? $text : null;
         }
 
@@ -210,7 +209,7 @@ class PlayerStatsService
 
         $rows = $members->map(fn (User $user) => ['name' => $user->name, 'completed' => (int) ($counts[$user->uuid] ?? 0)])->all();
         // Former members and completions without an actor (legacy routes) share one row.
-        $others = $counts->filter(fn ($count, $uuid) => $uuid === '' || !$byUuid->has($uuid))->sum();
+        $others = $counts->filter(fn ($count, $uuid) => $uuid === '' || ! $byUuid->has($uuid))->sum();
         if ($others > 0) {
             $rows[] = ['name' => null, 'completed' => (int) $others];
         }

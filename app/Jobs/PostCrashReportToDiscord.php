@@ -15,9 +15,7 @@ class PostCrashReportToDiscord
 
     private const COLOR = 0xE8590C;
 
-    public function __construct(public int $crashReportId)
-    {
-    }
+    public function __construct(public int $crashReportId) {}
 
     public function handle(): void
     {
@@ -55,7 +53,7 @@ class PostCrashReportToDiscord
     {
         $environment = config('app.env') === $report->environment
             ? $report->environment
-            : config('app.env') . ' / ' . $report->environment;
+            : config('app.env').' / '.$report->environment;
 
         $fields = [
             ['name' => 'Environment', 'value' => $environment, 'inline' => true],
@@ -71,7 +69,7 @@ class PostCrashReportToDiscord
             // Player text must never ping anyone.
             'allowed_mentions' => ['parse' => []],
             'embeds' => [[
-                'title' => 'Crash report #' . $report->id,
+                'title' => 'Crash report #'.$report->id,
                 'url' => route('admin.crash-reports.show', $report),
                 'color' => self::COLOR,
                 'fields' => $fields,
@@ -82,6 +80,6 @@ class PostCrashReportToDiscord
 
     private function code(string $text): string
     {
-        return '`' . Str::limit(str_replace('`', "'", $text), 1000) . '`';
+        return '`'.Str::limit(str_replace('`', "'", $text), 1000).'`';
     }
 }

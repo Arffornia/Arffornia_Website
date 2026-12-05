@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Achievements\AchievementAudit;
 use App\Achievements\AchievementCatalogue;
+use App\Achievements\AchievementDocument;
 use App\Achievements\BackfillService;
 use App\Achievements\BadgeService;
 use App\Achievements\RarityService;
@@ -17,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,8 +36,7 @@ class AdminAchievementController extends Controller
         private readonly BackfillService $backfill,
         private readonly BadgeService $badges,
         private readonly RarityService $rarity,
-    ) {
-    }
+    ) {}
 
     public function index(): View
     {
@@ -127,7 +128,7 @@ class AdminAchievementController extends Controller
         $findings = $this->catalogue->lint($document);
         $cards = [];
         if (! array_filter($findings, fn (Finding $f) => $f->code === 'schema')) {
-            $doc = new \App\Achievements\AchievementDocument($document);
+            $doc = new AchievementDocument($document);
             foreach (['en', 'fr'] as $locale) {
                 foreach ($doc->levels() as $level) {
                     $cards[] = ['locale' => $locale, 'html' => view('components.badge', ['badge' => [...$this->badges->card($doc, [$level['level'] => now()], null, $locale), 'masked' => false], 'size' => 'md'])->render(),
@@ -141,9 +142,9 @@ class AdminAchievementController extends Controller
 
     public static function findingText(Finding $finding): string
     {
-        $key = 'achievements_admin.lint.' . $finding->code;
+        $key = 'achievements_admin.lint.'.$finding->code;
 
-        return \Illuminate\Support\Facades\Lang::has($key) ? __($key, $finding->params) : $finding->message;
+        return Lang::has($key) ? __($key, $finding->params) : $finding->message;
     }
 
     public function publish(Request $request, Achievement $achievement): RedirectResponse
@@ -311,7 +312,7 @@ class AdminAchievementController extends Controller
         }
         $validated = $request->validate([
             'player' => ['required', 'string', 'max:48'],
-            'level' => ['nullable', 'integer', 'min:1', 'max:' . count($achievement->doc()->levels())],
+            'level' => ['nullable', 'integer', 'min:1', 'max:'.count($achievement->doc()->levels())],
             'reason' => ['required', 'string', 'min:3', 'max:255'],
         ]);
         $user = User::where('name', $validated['player'])->orWhere('uuid', $validated['player'])->first();

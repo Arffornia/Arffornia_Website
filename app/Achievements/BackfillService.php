@@ -17,9 +17,7 @@ class BackfillService
 {
     public const BACKFILLABLE = ['vote_cast', 'streak_reached', 'account_created_before', 'milestone_delivered'];
 
-    public function __construct(private readonly UnlockService $unlocks)
-    {
-    }
+    public function __construct(private readonly UnlockService $unlocks) {}
 
     public static function supports(AchievementDocument $doc): bool
     {
@@ -39,7 +37,7 @@ class BackfillService
             return [];
         }
         $held = UserAchievement::where('achievement_id', $doc->id())->get(['user_id', 'level'])
-            ->map(fn ($row) => $row->user_id . ':' . $row->level)->flip();
+            ->map(fn ($row) => $row->user_id.':'.$row->level)->flip();
         $completions = $doc->trigger() === 'milestone_delivered' ? $this->completionDates() : [];
         $now = CarbonImmutable::now();
 
@@ -48,7 +46,7 @@ class BackfillService
             $dates = $completions[$user->uuid] ?? [];
             $value = $doc->trigger() === 'milestone_delivered' ? count($dates) : WebEvaluator::value($user, $doc);
             foreach ($doc->levels() as $level) {
-                if ($value < $level['target'] || $held->has($user->id . ':' . $level['level'])) {
+                if ($value < $level['target'] || $held->has($user->id.':'.$level['level'])) {
                     continue;
                 }
                 $at = match ($doc->trigger()) {

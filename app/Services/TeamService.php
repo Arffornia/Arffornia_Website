@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 class TeamService
 {
     protected TeamRepository $teamRepository;
+
     protected UserRepository $userRepository;
 
     public function __construct(TeamRepository $teamRepository, UserRepository $userRepository)
@@ -29,8 +30,9 @@ class TeamService
     {
         return DB::transaction(function () use ($playerUuid, $teamUuid, $teamName, $observedAt) {
             $user = User::where('uuid', $playerUuid)->lockForUpdate()->first();
-            if (!$user) {
-                Log::error("TeamService: User not found for UUID " . $playerUuid);
+            if (! $user) {
+                Log::error('TeamService: User not found for UUID '.$playerUuid);
+
                 return false;
             }
 
@@ -77,19 +79,16 @@ class TeamService
         }
 
         $this->teamRepository->softDelete($teamId);
-        Log::info("Team " . $teamId . " has been soft-deleted as it is now empty.");
+        Log::info('Team '.$teamId.' has been soft-deleted as it is now empty.');
     }
 
     /**
      * Handles disbanding a team.
-     *
-     * @param string $teamUuid
-     * @return bool
      */
     public function handleTeamDisband(string $teamUuid): bool
     {
         $team = $this->teamRepository->findByUuid($teamUuid);
-        if (!$team) {
+        if (! $team) {
             return false;
         }
 

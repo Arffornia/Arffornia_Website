@@ -24,7 +24,7 @@ class LegacyCommandConverterTest extends TestCase
     #[DataProvider('convertible')]
     public function test_known_command_shapes_become_typed_entries(string $command, array $expected): void
     {
-        $result = (new LegacyCommandConverter())->convert([$command], 'Steve');
+        $result = (new LegacyCommandConverter)->convert([$command], 'Steve');
 
         $this->assertSame([$expected], $result['entries']);
     }
@@ -48,7 +48,7 @@ class LegacyCommandConverterTest extends TestCase
     #[DataProvider('unsupported')]
     public function test_any_other_command_is_reported_unsupported(string $command): void
     {
-        $result = (new LegacyCommandConverter())->convert([$command], 'Steve');
+        $result = (new LegacyCommandConverter)->convert([$command], 'Steve');
 
         $this->assertSame([], $result['entries']);
         $this->assertSame([$command], $result['unsupported']);
@@ -56,7 +56,7 @@ class LegacyCommandConverterTest extends TestCase
 
     public function test_announcements_are_dropped_not_flagged(): void
     {
-        $result = (new LegacyCommandConverter())->convert(['say {player} bought a kitten', 'lp user {player} permission set cosmetic.pet.kitten true'], null);
+        $result = (new LegacyCommandConverter)->convert(['say {player} bought a kitten', 'lp user {player} permission set cosmetic.pet.kitten true'], null);
 
         $this->assertSame(['say {player} bought a kitten'], $result['dropped']);
         $this->assertSame([], $result['unsupported']);
