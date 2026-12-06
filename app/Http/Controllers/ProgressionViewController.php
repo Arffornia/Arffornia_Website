@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Progression\ProgressionVisibility;
 use App\Services\UserService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class ProgressionViewController extends Controller
 {
@@ -13,25 +14,27 @@ class ProgressionViewController extends Controller
         private UserService $userService,
     ) {}
 
-    public function catalogView(): View
+    public function catalogView(Request $request): View
     {
-        return $this->render(auth()->user());
+        return $this->render($request, auth()->user());
     }
 
-    public function playerView(string $playerName): View
+    public function playerView(Request $request, string $playerName): View
     {
         $user = $this->userService->getUserByName($playerName);
         abort_if($user === null, 404);
 
-        return $this->render($user);
+        return $this->render($request, $user);
     }
 
-    private function render(?User $player): View
+    private function render(Request $request, ?User $player): View
     {
         $mode = config('progression.source');
         $fixture = asset('progression-fixture');
+        $embed = self::embedTheme($request);
 
         return view('pages.progression', [
+            'embed' => $embed,
             'playerName' => $player?->name,
             'mode' => $mode,
             'privacy' => ProgressionVisibility::switchFor($player, auth()->user()),
@@ -54,13 +57,28 @@ class ProgressionViewController extends Controller
                     'next_title' => __('progression.next_title'),
                     'next_empty' => __('progression.next_empty'),
                 ],
+                'searchButton' => $embed !== null,
                 'notice' => match (true) {
+                    $embed !== null => null,
                     auth()->guest() => ['text' => __('progression.login_hint'), 'action' => ['label' => __('progression.login_cta'), 'href' => route('login')]],
                     $mode === 'fixture' => ['text' => __('progression.preview')],
                     default => null,
                 },
             ],
         ]);
+    }
+
+    /**
+     * `?embed=launcher&theme=dark|light`: the launcher shows this page in its own window, without the
+     * site header and footer, in the launcher's theme. Null when the page is not embedded.
+     */
+    private static function embedTheme(Request $request): ?string
+    {
+        if ($request->query('embed') !== 'launcher') {
+            return null;
+        }
+
+        return $request->query('theme') === 'light' ? 'light' : 'dark';
     }
 
     /** Hidden where the stats page would answer 404, so the link never leads to one. */

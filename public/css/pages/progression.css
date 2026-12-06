@@ -11,6 +11,11 @@ body > footer {
     height: calc(100vh - 64px);
 }
 
+/* Embedded in the launcher (?embed=launcher): no site header. */
+.is-embed .progression-page {
+    height: 100vh;
+}
+
 #progression-root {
     flex: 1;
     min-height: 0;
