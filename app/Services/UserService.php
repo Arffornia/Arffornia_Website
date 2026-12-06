@@ -33,7 +33,7 @@ class UserService
     /**
      * Get user by name
      *
-     * @return User
+     * @return User|null
      */
     public function getUserByName(string $name)
     {

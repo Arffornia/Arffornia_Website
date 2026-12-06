@@ -79,6 +79,21 @@ class UserController extends Controller
         return response()->json(['error' => __('api.player.name_not_found')], Response::HTTP_NOT_FOUND);
     }
 
+    /**
+     * The profile page as JSON (the launcher's profile): same blocks and privacy as the page, for the bearer of a
+     * Sanctum token or a guest.
+     */
+    public function playerOverview(string $playerName): JsonResponse
+    {
+        $user = $this->userService->getUserByName($playerName);
+        if (! $user) {
+            return response()->json(['error' => __('api.player.name_not_found')], Response::HTTP_NOT_FOUND);
+        }
+        $viewer = auth('sanctum')->user();
+
+        return response()->json(app(ProfileService::class)->overview($user, $viewer instanceof User ? $viewer : null));
+    }
+
     /** "Appear in rankings" switch of the profile (components/privacy-switch), for the signed-in player. */
     public function updateRankings(Request $request): JsonResponse
     {

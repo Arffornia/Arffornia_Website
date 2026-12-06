@@ -139,24 +139,6 @@ parameters:
 			path: app/Http/Controllers/ProgressionDraftController.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Http/Controllers/ProgressionStatsController.php
-
-		-
-			message: '#^Call to function abort_if\(\) with false and 404 will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/ProgressionViewController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between App\\Models\\User and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/ProgressionViewController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ShopItemsController\:\:bestSellers\(\) should return Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\ShopItem\> but returns Illuminate\\Database\\Eloquent\\Collection&iterable\<App\\Models\\User\>\.$#'
 			identifier: return.type
 			count: 1
@@ -177,12 +159,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/UserController.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
 			count: 1
 			path: app/Http/Controllers/UserController.php
 
@@ -223,12 +199,6 @@ parameters:
 			path: app/Http/Controllers/UserController.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Http/Controllers/UserController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 2
@@ -244,12 +214,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$votes_count\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Http/Controllers/VoteController.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
 			path: app/Http/Controllers/VoteController.php
 
 		-

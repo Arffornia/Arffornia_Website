@@ -32,6 +32,7 @@ Route::get('best_player_vote/all-time/{size}', [VoteController::class, 'bestPlay
 
 Route::get('profile/{playerName}', [UserController::class, 'playerProfile']);
 Route::get('profile/uuid/{playerUuid}/', [UserController::class, 'playerProfileByUuid']);
+Route::get('profile/{playerName}/overview', [UserController::class, 'playerOverview']);
 
 // Still read by the mod (target name sync, Space Elevator, /progression admin commands); the site no longer uses them.
 Route::get('stages/player/get/{playerUuid}', [PlayerGraphController::class, 'show']);
