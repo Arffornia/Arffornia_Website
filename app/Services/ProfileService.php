@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Achievements\BadgeService;
 use App\Models\PendingReward;
 use App\Models\Stage;
 use App\Models\User;
@@ -9,9 +10,11 @@ use App\Progression\PlayerStatsService;
 use App\Progression\ProgressionStateService;
 use App\Progression\ProgressionVisibility;
 use App\Progression\Snapshot;
+use App\Rewards\RewardLabel;
 use App\Wiki\WikiRepository;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * What the profile page shows of a player, already filtered for the viewer: the owner and admins see
@@ -64,6 +67,107 @@ class ProfileService
             'module' => $state === null ? null : $this->module($state),
             'recent' => $state === null ? [] : $this->recent($user, $progression->id, $snapshot),
         ];
+    }
+
+    /**
+     * The profile page as JSON for the launcher: the same blocks with the same filtering, dates in ISO 8601 and
+     * item names, icons and reward labels resolved in the request locale.
+     *
+     * @return array<string, mixed>
+     */
+    public function overview(User $user, ?User $viewer): array
+    {
+        $profile = $this->profile($user, $viewer);
+        $iso = fn ($value) => $value === null ? null : Carbon::parse($value)->toIso8601String();
+        $named = fn (array $item) => [...$item, 'name' => self::itemName($item['item'])];
+
+        return [
+            'name' => $user->name,
+            'uuid' => $user->uuid,
+            'roles' => array_map(fn (string $role) => [
+                'key' => $role,
+                'label' => Lang::has('profile.role.'.$role) ? __('profile.role.'.$role) : $role,
+            ], array_values(array_unique(array_map(fn ($role) => strtolower(trim($role)), $user->getRoles())))),
+            'team' => $user->team === null ? null : ['name' => $user->team->name],
+            'joined_at' => $iso($user->created_at),
+            'money' => (int) $user->money,
+            'progress_points' => (int) $user->progress_point,
+            'is_owner' => $profile['is_owner'],
+            'progress_visible' => $profile['progress_visible'],
+            'presence_visible' => $profile['presence_visible'],
+            'online' => $profile['online'],
+            'last_seen' => $iso($profile['last_seen']),
+            'stage' => $profile['stage'],
+            'stage_total' => $profile['stage_total'],
+            'objective' => $profile['objective'],
+            'streak' => [
+                'day_streak' => $profile['streak']['day_streak'],
+                'best_streak' => $profile['streak']['best_streak'],
+                'today_claimed' => $profile['streak']['today_claimed'],
+                'week' => array_map(fn (array $day) => [
+                    'day' => $day['day'],
+                    'date' => $day['date']->toDateString(),
+                    'done' => $day['done'],
+                    'today' => $day['today'],
+                    ...self::dayReward($day['contents']),
+                ], $profile['streak']['week']),
+            ],
+            'keys_waiting' => $profile['keys_waiting'],
+            'heatmap' => $profile['heatmap'],
+            'module' => $profile['module'] === null ? null : [...$profile['module'], 'items' => array_map($named, $profile['module']['items'])],
+            'next' => array_map(fn (array $milestone) => [
+                ...$milestone,
+                'icon' => $milestone['item'] === null ? null : self::iconUrl($milestone['item']),
+                'items' => array_map($named, $milestone['items']),
+            ], $profile['next']),
+            'recent' => array_map(fn (array $event) => [
+                ...$event,
+                'item_name' => $event['item'] === null ? null : self::itemName($event['item']),
+                'icon' => $event['item'] === null ? null : self::iconUrl($event['item']),
+                'at' => $event['at']->toIso8601String(),
+            ], $profile['recent']),
+            'badges' => [
+                ...app(BadgeService::class)->wall($user, $viewer),
+                'rarity_min_eligible' => (int) config('achievements.rarity_min_eligible'),
+            ],
+        ];
+    }
+
+    /**
+     * What a day of the streak week shows: the icon of its best reward, a short label and the full list.
+     *
+     * @param  list<array<string, mixed>>  $contents
+     * @return array{icon: string, short: string, title: string}
+     */
+    public static function dayReward(array $contents): array
+    {
+        $keys = collect($contents)->where('type', 'key');
+        $bonus = $keys->firstWhere('crate', '!=', 'arffornia:streak');
+        $boxes = collect($contents)->where('type', 'lucky_box')->sum('count');
+
+        return [
+            'icon' => match (true) {
+                $bonus !== null && $bonus['crate'] === 'arffornia:vote' => 'vkey',
+                $bonus !== null => 'lkey',
+                $keys->isNotEmpty() => 'key',
+                default => 'crate',
+            },
+            'short' => match (true) {
+                $bonus !== null => __('profile.week.bonus_key', ['crate' => RewardLabel::crateName($bonus['crate'])]),
+                $keys->isNotEmpty() => trans_choice('profile.week.keys', $keys->sum('count')),
+                $boxes > 0 => trans_choice('profile.week.boxes', $boxes),
+                default => RewardLabel::of($contents[0] ?? ['type' => 'perk']),
+            },
+            'title' => collect($contents)->map(fn ($entry) => RewardLabel::of($entry))->implode(', '),
+        ];
+    }
+
+    /** The 128 px item icon the site serves; ids without a namespace are vanilla. */
+    public static function iconUrl(string $item): string
+    {
+        $id = str_contains($item, ':') ? $item : 'minecraft:'.$item;
+
+        return url('/icons/128/'.implode('/', array_map('rawurlencode', explode('/', str_replace(':', '/', $id)))).'.png');
     }
 
     /** The targeted milestone as the published tree names it; a target outside that tree is no objective. */

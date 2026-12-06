@@ -10,7 +10,7 @@
 @php
     $locale = app()->getLocale();
     $progressionUrl = route('progression.player', $user->name);
-    $iconUrl = fn (string $item, int $size = 128) => url('/icons/' . $size . '/' . implode('/', array_map('rawurlencode', explode('/', str_replace(':', '/', str_contains($item, ':') ? $item : 'minecraft:' . $item)))) . '.png');
+    $iconUrl = fn (string $item) => \App\Services\ProfileService::iconUrl($item);
     $streak = $profile['streak'];
     $date = fn ($value) => \Illuminate\Support\Carbon::parse($value)->locale($locale)->isoFormat('ll');
 @endphp
@@ -103,28 +103,15 @@
                     </header>
                     <ol class="profile-week" data-streak-week>
                         @foreach ($streak['week'] as $day)
-                            @php
-                                $keys = collect($day['contents'])->where('type', 'key');
-                                $bonus = $keys->firstWhere('crate', '!=', 'arffornia:streak');
-                                $icon = match (true) {
-                                    $bonus !== null && $bonus['crate'] === 'arffornia:vote' => 'vkey',
-                                    $bonus !== null => 'lkey',
-                                    $keys->isNotEmpty() => 'key',
-                                    default => 'crate',
-                                };
-                                $boxes = collect($day['contents'])->where('type', 'lucky_box')->sum('count');
-                                $short = $bonus !== null
-                                    ? __('profile.week.bonus_key', ['crate' => \App\Rewards\RewardLabel::crateName($bonus['crate'])])
-                                    : ($keys->isNotEmpty() ? trans_choice('profile.week.keys', $keys->sum('count')) : ($boxes > 0 ? trans_choice('profile.week.boxes', $boxes) : \App\Rewards\RewardLabel::of($day['contents'][0] ?? ['type' => 'perk'])));
-                            @endphp
+                            @php($reward = \App\Services\ProfileService::dayReward($day['contents']))
                             <li @class(['profile-day', 'profile-day--done' => $day['done'], 'profile-day--today' => $day['today']]) data-day="{{ $day['day'] }}"
-                                title="{{ collect($day['contents'])->map(fn ($entry) => \App\Rewards\RewardLabel::of($entry))->implode(', ') }}">
+                                title="{{ $reward['title'] }}">
                                 <span class="profile-day__hex">
-                                    <x-ui.px-icon :name="$icon" />
+                                    <x-ui.px-icon :name="$reward['icon']" />
                                     @if ($day['done'])<x-ui.px-icon name="check" class="profile-day__check" />@endif
                                 </span>
                                 <span class="profile-day__name">{{ $day['today'] ? __('profile.week.today') : ucfirst($day['date']->locale($locale)->isoFormat('ddd')) }}</span>
-                                <small>{{ $day['done'] ? __('profile.week.claimed') : $short }}</small>
+                                <small>{{ $day['done'] ? __('profile.week.claimed') : $reward['short'] }}</small>
                             </li>
                         @endforeach
                     </ol>

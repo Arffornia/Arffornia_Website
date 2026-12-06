@@ -13,7 +13,7 @@ class UserRepository
      * Get user by username
      *
      * @param  string  $username
-     * @return User
+     * @return User|null
      */
     public function getUserByName($username)
     {

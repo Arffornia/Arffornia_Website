@@ -180,6 +180,8 @@ php artisan route:list --path=api
   playtime report of the game server (every 5 minutes while on) updates; online means seen in the last 7 minutes.
   `users.show_online` false ("show when I'm online", `PUT /profile/online`) hides both from everyone but the
   player and admins. Heatmap, next milestones and recent events follow the progression's public/private switch.
+  `GET /api/profile/{name}/overview` (`ProfileService::overview`) is the same page as JSON for the launcher's profile,
+  filtered for the Sanctum bearer or a guest; change both together.
 - Achievements and badges (spec 024, `app/Achievements`): the catalogue is the `achievements` table (one JSON document
   per entry, `resources/schemas/achievement.schema.json`, `AchievementLint` for the rules a schema cannot say); the
   starting set is `resources/achievements/catalogue.json`, loaded with `php artisan achievements:seed-catalogue` (new
