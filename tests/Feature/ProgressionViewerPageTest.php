@@ -87,4 +87,51 @@ class ProgressionViewerPageTest extends TestCase
     {
         $this->get('/news')->assertSee('href="'.route('progression').'"', false);
     }
+
+    public function test_launcher_embed_hides_the_site_header_and_footer(): void
+    {
+        config(['progression.source' => 'fixture']);
+        Stage::factory()->create(['number' => 1]);
+        User::factory()->create(['name' => 'Steve']);
+
+        $response = $this->get('/progression/Steve?embed=launcher&theme=light');
+
+        $response->assertOk();
+        $response->assertSee('data-theme="light"', false);
+        $response->assertSee('class="is-embed"', false);
+        $response->assertDontSee('<footer', false);
+        $response->assertDontSee('<nav', false);
+    }
+
+    public function test_launcher_embed_shows_no_login_notice_and_its_own_search(): void
+    {
+        config(['progression.source' => 'fixture']);
+        Stage::factory()->create(['number' => 1]);
+        User::factory()->create(['name' => 'Steve']);
+
+        $config = $this->get('/progression/Steve?embed=launcher')->viewData('config');
+
+        $this->assertSame([null, true], [$config['notice'], $config['searchButton']]);
+    }
+
+    public function test_launcher_embed_defaults_to_the_dark_theme(): void
+    {
+        config(['progression.source' => 'fixture']);
+        Stage::factory()->create(['number' => 1]);
+        User::factory()->create(['name' => 'Steve']);
+
+        $response = $this->get('/progression/Steve?embed=launcher&theme=<x>');
+
+        $response->assertSee('data-theme="dark"', false);
+    }
+
+    public function test_page_keeps_the_site_chrome_without_the_launcher_embed(): void
+    {
+        config(['progression.source' => 'fixture']);
+
+        $response = $this->get('/progression?embed=other');
+
+        $response->assertSee('<footer', false);
+        $this->assertFalse($response->viewData('config')['searchButton']);
+    }
 }
