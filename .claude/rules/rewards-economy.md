@@ -1,0 +1,77 @@
+---
+paths:
+  - "app/Rewards/**"
+  - "app/Achievements/**"
+  - "app/Economy/**"
+  - "app/Cosmetics/**"
+  - "app/Paths/**"
+  - "app/Payments/**"
+  - "app/Models/**"
+  - "config/achievements.php"
+  - "config/paths.php"
+  - "config/payments.php"
+  - "resources/achievements/**"
+  - "resources/cosmetics/**"
+  - "resources/paths/**"
+  - "resources/kits/**"
+  - "resources/schemas/**"
+  - "routes/**"
+  - "database/migrations/**"
+  - "tests/**"
+---
+
+# Rewards, achievements, Arffs, cosmetics, player paths and Stripe payments (specs 024, 027)
+
+- Rewards reach the mod through `/api/rewards/*` as typed `contents` (`App\Rewards\RewardCatalog`); never store or run console commands. Mod versions before the rewards API still read `pending_rewards.commands` over JDBC.
+- Achievements and badges (spec 024, `app/Achievements`): the catalogue is the `achievements` table (one JSON document
+  per entry, `resources/schemas/achievement.schema.json`, `AchievementLint` for the rules a schema cannot say); the
+  starting set is `resources/achievements/catalogue.json`, loaded with `php artisan achievements:seed-catalogue` (new
+  entries are published, existing ones change only on a higher `version`). Every publish or retire takes the next
+  `catalogue_revision`; the mod polls `GET /api/achievements/catalogue?since=`. Game routes (`/api/achievements/*`)
+  use the `progression_editor` role the Minecraft service account already holds. `user_achievements` is the record
+  (one row per player, id and level; a revoke keeps the row), a level's rewards are queued in the same transaction
+  (`pending_rewards.source = achievement`) except for backfills (D8). Scores (`user_achievement_scores`) are tier points
+  from `config/achievements.php`. Votes and the daily connection run `WebEvaluator`. `achievements:nightly`
+  (scheduler) retires ended seasonal entries and recomputes rarity, shown only from 30 eligible players.
+  `users.show_badges` hides a wall; the scoreboard and the home board also need `show_in_rankings`.
+  Demo and E2E badges come from `Database\Seeders\DemoAchievements`.
+- Arffs (spec 027, `app/Economy`): `users.money` is a whole-number cache of the append-only `money_ledger`. Every change
+  goes through `App\Economy\Wallet` (credit, debit, capped credit) with a unique idempotency key, under a lock on the
+  user's row; never write `users.money` directly. Only `refund` and `chargeback` may take a balance below zero.
+  Rewards that live on the website are applied when their `pending_rewards` row is created (`PendingReward::booted`,
+  `App\Rewards\RewardEffects`): a `currency` entry credits the ledger; the mod only shows it. `App\Rewards\RewardGrants`
+  queues a reward once per `grant_key`. Economy routes: the game server is a service account with `reward_service`,
+  the owner a `User` with the same uuid (`App\Economy\PlayerAccess`).
+- Cosmetics (spec 027, `app/Cosmetics`): the catalogue is the `cosmetics` table, keyed `arffornia:<slot>/<id>` (ids match
+  the Arffornia_Assets wardrobe where a model exists), loaded from `resources/cosmetics/catalogue.json` with
+  `php artisan cosmetics:seed-catalogue` (an existing key changes only on a higher `asset_version`, and then the whole
+  row follows the file, including price and status edited by hand). Ownership is
+  `cosmetic_entitlements` (one row per player and key, a revoke keeps the row), the loadout `cosmetic_loadouts` (one key
+  per player slot). Every change goes through `App\Cosmetics\Wardrobe`; a `cosmetic` reward entry grants on creation.
+  Arff purchases: `POST /api/shop/cosmetics/{key}/buy` and `/undo` (24 h, never equipped, once per item). No cape slot.
+- Player paths (spec 027, `app/Paths`): paths, level names, kit ids and level cosmetics are in `resources/paths/paths.json`,
+  kits in `resources/kits/<id>.json` (RewardCatalog format), thresholds and the 24 h switch cooldown in `config/paths.php`.
+  Quests are the `path_quests` table, loaded from `resources/paths/quests.json` by `php artisan paths:seed-quests` (also
+  checks every kit; an existing quest changes only on a higher `version`); unverified ids stay `draft`. XP goes through
+  `App\Paths\PathProgress` only: `path_xp_events` (unique key, a quest counts once per player) and `player_paths.xp` as
+  its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
+  XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
+  `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
+- Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
+  key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
+  rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly; `POST
+  /shop/checkout/{product}` checks the waiver box, the 50 € monthly cap (under a lock on the user) and the shop lock,
+  writes a `created` payment and opens a Checkout Session. `Payments::fulfil` is the one fulfilment, run by the webhook
+  and the return page, idempotent on the Session id: it queues one `pending_rewards` row (`grant_key payment:<id>`) with
+  the `currency` and `cosmetic` entries. `POST /api/payments/stripe/webhook` verifies the signature with the SDK, drops
+  known event ids (`stripe_events`) and runs inline (there is no queue worker). Refunds and disputes take the Arffs back
+  through the ledger (`ref payment:<id>`, never twice) and revoke the supporter items; a dispute locks the shop
+  (`users.shop_locked_at`); a won dispute or a `warning_closed` inquiry gives everything back, a lost one keeps the lock
+  until an admin clears `shop_locked_at` by hand. An event that comes before its fulfilment answers 409 and is not
+  recorded, so Stripe retries; an event about a charge the site did not create is recorded and ignored. A paid Session
+  that does not match its payment row (amount, currency, metadata) delivers nothing, becomes `review` and logs a
+  critical line for an admin, who settles it with the admin refund, never by delivering it by hand (it still counts in the cap). Adaptive Pricing is off so the amount is always the euro price. The monthly cap counts
+  open sessions under a lock, so racing checkouts cannot pass it; a payment counts in the month its session was opened,
+  so a session opened late on the last day and paid after midnight leaves the next month's cap untouched.
+  Tests fake Stripe at the SDK HTTP client (`tests/Support/FakeStripeHttpClient.php`), never the network. Local runs:
+  `stripe listen --forward-to <host>/api/payments/stripe/webhook`.
