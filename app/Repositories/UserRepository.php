@@ -2,10 +2,12 @@
 
 namespace App\Repositories;
 
+use App\Economy\Wallet;
 use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class UserRepository
 {
@@ -69,26 +71,30 @@ class UserRepository
      */
     public function createUser(string $name, string $uuid)
     {
-        $startStageId = Stage::where('number', 1)->first()->id;
+        return DB::transaction(function () use ($name, $uuid) {
+            $startStageId = Stage::where('number', 1)->first()->id;
 
-        $progression = Progression::create([
-            'max_stage_id' => $startStageId,
-            'completed_milestones' => [],
-        ]);
+            $progression = Progression::create([
+                'max_stage_id' => $startStageId,
+                'completed_milestones' => [],
+            ]);
 
-        $user = User::create([
-            'name' => $name,
-            'uuid' => $uuid,
-            'money' => config('shop.starting_money'),
-            'progress_point' => 0,
-            'stage_id' => $startStageId,
-            'day_streak' => 0,
-            'grade' => 'citizen',
-            'role' => 'user',
-            'solo_progression_id' => $progression->id,
-            'active_progression_id' => $progression->id, // Default active progression is the player's solo progression
-        ]);
+            $user = User::create([
+                'name' => $name,
+                'uuid' => $uuid,
+                'money' => 0,
+                'progress_point' => 0,
+                'stage_id' => $startStageId,
+                'day_streak' => 0,
+                'grade' => 'citizen',
+                'role' => 'user',
+                'solo_progression_id' => $progression->id,
+                'active_progression_id' => $progression->id, // Default active progression is the player's solo progression
+            ]);
 
-        return $user;
+            app(Wallet::class)->credit($user, (int) config('shop.starting_money'), Wallet::REASON_START, "start:{$uuid}");
+
+            return $user;
+        });
     }
 }

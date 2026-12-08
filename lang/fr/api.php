@@ -91,4 +91,7 @@ return [
         'publish_needs_confirmation' => 'Le brouillon contient des avertissements ; confirme-les pour publier.',
         'import_invalid' => 'Le fichier ne suit pas le schéma du modèle de progression (:detail).',
     ],
+    'wallet' => [
+        'insufficient' => 'Pas assez d’Arffs.',
+    ],
 ];

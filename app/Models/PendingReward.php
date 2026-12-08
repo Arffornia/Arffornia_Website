@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Rewards\RewardEffects;
+use App\Rewards\RewardGrants;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -19,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $hold_reason
  * @property bool $announce
  * @property array{en: string, fr: string}|null $label
+ * @property string|null $grant_key
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -53,6 +56,22 @@ class PendingReward extends Model
 
     public const SOURCE_STREAK = 'streak';
 
+    public const SOURCE_PATH_LEVEL = 'path_level';
+
+    public const SOURCE_TUTORIAL = 'tutorial';
+
+    public const SOURCE_EVENT = 'event';
+
+    public const SOURCE_SUPPORTER = 'supporter';
+
+    public const SOURCE_PURCHASE = 'purchase';
+
+    public const SOURCE_KIT = 'kit';
+
+    public const SOURCE_STAGE = 'stage';
+
+    public const SOURCE_ADMIN = 'admin';
+
     /**
      * `commands` is the legacy console-command form, still written while game servers run a mod version that
      * reads it over JDBC. Delivery uses `contents`.
@@ -69,6 +88,7 @@ class PendingReward extends Model
         'hold_reason',
         'announce',
         'label',
+        'grant_key',
     ];
 
     protected $casts = [
@@ -78,6 +98,16 @@ class PendingReward extends Model
         'label' => 'array',
         'claimed_at' => 'datetime',
     ];
+
+    /**
+     * Entries the website applies itself (Arffs, cosmetics) take effect when the row is created, whoever creates it,
+     * so the mod only shows them. Callers create rewards inside a transaction; {@see RewardGrants}
+     * does it for new code.
+     */
+    protected static function booted(): void
+    {
+        static::created(fn (PendingReward $reward) => app(RewardEffects::class)->apply($reward));
+    }
 
     public function user()
     {

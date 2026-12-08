@@ -24,6 +24,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TutorialEventController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
+use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('best_player_point/{size}', [UserController::class, 'bestPlayerByPointJson']);
@@ -72,6 +73,9 @@ Route::post('/auth/token/session', [UserController::class, 'getAuthTokenBySessio
 Route::post('/auth/token/ms', [UserController::class, 'getAuthTokenByMSAuth'])->middleware('throttle:auth-token');
 Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredentials'])->middleware('throttle:auth-token');
 
+// Arffs wallet (spec 027): the owner, an admin or the game server reads it; only the game server earns
+Route::get('players/{playerUuid}/wallet', [WalletController::class, 'show'])->where('playerUuid', WalletController::UUID_PATTERN)->middleware('auth:sanctum');
+
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 
 Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
@@ -106,6 +110,8 @@ Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
     Route::post('admin/achievements/{achievement}/grant', [AdminAchievementController::class, 'grantJson']);
     Route::post('admin/achievements/{achievement}/revoke', [AdminAchievementController::class, 'revokeJson']);
     Route::post('admin/events/results', [AdminAchievementController::class, 'eventsJson']);
+
+    Route::post('admin/players/{playerUuid}/wallet/grant', [WalletController::class, 'adminGrant'])->where('playerUuid', WalletController::UUID_PATTERN);
 });
 
 Route::middleware(['auth:sanctum', 'anyRole:nuvotifier_service'])->group(function () {
@@ -117,6 +123,7 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,reward_service'])->group(funct
     Route::post('/rewards/{reward}/claim', [RewardController::class, 'claim'])->where('reward', '[0-9]{1,18}');
     Route::post('/rewards/day-streak', [RewardController::class, 'dayStreak']);
     Route::get('/players/{uuid}/rewards/streak', [RewardController::class, 'streak']);
+    Route::post('players/{playerUuid}/wallet/earn', [WalletController::class, 'earn'])->where('playerUuid', WalletController::UUID_PATTERN);
 });
 
 Route::middleware(['auth:sanctum', 'anyRole:admin,team_editor'])->group(function () {

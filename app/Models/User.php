@@ -20,7 +20,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  * @property string $name
  * @property mixed $password
  * @property string|null $email
- * @property float $money
+ * @property int $money
  * @property int $progress_point
  * @property int $stage_id
  * @property string|null $last_connexion
@@ -128,6 +128,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'money' => 'integer',
             'team_synced_at' => 'datetime',
             'last_streak_date' => 'date:Y-m-d',
             'show_in_rankings' => 'boolean',
