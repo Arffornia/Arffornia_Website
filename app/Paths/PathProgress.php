@@ -103,13 +103,17 @@ class PathProgress
     {
         return DB::transaction(function () use ($user, $questKey) {
             $locked = $this->lock($user);
-            $quest = PathQuest::where('key', $questKey)->where('status', PathQuest::STATUS_PUBLISHED)->first();
+            $quest = PathQuest::where('key', $questKey)->first();
             if ($quest === null) {
                 throw new PathRefused('unknown_quest', 404);
             }
+            // A retry after the quest was retired still gets its first answer.
             $key = "quest:{$locked->id}:{$quest->key}";
             if (DB::table('path_xp_events')->where('idempotency_key', $key)->exists()) {
                 return ['replayed' => true, 'xp' => $quest->xp, 'arffs' => $quest->arffs];
+            }
+            if ($quest->status !== PathQuest::STATUS_PUBLISHED) {
+                throw new PathRefused('unknown_quest', 404);
             }
             if ($locked->getAttribute('active_path') !== $quest->path) {
                 throw new PathRefused('not_active');
@@ -137,7 +141,7 @@ class PathProgress
 
             $key = "tutorial:user:{$locked->id}";
             $given = DB::table('path_xp_events')->where('idempotency_key', $key)->exists() || (int) $locked->getAttribute('path_xp_banked') > 0;
-            if (! $given) {
+            if (! $given && (int) config('paths.tutorial_xp') > 0) {
                 $xp = (int) config('paths.tutorial_xp');
                 $active = $locked->getAttribute('active_path');
                 if ($active !== null) {
@@ -151,7 +155,10 @@ class PathProgress
         });
     }
 
-    /** Admin or event XP, logged with the admin and a reason; levels reached are granted as usual. */
+    /**
+     * Admin or event XP on a path the player has started, logged with the admin and a reason; levels reached are
+     * granted as usual. Returns false for a replay; a key reused for another grant is refused.
+     */
     public function grantXp(User $user, string $path, int $amount, string $source, string $key, string $ref, ?int $actorId): bool
     {
         if (! $this->catalogue->has($path)) {
@@ -160,10 +167,17 @@ class PathProgress
 
         return DB::transaction(function () use ($user, $path, $amount, $source, $key, $ref, $actorId) {
             $locked = $this->lock($user);
-            if (DB::table('path_xp_events')->where('idempotency_key', $key)->exists()) {
+            $existing = DB::table('path_xp_events')->where('idempotency_key', $key)->first();
+            if ($existing !== null) {
+                if ($existing->path !== $path || (int) $existing->delta !== $amount || (int) $existing->user_id !== $locked->id) {
+                    throw new PathRefused('key_reused');
+                }
+
                 return false;
             }
-            $this->ensureRow($locked, $path);
+            if (! DB::table('player_paths')->where('user_id', $locked->id)->where('path', $path)->exists()) {
+                throw new PathRefused('not_started');
+            }
             $this->addXp($locked, $path, $amount, $source, $key, $ref, $actorId);
 
             return true;

@@ -215,6 +215,7 @@ php artisan route:list --path=api
   `App\Paths\PathProgress` only: `path_xp_events` (unique key, a quest counts once per player) and `player_paths.xp` as
   its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
   XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
+  `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
 - phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.
 
 ## Related repos

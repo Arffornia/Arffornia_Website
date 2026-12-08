@@ -113,5 +113,6 @@ return [
         'not_active' => 'This quest is not on your active path.',
         'unknown_quest' => 'Unknown quest.',
         'unknown_path' => 'Unknown path.',
+        'not_started' => 'The player has not started this path.',
     ],
 ];

@@ -11,6 +11,8 @@ use App\Paths\PathRefused;
 use App\Paths\QuestCatalogue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -75,7 +77,7 @@ class PathController extends Controller
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 
-        return response()->json($this->progress->state($player));
+        return response()->json(Arr::except($this->progress->state($player), ['banked_xp', 'switched_at']));
     }
 
     /** Game server or owner: pick or switch; `409` with `retry_after` (seconds) during the cooldown. */
@@ -116,7 +118,8 @@ class PathController extends Controller
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
         $quest = PathQuest::where('key', $data['quest'])->first();
-        if ($quest !== null && $quest->path !== $data['path']) {
+        $replay = $quest !== null && DB::table('path_xp_events')->where('idempotency_key', "quest:{$player->id}:{$quest->key}")->exists();
+        if ($quest !== null && $quest->path !== $data['path'] && ! $replay) {
             return $this->refused(new PathRefused('unknown_quest', 404));
         }
 
@@ -164,8 +167,12 @@ class PathController extends Controller
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 
-        $granted = $this->progress->grantXp($player, $data['path'], (int) $data['amount'], $data['source'],
-            "admin_xp:{$player->id}:{$data['idempotency_key']}", $data['note'], $admin->id);
+        try {
+            $granted = $this->progress->grantXp($player, $data['path'], (int) $data['amount'], $data['source'],
+                "admin_xp:{$player->uuid}:{$data['idempotency_key']}", $data['note'], $admin->id);
+        } catch (PathRefused $e) {
+            return $this->refused($e);
+        }
 
         return response()->json(['replayed' => ! $granted] + $this->progress->state($player));
     }
@@ -176,6 +183,8 @@ class PathController extends Controller
             'cooldown' => __('api.path.cooldown'),
             'not_active' => __('api.path.not_active'),
             'unknown_quest' => __('api.path.unknown_quest'),
+            'not_started' => __('api.path.not_started'),
+            'key_reused' => __('api.wallet.key_reused'),
             default => __('api.path.unknown_path'),
         };
         $body = ['message' => $message, 'code' => $e->reason];

@@ -110,5 +110,6 @@ return [
         'not_active' => 'Cette quête n’est pas sur ta voie active.',
         'unknown_quest' => 'Quête inconnue.',
         'unknown_path' => 'Voie inconnue.',
+        'not_started' => 'Le joueur n’a pas commencé cette voie.',
     ],
 ];

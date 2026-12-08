@@ -3,6 +3,7 @@
 namespace Tests\Feature\Economy;
 
 use App\Models\MoneyLedgerEntry;
+use App\Models\PathQuest;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Paths\PathCatalogue;
@@ -189,7 +190,8 @@ class PathsTest extends ApiTestCase
             ->assertJsonPath('active_path', 'workshop')
             ->assertJsonPath('paths.0.level_name.en', 'Tinkerer')
             ->assertJsonPath('paths.0.next_level_xp', 200)
-            ->assertJsonPath('paths.1.started', false);
+            ->assertJsonPath('paths.1.started', false)
+            ->assertJsonMissingPath('banked_xp');
     }
 
     public function test_an_admin_xp_grant_needs_a_reason_and_counts_once(): void
@@ -198,12 +200,38 @@ class PathsTest extends ApiTestCase
         $admin = $this->player(['role' => 'user,admin']);
         $body = ['path' => 'grower', 'amount' => 650, 'source' => 'event', 'note' => 'Harvest festival', 'idempotency_key' => 'harvest-2026'];
 
+        $this->choose($player, 'grower');
         $this->actingAs($admin)->postJson("/api/admin/players/{$player->uuid}/paths/xp", $body)->assertOk()->assertJsonPath('paths.2.level', 3);
         $this->actingAs($admin)->postJson("/api/admin/players/{$player->uuid}/paths/xp", $body)->assertOk()->assertJsonPath('replayed', true)->assertJsonPath('paths.2.xp', 650);
         $this->actingAs($player)->postJson("/api/admin/players/{$player->uuid}/paths/xp", $body)->assertForbidden();
 
         $this->assertSame([1, 2, 3], $this->grantedLevels($player, 'grower'));
         $this->assertDatabaseHas('path_xp_events', ['user_id' => $player->id, 'source' => 'event', 'actor_id' => $admin->id, 'ref' => 'Harvest festival']);
+    }
+
+    public function test_one_large_grant_gives_every_level_it_skips_once(): void
+    {
+        $player = $this->player();
+        $admin = $this->player(['role' => 'user,admin']);
+        $body = ['path' => 'workshop', 'amount' => 3000, 'source' => 'admin', 'note' => 'Migration', 'idempotency_key' => 'skip-levels'];
+
+        $this->actingAs($admin)->postJson("/api/admin/players/{$player->uuid}/paths/xp", $body)->assertStatus(409)->assertJsonPath('code', 'not_started');
+        $this->choose($player, 'workshop');
+        $this->actingAs($admin)->postJson("/api/admin/players/{$player->uuid}/paths/xp", $body)->assertOk()->assertJsonPath('paths.0.level', 5);
+        $this->actingAs($admin)->postJson("/api/admin/players/{$player->uuid}/paths/xp", ['amount' => 10] + $body)->assertStatus(409)->assertJsonPath('code', 'key_reused');
+
+        $this->assertSame([1, 2, 3, 4, 5], $this->grantedLevels($player, 'workshop'));
+        $this->assertDatabaseHas('cosmetic_entitlements', ['user_id' => $player->id, 'cosmetic_key' => 'arffornia:pet/capsule_pup']);
+    }
+
+    public function test_a_quest_report_retried_after_the_quest_was_retired_is_a_replay(): void
+    {
+        $player = $this->player();
+        $this->choose($player, 'workshop');
+        $this->quest($player, 'workshop', 'arffornia:workshop/plumbing')->assertOk();
+        PathQuest::where('key', 'arffornia:workshop/plumbing')->update(['status' => 'retired']);
+
+        $this->quest($player, 'workshop', 'arffornia:workshop/plumbing', 'quest-key-0009')->assertOk()->assertJsonPath('replayed', true);
     }
 
     public function test_every_kit_is_valid_and_fits_in_the_inventory(): void
