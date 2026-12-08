@@ -1,0 +1,12 @@
+/* Arff packs and supporter pack (spec 027). */
+.arffs-closed { margin-bottom: 18px; }
+.arffs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.arffs-pack { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; }
+.arffs-pack__arffs { margin: 0; font: 700 26px var(--ui-display); }
+.arffs-pack__price { margin: 0; font-size: 18px; }
+.arffs-pack__price span { font-size: 13px; color: var(--ui-dim); }
+.arffs-pack__days, .arffs-pack__note { margin: 0; font-size: 14px; color: var(--ui-muted); }
+.arffs-pack__form { display: grid; gap: 12px; margin-top: auto; padding-top: 10px; }
+.arffs-pack__waiver { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ui-muted); }
+.arffs-cap { margin: 18px 0; font-size: 14px; color: var(--ui-dim); }
+.arffs-history { padding: 22px 24px; }

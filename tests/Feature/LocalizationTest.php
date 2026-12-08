@@ -34,7 +34,7 @@ class LocalizationTest extends TestCase
      */
     public static function pagesAndLocales(): array
     {
-        $pages = ['/', '/news', '/reglement', '/shop', '/vote', '/progression'];
+        $pages = ['/', '/news', '/reglement', '/shop', '/shop/arffs', '/vote', '/progression'];
         $cases = [];
         foreach ($pages as $page) {
             foreach (['en', 'fr'] as $locale) {

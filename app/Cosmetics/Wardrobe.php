@@ -59,6 +59,17 @@ class Wardrobe
         });
     }
 
+    /** Takes back only the copy a given grant gave (a paid supporter item), not one earned another way. */
+    public function revokeFrom(User $user, string $key, string $sourceRef, string $reason): bool
+    {
+        $owned = $this->entitlement($user, $key);
+        if ($owned === null || $owned->source_ref !== $sourceRef) {
+            return false;
+        }
+
+        return $this->revoke($user, $key, $reason);
+    }
+
     /**
      * Buys a cosmetic with Arffs: the debit, the entitlement and the ledger row in one transaction. Refused when the
      * shop is locked (negative balance), the cosmetic is not for sale or already owned, or the balance is too low.
@@ -170,10 +181,10 @@ class Wardrobe
         return CosmeticEntitlement::where('user_id', $user->id)->whereNull('revoked_at')->orderBy('granted_at')->orderBy('id')->get();
     }
 
-    /** Spec 027: a negative balance (after a refund or dispute) locks the shop, never the game. */
+    /** Spec 027: a negative balance (after a refund or dispute) or an open dispute locks the shop, never the game. */
     public function isShopLocked(User $user): bool
     {
-        return (int) $user->money < 0;
+        return (int) $user->money < 0 || $user->getAttribute('shop_locked_at') !== null;
     }
 
     private function isUndoable(CosmeticEntitlement $owned): bool

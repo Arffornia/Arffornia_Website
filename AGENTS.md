@@ -216,6 +216,18 @@ php artisan route:list --path=api
   its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
   XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
   `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
+- Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
+  key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
+  rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly; `POST
+  /shop/checkout/{product}` checks the waiver box, the 50 € monthly cap (under a lock on the user) and the shop lock,
+  writes a `created` payment and opens a Checkout Session. `Payments::fulfil` is the one fulfilment, run by the webhook
+  and the return page, idempotent on the Session id: it queues one `pending_rewards` row (`grant_key payment:<id>`) with
+  the `currency` and `cosmetic` entries. `POST /api/payments/stripe/webhook` verifies the signature with the SDK, drops
+  known event ids (`stripe_events`) and runs inline (there is no queue worker). Refunds and disputes take the Arffs back
+  through the ledger (`ref payment:<id>`, never twice) and revoke the supporter items; a dispute locks the shop
+  (`users.shop_locked_at`). An event that comes before its fulfilment answers 409 and is not recorded, so Stripe retries.
+  Tests fake Stripe at the SDK HTTP client (`tests/Support/FakeStripeHttpClient.php`), never the network. Local runs:
+  `stripe listen --forward-to <host>/api/payments/stripe/webhook`.
 - phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.
 
 ## Related repos

@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminContentController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\AdminTutorialFunnelController;
 use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -76,6 +77,10 @@ Route::get('news/{newsId}', [NewsController::class, 'newsView'])->whereNumber('n
 
 // Shop
 Route::get('shop', [ShopController::class, 'shopView']);
+// Arff packs and supporter pack through Stripe Checkout (spec 027); before shop/{item}
+Route::get('shop/arffs', [CheckoutController::class, 'packs'])->name('shop.arffs');
+Route::post('shop/checkout/{product}', [CheckoutController::class, 'start'])->where('product', '[a-z_]{1,32}')->middleware(['auth', 'throttle:shop-buy'])->name('shop.checkout');
+Route::get('shop/checkout/return', [CheckoutController::class, 'return'])->middleware('auth')->name('shop.checkout.return');
 Route::get('shop/{item}', [ShopController::class, 'shopItemView'])->name('shop.item');
 Route::post('shop/buy/{item}', [ShopItemsController::class, 'buyItemWeb'])->middleware(['auth', 'throttle:shop-buy'])->name('shop.buy');
 
