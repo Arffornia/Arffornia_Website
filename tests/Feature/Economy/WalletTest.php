@@ -45,7 +45,7 @@ class WalletTest extends TestCase
         $user = $this->player();
 
         $this->assertSame(500, $this->wallet->balance($user));
-        $this->assertDatabaseHas('money_ledger', ['user_id' => $user->id, 'reason' => 'start', 'delta' => 500, 'idempotency_key' => "start:{$user->uuid}"]);
+        $this->assertDatabaseHas('money_ledger', ['user_id' => $user->id, 'reason' => 'start', 'delta' => 500, 'idempotency_key' => "start:user:{$user->id}"]);
     }
 
     public function test_the_same_idempotency_key_credits_once(): void
@@ -95,6 +95,30 @@ class WalletTest extends TestCase
 
         $this->expectException(\LogicException::class);
         $this->wallet->credit($bob, 10, Wallet::REASON_EVENT, 'shared-key');
+    }
+
+    public function test_a_key_replayed_for_another_amount_is_refused(): void
+    {
+        $user = $this->player();
+        $this->wallet->credit($user, 10, Wallet::REASON_EVENT, 'event:a');
+
+        $this->expectException(\LogicException::class);
+        $this->wallet->credit($user, 20, Wallet::REASON_EVENT, 'event:a');
+    }
+
+    public function test_a_shop_item_holding_arffs_is_not_sold(): void
+    {
+        $user = $this->player();
+        $item = ShopItem::create([
+            'name' => 'Arffs', 'description' => 'Loop', 'img_url' => 'a.png', 'category_id' => 1,
+            'real_price' => 10, 'promo_price' => 0, 'is_unique' => false,
+            'contents' => [['type' => 'currency', 'amount' => 1000]],
+        ]);
+
+        $result = app(ShopItemsService::class)->purchaseItem($user, $item);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(500, $this->wallet->balance($user));
     }
 
     public function test_an_unknown_reason_is_refused(): void

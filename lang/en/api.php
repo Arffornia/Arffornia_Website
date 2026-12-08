@@ -96,5 +96,6 @@ return [
     ],
     'wallet' => [
         'insufficient' => 'Not enough Arffs.',
+        'key_reused' => 'This idempotency key was already used for another change.',
     ],
 ];

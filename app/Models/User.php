@@ -91,7 +91,6 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'uuid',
-        'money',
         'progress_point',
         'stage_id',
         'day_streak',

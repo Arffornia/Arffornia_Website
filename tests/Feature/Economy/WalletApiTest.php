@@ -85,6 +85,21 @@ class WalletApiTest extends ApiTestCase
         $this->actingAs($player)->postJson("/api/players/{$player->uuid}/wallet/earn", $body)->assertForbidden();
         $this->app['auth']->forgetGuards();
         $this->asService('progression_editor')->postJson("/api/players/{$player->uuid}/wallet/earn", $body)->assertForbidden();
+        $this->asService('admin')->postJson("/api/players/{$player->uuid}/wallet/earn", $body)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->withoutToken()->actingAs($this->player(['role' => 'user,admin']))->postJson("/api/players/{$player->uuid}/wallet/earn", $body)->assertForbidden();
+    }
+
+    public function test_an_admin_service_account_cannot_grant_and_a_reused_key_is_a_conflict(): void
+    {
+        $player = $this->funded();
+        $admin = $this->player(['role' => 'user,admin']);
+
+        $this->asService('admin')->postJson("/api/admin/players/{$player->uuid}/wallet/grant", ['amount' => 10, 'note' => 'Svc', 'idempotency_key' => 'grant-0009'])
+            ->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->withoutToken()->actingAs($admin)->postJson("/api/admin/players/{$player->uuid}/wallet/grant", ['amount' => 10, 'note' => 'One', 'idempotency_key' => 'grant-0010'])->assertOk();
+        $this->actingAs($admin)->postJson("/api/admin/players/{$player->uuid}/wallet/grant", ['amount' => 20, 'note' => 'Two', 'idempotency_key' => 'grant-0010'])->assertStatus(409);
     }
 
     public function test_earn_refuses_an_unknown_source_and_a_missing_key(): void

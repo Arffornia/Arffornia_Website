@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\PendingReward;
 use App\Rewards\RewardCatalog;
+use App\Rewards\RewardEffects;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ReleaseHeldReward extends Command
@@ -24,9 +26,17 @@ class ReleaseHeldReward extends Command
             return self::FAILURE;
         }
 
-        $updated = PendingReward::whereKey((int) $this->argument('id'))
-            ->where('status', PendingReward::STATUS_ON_HOLD)
-            ->update(['contents' => json_encode($contents), 'status' => PendingReward::STATUS_PENDING, 'hold_reason' => null]);
+        // The website entries (Arffs, cosmetics) of the released contents take effect with the release.
+        $updated = DB::transaction(function () use ($contents) {
+            $updated = PendingReward::whereKey((int) $this->argument('id'))
+                ->where('status', PendingReward::STATUS_ON_HOLD)
+                ->update(['contents' => json_encode($contents), 'status' => PendingReward::STATUS_PENDING, 'hold_reason' => null]);
+            if ($updated > 0) {
+                app(RewardEffects::class)->apply(PendingReward::findOrFail((int) $this->argument('id')));
+            }
+
+            return $updated;
+        });
 
         if ($updated === 0) {
             $this->error('No on-hold reward with this id.');

@@ -38,12 +38,12 @@ return new class extends Migration
 
         $start = (int) config('shop.starting_money');
         DB::table('users')->update(['money' => $start]);
-        DB::table('users')->orderBy('id')->select(['id', 'uuid'])->chunkById(500, function ($users) use ($start) {
+        DB::table('users')->orderBy('id')->select(['id'])->chunkById(500, function ($users) use ($start) {
             DB::table('money_ledger')->insert($users->map(fn ($user) => [
                 'user_id' => $user->id,
                 'delta' => $start,
                 'reason' => 'start',
-                'idempotency_key' => 'start:'.$user->uuid,
+                'idempotency_key' => 'start:user:'.$user->id,
                 'created_at' => now(),
             ])->all());
         });

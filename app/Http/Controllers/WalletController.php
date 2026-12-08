@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use LogicException;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Arffs balance and ledger (spec 027): read by the game server and the owner, earned through the game server only. */
@@ -50,6 +51,10 @@ class WalletController extends Controller
      */
     public function earn(Request $request, string $playerUuid): JsonResponse
     {
+        // Spec 027 anti-abuse: earn calls come from the game server only, not from admins.
+        if (! PlayerAccess::isGameServer($request->user())) {
+            return response()->json(['message' => __('api.forbidden')], Response::HTTP_FORBIDDEN);
+        }
         $data = $request->validate([
             'source' => ['required', 'string', Rule::in(['login', 'market'])],
             'count' => ['required_if:source,market', 'integer', 'min:1', 'max:'.(int) config('economy.earn.market.max_items_per_call')],
@@ -79,9 +84,13 @@ class WalletController extends Controller
         ]);
     }
 
-    /** Admin grant or correction, with a reason shown on the profile (spec 027 anti-abuse). */
+    /** Admin grant or correction by a signed-in admin, logged with their id and a reason (spec 027 anti-abuse). */
     public function adminGrant(Request $request, string $playerUuid): JsonResponse
     {
+        $admin = $request->user();
+        if (! $admin instanceof User) {
+            return response()->json(['message' => __('api.forbidden')], Response::HTTP_FORBIDDEN);
+        }
         $max = (int) config('economy.admin_grant_max');
         $data = $request->validate([
             'amount' => ['required', 'integer', 'not_in:0', 'min:-'.$max, 'max:'.$max],
@@ -94,8 +103,7 @@ class WalletController extends Controller
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 
-        $actor = $request->user();
-        $actorId = $actor instanceof User ? $actor->id : null;
+        $actorId = $admin->id;
         $key = "admin:{$player->uuid}:{$data['idempotency_key']}";
         $amount = (int) $data['amount'];
 
@@ -105,6 +113,8 @@ class WalletController extends Controller
                 : $this->wallet->debit($player, -$amount, Wallet::REASON_ADMIN, $key, null, $actorId, $data['note']);
         } catch (InsufficientArffs) {
             return response()->json(['message' => __('api.wallet.insufficient')], Response::HTTP_CONFLICT);
+        } catch (LogicException) {
+            return response()->json(['message' => __('api.wallet.key_reused')], Response::HTTP_CONFLICT);
         }
 
         return response()->json(['replayed' => $result->replayed, 'balance' => $result->balance]);

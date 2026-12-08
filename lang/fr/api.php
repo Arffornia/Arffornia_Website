@@ -93,5 +93,6 @@ return [
     ],
     'wallet' => [
         'insufficient' => 'Pas assez d’Arffs.',
+        'key_reused' => 'Cette clé d’idempotence a déjà servi pour une autre opération.',
     ],
 ];

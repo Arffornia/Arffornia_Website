@@ -97,6 +97,10 @@ class ShopItemsService
         } catch (ValidationException) {
             return ['success' => false, 'message' => __('messages.shop.not_deliverable')];
         }
+        // Arffs are never sold for Arffs (spec 027); a shop row with a currency entry is a configuration mistake.
+        if (in_array('currency', array_column($contents, 'type'), true)) {
+            return ['success' => false, 'message' => __('messages.shop.not_deliverable')];
+        }
 
         $price = $item->promo_price > 0 ? $item->promo_price : $item->real_price;
 

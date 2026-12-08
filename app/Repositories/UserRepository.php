@@ -82,7 +82,6 @@ class UserRepository
             $user = User::create([
                 'name' => $name,
                 'uuid' => $uuid,
-                'money' => 0,
                 'progress_point' => 0,
                 'stage_id' => $startStageId,
                 'day_streak' => 0,
@@ -92,7 +91,7 @@ class UserRepository
                 'active_progression_id' => $progression->id, // Default active progression is the player's solo progression
             ]);
 
-            app(Wallet::class)->credit($user, (int) config('shop.starting_money'), Wallet::REASON_START, "start:{$uuid}");
+            app(Wallet::class)->credit($user, (int) config('shop.starting_money'), Wallet::REASON_START, "start:user:{$user->id}");
 
             return $user;
         });

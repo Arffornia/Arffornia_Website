@@ -127,7 +127,7 @@ class Wallet
 
         return DB::transaction(function () use ($user, $delta, $reason, $key, $ref, $actorId, $note) {
             $locked = $this->lockUser($user->id);
-            if (($existing = $this->findByKey($user, $key)) !== null) {
+            if (($existing = $this->findByKey($user, $key, $reason, $delta)) !== null) {
                 return $existing;
             }
 
@@ -146,7 +146,7 @@ class Wallet
                 'note' => $note,
             ]);
             $newBalance = $balance + $delta;
-            User::whereKey($user->id)->update(['money' => $newBalance]);
+            User::whereKey($user->id)->increment('money', $delta);
             $user->setAttribute('money', $newBalance);
             $user->syncOriginalAttribute('money');
 
@@ -159,7 +159,8 @@ class Wallet
         return User::whereKey($userId)->lockForUpdate()->firstOrFail();
     }
 
-    private function findByKey(User $user, string $key): ?LedgerResult
+    /** A replay must be the same change: another account, reason or amount under one key is a caller bug. */
+    private function findByKey(User $user, string $key, ?string $reason = null, ?int $delta = null): ?LedgerResult
     {
         $entry = $this->entryFor($key);
         if ($entry === null) {
@@ -167,6 +168,9 @@ class Wallet
         }
         if ($entry->user_id !== $user->id) {
             throw new LogicException("Idempotency key {$key} belongs to another account.");
+        }
+        if (($reason !== null && $entry->reason !== $reason) || ($delta !== null && $entry->delta !== $delta)) {
+            throw new LogicException("Idempotency key {$key} was used for another change.");
         }
 
         return new LedgerResult($entry, true, $this->balance($user));
