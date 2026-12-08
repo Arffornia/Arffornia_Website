@@ -43,6 +43,10 @@ handle.focus('mekanism/mekanism_advanced_tank');
   with that tag, again to show all. Graph filter chips, pan, wheel zoom, fit, sun/moon theme switch bottom right, Escape to close.
 - `target` (the milestone the player targets): orange ring, and a map tool (key T) that flies to it and
   opens it. No tool without a target, or when the snapshot no longer has that milestone.
+- Off-screen beacon: when the targeted milestone or a `tutorial` mark is out of view, a button pinned to the map
+  edge (under the stage band, above the map tools, left of the panel and the notice) points at it with its name;
+  a click or Enter flies there and focuses it, and the beacon hides once the milestone is in view. The edge math
+  is `src/beacon.ts`.
 - Ctrl+K (Cmd+K): command palette over milestones, items, mods and stages; Enter flies to the result
   (no animation with `prefers-reduced-motion`).
 - Arrow keys walk the graph from the selection: left to a requirement, right to a dependent, up and
