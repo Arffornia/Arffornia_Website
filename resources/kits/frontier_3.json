@@ -1,0 +1,24 @@
+{
+  "id": "frontier_3",
+  "label": {
+    "en": "Frontier path level 3: Cartographer",
+    "fr": "Voie des Confins niveau 3 : Cartographe"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "twilightforest:magic_map_focus",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "waystones:bound_scroll",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "sophisticatedbackpacks:iron_backpack",
+      "count": 1
+    }
+  ]
+}

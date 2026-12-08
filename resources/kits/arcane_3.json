@@ -1,0 +1,29 @@
+{
+  "id": "arcane_3",
+  "label": {
+    "en": "Arcane path level 3: Thaumaturge",
+    "fr": "Voie des Arcanes niveau 3 : Thaumaturge"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "theurgy:mercury_shard",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "theurgy:sal_ammoniac_crystal",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "occultism:divination_rod",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "forbidden_arcanus:arcane_crystal",
+      "count": 4
+    }
+  ]
+}

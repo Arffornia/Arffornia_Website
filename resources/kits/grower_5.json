@@ -1,0 +1,14 @@
+{
+  "id": "grower_5",
+  "label": {
+    "en": "Grower path level 5: Harvest Warden",
+    "fr": "Voie du Terroir niveau 5 : Gardien des moissons"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "statues:player_statue",
+      "count": 1
+    }
+  ]
+}

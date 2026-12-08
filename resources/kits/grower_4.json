@@ -1,0 +1,29 @@
+{
+  "id": "grower_4",
+  "label": {
+    "en": "Grower path level 4: Chef",
+    "fr": "Voie du Terroir niveau 4 : Chef"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "cookingforblockheads:recipe_book",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "farmersdelight:iron_knife",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "farmingforblockheads:feeding_trough",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "sushigocrafting:avocado_sapling",
+      "count": 2
+    }
+  ]
+}

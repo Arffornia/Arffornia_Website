@@ -1,0 +1,1202 @@
+{
+  "version": 1,
+  "quests": [
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:water_wheel",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 1
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/right_tools",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "Right tools",
+        "fr": "Les bons outils"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "items": [
+          "create:wrench",
+          "create:goggles"
+        ],
+        "all": true
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/first_smelter",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "First Smelter",
+        "fr": "Premier Smelter"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "multiblock_formed",
+        "multiblock": "arffornia:smelter"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/alloy_run",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "Alloy run",
+        "fr": "Série d’alliage"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:andesite_alloy",
+        "count": true
+      },
+      "target": 64,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/plumbing",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "Plumbing",
+        "fr": "Plomberie"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "pipez:item_pipe",
+        "count": true
+      },
+      "target": 16,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/steel_age",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Steel age",
+        "fr": "L’âge de l’acier"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "mekanism:steel_casing",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 1
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/press_the_circuits",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Press the circuits",
+        "fr": "Presser les circuits"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "ae2:inscriber",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 1
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/coke_and_fire",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Coke and fire",
+        "fr": "Coke et feu"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "advancement_earned",
+        "advancement": "immersiveengineering:main/coke_oven"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "draft"
+    },
+    {
+      "key": "arffornia:workshop/line_runner",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Line runner",
+        "fr": "Chef de ligne"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "machine_output",
+        "count": true
+      },
+      "target": 1000,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/pocket_brain",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Pocket brain",
+        "fr": "Cerveau de poche"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "computercraft:pocket_computer_normal"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/mechanical_hands",
+      "path": "workshop",
+      "band": "late",
+      "name": {
+        "en": "Mechanical hands",
+        "fr": "Mains mécaniques"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:mechanical_crafter",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 4
+          }
+        ],
+        "count": true
+      },
+      "target": 8,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/orb_of_power",
+      "path": "workshop",
+      "band": "late",
+      "name": {
+        "en": "Orb of power",
+        "fr": "Orbe d’énergie"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "powah:energizing_orb",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 5
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/deep_miner",
+      "path": "workshop",
+      "band": "late",
+      "name": {
+        "en": "Deep miner",
+        "fr": "Mineur des profondeurs"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "mekanism:digital_miner",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 5
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/team_player",
+      "path": "workshop",
+      "band": "late",
+      "name": {
+        "en": "Team player",
+        "fr": "Esprit d’équipe"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "milestone_delivered",
+        "count": true
+      },
+      "target": 3,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:workshop/rail_baron",
+      "path": "workshop",
+      "band": "late",
+      "name": {
+        "en": "Rail baron",
+        "fr": "Baron du rail"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:track",
+        "count": true
+      },
+      "target": 500,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/first_grimoire",
+      "path": "arcane",
+      "band": "early",
+      "name": {
+        "en": "First grimoire",
+        "fr": "Premier grimoire"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "ars_nouveau:novice_spell_book"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/berry_picker",
+      "path": "arcane",
+      "band": "early",
+      "name": {
+        "en": "Berry picker",
+        "fr": "Cueilleur de baies"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "ars_nouveau:sourceberry_bush",
+        "count": true
+      },
+      "target": 16,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/spirit_lexicon",
+      "path": "arcane",
+      "band": "early",
+      "name": {
+        "en": "Spirit lexicon",
+        "fr": "Lexique des esprits"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "occultism:dictionary_of_spirits"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/dream_flower",
+      "path": "arcane",
+      "band": "early",
+      "name": {
+        "en": "Dream flower",
+        "fr": "Fleur de rêve"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "occultism:datura",
+        "count": true
+      },
+      "target": 8,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/copper_tome",
+      "path": "arcane",
+      "band": "early",
+      "name": {
+        "en": "Copper tome",
+        "fr": "Tome de cuivre"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "irons_spellbooks:copper_spell_book"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/scribe",
+      "path": "arcane",
+      "band": "mid",
+      "name": {
+        "en": "Scribe",
+        "fr": "Scribe"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "ars_nouveau:scribes_table",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 2
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/little_helper",
+      "path": "arcane",
+      "band": "mid",
+      "name": {
+        "en": "Little helper",
+        "fr": "Petit assistant"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "ars_nouveau:starbuncle_charm"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/attuned",
+      "path": "arcane",
+      "band": "mid",
+      "name": {
+        "en": "Attuned",
+        "fr": "Harmonisé"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "occultism:spirit_attuned_gem"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/cauldron",
+      "path": "arcane",
+      "band": "mid",
+      "name": {
+        "en": "Cauldron",
+        "fr": "Chaudron"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "irons_spellbooks:alchemist_cauldron",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 2
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/calcination",
+      "path": "arcane",
+      "band": "mid",
+      "name": {
+        "en": "Calcination",
+        "fr": "Calcination"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "theurgy:alchemical_sulfur_iron",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 2
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/ritualist",
+      "path": "arcane",
+      "band": "late",
+      "name": {
+        "en": "Ritualist",
+        "fr": "Ritualiste"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "ars_nouveau:ritual_brazier"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/forge_of_hephaestus",
+      "path": "arcane",
+      "band": "late",
+      "name": {
+        "en": "Forge of Hephaestus",
+        "fr": "Forge d’Héphaïstos"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "forbidden_arcanus:hephaestus_forge_tier_1"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/familiar",
+      "path": "arcane",
+      "band": "late",
+      "name": {
+        "en": "Familiar",
+        "fr": "Familier"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "occultism:familiar_ring",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 4
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/archmages_book",
+      "path": "arcane",
+      "band": "late",
+      "name": {
+        "en": "Archmage’s book",
+        "fr": "Livre de l’archimage"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "ars_nouveau:archmage_spell_book"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/spirit_storage",
+      "path": "arcane",
+      "band": "late",
+      "name": {
+        "en": "Spirit storage",
+        "fr": "Stockage spirituel"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "occultism:storage_controller"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/tomato_season",
+      "path": "grower",
+      "band": "early",
+      "name": {
+        "en": "Tomato season",
+        "fr": "Saison des tomates"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "farmersdelight:tomato",
+        "count": true
+      },
+      "target": 32,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/straw",
+      "path": "grower",
+      "band": "early",
+      "name": {
+        "en": "Straw",
+        "fr": "Paille"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "farmersdelight:straw",
+        "count": true
+      },
+      "target": 16,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/first_salad",
+      "path": "grower",
+      "band": "early",
+      "name": {
+        "en": "First salad",
+        "fr": "Première salade"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "farmersdelight:mixed_salad"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/orchard",
+      "path": "grower",
+      "band": "early",
+      "name": {
+        "en": "Orchard",
+        "fr": "Verger"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "place_block",
+        "blocks": [
+          "productivetrees:alder_sapling",
+          "productivetrees:almond_sapling",
+          "productivetrees:allspice_sapling",
+          "productivetrees:coconut_sapling"
+        ],
+        "all": true
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/sap",
+      "path": "grower",
+      "band": "early",
+      "name": {
+        "en": "Sap",
+        "fr": "Sève"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "treetap:tap"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/stew_pot",
+      "path": "grower",
+      "band": "mid",
+      "name": {
+        "en": "Stew pot",
+        "fr": "Marmite"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "farmersdelight:beef_stew",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 2
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/kitchen",
+      "path": "grower",
+      "band": "mid",
+      "name": {
+        "en": "Kitchen",
+        "fr": "Cuisine"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "blocks": [
+          "cookingforblockheads:cooking_table",
+          "cookingforblockheads:fridge",
+          "cookingforblockheads:sink",
+          "cookingforblockheads:oven"
+        ],
+        "all": true
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/essence",
+      "path": "grower",
+      "band": "mid",
+      "name": {
+        "en": "Essence",
+        "fr": "Essence"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "mysticalagriculture:inferium_essence",
+        "count": true
+      },
+      "target": 64,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/sushi_chef",
+      "path": "grower",
+      "band": "mid",
+      "name": {
+        "en": "Sushi chef",
+        "fr": "Chef sushi"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "sushigocrafting:salmon_nigiri"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/altar",
+      "path": "grower",
+      "band": "mid",
+      "name": {
+        "en": "Altar",
+        "fr": "Autel"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "mysticalagriculture:infusion_altar",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 1
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/prudentium",
+      "path": "grower",
+      "band": "late",
+      "name": {
+        "en": "Prudentium",
+        "fr": "Prudentium"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "mysticalagriculture:prudentium_essence",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "stage": 3
+          }
+        ],
+        "count": true
+      },
+      "target": 256,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/feast",
+      "path": "grower",
+      "band": "late",
+      "name": {
+        "en": "Feast",
+        "fr": "Festin"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "farmersdelight:shepherds_pie_block"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/soul_jar",
+      "path": "grower",
+      "band": "late",
+      "name": {
+        "en": "Soul jar",
+        "fr": "Bocal à âme"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "mysticalagriculture:soul_jar"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:grower/arboretum",
+      "path": "grower",
+      "band": "late",
+      "name": {
+        "en": "Arboretum",
+        "fr": "Arboretum"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_obtained",
+        "tag": "productivetrees:saplings",
+        "distinct": true,
+        "count": true
+      },
+      "target": 10,
+      "version": 1,
+      "status": "draft"
+    },
+    {
+      "key": "arffornia:grower/feed_the_station",
+      "path": "grower",
+      "band": "late",
+      "name": {
+        "en": "Feed the Station",
+        "fr": "Nourrir la Station"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "market_delivered",
+        "count": true
+      },
+      "target": 1000,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/wanderer",
+      "path": "frontier",
+      "band": "early",
+      "name": {
+        "en": "Wanderer",
+        "fr": "Vagabond"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "biomes_explored"
+      },
+      "target": 10,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/waypoint",
+      "path": "frontier",
+      "band": "early",
+      "name": {
+        "en": "Waypoint",
+        "fr": "Point de passage"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "interact_block",
+        "block": "waystones:waystone"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/looter",
+      "path": "frontier",
+      "band": "early",
+      "name": {
+        "en": "Looter",
+        "fr": "Pilleur"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "interact_block",
+        "block": "lootr:lootr_chest",
+        "count": true
+      },
+      "target": 10,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/north_is_that_way",
+      "path": "frontier",
+      "band": "early",
+      "name": {
+        "en": "North is that way",
+        "fr": "Le nord, c’est par là"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "naturescompass:naturescompass"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/camping",
+      "path": "frontier",
+      "band": "early",
+      "name": {
+        "en": "Camping",
+        "fr": "Camping"
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "interact_block",
+        "block_prefix": "comforts:sleeping_bag_",
+        "conditions": [
+          {
+            "type": "distance_from_home",
+            "min": 200
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/into_the_twilight",
+      "path": "frontier",
+      "band": "mid",
+      "name": {
+        "en": "Into the twilight",
+        "fr": "Dans le crépuscule"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "advancement_earned",
+        "advancement": "twilightforest:root"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "draft"
+    },
+    {
+      "key": "arffornia:frontier/naga",
+      "path": "frontier",
+      "band": "mid",
+      "name": {
+        "en": "Naga",
+        "fr": "Naga"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "twilightforest:naga_trophy"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/globetrotter",
+      "path": "frontier",
+      "band": "mid",
+      "name": {
+        "en": "Globetrotter",
+        "fr": "Globe-trotteur"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "biomes_explored"
+      },
+      "target": 30,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/ruin_seeker",
+      "path": "frontier",
+      "band": "mid",
+      "name": {
+        "en": "Ruin seeker",
+        "fr": "Chercheur de ruines"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "structurecompass:structure_compass"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/three_ruins",
+      "path": "frontier",
+      "band": "mid",
+      "name": {
+        "en": "Three ruins",
+        "fr": "Trois ruines"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "structure_entered",
+        "distinct": true,
+        "count": true
+      },
+      "target": 3,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/the_lich",
+      "path": "frontier",
+      "band": "late",
+      "name": {
+        "en": "The Lich",
+        "fr": "La Liche"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "twilightforest:lich_trophy"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/firebrand",
+      "path": "frontier",
+      "band": "late",
+      "name": {
+        "en": "Firebrand",
+        "fr": "Tison"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "cataclysm:ignitium_ingot"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/cartographer_of_worlds",
+      "path": "frontier",
+      "band": "late",
+      "name": {
+        "en": "Cartographer of worlds",
+        "fr": "Cartographe des mondes"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "biomes_explored"
+      },
+      "target": 60,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/lift_off",
+      "path": "frontier",
+      "band": "late",
+      "name": {
+        "en": "Lift-off",
+        "fr": "Décollage"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "stellaris:rocket"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/network_of_stones",
+      "path": "frontier",
+      "band": "late",
+      "name": {
+        "en": "Network of stones",
+        "fr": "Réseau de pierres"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "waystones:waystone",
+        "conditions": [
+          {
+            "type": "distinct_biomes"
+          }
+        ],
+        "count": true
+      },
+      "target": 5,
+      "version": 1,
+      "status": "published"
+    }
+  ]
+}

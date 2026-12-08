@@ -208,6 +208,14 @@ php artisan route:list --path=api
   `cosmetic_entitlements` (one row per player and key, a revoke keeps the row), the loadout `cosmetic_loadouts` (one key
   per player slot). Every change goes through `App\Cosmetics\Wardrobe`; a `cosmetic` reward entry grants on creation.
   Arff purchases: `POST /api/shop/cosmetics/{key}/buy` and `/undo` (24 h, never equipped, once per item). No cape slot.
+- Player paths (spec 027, `app/Paths`): paths, level names, kit ids and level cosmetics are in `resources/paths/paths.json`,
+  kits in `resources/kits/<id>.json` (RewardCatalog format), thresholds and the 24 h switch cooldown in `config/paths.php`.
+  Quests are the `path_quests` table, loaded from `resources/paths/quests.json` by `php artisan paths:seed-quests` (also
+  checks every kit; an existing quest changes only on a higher `version`); unverified ids stay `draft`. XP goes through
+  `App\Paths\PathProgress` only: `path_xp_events` (unique key, a quest counts once per player) and `player_paths.xp` as
+  its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
+  XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
+  `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
 - phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.
 
 ## Related repos

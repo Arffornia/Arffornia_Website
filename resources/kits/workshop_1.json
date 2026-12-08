@@ -1,0 +1,34 @@
+{
+  "id": "workshop_1",
+  "label": {
+    "en": "Workshop path level 1: Tinkerer",
+    "fr": "Voie de l’Atelier niveau 1 : Bricoleur"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "create:wrench",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:goggles",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "pipez:item_pipe",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "pipez:energy_pipe",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "powah:energy_cable_starter",
+      "count": 16
+    }
+  ]
+}

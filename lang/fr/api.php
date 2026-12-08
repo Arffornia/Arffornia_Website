@@ -105,4 +105,11 @@ return [
         'wrong_slot' => 'Ce cosmétique ne va pas dans cet emplacement.',
         'unknown_slot' => 'Emplacement de cosmétique inconnu.',
     ],
+    'path' => [
+        'cooldown' => 'Tu peux changer de voie une fois toutes les 24 heures.',
+        'not_active' => 'Cette quête n’est pas sur ta voie active.',
+        'unknown_quest' => 'Quête inconnue.',
+        'unknown_path' => 'Voie inconnue.',
+        'not_started' => 'Le joueur n’a pas commencé cette voie.',
+    ],
 ];

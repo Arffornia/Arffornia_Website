@@ -1,0 +1,34 @@
+{
+  "id": "frontier_1",
+  "label": {
+    "en": "Frontier path level 1: Scout",
+    "fr": "Voie des Confins niveau 1 : Éclaireur"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "naturescompass:naturescompass",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:spyglass",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "comforts:sleeping_bag_orange",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:torch",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "waystones:return_scroll",
+      "count": 2
+    }
+  ]
+}

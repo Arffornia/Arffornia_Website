@@ -10,6 +10,7 @@ use App\Http\Controllers\GameMilestoneEditController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\MilestoneDetailsController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PathController;
 use App\Http\Controllers\PlayerGraphController;
 use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionController;
@@ -77,6 +78,16 @@ Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredent
 // Arffs wallet (spec 027): the owner, an admin or the game server reads it; only the game server earns
 Route::get('players/{playerUuid}/wallet', [WalletController::class, 'show'])->where('playerUuid', WalletController::UUID_PATTERN)->middleware('auth:sanctum');
 
+// Player paths (spec 027): public catalogue and state; the owner or the game server picks; the game server reports
+Route::get('paths', [PathController::class, 'index']);
+Route::get('players/{playerUuid}/paths', [PathController::class, 'show'])->where('playerUuid', WalletController::UUID_PATTERN);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('paths/quests', [PathController::class, 'quests'])->middleware('anyRole:reward_service');
+    Route::post('players/{playerUuid}/paths/active', [PathController::class, 'choose'])->where('playerUuid', WalletController::UUID_PATTERN);
+    Route::post('players/{playerUuid}/paths/xp', [PathController::class, 'xp'])->where('playerUuid', WalletController::UUID_PATTERN);
+    Route::post('players/{playerUuid}/paths/tutorial', [PathController::class, 'tutorial'])->where('playerUuid', WalletController::UUID_PATTERN);
+});
+
 // Cosmetics (spec 027): public catalogue; ownership and loadout for the owner, an admin or the game server
 Route::get('cosmetics', [CosmeticController::class, 'catalogue']);
 Route::middleware('auth:sanctum')->group(function () {
@@ -122,6 +133,7 @@ Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
     Route::post('admin/events/results', [AdminAchievementController::class, 'eventsJson']);
 
     Route::post('admin/players/{playerUuid}/wallet/grant', [WalletController::class, 'adminGrant'])->where('playerUuid', WalletController::UUID_PATTERN);
+    Route::post('admin/players/{playerUuid}/paths/xp', [PathController::class, 'adminXp'])->where('playerUuid', WalletController::UUID_PATTERN);
 });
 
 Route::middleware(['auth:sanctum', 'anyRole:nuvotifier_service'])->group(function () {
