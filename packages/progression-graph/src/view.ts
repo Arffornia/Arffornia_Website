@@ -1,6 +1,7 @@
 import { translator, type Translator } from './i18n.ts';
 import { dependents, lineage, moduleProgress, nodeStates, pathTo, splitLinks, stageProgress, targetKey } from './state.ts';
 import { rank } from './search.ts';
+import { contains, edgeBeacon, spread, type Rect } from './beacon.ts';
 import { graphTags, graphsTagged, rowOrder } from './tags.ts';
 import { graphIcon as graphIconOf, milestoneIcon } from './icons.ts';
 import type { Graph, GraphLayout, ItemCount, Locale, Milestone, NodeState, PlayerState, Point, Snapshot } from './types.ts';
@@ -115,6 +116,7 @@ const ICONS = {
   moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
   close: 'M6 6l12 12M18 6 6 18',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  arrow: 'M5 12h13M13 6l6 6-6 6',
   target: 'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v4M12 18v4M2 12h4M18 12h4M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
   check: 'M5 12.5l4.5 4.5L19 7.5',
 };
@@ -267,7 +269,10 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     x.type = 'button';
     x.setAttribute('aria-label', tr.t('close'));
     x.append(iconSvg(ICONS.close));
-    x.addEventListener('click', () => note.remove());
+    x.addEventListener('click', () => {
+      note.remove();
+      placeBeacons();
+    });
   }
 
   const tools = html('div', 'arf-pg__tools', stage);
@@ -290,6 +295,66 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
 
   const panel = html('aside', 'arf-pg__panel', stage);
   panel.hidden = true;
+
+  // ---- off-screen beacons ----
+  const tutorialKeys = Object.entries(options.marks ?? {}).filter(([key, kind]) => kind === 'tutorial' && byKey.has(key)).map(([key]) => key);
+  const beaconKeys = [...new Set([...tutorialKeys, ...(targeted ? [targeted] : [])])];
+  const beacons = beaconKeys.map((key) => {
+    const m = byKey.get(key)!;
+    const kind = tutorialKeys.includes(key) ? 'tutorial' : 'target';
+    const el = html('button', `arf-pg__beacon arf-pg__beacon--${kind}`, stage);
+    el.type = 'button';
+    el.hidden = true;
+    el.dataset.key = key;
+    el.setAttribute('aria-label', tr.t('beacon_go', { title: tr.text(m.title) }));
+    const arrow = iconSvg(ICONS.arrow);
+    html('span', 'arf-pg__beacon-arrow', el).append(arrow);
+    const text = html('span', 'arf-pg__beacon-text', el);
+    html('small', '', text, tr.t(kind === 'tutorial' ? 'beacon_tutorial' : 'beacon_target'));
+    html('b', '', text, tr.text(m.title));
+    el.addEventListener('click', () => {
+      showGraphOf(m);
+      flyTo(viewFor(key), () => nodeEls.get(key)?.focus({ preventScroll: true }));
+    });
+    return { key, el, arrow };
+  });
+  /** The part of the canvas a milestone must be in to count as seen: under the stage band, above the map tools, left of the panel. */
+  function seenArea(): Rect {
+    const v = viewport();
+    const right = panel.hidden ? v.w : Math.max(v.w / 2, v.w - panel.offsetWidth - 24);
+    const note = stage.querySelector<HTMLElement>('.arf-pg__notice');
+    const bottom = Math.min(v.h - 58, note ? note.offsetTop - 8 : Infinity);
+    return { left: 0, top: STAGE_BAND, right, bottom: Math.max(STAGE_BAND + 1, bottom) };
+  }
+  function placeBeacons() {
+    if (!beacons.length) return;
+    const area = seenArea();
+    const placed = [];
+    for (const b of beacons) {
+      const m = byKey.get(b.key)!;
+      if (!rowTop.has(m.graph)) {
+        b.el.hidden = true;
+        continue;
+      }
+      const c = nodeCenter(b.key);
+      const point = { x: view.x + c.x * view.k, y: view.y + c.y * view.k };
+      if (contains(area, point)) {
+        b.el.hidden = true;
+        continue;
+      }
+      b.el.hidden = false;
+      const size = { w: b.el.offsetWidth, h: b.el.offsetHeight };
+      const at = edgeBeacon(point, area, size, 10);
+      if (at) placed.push({ ...at, ...size, b });
+    }
+    spread(placed, area, 6);
+    for (const p of placed) {
+      p.b.el.style.transform = `translate(${Math.round(p.x - p.w / 2)}px, ${Math.round(p.y - p.h / 2)}px)`;
+      p.b.el.dataset.edge = p.edge;
+      p.b.el.dataset.angle = String(Math.round(p.angle));
+      p.b.arrow.style.transform = `rotate(${p.angle}deg)`;
+    }
+  }
 
   // ---- graph chips ----
   const allChip = html('button', 'arf-pg__chip is-on', chips, tr.t('all'));
@@ -444,6 +509,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     drawStageBand();
     applyClasses();
     placeBandLabels();
+    placeBeacons();
   }
 
   /** Text width before layout is known: the browser's measure, or an estimate where there is none (tests, hidden mount). */
@@ -750,6 +816,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     selected = key && byKey.has(key) ? key : null;
     applyClasses();
     renderPanel();
+    placeBeacons();
     writeHash();
     options.onSelect?.(selected);
   }
@@ -774,6 +841,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     world.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
     placeStageBand();
     placeBandLabels();
+    placeBeacons();
   }
   function viewport() {
     const r = canvas.getBoundingClientRect();
@@ -1215,6 +1283,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   let userMoved = false;
   const resize = new ResizeObserver(() => {
     if (!userMoved) home();
+    else placeBeacons();
   });
   draw();
   syncChips();

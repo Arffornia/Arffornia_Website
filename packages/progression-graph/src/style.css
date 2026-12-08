@@ -261,3 +261,24 @@
   .arf-pg__legend { max-width: calc(100% - 24px); bottom: 64px; }
   .arf-pg__panel { bottom: 64px; }
 }
+
+/* Off-screen beacon: pinned to the edge of the map, its arrow turned toward a tutorial or targeted milestone out of view. */
+.arf-pg__beacon { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; max-width: min(260px, calc(100% - 24px)); padding: 6px 12px 6px 6px; border: 0; background: var(--pg-raised); color: var(--pg-text); box-shadow: inset 0 0 0 1.5px var(--pg-orange); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); text-align: left; cursor: pointer; animation: arf-pg-beacon-in var(--arf-motion-base, 200ms) ease-out; }
+.arf-pg__beacon[hidden] { display: none; }
+.arf-pg__beacon[data-edge="right"] { flex-direction: row-reverse; padding: 6px 6px 6px 12px; text-align: right; }
+.arf-pg__beacon:hover { background: var(--pg-surface); }
+.arf-pg__beacon:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--pg-text); }
+.arf-pg__beacon-arrow { flex: none; display: grid; place-items: center; width: 30px; height: 30px; background: var(--pg-orange); color: var(--pg-on-accent); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.arf-pg__beacon-arrow .arf-pg__glyph { width: 20px; height: 20px; stroke-width: 2.6; }
+.arf-pg__beacon-text { display: grid; min-width: 0; line-height: 1.15; }
+.arf-pg__beacon-text small { font: 700 10px var(--pg-display); letter-spacing: .14em; text-transform: uppercase; color: var(--pg-orange); }
+.arf-pg__beacon-text b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 14px var(--pg-display); letter-spacing: .02em; }
+.arf-pg__beacon--target { box-shadow: inset 0 0 0 1.5px var(--pg-teal); }
+.arf-pg__beacon--target .arf-pg__beacon-arrow { background: var(--pg-teal); }
+.arf-pg__beacon--target .arf-pg__beacon-text small { color: var(--pg-teal); }
+.arf-pg__beacon--tutorial .arf-pg__beacon-arrow { animation: arf-pg-beacon-pulse 1.3s ease-in-out infinite; }
+@keyframes arf-pg-beacon-in { from { opacity: 0; } }
+@keyframes arf-pg-beacon-pulse { 50% { filter: brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .arf-pg__beacon, .arf-pg__beacon--tutorial .arf-pg__beacon-arrow { animation: none; }
+}
