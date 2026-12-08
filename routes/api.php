@@ -11,6 +11,7 @@ use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\MilestoneDetailsController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PathController;
+use App\Http\Controllers\PaymentApiController;
 use App\Http\Controllers\PlayerGraphController;
 use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionController;
@@ -88,6 +89,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('players/{playerUuid}/paths/tutorial', [PathController::class, 'tutorial'])->where('playerUuid', WalletController::UUID_PATTERN);
 });
 
+// Stripe payments (spec 027): the webhook is checked by its signature, not by a token
+Route::post('payments/stripe/webhook', [PaymentApiController::class, 'webhook'])->withoutMiddleware('throttle:api');
+Route::get('me/purchases', [PaymentApiController::class, 'purchases'])->middleware('auth:sanctum');
+
 // Cosmetics (spec 027): public catalogue; ownership and loadout for the owner, an admin or the game server
 Route::get('cosmetics', [CosmeticController::class, 'catalogue']);
 Route::middleware('auth:sanctum')->group(function () {
@@ -133,6 +138,7 @@ Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
     Route::post('admin/events/results', [AdminAchievementController::class, 'eventsJson']);
 
     Route::post('admin/players/{playerUuid}/wallet/grant', [WalletController::class, 'adminGrant'])->where('playerUuid', WalletController::UUID_PATTERN);
+    Route::post('admin/payments/{payment}/refund', [PaymentApiController::class, 'refund'])->whereNumber('payment');
     Route::post('admin/players/{playerUuid}/paths/xp', [PathController::class, 'adminXp'])->where('playerUuid', WalletController::UUID_PATTERN);
 });
 

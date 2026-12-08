@@ -35,4 +35,11 @@ return [
         // Empty: crash reports are stored but not announced.
         'crash_webhook' => env('DISCORD_CRASH_WEBHOOK_URL', ''),
     ],
+
+    // Spec 027: a restricted key limited to Checkout Sessions and Refunds, and the webhook endpoint's signing secret.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
 ];

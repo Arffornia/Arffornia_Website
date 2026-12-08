@@ -115,4 +115,8 @@ return [
         'unknown_path' => 'Unknown path.',
         'not_started' => 'The player has not started this path.',
     ],
+    'payments' => [
+        'bad_signature' => 'Invalid signature.',
+        'not_refundable' => 'This payment cannot be refunded.',
+    ],
 ];

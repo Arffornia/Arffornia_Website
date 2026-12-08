@@ -216,6 +216,24 @@ php artisan route:list --path=api
   its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
   XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
   `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
+- Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
+  key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
+  rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly; `POST
+  /shop/checkout/{product}` checks the waiver box, the 50 € monthly cap (under a lock on the user) and the shop lock,
+  writes a `created` payment and opens a Checkout Session. `Payments::fulfil` is the one fulfilment, run by the webhook
+  and the return page, idempotent on the Session id: it queues one `pending_rewards` row (`grant_key payment:<id>`) with
+  the `currency` and `cosmetic` entries. `POST /api/payments/stripe/webhook` verifies the signature with the SDK, drops
+  known event ids (`stripe_events`) and runs inline (there is no queue worker). Refunds and disputes take the Arffs back
+  through the ledger (`ref payment:<id>`, never twice) and revoke the supporter items; a dispute locks the shop
+  (`users.shop_locked_at`); a won dispute or a `warning_closed` inquiry gives everything back, a lost one keeps the lock
+  until an admin clears `shop_locked_at` by hand. An event that comes before its fulfilment answers 409 and is not
+  recorded, so Stripe retries; an event about a charge the site did not create is recorded and ignored. A paid Session
+  that does not match its payment row (amount, currency, metadata) delivers nothing, becomes `review` and logs a
+  critical line for an admin, who settles it with the admin refund, never by delivering it by hand (it still counts in the cap). Adaptive Pricing is off so the amount is always the euro price. The monthly cap counts
+  open sessions under a lock, so racing checkouts cannot pass it; a payment counts in the month its session was opened,
+  so a session opened late on the last day and paid after midnight leaves the next month's cap untouched.
+  Tests fake Stripe at the SDK HTTP client (`tests/Support/FakeStripeHttpClient.php`), never the network. Local runs:
+  `stripe listen --forward-to <host>/api/payments/stripe/webhook`.
 - phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.
 
 ## Related repos

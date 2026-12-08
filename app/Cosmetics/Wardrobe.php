@@ -6,6 +6,7 @@ use App\Economy\InsufficientArffs;
 use App\Economy\Wallet;
 use App\Models\Cosmetic;
 use App\Models\CosmeticEntitlement;
+use App\Models\PendingReward;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,9 @@ class Wardrobe
                 if ($this->isUndoable($owned)) {
                     $this->refundPurchase($locked, $owned);
                     $owned->forceFill(['source' => $source, 'source_ref' => $sourceRef, 'price_paid' => null])->save();
+                } elseif ($owned->source === PendingReward::SOURCE_SUPPORTER && $source !== PendingReward::SOURCE_SUPPORTER) {
+                    // Earned for free too: a refund of the paid pack must not take it.
+                    $owned->forceFill(['source' => $source, 'source_ref' => $sourceRef])->save();
                 }
 
                 return $owned;
@@ -57,6 +61,17 @@ class Wardrobe
 
             return true;
         });
+    }
+
+    /** Takes back only the copy a given grant gave (a paid supporter item), not one earned another way. */
+    public function revokeFrom(User $user, string $key, string $sourceRef, string $reason): bool
+    {
+        $owned = $this->entitlement($user, $key);
+        if ($owned === null || $owned->source_ref !== $sourceRef) {
+            return false;
+        }
+
+        return $this->revoke($user, $key, $reason);
     }
 
     /**
@@ -170,10 +185,10 @@ class Wardrobe
         return CosmeticEntitlement::where('user_id', $user->id)->whereNull('revoked_at')->orderBy('granted_at')->orderBy('id')->get();
     }
 
-    /** Spec 027: a negative balance (after a refund or dispute) locks the shop, never the game. */
+    /** Spec 027: a negative balance (after a refund or dispute) or an open dispute locks the shop, never the game. */
     public function isShopLocked(User $user): bool
     {
-        return (int) $user->money < 0;
+        return (int) $user->money < 0 || $user->getAttribute('shop_locked_at') !== null;
     }
 
     private function isUndoable(CosmeticEntitlement $owned): bool

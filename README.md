@@ -135,6 +135,8 @@ Configuration is environment-driven (see `.env.example`). Main variables (no val
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database |
 | `AZURE_OAUTH_CLIENT_ID`, `AZURE_OAUTH_CLIENT_SECRET`, `AZURE_OAUTH_REDIRECT_URI` | Microsoft login |
 | `SVC_ACCOUNT_<KEY>_CLIENT_ID`, `_CLIENT_SECRET`, `_NAME`, `_ROLES` | Service accounts, synced by `php artisan app:sync-service-accounts` |
+| `PAYMENTS_ENABLED` (default `false`), `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Stripe Checkout for Arff packs and the supporter pack (spec 027). The key is a restricted key (Checkout Sessions and Refunds only); both come from Vault, never from the repo. Staging uses test-mode keys; live keys only on production after the legal checklist of spec 027 |
+| `PAYMENTS_MONTHLY_CAP_CENTS`, `STRIPE_TAX_CODE`, `STRIPE_PRICE_ARFFS_SMALL`, `_MEDIUM`, `_LARGE`, `STRIPE_PRICE_SUPPORTER` | Monthly cap per account (5000 = 50 €), the product tax code for inline prices, optional Stripe Price ids (without them the Session carries an inline price, VAT included) |
 | `ECONOMY_LOGIN_ARFFS`, `ECONOMY_MARKET_DAILY_CAP` | Arffs for the daily login (50) and the market bin's daily cap (300), spec 027; other amounts in `config/economy.php` |
 | `REWARDS_STREAK_TIMEZONE` | Time zone in which a "day" of the login streak starts (`Europe/Paris` by default) |
 | `VOTE_SMC_SERVER_ID` | serveurs-minecraft.org vote verification |
