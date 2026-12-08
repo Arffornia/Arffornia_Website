@@ -1,0 +1,19 @@
+{
+  "id": "tutorial_end",
+  "label": {
+    "en": "End of the tour",
+    "fr": "Fin de la visite"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "arffornia:wrench",
+      "count": 1
+    },
+    {
+      "type": "key",
+      "crate": "arffornia:streak",
+      "count": 1
+    }
+  ]
+}

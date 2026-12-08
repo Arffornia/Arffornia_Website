@@ -1,0 +1,34 @@
+{
+  "id": "frontier_2",
+  "label": {
+    "en": "Frontier path level 2: Explorer",
+    "fr": "Voie des Confins niveau 2 : Explorateur"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "structurecompass:structure_compass",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "sophisticatedbackpacks:backpack",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "waystones:warp_scroll",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "comforts:hammock_orange",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:map",
+      "count": 4
+    }
+  ]
+}

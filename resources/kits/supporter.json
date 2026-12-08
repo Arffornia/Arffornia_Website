@@ -1,0 +1,29 @@
+{
+  "id": "supporter",
+  "label": {
+    "en": "Supporter kit",
+    "fr": "Kit soutien"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "statues:player_statue",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:firework_rocket",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:cake",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "handcrafted:fancy_painting",
+      "count": 1
+    }
+  ]
+}

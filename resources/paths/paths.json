@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "paths": [
+    {
+      "key": "workshop",
+      "theme": "tech",
+      "name": {
+        "en": "Workshop path",
+        "fr": "Voie de l’Atelier"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": {
+            "en": "Tinkerer",
+            "fr": "Bricoleur"
+          },
+          "kit": "workshop_1",
+          "cosmetics": [
+            "arffornia:title/tinkerer"
+          ]
+        },
+        {
+          "level": 2,
+          "name": {
+            "en": "Mechanic",
+            "fr": "Mécanicien"
+          },
+          "kit": "workshop_2",
+          "cosmetics": [
+            "arffornia:hat/flip_welding_mask"
+          ]
+        },
+        {
+          "level": 3,
+          "name": {
+            "en": "Engineer",
+            "fr": "Ingénieur"
+          },
+          "kit": "workshop_3",
+          "cosmetics": [
+            "arffornia:back/gear_drum",
+            "arffornia:pet/capsule_pup"
+          ]
+        },
+        {
+          "level": 4,
+          "name": {
+            "en": "Chief Engineer",
+            "fr": "Ingénieur en chef"
+          },
+          "kit": "workshop_4",
+          "cosmetics": [
+            "arffornia:trail/slag_sparks"
+          ]
+        },
+        {
+          "level": 5,
+          "name": {
+            "en": "Orbital Architect",
+            "fr": "Architecte orbital"
+          },
+          "kit": "workshop_5",
+          "cosmetics": [
+            "arffornia:hat/satellite_ring",
+            "arffornia:title/orbital_architect"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "arcane",
+      "theme": "magic",
+      "name": {
+        "en": "Arcane path",
+        "fr": "Voie des Arcanes"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": {
+            "en": "Apprentice Mage",
+            "fr": "Apprenti mage"
+          },
+          "kit": "arcane_1",
+          "cosmetics": [
+            "arffornia:title/apprentice_mage"
+          ]
+        },
+        {
+          "level": 2,
+          "name": {
+            "en": "Mage",
+            "fr": "Mage"
+          },
+          "kit": "arcane_2",
+          "cosmetics": [
+            "arffornia:hat/hex_halo"
+          ]
+        },
+        {
+          "level": 3,
+          "name": {
+            "en": "Thaumaturge",
+            "fr": "Thaumaturge"
+          },
+          "kit": "arcane_3",
+          "cosmetics": [
+            "arffornia:back/rune_satchel"
+          ]
+        },
+        {
+          "level": 4,
+          "name": {
+            "en": "Archmage",
+            "fr": "Archimage"
+          },
+          "kit": "arcane_4",
+          "cosmetics": [
+            "arffornia:trail/hex_footprints"
+          ]
+        },
+        {
+          "level": 5,
+          "name": {
+            "en": "Astral Eminence",
+            "fr": "Éminence astrale"
+          },
+          "kit": "arcane_5",
+          "cosmetics": [
+            "arffornia:pet/gyro_owl",
+            "arffornia:title/astral_eminence"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "grower",
+      "theme": "farming",
+      "name": {
+        "en": "Grower path",
+        "fr": "Voie du Terroir"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": {
+            "en": "Gardener",
+            "fr": "Jardinier"
+          },
+          "kit": "grower_1",
+          "cosmetics": [
+            "arffornia:title/gardener"
+          ]
+        },
+        {
+          "level": 2,
+          "name": {
+            "en": "Grower",
+            "fr": "Cultivateur"
+          },
+          "kit": "grower_2",
+          "cosmetics": [
+            "arffornia:hat/straw_hat"
+          ]
+        },
+        {
+          "level": 3,
+          "name": {
+            "en": "Master Farmer",
+            "fr": "Maître fermier"
+          },
+          "kit": "grower_3",
+          "cosmetics": [
+            "arffornia:back/seed_basket"
+          ]
+        },
+        {
+          "level": 4,
+          "name": {
+            "en": "Chef",
+            "fr": "Chef"
+          },
+          "kit": "grower_4",
+          "cosmetics": [
+            "arffornia:outfit/chef_apron"
+          ]
+        },
+        {
+          "level": 5,
+          "name": {
+            "en": "Harvest Warden",
+            "fr": "Gardien des moissons"
+          },
+          "kit": "grower_5",
+          "cosmetics": [
+            "arffornia:pet/harvest_rabbit",
+            "arffornia:title/harvest_warden"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "frontier",
+      "theme": "exploration",
+      "name": {
+        "en": "Frontier path",
+        "fr": "Voie des Confins"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": {
+            "en": "Scout",
+            "fr": "Éclaireur"
+          },
+          "kit": "frontier_1",
+          "cosmetics": [
+            "arffornia:title/scout"
+          ]
+        },
+        {
+          "level": 2,
+          "name": {
+            "en": "Explorer",
+            "fr": "Explorateur"
+          },
+          "kit": "frontier_2",
+          "cosmetics": [
+            "arffornia:hat/explorer_cap"
+          ]
+        },
+        {
+          "level": 3,
+          "name": {
+            "en": "Cartographer",
+            "fr": "Cartographe"
+          },
+          "kit": "frontier_3",
+          "cosmetics": [
+            "arffornia:back/cargo_frame"
+          ]
+        },
+        {
+          "level": 4,
+          "name": {
+            "en": "Ranger",
+            "fr": "Rôdeur"
+          },
+          "kit": "frontier_4",
+          "cosmetics": [
+            "arffornia:trail/road_dust"
+          ]
+        },
+        {
+          "level": 5,
+          "name": {
+            "en": "Frontier Pioneer",
+            "fr": "Pionnier des confins"
+          },
+          "kit": "frontier_5",
+          "cosmetics": [
+            "arffornia:pet/bip",
+            "arffornia:title/frontier_pioneer"
+          ]
+        }
+      ]
+    }
+  ]
+}

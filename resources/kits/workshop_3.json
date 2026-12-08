@@ -1,0 +1,29 @@
+{
+  "id": "workshop_3",
+  "label": {
+    "en": "Workshop path level 3: Engineer",
+    "fr": "Voie de l’Atelier niveau 3 : Ingénieur"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "laserio:laser_wrench",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "ae2:network_tool",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "rftoolsbase:smartwrench",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "functionalstorage:oak_1",
+      "count": 4
+    }
+  ]
+}

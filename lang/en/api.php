@@ -108,4 +108,10 @@ return [
         'wrong_slot' => 'This cosmetic does not go in that slot.',
         'unknown_slot' => 'Unknown cosmetic slot.',
     ],
+    'path' => [
+        'cooldown' => 'You can switch path once every 24 hours.',
+        'not_active' => 'This quest is not on your active path.',
+        'unknown_quest' => 'Unknown quest.',
+        'unknown_path' => 'Unknown path.',
+    ],
 ];

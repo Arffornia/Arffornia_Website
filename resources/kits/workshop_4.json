@@ -1,0 +1,34 @@
+{
+  "id": "workshop_4",
+  "label": {
+    "en": "Workshop path level 4: Chief Engineer",
+    "fr": "Voie de l’Atelier niveau 4 : Ingénieur en chef"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "computercraft:pocket_computer_normal",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "sophisticatedstorage:barrel",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "trashcans:item_trash_can",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:schematic_and_quill",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:empty_schematic",
+      "count": 4
+    }
+  ]
+}

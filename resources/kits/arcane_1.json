@@ -1,0 +1,29 @@
+{
+  "id": "arcane_1",
+  "label": {
+    "en": "Arcane path level 1: Apprentice Mage",
+    "fr": "Voie des Arcanes niveau 1 : Apprenti mage"
+  },
+  "contents": [
+    {
+      "type": "item",
+      "item": "ars_nouveau:worn_notebook",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "ars_nouveau:novice_spell_book",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "occultism:dictionary_of_spirits",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "ars_nouveau:source_gem",
+      "count": 8
+    }
+  ]
+}
