@@ -9,6 +9,7 @@ use App\Models\CosmeticEntitlement;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 
 /**
  * Cosmetic ownership and loadout (spec 027). `cosmetic_entitlements` is the source of truth; grants come through the
@@ -20,13 +21,21 @@ class Wardrobe
 
     public function __construct(private readonly Wallet $wallet) {}
 
-    /** Gives a cosmetic; a revoked one is given back. Owning it already changes nothing. */
+    /**
+     * Gives a cosmetic; a revoked one is given back. Owning it already changes nothing, except that a purchase still
+     * open to undo is refunded and becomes the earned item, so the player never pays for what they earned.
+     */
     public function grant(User $user, string $key, string $source, ?string $sourceRef = null): CosmeticEntitlement
     {
         return DB::transaction(function () use ($user, $key, $source, $sourceRef) {
-            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $locked = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $owned = $this->entitlement($user, $key);
             if ($owned !== null && $owned->revoked_at === null) {
+                if ($this->isUndoable($owned)) {
+                    $this->refundPurchase($locked, $owned);
+                    $owned->forceFill(['source' => $source, 'source_ref' => $sourceRef, 'price_paid' => null])->save();
+                }
+
                 return $owned;
             }
 
@@ -72,9 +81,12 @@ class Wardrobe
 
             $purchase = $owned === null ? 1 : $owned->purchase_count + 1;
             try {
-                $this->wallet->debit($buyer, (int) $cosmetic->price, Wallet::REASON_COSMETIC_BUY, "cosmetic_buy:{$buyer->id}:{$key}:{$purchase}", $key);
+                $debit = $this->wallet->debit($buyer, (int) $cosmetic->price, Wallet::REASON_COSMETIC_BUY, "cosmetic_buy:{$buyer->id}:{$key}:{$purchase}", $key);
             } catch (InsufficientArffs) {
                 throw new CosmeticRefused('insufficient');
+            }
+            if ($debit->replayed) {
+                throw new LogicException("Purchase {$purchase} of {$key} was already charged.");
             }
 
             return $this->write($owned, $buyer, $key, [
@@ -95,13 +107,12 @@ class Wardrobe
             if ($owned === null || $owned->revoked_at !== null || $owned->source !== CosmeticEntitlement::SOURCE_SHOP || $owned->price_paid === null) {
                 throw new CosmeticRefused('not_undoable', 404);
             }
-            if ($owned->undone_at !== null || $owned->first_equipped_at !== null
-                || $owned->granted_at->lt(now()->subHours(self::UNDO_WINDOW_HOURS))) {
+            if (! $this->isUndoable($owned)) {
                 throw new CosmeticRefused('not_undoable');
             }
 
-            $this->wallet->credit($buyer, $owned->price_paid, Wallet::REASON_COSMETIC_UNDO, "cosmetic_undo:{$buyer->id}:{$key}:{$owned->purchase_count}", $key);
-            $owned->forceFill(['revoked_at' => now(), 'revoke_reason' => 'undo', 'undone_at' => now()])->save();
+            $this->refundPurchase($buyer, $owned);
+            $owned->forceFill(['revoked_at' => now(), 'revoke_reason' => 'undo'])->save();
 
             return $this->wallet->balance($buyer);
         });
@@ -163,6 +174,27 @@ class Wardrobe
     public function isShopLocked(User $user): bool
     {
         return (int) $user->money < 0;
+    }
+
+    private function isUndoable(CosmeticEntitlement $owned): bool
+    {
+        return $owned->revoked_at === null
+            && $owned->source === CosmeticEntitlement::SOURCE_SHOP
+            && $owned->price_paid !== null
+            && $owned->undone_at === null
+            && $owned->first_equipped_at === null
+            && $owned->granted_at->gte(now()->subHours(self::UNDO_WINDOW_HOURS));
+    }
+
+    /** Gives the Arffs of the current purchase back and uses up its undo. */
+    private function refundPurchase(User $buyer, CosmeticEntitlement $owned): void
+    {
+        $credit = $this->wallet->credit($buyer, (int) $owned->price_paid, Wallet::REASON_COSMETIC_UNDO,
+            "cosmetic_undo:{$buyer->id}:{$owned->cosmetic_key}:{$owned->purchase_count}", $owned->cosmetic_key);
+        if ($credit->replayed) {
+            throw new LogicException("Purchase {$owned->purchase_count} of {$owned->cosmetic_key} was already refunded.");
+        }
+        $owned->forceFill(['undone_at' => now()])->save();
     }
 
     private function entitlement(User $user, string $key): ?CosmeticEntitlement

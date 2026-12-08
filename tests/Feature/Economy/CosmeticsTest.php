@@ -208,4 +208,23 @@ class CosmeticsTest extends ApiTestCase
         $this->assertSame([], $wardrobe->loadout($player));
         $this->assertCount(0, $wardrobe->owned($player));
     }
+
+    public function test_earning_a_cosmetic_bought_today_refunds_the_purchase_and_keeps_the_item(): void
+    {
+        $player = $this->funded(5000);
+        $this->actingAs($player)->postJson('/api/shop/cosmetics/'.self::HAT.'/buy')->assertCreated();
+
+        app(RewardGrants::class)->queue($player, [['type' => 'cosmetic', 'key' => self::HAT]], PendingReward::SOURCE_EVENT, 'event:hat:'.$player->id);
+
+        $this->assertSame(5000, $player->fresh()->money);
+        $this->assertDatabaseHas('cosmetic_entitlements', ['user_id' => $player->id, 'cosmetic_key' => self::HAT, 'source' => 'event', 'revoked_at' => null]);
+        $this->actingAs($player)->postJson('/api/shop/cosmetics/'.self::HAT.'/undo')->assertNotFound();
+        $this->assertLedgerMatchesBalance($player);
+    }
+
+    public function test_a_draft_cosmetic_cannot_be_given_as_a_reward(): void
+    {
+        $this->expectException(ValidationException::class);
+        app(RewardGrants::class)->queue($this->player(), [['type' => 'cosmetic', 'key' => 'arffornia:pet/robot_fox']], PendingReward::SOURCE_EVENT, null);
+    }
 }

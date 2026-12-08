@@ -76,6 +76,10 @@ class CosmeticCatalogue
             if ($slot !== $entry['slot']) {
                 $errors["cosmetics.{$i}.key"] = "The key of {$entry['key']} does not start with its slot {$entry['slot']}.";
             }
+            if (! empty($entry['available_from']) && ! empty($entry['available_until'])
+                && strtotime($entry['available_until']) <= strtotime($entry['available_from'])) {
+                $errors["cosmetics.{$i}.available_until"] = "{$entry['key']} ends before it starts.";
+            }
             if ($entry['slot'] === 'pet' && empty($entry['species'])) {
                 $errors["cosmetics.{$i}.species"] = "Pet {$entry['key']} needs a species (its ability).";
             }
