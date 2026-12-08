@@ -94,4 +94,8 @@ return [
         'publish_needs_confirmation' => 'The draft has warnings; confirm them to publish.',
         'import_invalid' => 'The file does not follow the progression model schema (:detail).',
     ],
+    'wallet' => [
+        'insufficient' => 'Not enough Arffs.',
+        'key_reused' => 'This idempotency key was already used for another change.',
+    ],
 ];

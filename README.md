@@ -135,6 +135,7 @@ Configuration is environment-driven (see `.env.example`). Main variables (no val
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database |
 | `AZURE_OAUTH_CLIENT_ID`, `AZURE_OAUTH_CLIENT_SECRET`, `AZURE_OAUTH_REDIRECT_URI` | Microsoft login |
 | `SVC_ACCOUNT_<KEY>_CLIENT_ID`, `_CLIENT_SECRET`, `_NAME`, `_ROLES` | Service accounts, synced by `php artisan app:sync-service-accounts` |
+| `ECONOMY_LOGIN_ARFFS`, `ECONOMY_MARKET_DAILY_CAP` | Arffs for the daily login (50) and the market bin's daily cap (300), spec 027; other amounts in `config/economy.php` |
 | `REWARDS_STREAK_TIMEZONE` | Time zone in which a "day" of the login streak starts (`Europe/Paris` by default) |
 | `VOTE_SMC_SERVER_ID` | serveurs-minecraft.org vote verification |
 | `SANCTUM_STATEFUL_DOMAINS`, `SESSION_*` | Session and Sanctum SPA auth. `SESSION_SERIALIZATION` is `json` (default since the Laravel 13 upgrade) or `php`; changing it logs every user out once |

@@ -194,6 +194,13 @@ php artisan route:list --path=api
   (scheduler) retires ended seasonal entries and recomputes rarity, shown only from 30 eligible players.
   `users.show_badges` hides a wall; the scoreboard and the home board also need `show_in_rankings`.
   Demo and E2E badges come from `Database\Seeders\DemoAchievements`.
+- Arffs (spec 027, `app/Economy`): `users.money` is a whole-number cache of the append-only `money_ledger`. Every change
+  goes through `App\Economy\Wallet` (credit, debit, capped credit) with a unique idempotency key, under a lock on the
+  user's row; never write `users.money` directly. Only `refund` and `chargeback` may take a balance below zero.
+  Rewards that live on the website are applied when their `pending_rewards` row is created (`PendingReward::booted`,
+  `App\Rewards\RewardEffects`): a `currency` entry credits the ledger; the mod only shows it. `App\Rewards\RewardGrants`
+  queues a reward once per `grant_key`. Economy routes: the game server is a service account with `reward_service`,
+  the owner a `User` with the same uuid (`App\Economy\PlayerAccess`).
 - phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.
 
 ## Related repos

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Economy\Wallet;
 use App\Models\PendingReward;
 use App\Models\ShopItem;
 use App\Models\User;
@@ -16,12 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class ShopItemsService
 {
-    private ShopItemsRepository $repository;
-
-    public function __construct(ShopItemsRepository $repository)
-    {
-        $this->repository = $repository;
-    }
+    public function __construct(private readonly ShopItemsRepository $repository, private readonly Wallet $wallet) {}
 
     /**
      * Get size best seller
@@ -101,6 +97,10 @@ class ShopItemsService
         } catch (ValidationException) {
             return ['success' => false, 'message' => __('messages.shop.not_deliverable')];
         }
+        // Arffs are never sold for Arffs (spec 027); a shop row with a currency entry is a configuration mistake.
+        if (in_array('currency', array_column($contents, 'type'), true)) {
+            return ['success' => false, 'message' => __('messages.shop.not_deliverable')];
+        }
 
         $price = $item->promo_price > 0 ? $item->promo_price : $item->real_price;
 
@@ -125,17 +125,12 @@ class ShopItemsService
                     return __('messages.shop.not_enough_money');
                 }
 
-                // 1. Deduct money from the user
-                $buyer->money -= $price;
-                $buyer->save();
-
-                // 2. Log the sale
-                UserSale::create([
+                $sale = UserSale::create([
                     'user_id' => $buyer->id,
                     'shop_item_id' => $item->id,
                 ]);
+                $this->wallet->debit($buyer, (int) $price, Wallet::REASON_SHOP, "shop:sale:{$sale->id}", "shop_item:{$item->id}");
 
-                // 3. Create the pending reward for the in-game mod to pick up
                 PendingReward::create([
                     'user_id' => $buyer->id,
                     'shop_item_id' => $item->id,

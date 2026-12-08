@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Economy\Wallet;
+use App\Models\MoneyLedgerEntry;
 use App\Models\ShopItem;
 use App\Models\Stage;
 use App\Models\User;
@@ -36,7 +38,8 @@ class ShopPurchaseConcurrencyTest extends TestCase
     public function test_concurrent_purchases_cannot_overspend(): void
     {
         Stage::factory()->create();
-        $user = User::factory()->create(['money' => 150]);
+        $user = User::factory()->create(['money' => 0]);
+        app(Wallet::class)->credit($user, 150, Wallet::REASON_START, 'start:concurrency');
         $item = ShopItem::create([
             'name' => 'Diamond pack',
             'description' => 'Some diamonds',
@@ -72,5 +75,6 @@ class ShopPurchaseConcurrencyTest extends TestCase
         DB::reconnect();
         $this->assertEquals(50, $user->fresh()->money);
         $this->assertSame(1, UserSale::where('user_id', $user->id)->count());
+        $this->assertSame(50, (int) MoneyLedgerEntry::where('user_id', $user->id)->sum('delta'));
     }
 }
