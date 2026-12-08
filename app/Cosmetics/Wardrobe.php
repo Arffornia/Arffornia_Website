@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Cosmetics;
+
+use App\Economy\InsufficientArffs;
+use App\Economy\Wallet;
+use App\Models\Cosmetic;
+use App\Models\CosmeticEntitlement;
+use App\Models\User;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+
+/**
+ * Cosmetic ownership and loadout (spec 027). `cosmetic_entitlements` is the source of truth; grants come through the
+ * reward ledger (`cosmetic` entries) or an Arff purchase, both under a lock on the player's row.
+ */
+class Wardrobe
+{
+    public const UNDO_WINDOW_HOURS = 24;
+
+    public function __construct(private readonly Wallet $wallet) {}
+
+    /**
+     * Gives a cosmetic; a revoked one is given back. Owning it already changes nothing, except that a purchase still
+     * open to undo is refunded and becomes the earned item, so the player never pays for what they earned.
+     */
+    public function grant(User $user, string $key, string $source, ?string $sourceRef = null): CosmeticEntitlement
+    {
+        return DB::transaction(function () use ($user, $key, $source, $sourceRef) {
+            $locked = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $owned = $this->entitlement($user, $key);
+            if ($owned !== null && $owned->revoked_at === null) {
+                if ($this->isUndoable($owned)) {
+                    $this->refundPurchase($locked, $owned);
+                    $owned->forceFill(['source' => $source, 'source_ref' => $sourceRef, 'price_paid' => null])->save();
+                }
+
+                return $owned;
+            }
+
+            return $this->write($owned, $user, $key, ['source' => $source, 'source_ref' => $sourceRef, 'price_paid' => null]);
+        });
+    }
+
+    /** Takes a cosmetic back (refund, dispute, admin) and unequips it. The row stays as history. */
+    public function revoke(User $user, string $key, string $reason): bool
+    {
+        return DB::transaction(function () use ($user, $key, $reason) {
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $owned = $this->entitlement($user, $key);
+            if ($owned === null || $owned->revoked_at !== null) {
+                return false;
+            }
+            $owned->forceFill(['revoked_at' => now(), 'revoke_reason' => $reason])->save();
+            DB::table('cosmetic_loadouts')->where('user_id', $user->id)->where('cosmetic_key', $key)->delete();
+
+            return true;
+        });
+    }
+
+    /**
+     * Buys a cosmetic with Arffs: the debit, the entitlement and the ledger row in one transaction. Refused when the
+     * shop is locked (negative balance), the cosmetic is not for sale or already owned, or the balance is too low.
+     */
+    public function buy(User $user, string $key): CosmeticEntitlement
+    {
+        return DB::transaction(function () use ($user, $key) {
+            $buyer = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if ($this->isShopLocked($buyer)) {
+                throw new CosmeticRefused('shop_locked', 403);
+            }
+            $cosmetic = Cosmetic::find($key);
+            if ($cosmetic === null || ! $cosmetic->isForSale()) {
+                throw new CosmeticRefused('not_for_sale', 404);
+            }
+            $owned = $this->entitlement($buyer, $key);
+            if ($owned !== null && $owned->revoked_at === null) {
+                throw new CosmeticRefused('already_owned');
+            }
+
+            $purchase = $owned === null ? 1 : $owned->purchase_count + 1;
+            try {
+                $debit = $this->wallet->debit($buyer, (int) $cosmetic->price, Wallet::REASON_COSMETIC_BUY, "cosmetic_buy:{$buyer->id}:{$key}:{$purchase}", $key);
+            } catch (InsufficientArffs) {
+                throw new CosmeticRefused('insufficient');
+            }
+            if ($debit->replayed) {
+                throw new LogicException("Purchase {$purchase} of {$key} was already charged.");
+            }
+
+            return $this->write($owned, $buyer, $key, [
+                'source' => CosmeticEntitlement::SOURCE_SHOP,
+                'source_ref' => null,
+                'price_paid' => (int) $cosmetic->price,
+                'purchase_count' => $purchase,
+            ]);
+        });
+    }
+
+    /** Spec 027 Refunds: within 24 hours of an Arff purchase, never equipped, once per item. The Arffs paid come back. */
+    public function undo(User $user, string $key): int
+    {
+        return DB::transaction(function () use ($user, $key) {
+            $buyer = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $owned = $this->entitlement($buyer, $key);
+            if ($owned === null || $owned->revoked_at !== null || $owned->source !== CosmeticEntitlement::SOURCE_SHOP || $owned->price_paid === null) {
+                throw new CosmeticRefused('not_undoable', 404);
+            }
+            if (! $this->isUndoable($owned)) {
+                throw new CosmeticRefused('not_undoable');
+            }
+
+            $this->refundPurchase($buyer, $owned);
+            $owned->forceFill(['revoked_at' => now(), 'revoke_reason' => 'undo'])->save();
+
+            return $this->wallet->balance($buyer);
+        });
+    }
+
+    /**
+     * Equips a cosmetic the player owns in its slot, or clears the slot with a null key.
+     *
+     * @return array<string, string> the loadout after the change
+     */
+    public function equip(User $user, string $slot, ?string $key): array
+    {
+        if (! in_array($slot, Cosmetic::PLAYER_SLOTS, true)) {
+            throw new CosmeticRefused('unknown_slot', 422);
+        }
+
+        DB::transaction(function () use ($user, $slot, $key) {
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if ($key === null) {
+                DB::table('cosmetic_loadouts')->where('user_id', $user->id)->where('slot', $slot)->delete();
+
+                return;
+            }
+
+            $owned = $this->entitlement($user, $key);
+            if ($owned === null || $owned->revoked_at !== null) {
+                throw new CosmeticRefused('not_owned', 403);
+            }
+            if (Cosmetic::whereKey($key)->value('slot') !== $slot) {
+                throw new CosmeticRefused('wrong_slot', 422);
+            }
+
+            DB::table('cosmetic_loadouts')->upsert(
+                [['user_id' => $user->id, 'slot' => $slot, 'cosmetic_key' => $key, 'updated_at' => now()]],
+                ['user_id', 'slot'],
+                ['cosmetic_key', 'updated_at'],
+            );
+            if ($owned->first_equipped_at === null) {
+                $owned->forceFill(['first_equipped_at' => now()])->save();
+            }
+        });
+
+        return $this->loadout($user);
+    }
+
+    /** @return array<string, string> slot => key */
+    public function loadout(User $user): array
+    {
+        return DB::table('cosmetic_loadouts')->where('user_id', $user->id)->orderBy('slot')->pluck('cosmetic_key', 'slot')->all();
+    }
+
+    /** @return Collection<int, CosmeticEntitlement> */
+    public function owned(User $user): Collection
+    {
+        return CosmeticEntitlement::where('user_id', $user->id)->whereNull('revoked_at')->orderBy('granted_at')->orderBy('id')->get();
+    }
+
+    /** Spec 027: a negative balance (after a refund or dispute) locks the shop, never the game. */
+    public function isShopLocked(User $user): bool
+    {
+        return (int) $user->money < 0;
+    }
+
+    private function isUndoable(CosmeticEntitlement $owned): bool
+    {
+        return $owned->revoked_at === null
+            && $owned->source === CosmeticEntitlement::SOURCE_SHOP
+            && $owned->price_paid !== null
+            && $owned->undone_at === null
+            && $owned->first_equipped_at === null
+            && $owned->granted_at->gte(now()->subHours(self::UNDO_WINDOW_HOURS));
+    }
+
+    /** Gives the Arffs of the current purchase back and uses up its undo. */
+    private function refundPurchase(User $buyer, CosmeticEntitlement $owned): void
+    {
+        $credit = $this->wallet->credit($buyer, (int) $owned->price_paid, Wallet::REASON_COSMETIC_UNDO,
+            "cosmetic_undo:{$buyer->id}:{$owned->cosmetic_key}:{$owned->purchase_count}", $owned->cosmetic_key);
+        if ($credit->replayed) {
+            throw new LogicException("Purchase {$owned->purchase_count} of {$owned->cosmetic_key} was already refunded.");
+        }
+        $owned->forceFill(['undone_at' => now()])->save();
+    }
+
+    private function entitlement(User $user, string $key): ?CosmeticEntitlement
+    {
+        return CosmeticEntitlement::where('user_id', $user->id)->where('cosmetic_key', $key)->first();
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function write(?CosmeticEntitlement $owned, User $user, string $key, array $attributes): CosmeticEntitlement
+    {
+        $entitlement = $owned ?? new CosmeticEntitlement(['user_id' => $user->id, 'cosmetic_key' => $key]);
+        $entitlement->forceFill($attributes + [
+            'granted_at' => now(),
+            'revoked_at' => null,
+            'revoke_reason' => null,
+            'first_equipped_at' => null,
+        ])->save();
+
+        return $entitlement;
+    }
+}

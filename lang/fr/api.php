@@ -95,4 +95,14 @@ return [
         'insufficient' => 'Pas assez d’Arffs.',
         'key_reused' => 'Cette clé d’idempotence a déjà servi pour une autre opération.',
     ],
+    'cosmetic' => [
+        'not_for_sale' => 'Ce cosmétique n’est pas en vente.',
+        'already_owned' => 'Tu possèdes déjà ce cosmétique.',
+        'insufficient' => 'Pas assez d’Arffs.',
+        'shop_locked' => 'Ta boutique est bloquée tant que ton solde d’Arffs est négatif.',
+        'not_undoable' => 'Cet achat ne peut plus être annulé.',
+        'not_owned' => 'Tu ne possèdes pas ce cosmétique.',
+        'wrong_slot' => 'Ce cosmétique ne va pas dans cet emplacement.',
+        'unknown_slot' => 'Emplacement de cosmétique inconnu.',
+    ],
 ];

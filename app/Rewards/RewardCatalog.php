@@ -2,6 +2,7 @@
 
 namespace App\Rewards;
 
+use App\Rewards\Types\CosmeticReward;
 use App\Rewards\Types\CurrencyReward;
 use App\Rewards\Types\ItemReward;
 use App\Rewards\Types\KeyReward;
@@ -27,12 +28,13 @@ final class RewardCatalog
         'lucky_box' => LuckyBoxReward::class,
         'key' => KeyReward::class,
         'currency' => CurrencyReward::class,
+        'cosmetic' => CosmeticReward::class,
     ];
 
     /**
      * Validates a list of reward entries and returns them normalized. A reward that needs more than MAX_SLOTS
      * inventory slots is refused: items and keys count one slot per stack of 64, a lucky box one slot per roll,
-     * permissions, ranks and currency none.
+     * permissions, ranks, currency and cosmetics none.
      *
      * @return list<array<string, mixed>>
      *

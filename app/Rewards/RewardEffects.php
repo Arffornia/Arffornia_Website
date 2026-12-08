@@ -2,11 +2,12 @@
 
 namespace App\Rewards;
 
+use App\Cosmetics\Wardrobe;
 use App\Economy\Wallet;
 use App\Models\PendingReward;
 use App\Models\User;
 
-/** Applies the reward entries that live on the website (spec 027): `currency` to the Arffs ledger. */
+/** Applies the reward entries that live on the website (spec 027): `currency` to the Arffs ledger, `cosmetic` to ownership. */
 final class RewardEffects
 {
     /** Ledger reason per reward source; anything else is a plain `reward`. */
@@ -19,7 +20,7 @@ final class RewardEffects
         PendingReward::SOURCE_ADMIN => Wallet::REASON_ADMIN,
     ];
 
-    public function __construct(private readonly Wallet $wallet) {}
+    public function __construct(private readonly Wallet $wallet, private readonly Wardrobe $wardrobe) {}
 
     public function apply(PendingReward $reward): void
     {
@@ -34,6 +35,9 @@ final class RewardEffects
                     "reward:{$reward->id}:{$index}",
                     "pending_reward:{$reward->id}",
                 );
+            } elseif (($entry['type'] ?? null) === 'cosmetic') {
+                $user ??= User::findOrFail($reward->user_id);
+                $this->wardrobe->grant($user, (string) $entry['key'], $reward->source, "pending_reward:{$reward->id}");
             }
         }
     }

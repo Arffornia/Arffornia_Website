@@ -1,0 +1,750 @@
+{
+  "version": 1,
+  "cosmetics": [
+    {
+      "key": "arffornia:title/tinkerer",
+      "slot": "title",
+      "name": {
+        "en": "Tinkerer",
+        "fr": "Bricoleur"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "common",
+      "price": null,
+      "earn": {
+        "en": "Reach level 1 of the Workshop path.",
+        "fr": "Atteins le niveau 1 de la Voie l’Atelier."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/orbital_architect",
+      "slot": "title",
+      "name": {
+        "en": "Orbital Architect",
+        "fr": "Architecte orbital"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Workshop path.",
+        "fr": "Atteins le niveau 5 de la Voie l’Atelier."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/apprentice_mage",
+      "slot": "title",
+      "name": {
+        "en": "Apprentice Mage",
+        "fr": "Apprenti mage"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "common",
+      "price": null,
+      "earn": {
+        "en": "Reach level 1 of the Arcane path.",
+        "fr": "Atteins le niveau 1 de la Voie des Arcanes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/astral_eminence",
+      "slot": "title",
+      "name": {
+        "en": "Astral Eminence",
+        "fr": "Éminence astrale"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Arcane path.",
+        "fr": "Atteins le niveau 5 de la Voie des Arcanes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/gardener",
+      "slot": "title",
+      "name": {
+        "en": "Gardener",
+        "fr": "Jardinier"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "common",
+      "price": null,
+      "earn": {
+        "en": "Reach level 1 of the Grower path.",
+        "fr": "Atteins le niveau 1 de la Voie du Terroir."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/harvest_warden",
+      "slot": "title",
+      "name": {
+        "en": "Harvest Warden",
+        "fr": "Gardien des moissons"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Grower path.",
+        "fr": "Atteins le niveau 5 de la Voie du Terroir."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/scout",
+      "slot": "title",
+      "name": {
+        "en": "Scout",
+        "fr": "Éclaireur"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "common",
+      "price": null,
+      "earn": {
+        "en": "Reach level 1 of the Frontier path.",
+        "fr": "Atteins le niveau 1 de la Voie des Confins."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/frontier_pioneer",
+      "slot": "title",
+      "name": {
+        "en": "Frontier Pioneer",
+        "fr": "Pionnier des confins"
+      },
+      "description": {
+        "en": "Title shown beside your name.",
+        "fr": "Titre affiché à côté de ton nom."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Frontier path.",
+        "fr": "Atteins le niveau 5 de la Voie des Confins."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:hat/flip_welding_mask",
+      "slot": "hat",
+      "name": {
+        "en": "Flip Welding Mask",
+        "fr": "Masque de soudeur"
+      },
+      "description": {
+        "en": "A welding mask flipped up, ready for sparks.",
+        "fr": "Un masque de soudeur relevé, prêt pour les étincelles."
+      },
+      "rarity": "rare",
+      "price": null,
+      "earn": {
+        "en": "Reach level 2 of the Workshop path.",
+        "fr": "Atteins le niveau 2 de la Voie l’Atelier."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:back/gear_drum",
+      "slot": "back",
+      "name": {
+        "en": "Gear Drum",
+        "fr": "Tambour d’engrenages"
+      },
+      "description": {
+        "en": "A drum of gears that turns as you walk.",
+        "fr": "Un tambour d’engrenages qui tourne quand tu marches."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Reach level 3 of the Workshop path.",
+        "fr": "Atteins le niveau 3 de la Voie l’Atelier."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:trail/slag_sparks",
+      "slot": "trail",
+      "name": {
+        "en": "Slag Sparks",
+        "fr": "Étincelles de scories"
+      },
+      "description": {
+        "en": "Sparks fall from your steps.",
+        "fr": "Des étincelles tombent de tes pas."
+      },
+      "rarity": "rare",
+      "price": null,
+      "earn": {
+        "en": "Reach level 4 of the Workshop path.",
+        "fr": "Atteins le niveau 4 de la Voie l’Atelier."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:hat/satellite_ring",
+      "slot": "hat",
+      "name": {
+        "en": "Satellite Ring",
+        "fr": "Anneau satellite"
+      },
+      "description": {
+        "en": "A tiny satellite circles your head.",
+        "fr": "Un petit satellite tourne autour de ta tête."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Workshop path.",
+        "fr": "Atteins le niveau 5 de la Voie l’Atelier."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:hat/hex_halo",
+      "slot": "hat",
+      "name": {
+        "en": "Hex Halo",
+        "fr": "Halo hexagonal"
+      },
+      "description": {
+        "en": "A ring of runes floats over your head.",
+        "fr": "Un anneau de runes flotte au-dessus de ta tête."
+      },
+      "rarity": "rare",
+      "price": null,
+      "earn": {
+        "en": "Reach level 2 of the Arcane path.",
+        "fr": "Atteins le niveau 2 de la Voie des Arcanes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:back/rune_satchel",
+      "slot": "back",
+      "name": {
+        "en": "Rune Satchel",
+        "fr": "Sacoche à runes"
+      },
+      "description": {
+        "en": "A satchel full of glowing runes.",
+        "fr": "Une sacoche pleine de runes lumineuses."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Reach level 3 of the Arcane path.",
+        "fr": "Atteins le niveau 3 de la Voie des Arcanes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:trail/hex_footprints",
+      "slot": "trail",
+      "name": {
+        "en": "Hex Footprints",
+        "fr": "Empreintes hexagonales"
+      },
+      "description": {
+        "en": "Your steps leave fading runes.",
+        "fr": "Tes pas laissent des runes qui s’effacent."
+      },
+      "rarity": "rare",
+      "price": null,
+      "earn": {
+        "en": "Reach level 4 of the Arcane path.",
+        "fr": "Atteins le niveau 4 de la Voie des Arcanes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:hat/straw_hat",
+      "slot": "hat",
+      "name": {
+        "en": "Straw Hat",
+        "fr": "Chapeau de paille"
+      },
+      "description": {
+        "en": "A wide hat for long days in the fields.",
+        "fr": "Un grand chapeau pour les longues journées aux champs."
+      },
+      "rarity": "rare",
+      "price": null,
+      "earn": {
+        "en": "Reach level 2 of the Grower path.",
+        "fr": "Atteins le niveau 2 de la Voie du Terroir."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:back/seed_basket",
+      "slot": "back",
+      "name": {
+        "en": "Seed Basket",
+        "fr": "Panier de graines"
+      },
+      "description": {
+        "en": "A basket of seeds on your back.",
+        "fr": "Un panier de graines sur ton dos."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Reach level 3 of the Grower path.",
+        "fr": "Atteins le niveau 3 de la Voie du Terroir."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:outfit/chef_apron",
+      "slot": "outfit",
+      "name": {
+        "en": "Chef Apron",
+        "fr": "Tablier de chef"
+      },
+      "description": {
+        "en": "An apron with a few honest stains.",
+        "fr": "Un tablier avec quelques taches honnêtes."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Reach level 4 of the Grower path.",
+        "fr": "Atteins le niveau 4 de la Voie du Terroir."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:hat/explorer_cap",
+      "slot": "hat",
+      "name": {
+        "en": "Explorer Cap",
+        "fr": "Casquette d’explorateur"
+      },
+      "description": {
+        "en": "A cap that has seen many biomes.",
+        "fr": "Une casquette qui a vu bien des biomes."
+      },
+      "rarity": "rare",
+      "price": null,
+      "earn": {
+        "en": "Reach level 2 of the Frontier path.",
+        "fr": "Atteins le niveau 2 de la Voie des Confins."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:back/cargo_frame",
+      "slot": "back",
+      "name": {
+        "en": "Cargo Frame",
+        "fr": "Cadre de portage"
+      },
+      "description": {
+        "en": "A frame for carrying finds home.",
+        "fr": "Un cadre pour rapporter tes trouvailles."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Reach level 3 of the Frontier path.",
+        "fr": "Atteins le niveau 3 de la Voie des Confins."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:trail/road_dust",
+      "slot": "trail",
+      "name": {
+        "en": "Dust of the Road",
+        "fr": "Poussière du chemin"
+      },
+      "description": {
+        "en": "A little dust follows you.",
+        "fr": "Un peu de poussière te suit."
+      },
+      "rarity": "rare",
+      "price": null,
+      "earn": {
+        "en": "Reach level 4 of the Frontier path.",
+        "fr": "Atteins le niveau 4 de la Voie des Confins."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:pet/capsule_pup",
+      "slot": "pet",
+      "name": {
+        "en": "Capsule Pup",
+        "fr": "Chiot capsule"
+      },
+      "description": {
+        "en": "A small robot dog. Ability: +5 % movement speed.",
+        "fr": "Un petit chien robot. Capacité : +5 % de vitesse."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 3 of the Workshop path.",
+        "fr": "Atteins le niveau 3 de la Voie de l’Atelier."
+      },
+      "species": "capsule_pup",
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:pet/harvest_rabbit",
+      "slot": "pet",
+      "name": {
+        "en": "Harvest Rabbit",
+        "fr": "Lapin des moissons"
+      },
+      "description": {
+        "en": "A rabbit with a leaf hat. Ability: higher jumps.",
+        "fr": "Un lapin au chapeau de feuille. Capacité : sauts plus hauts."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Grower path.",
+        "fr": "Atteins le niveau 5 de la Voie du Terroir."
+      },
+      "species": "harvest_rabbit",
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:pet/gyro_owl",
+      "slot": "pet",
+      "name": {
+        "en": "Gyro Owl",
+        "fr": "Chouette gyro"
+      },
+      "description": {
+        "en": "A mechanical owl. Ability: safer falls.",
+        "fr": "Une chouette mécanique. Capacité : chutes moins dangereuses."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Arcane path.",
+        "fr": "Atteins le niveau 5 de la Voie des Arcanes."
+      },
+      "species": "gyro_owl",
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:pet/bip",
+      "slot": "pet",
+      "name": {
+        "en": "Bip, the Cargo Drone",
+        "fr": "Bip, le drone cargo"
+      },
+      "description": {
+        "en": "A cheerful drone. Ability: longer reach.",
+        "fr": "Un drone joyeux. Capacité : portée plus longue."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Reach level 5 of the Frontier path.",
+        "fr": "Atteins le niveau 5 de la Voie des Confins."
+      },
+      "species": "bip",
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:pet/orbital_jelly",
+      "slot": "pet",
+      "name": {
+        "en": "Orbital Jelly",
+        "fr": "Méduse orbitale"
+      },
+      "description": {
+        "en": "A jelly that floats in any air. Ability: more air under water.",
+        "fr": "Une méduse qui flotte partout. Capacité : plus d’air sous l’eau."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Found in event crates.",
+        "fr": "Dans les caisses d’événement."
+      },
+      "species": "orbital_jelly",
+      "event_only": true,
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/supporter",
+      "slot": "title",
+      "name": {
+        "en": "Supporter",
+        "fr": "Soutien"
+      },
+      "description": {
+        "en": "Title of the players who bought the supporter pack.",
+        "fr": "Titre des joueurs qui ont acheté le pack soutien."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Supporter pack, or granted at events.",
+        "fr": "Pack soutien, ou offert lors d’événements."
+      },
+      "supporter_style": true,
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:name_colour/supporter_gold",
+      "slot": "name_colour",
+      "name": {
+        "en": "Supporter Gold",
+        "fr": "Or du soutien"
+      },
+      "description": {
+        "en": "A gold name colour.",
+        "fr": "Une couleur de nom dorée."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Supporter pack, or granted at events.",
+        "fr": "Pack soutien, ou offert lors d’événements."
+      },
+      "supporter_style": true,
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:hat/hard_hat_gold",
+      "slot": "hat",
+      "name": {
+        "en": "Gold Station Hard Hat",
+        "fr": "Casque de chantier doré"
+      },
+      "description": {
+        "en": "The Station hard hat, in gold.",
+        "fr": "Le casque de chantier de la Station, en or."
+      },
+      "rarity": "epic",
+      "price": null,
+      "earn": {
+        "en": "Supporter pack, or granted at events.",
+        "fr": "Pack soutien, ou offert lors d’événements."
+      },
+      "supporter_style": true,
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:pet/capsule_pup_supporter",
+      "slot": "pet",
+      "name": {
+        "en": "Capsule Pup, Supporter Style",
+        "fr": "Chiot capsule, style soutien"
+      },
+      "description": {
+        "en": "The Capsule Pup in supporter colours. Same ability as the Capsule Pup.",
+        "fr": "Le Chiot capsule aux couleurs du soutien. Même capacité que le Chiot capsule."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "earn": {
+        "en": "Supporter pack, or granted at events.",
+        "fr": "Pack soutien, ou offert lors d’événements."
+      },
+      "species": "capsule_pup",
+      "supporter_style": true,
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:hat/hard_hat",
+      "slot": "hat",
+      "name": {
+        "en": "Station Hard Hat",
+        "fr": "Casque de chantier"
+      },
+      "description": {
+        "en": "The hard hat of the Station crew.",
+        "fr": "Le casque de chantier de l’équipe de la Station."
+      },
+      "rarity": "rare",
+      "price": 4000,
+      "earn": {
+        "en": "Buy it with Arffs earned by playing.",
+        "fr": "Achète-le avec des Arffs gagnés en jouant."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:back/brass_jetpack",
+      "slot": "back",
+      "name": {
+        "en": "Brass Jetpack",
+        "fr": "Jetpack en laiton"
+      },
+      "description": {
+        "en": "A brass jetpack that puffs steam. Looks only: it does not fly.",
+        "fr": "Un jetpack en laiton qui crache de la vapeur. Purement décoratif : il ne vole pas."
+      },
+      "rarity": "epic",
+      "price": 9000,
+      "earn": {
+        "en": "Buy it with Arffs earned by playing.",
+        "fr": "Achète-le avec des Arffs gagnés en jouant."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:name_colour/copper",
+      "slot": "name_colour",
+      "name": {
+        "en": "Copper Name",
+        "fr": "Nom cuivre"
+      },
+      "description": {
+        "en": "A copper name colour.",
+        "fr": "Une couleur de nom cuivre."
+      },
+      "rarity": "common",
+      "price": 1500,
+      "earn": {
+        "en": "Buy it with Arffs earned by playing.",
+        "fr": "Achète-la avec des Arffs gagnés en jouant."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:name_colour/teal",
+      "slot": "name_colour",
+      "name": {
+        "en": "Teal Name",
+        "fr": "Nom sarcelle"
+      },
+      "description": {
+        "en": "A teal name colour.",
+        "fr": "Une couleur de nom sarcelle."
+      },
+      "rarity": "common",
+      "price": 1500,
+      "earn": {
+        "en": "Buy it with Arffs earned by playing.",
+        "fr": "Achète-la avec des Arffs gagnés en jouant."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:name_colour/lavender",
+      "slot": "name_colour",
+      "name": {
+        "en": "Lavender Name",
+        "fr": "Nom lavande"
+      },
+      "description": {
+        "en": "A lavender name colour.",
+        "fr": "Une couleur de nom lavande."
+      },
+      "rarity": "common",
+      "price": 1500,
+      "earn": {
+        "en": "Buy it with Arffs earned by playing.",
+        "fr": "Achète-la avec des Arffs gagnés en jouant."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:pet/robot_fox",
+      "slot": "pet",
+      "name": {
+        "en": "Robot Fox",
+        "fr": "Renard robot"
+      },
+      "description": {
+        "en": "A small robot fox. Its ability is not chosen yet.",
+        "fr": "Un petit renard robot. Sa capacité n’est pas encore choisie."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "species": "robot_fox",
+      "asset_version": 1,
+      "status": "draft"
+    },
+    {
+      "key": "arffornia:pet/puff_sparrow",
+      "slot": "pet",
+      "name": {
+        "en": "Puff Sparrow",
+        "fr": "Moineau dodu"
+      },
+      "description": {
+        "en": "A round sparrow. Its ability is not chosen yet.",
+        "fr": "Un moineau tout rond. Sa capacité n’est pas encore choisie."
+      },
+      "rarity": "legendary",
+      "price": null,
+      "species": "puff_sparrow",
+      "asset_version": 1,
+      "status": "draft"
+    }
+  ]
+}

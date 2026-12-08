@@ -201,6 +201,13 @@ php artisan route:list --path=api
   `App\Rewards\RewardEffects`): a `currency` entry credits the ledger; the mod only shows it. `App\Rewards\RewardGrants`
   queues a reward once per `grant_key`. Economy routes: the game server is a service account with `reward_service`,
   the owner a `User` with the same uuid (`App\Economy\PlayerAccess`).
+- Cosmetics (spec 027, `app/Cosmetics`): the catalogue is the `cosmetics` table, keyed `arffornia:<slot>/<id>` (ids match
+  the Arffornia_Assets wardrobe where a model exists), loaded from `resources/cosmetics/catalogue.json` with
+  `php artisan cosmetics:seed-catalogue` (an existing key changes only on a higher `asset_version`, and then the whole
+  row follows the file, including price and status edited by hand). Ownership is
+  `cosmetic_entitlements` (one row per player and key, a revoke keeps the row), the loadout `cosmetic_loadouts` (one key
+  per player slot). Every change goes through `App\Cosmetics\Wardrobe`; a `cosmetic` reward entry grants on creation.
+  Arff purchases: `POST /api/shop/cosmetics/{key}/buy` and `/undo` (24 h, never equipped, once per item). No cape slot.
 - phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.
 
 ## Related repos

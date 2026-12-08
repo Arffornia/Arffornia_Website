@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * A catalogue entry (spec 027). `name`, `description` and `earn` are `{en, fr}`. Retired cosmetics stay owned and
+ * wearable; only published ones are listed and sold.
+ *
+ * @property string $key
+ * @property string $slot
+ * @property array{en: string, fr: string} $name
+ * @property array{en: string, fr: string} $description
+ * @property array{en: string, fr: string}|null $earn
+ * @property string $rarity
+ * @property int|null $price
+ * @property string|null $species
+ * @property bool $supporter_style
+ * @property bool $event_only
+ * @property Carbon|null $available_from
+ * @property Carbon|null $available_until
+ * @property int $asset_version
+ * @property string $status
+ */
+class Cosmetic extends Model
+{
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_RETIRED = 'retired';
+
+    /** Player slots (one item each); `capsule_livery` and `banner` are team slots, not in a player's loadout. */
+    public const PLAYER_SLOTS = ['title', 'name_colour', 'hat', 'back', 'outfit', 'trail', 'pet', 'emoji_pack', 'emote'];
+
+    public const TEAM_SLOTS = ['capsule_livery', 'banner'];
+
+    public const RARITIES = ['common', 'rare', 'epic', 'legendary'];
+
+    public const KEY_PATTERN = '/^arffornia:[a-z_]+\/[a-z0-9_]{1,64}$/';
+
+    protected $primaryKey = 'key';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $guarded = [];
+
+    protected $casts = [
+        'name' => 'array',
+        'description' => 'array',
+        'earn' => 'array',
+        'price' => 'integer',
+        'supporter_style' => 'boolean',
+        'event_only' => 'boolean',
+        'available_from' => 'datetime',
+        'available_until' => 'datetime',
+        'asset_version' => 'integer',
+    ];
+
+    /** @param Builder<Cosmetic> $query */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', self::STATUS_PUBLISHED);
+    }
+
+    /** Sold for Arffs now: published, priced, not event-only, inside its window. */
+    public function isForSale(): bool
+    {
+        return $this->status === self::STATUS_PUBLISHED
+            && $this->price !== null
+            && ! $this->event_only
+            && ($this->available_from === null || $this->available_from->isPast())
+            && ($this->available_until === null || $this->available_until->isFuture());
+    }
+}
