@@ -319,6 +319,31 @@ class StripePaymentsTest extends ApiTestCase
         $this->assertSame(['enabled' => 'false'], $this->stripe->requests[0]['params']['adaptive_pricing']);
     }
 
+    public function test_a_payment_held_for_review_counts_in_the_cap_and_is_settled_by_an_admin_refund(): void
+    {
+        $player = $this->buyer();
+        $admin = $this->player(['role' => 'user,admin']);
+        $session = $this->paidSession($player, 'arffs_large');
+        $this->stripe->sessions[$session]['currency'] = 'usd';
+        $this->webhook('checkout.session.completed', ['id' => $session])->assertOk();
+        $this->assertSame(2000, app(Payments::class)->spentThisMonth($player));
+
+        $this->actingAs($admin)->postJson('/api/admin/payments/'.Payment::sole()->id.'/refund')->assertStatus(202);
+        $this->webhook('charge.refunded', ['id' => 'ch_1', 'object' => 'charge', 'payment_intent' => 'pi_test_1', 'amount' => 2000, 'amount_refunded' => 2000])->assertOk();
+
+        $this->assertSame('refunded', Payment::sole()->status);
+        $this->assertSame(0, $player->fresh()->money);
+        $this->assertNull($player->fresh()->shop_locked_at);
+    }
+
+    public function test_a_charge_without_a_payment_intent_is_recorded_and_ignored(): void
+    {
+        $this->webhook('charge.refunded', ['id' => 'ch_x', 'object' => 'charge', 'payment_intent' => null, 'amount' => 500, 'amount_refunded' => 500], 'evt_no_intent')
+            ->assertOk();
+
+        $this->assertDatabaseHas('stripe_events', ['id' => 'evt_no_intent']);
+    }
+
     public function test_a_stripe_outage_at_checkout_frees_the_monthly_cap(): void
     {
         $player = $this->buyer();

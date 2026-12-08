@@ -99,6 +99,8 @@ class Payments
         }
         $payment->forceFill(['stripe_checkout_session_id' => $session['id']])->save();
         if (empty($session['url'])) {
+            $payment->forceFill(['status' => Payment::STATUS_FAILED])->save();
+
             throw new PaymentRefused('unavailable');
         }
 
@@ -113,7 +115,7 @@ class Payments
 
         return (int) Payment::where('user_id', $user->id)
             ->where('created_at', '>=', $monthStart)
-            ->where(fn ($q) => $q->whereIn('status', [Payment::STATUS_PAID, Payment::STATUS_DISPUTED])
+            ->where(fn ($q) => $q->whereIn('status', [Payment::STATUS_PAID, Payment::STATUS_DISPUTED, Payment::STATUS_REVIEW])
                 ->orWhere(fn ($q) => $q->where('status', Payment::STATUS_CREATED)->where('created_at', '>=', $openSince)))
             ->sum('amount_cents');
     }
@@ -128,7 +130,7 @@ class Payments
         if ($payment === null || ($forUser !== null && $payment->user_id !== $forUser->id)) {
             return null;
         }
-        if ($payment->fulfilled_at !== null) {
+        if ($payment->fulfilled_at !== null || $payment->status === Payment::STATUS_REVIEW) {
             return $payment;
         }
 
@@ -140,10 +142,13 @@ class Payments
             || strtolower((string) ($session['currency'] ?? '')) !== $payment->currency
             || (string) ($session['metadata']['payment_id'] ?? '') !== (string) $payment->id) {
             // Paid but not deliverable as is (another currency or a Price that differs from config): kept for an admin.
-            Log::critical('Stripe session does not match its payment; nothing was delivered', ['payment' => $payment->id, 'session' => $sessionId]);
-            $payment->forceFill(['status' => Payment::STATUS_REVIEW, 'stripe_payment_intent_id' => $session['payment_intent'] ?? null])->save();
+            $held = Payment::whereKey($payment->id)->whereNull('fulfilled_at')->where('status', '!=', Payment::STATUS_REVIEW)
+                ->update(['status' => Payment::STATUS_REVIEW, 'stripe_payment_intent_id' => $session['payment_intent'] ?? null, 'updated_at' => now()]);
+            if ($held > 0) {
+                Log::critical('Stripe session does not match its payment; nothing was delivered', ['payment' => $payment->id, 'session' => $sessionId]);
+            }
 
-            return $payment;
+            return $payment->fresh() ?? $payment;
         }
 
         return DB::transaction(function () use ($payment, $session) {
@@ -204,7 +209,8 @@ class Payments
     /** Admin refund through the Refunds API; the `charge.refunded` webhook applies it, wherever the refund was made. */
     public function refund(Payment $payment): string
     {
-        if ($payment->stripe_payment_intent_id === null || $payment->fulfilled_at === null) {
+        // A payment held for review was never delivered: refunding it is how an admin settles it.
+        if ($payment->stripe_payment_intent_id === null || ($payment->fulfilled_at === null && $payment->status !== Payment::STATUS_REVIEW)) {
             throw new PaymentRefused('not_refundable');
         }
 
@@ -215,7 +221,7 @@ class Payments
     {
         return Payment::where('user_id', $user->id)
             ->where('product', 'supporter')
-            ->where(fn ($q) => $q->whereIn('status', [Payment::STATUS_PAID, Payment::STATUS_DISPUTED])
+            ->where(fn ($q) => $q->whereIn('status', [Payment::STATUS_PAID, Payment::STATUS_DISPUTED, Payment::STATUS_REVIEW])
                 ->orWhere(fn ($q) => $q->where('status', Payment::STATUS_CREATED)->where('created_at', '>=', now()->subMinutes((int) config('payments.session_minutes') + 5))))
             ->exists();
     }
@@ -293,9 +299,11 @@ class Payments
                 throw new ForeignEvent("PaymentIntent {$intent} is not an Arffornia payment.");
             }
         }
+        if ($intent === null) {
+            throw new ForeignEvent('Charge without a PaymentIntent.');
+        }
         if ($payment?->status === Payment::STATUS_REVIEW) {
-            // Nothing was delivered, so there is nothing to take back; the admin reviewing it sees Stripe's state.
-            throw new ForeignEvent("Payment {$payment->id} is held for review.");
+            return $payment;
         }
         if ($payment === null || $payment->fulfilled_at === null) {
             throw new EventNotReady("No fulfilled payment for {$intent}.");
@@ -316,6 +324,13 @@ class Payments
                 return;
             }
             $full = $refunded >= $locked->amount_cents;
+            if ($locked->status === Payment::STATUS_REVIEW) {
+                // Nothing was delivered, so nothing is taken back; a full refund settles the review.
+                $locked->forceFill(['amount_refunded_cents' => $refunded, 'refunded_at' => now(),
+                    'status' => $full ? Payment::STATUS_REFUNDED : Payment::STATUS_REVIEW])->save();
+
+                return;
+            }
             $locked->forceFill([
                 'amount_refunded_cents' => $refunded,
                 'status' => $full && $locked->status !== Payment::STATUS_DISPUTED ? Payment::STATUS_REFUNDED : $locked->status,
@@ -338,6 +353,11 @@ class Payments
         DB::transaction(function () use ($payment, $dispute) {
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             // Events are not ordered: a `created` that arrives after the close, or carries a closed status, changes nothing.
+            if ($locked->status === Payment::STATUS_REVIEW) {
+                $locked->forceFill(['disputed_at' => now()])->save();
+
+                return;
+            }
             $closed = in_array($dispute['status'] ?? null, ['won', 'lost', 'warning_closed'], true);
             if ($closed || ($locked->closed_dispute_id !== null && $locked->closed_dispute_id === ($dispute['id'] ?? null))) {
                 return;

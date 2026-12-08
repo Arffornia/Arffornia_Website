@@ -229,7 +229,7 @@ php artisan route:list --path=api
   until an admin clears `shop_locked_at` by hand. An event that comes before its fulfilment answers 409 and is not
   recorded, so Stripe retries; an event about a charge the site did not create is recorded and ignored. A paid Session
   that does not match its payment row (amount, currency, metadata) delivers nothing, becomes `review` and logs a
-  critical line for an admin. Adaptive Pricing is off so the amount is always the euro price. The monthly cap counts
+  critical line for an admin, who settles it with the admin refund, never by delivering it by hand (it still counts in the cap). Adaptive Pricing is off so the amount is always the euro price. The monthly cap counts
   open sessions under a lock, so racing checkouts cannot pass it; a payment counts in the month its session was opened,
   so a session opened late on the last day and paid after midnight leaves the next month's cap untouched.
   Tests fake Stripe at the SDK HTTP client (`tests/Support/FakeStripeHttpClient.php`), never the network. Local runs:
