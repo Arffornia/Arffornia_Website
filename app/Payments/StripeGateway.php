@@ -30,6 +30,14 @@ class StripeGateway
         return $this->client()->checkout->sessions->retrieve($id)->toArray();
     }
 
+    /** The `payment_id` metadata the website put on a PaymentIntent, or null for a charge it did not create. */
+    public function paymentIdOfIntent(string $paymentIntentId): ?string
+    {
+        $id = $this->client()->paymentIntents->retrieve($paymentIntentId)->metadata['payment_id'] ?? null;
+
+        return $id === null ? null : (string) $id;
+    }
+
     public function refund(string $paymentIntentId, string $idempotencyKey): string
     {
         return $this->client()->refunds->create(['payment_intent' => $paymentIntentId], ['idempotency_key' => $idempotencyKey])->id;

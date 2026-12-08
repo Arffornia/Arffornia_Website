@@ -6,6 +6,7 @@ use App\Economy\InsufficientArffs;
 use App\Economy\Wallet;
 use App\Models\Cosmetic;
 use App\Models\CosmeticEntitlement;
+use App\Models\PendingReward;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,9 @@ class Wardrobe
                 if ($this->isUndoable($owned)) {
                     $this->refundPurchase($locked, $owned);
                     $owned->forceFill(['source' => $source, 'source_ref' => $sourceRef, 'price_paid' => null])->save();
+                } elseif ($owned->source === PendingReward::SOURCE_SUPPORTER && $source !== PendingReward::SOURCE_SUPPORTER) {
+                    // Earned for free too: a refund of the paid pack must not take it.
+                    $owned->forceFill(['source' => $source, 'source_ref' => $sourceRef])->save();
                 }
 
                 return $owned;

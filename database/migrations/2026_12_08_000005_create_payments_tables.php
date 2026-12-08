@@ -26,6 +26,7 @@ return new class extends Migration
             $table->timestamp('fulfilled_at')->nullable();
             $table->timestamp('refunded_at')->nullable();
             $table->timestamp('disputed_at')->nullable();
+            $table->string('closed_dispute_id', 255)->nullable();
             $table->timestamps();
             $table->index(['user_id', 'created_at']);
         });

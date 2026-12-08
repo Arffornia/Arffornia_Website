@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Stripe\Event;
+use Throwable;
 
 /**
  * Stripe Checkout purchases (spec 027 "Payments with Stripe"). One fulfilment function, called by the webhook and by
@@ -87,8 +88,19 @@ class Payments
             ]);
         });
 
-        $session = $this->stripe->createCheckoutSession($this->sessionParams($payment, $product, $locale), "checkout:{$payment->id}");
+        try {
+            $session = $this->stripe->createCheckoutSession($this->sessionParams($payment, $product, $locale), "checkout:{$payment->id}");
+        } catch (Throwable $e) {
+            // A failed call must not hold the monthly cap for the session lifetime.
+            $payment->forceFill(['status' => Payment::STATUS_FAILED])->save();
+            report($e);
+
+            throw new PaymentRefused('unavailable');
+        }
         $payment->forceFill(['stripe_checkout_session_id' => $session['id']])->save();
+        if (empty($session['url'])) {
+            throw new PaymentRefused('unavailable');
+        }
 
         return (string) $session['url'];
     }
@@ -127,7 +139,9 @@ class Payments
         if ((int) ($session['amount_total'] ?? -1) !== $payment->amount_cents
             || strtolower((string) ($session['currency'] ?? '')) !== $payment->currency
             || (string) ($session['metadata']['payment_id'] ?? '') !== (string) $payment->id) {
-            Log::error('Stripe session does not match its payment', ['payment' => $payment->id, 'session' => $sessionId]);
+            // Paid but not deliverable as is (another currency or a Price that differs from config): kept for an admin.
+            Log::critical('Stripe session does not match its payment; nothing was delivered', ['payment' => $payment->id, 'session' => $sessionId]);
+            $payment->forceFill(['status' => Payment::STATUS_REVIEW, 'stripe_payment_intent_id' => $session['payment_intent'] ?? null])->save();
 
             return $payment;
         }
@@ -164,6 +178,17 @@ class Payments
             return;
         }
 
+        try {
+            $this->dispatch($event);
+        } catch (ForeignEvent) {
+            // Recorded and ignored: retrying would never find a payment.
+        }
+
+        DB::table('stripe_events')->insertOrIgnore(['id' => $event->id, 'type' => $event->type, 'processed_at' => now()]);
+    }
+
+    private function dispatch(Event $event): void
+    {
         $object = $event->data->object->toArray();
         match ($event->type) {
             'checkout.session.completed', 'checkout.session.async_payment_succeeded' => $this->fulfil((string) $object['id']),
@@ -174,8 +199,6 @@ class Payments
             'charge.dispute.closed' => $this->disputeClosed($object),
             default => null,
         };
-
-        DB::table('stripe_events')->insertOrIgnore(['id' => $event->id, 'type' => $event->type, 'processed_at' => now()]);
     }
 
     /** Admin refund through the Refunds API; the `charge.refunded` webhook applies it, wherever the refund was made. */
@@ -225,6 +248,8 @@ class Payments
             'cancel_url' => route('shop.arffs'),
             'consent_collection' => ['terms_of_service' => 'required'],
             'locale' => $locale === 'fr' ? 'fr' : 'en',
+            // Prices are fixed in euros (spec 027); a converted amount would not match the payment row.
+            'adaptive_pricing' => ['enabled' => false],
             'expires_at' => now()->addMinutes((int) config('payments.session_minutes'))->getTimestamp(),
         ];
     }
@@ -261,6 +286,17 @@ class Payments
     private function readyPayment(?string $intent): Payment
     {
         $payment = $intent === null ? null : Payment::where('stripe_payment_intent_id', $intent)->first();
+        if ($payment === null && $intent !== null) {
+            // Not stored yet, or not ours: the PaymentIntent carries our payment id when we created it.
+            $ours = $this->stripe->paymentIdOfIntent($intent);
+            if ($ours === null || ! Payment::whereKey($ours)->exists()) {
+                throw new ForeignEvent("PaymentIntent {$intent} is not an Arffornia payment.");
+            }
+        }
+        if ($payment?->status === Payment::STATUS_REVIEW) {
+            // Nothing was delivered, so there is nothing to take back; the admin reviewing it sees Stripe's state.
+            throw new ForeignEvent("Payment {$payment->id} is held for review.");
+        }
         if ($payment === null || $payment->fulfilled_at === null) {
             throw new EventNotReady("No fulfilled payment for {$intent}.");
         }
@@ -286,7 +322,8 @@ class Payments
                 'refunded_at' => now(),
             ])->save();
 
-            $this->holdBack($locked, intdiv($locked->arffs * $refunded, $locked->amount_cents), Wallet::REASON_REFUND, "refund:{$locked->id}:{$refunded}");
+            // During a dispute the whole pack is already held back: a refund only records its amount.
+            $this->holdBack($locked, intdiv($locked->arffs * $refunded, $locked->amount_cents), Wallet::REASON_REFUND, "refund:{$locked->id}:{$refunded}", onlyMore: true);
             if ($full) {
                 $this->revokeCosmetics($locked, 'refund');
             }
@@ -300,6 +337,11 @@ class Payments
 
         DB::transaction(function () use ($payment, $dispute) {
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            // Events are not ordered: a `created` that arrives after the close, or carries a closed status, changes nothing.
+            $closed = in_array($dispute['status'] ?? null, ['won', 'lost', 'warning_closed'], true);
+            if ($closed || ($locked->closed_dispute_id !== null && $locked->closed_dispute_id === ($dispute['id'] ?? null))) {
+                return;
+            }
             $locked->forceFill(['status' => Payment::STATUS_DISPUTED, 'disputed_at' => now()])->save();
             $this->holdBack($locked, $locked->arffs, Wallet::REASON_CHARGEBACK, "chargeback:{$locked->id}:".($dispute['id'] ?? ''));
             $this->revokeCosmetics($locked, 'chargeback');
@@ -307,16 +349,22 @@ class Payments
         });
     }
 
-    /** A won dispute gives back what it took and unlocks the shop; a lost one changes nothing more. */
+    /**
+     * A dispute won, or an inquiry closed with a warning (no money moved), gives back what it took and unlocks the
+     * shop. A lost one keeps the Arffs taken back and the shop locked until an admin unlocks it (terms of sale).
+     *
+     * @param  array<string, mixed>  $dispute
+     */
     private function disputeClosed(array $dispute): void
     {
-        if (($dispute['status'] ?? null) !== 'won') {
+        if (! in_array($dispute['status'] ?? null, ['won', 'warning_closed'], true)) {
             return;
         }
         $payment = $this->readyPayment($dispute['payment_intent'] ?? null);
 
         DB::transaction(function () use ($payment, $dispute) {
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $locked->forceFill(['closed_dispute_id' => $dispute['id'] ?? null])->save();
             if ($locked->status !== Payment::STATUS_DISPUTED) {
                 return;
             }
@@ -338,7 +386,7 @@ class Payments
      * a credit when a won dispute gives some back. Each payment's refund, chargeback and reversal rows share its ref,
      * so a refund followed by a dispute never takes the same Arffs twice.
      */
-    private function holdBack(Payment $payment, int $target, string $reason, string $key): void
+    private function holdBack(Payment $payment, int $target, string $reason, string $key, bool $onlyMore = false): void
     {
         $heldBack = -(int) MoneyLedgerEntry::where('user_id', $payment->user_id)
             ->where('ref', $payment->ledgerRef())
@@ -346,6 +394,9 @@ class Payments
             ->sum('delta');
         $user = User::findOrFail($payment->user_id);
         $delta = $target - $heldBack;
+        if ($onlyMore && $delta < 0) {
+            return;
+        }
 
         if ($delta > 0) {
             $this->wallet->debit($user, $delta, $reason, $key, $payment->ledgerRef());

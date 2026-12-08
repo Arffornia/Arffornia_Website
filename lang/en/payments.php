@@ -25,6 +25,7 @@ return [
         'failed' => 'Failed',
         'refunded' => 'Refunded',
         'disputed' => 'Disputed',
+        'review' => 'Being checked',
     ],
     'products' => [
         'arffs_small' => 'Small Arff pack',
@@ -40,6 +41,7 @@ return [
         'shop_locked' => 'Your shop is locked while a payment is disputed or your Arffs balance is negative.',
         'supporter_owned' => 'You already have the supporter pack.',
         'monthly_cap' => 'This purchase would go over the monthly spending cap.',
+        'unavailable' => 'Payments are unavailable right now. Nothing was charged; try again later.',
     ],
     'toast' => [
         'paid' => 'Thank you! :arffs Arffs are on your account.',

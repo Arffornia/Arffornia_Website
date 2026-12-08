@@ -25,6 +25,7 @@ return [
         'failed' => 'Échoué',
         'refunded' => 'Remboursé',
         'disputed' => 'Contesté',
+        'review' => 'En vérification',
     ],
     'products' => [
         'arffs_small' => 'Petit pack d’Arffs',
@@ -40,6 +41,7 @@ return [
         'shop_locked' => 'Ta boutique est bloquée tant qu’un paiement est contesté ou que ton solde d’Arffs est négatif.',
         'supporter_owned' => 'Tu as déjà le pack soutien.',
         'monthly_cap' => 'Cet achat dépasserait le plafond de dépenses mensuel.',
+        'unavailable' => 'Les paiements sont indisponibles pour le moment. Rien n’a été débité ; réessaie plus tard.',
     ],
     'toast' => [
         'paid' => 'Merci ! :arffs Arffs sont sur ton compte.',

@@ -10,6 +10,7 @@ use App\Payments\Payments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Webhook;
 use Symfony\Component\HttpFoundation\Response;
@@ -78,7 +79,8 @@ class PaymentApiController extends Controller
     /** Admin (signed in): refund through Stripe; the `charge.refunded` webhook takes the Arffs back. */
     public function refund(Request $request, Payment $payment): JsonResponse
     {
-        if (! $request->user() instanceof User) {
+        $admin = $request->user();
+        if (! $admin instanceof User) {
             return response()->json(['message' => __('api.forbidden')], Response::HTTP_FORBIDDEN);
         }
 
@@ -86,7 +88,12 @@ class PaymentApiController extends Controller
             $refundId = $this->payments->refund($payment);
         } catch (PaymentRefused) {
             return response()->json(['message' => __('api.payments.not_refundable')], Response::HTTP_CONFLICT);
+        } catch (ApiErrorException $e) {
+            Log::warning('Stripe refused a refund', ['payment' => $payment->id, 'admin' => $admin->id, 'stripe_code' => $e->getStripeCode()]);
+
+            return response()->json(['message' => __('api.payments.not_refundable')], Response::HTTP_BAD_GATEWAY);
         }
+        Log::info('Admin refund requested', ['payment' => $payment->id, 'admin' => $admin->id, 'refund' => $refundId]);
 
         return response()->json(['refund' => $refundId], Response::HTTP_ACCEPTED);
     }

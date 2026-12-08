@@ -73,6 +73,7 @@ class CheckoutController extends Controller
             'no_minecraft_account' => __('payments.refused.no_minecraft_account'),
             'shop_locked' => __('payments.refused.shop_locked'),
             'supporter_owned' => __('payments.refused.supporter_owned'),
+            'unavailable' => __('payments.refused.unavailable'),
             default => __('payments.refused.monthly_cap'),
         };
     }

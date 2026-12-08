@@ -80,7 +80,7 @@ Route::get('shop', [ShopController::class, 'shopView']);
 // Arff packs and supporter pack through Stripe Checkout (spec 027); before shop/{item}
 Route::get('shop/arffs', [CheckoutController::class, 'packs'])->name('shop.arffs');
 Route::post('shop/checkout/{product}', [CheckoutController::class, 'start'])->where('product', '[a-z_]{1,32}')->middleware(['auth', 'throttle:shop-buy'])->name('shop.checkout');
-Route::get('shop/checkout/return', [CheckoutController::class, 'return'])->middleware('auth')->name('shop.checkout.return');
+Route::get('shop/checkout/return', [CheckoutController::class, 'return'])->middleware(['auth', 'throttle:shop-buy'])->name('shop.checkout.return');
 Route::get('shop/{item}', [ShopController::class, 'shopItemView'])->name('shop.item');
 Route::post('shop/buy/{item}', [ShopItemsController::class, 'buyItemWeb'])->middleware(['auth', 'throttle:shop-buy'])->name('shop.buy');
 

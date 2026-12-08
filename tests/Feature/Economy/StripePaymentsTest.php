@@ -6,6 +6,7 @@ use App\Economy\Wallet;
 use App\Models\Payment;
 use App\Models\PendingReward;
 use App\Models\User;
+use App\Payments\Payments;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use Stripe\ApiRequestor;
@@ -254,6 +255,79 @@ class StripePaymentsTest extends ApiTestCase
         $this->webhook('charge.dispute.created', ['id' => 'dp_1', 'object' => 'dispute', 'payment_intent' => 'pi_test_1', 'status' => 'needs_response'])->assertOk();
 
         $this->assertSame(5000, $player->fresh()->money);
+    }
+
+    public function test_a_refund_during_a_dispute_gives_nothing_back_and_a_lost_dispute_keeps_the_shop_locked(): void
+    {
+        $player = $this->buyer();
+        $this->webhook('checkout.session.completed', ['id' => $this->paidSession($player)])->assertOk();
+        $dispute = ['id' => 'dp_1', 'object' => 'dispute', 'payment_intent' => 'pi_test_1', 'status' => 'needs_response'];
+        $this->webhook('charge.dispute.created', $dispute)->assertOk();
+
+        $this->webhook('charge.refunded', ['id' => 'ch_1', 'object' => 'charge', 'payment_intent' => 'pi_test_1', 'amount' => 500, 'amount_refunded' => 250])->assertOk();
+        $this->assertSame(0, $player->fresh()->money);
+        $this->webhook('charge.dispute.closed', ['status' => 'lost'] + $dispute)->assertOk();
+
+        $this->assertSame(0, $player->fresh()->money);
+        $this->assertNotNull($player->fresh()->shop_locked_at);
+    }
+
+    public function test_an_inquiry_closed_with_a_warning_gives_the_arffs_back(): void
+    {
+        $player = $this->buyer();
+        $this->webhook('checkout.session.completed', ['id' => $this->paidSession($player)])->assertOk();
+        $dispute = ['id' => 'du_1', 'object' => 'dispute', 'payment_intent' => 'pi_test_1', 'status' => 'warning_needs_response'];
+        $this->webhook('charge.dispute.created', $dispute)->assertOk();
+
+        $this->webhook('charge.dispute.closed', ['status' => 'warning_closed'] + $dispute)->assertOk();
+
+        $this->assertSame(1200, $player->fresh()->money);
+        $this->assertNull($player->fresh()->shop_locked_at);
+    }
+
+    public function test_a_dispute_created_event_arriving_after_the_close_takes_nothing(): void
+    {
+        $player = $this->buyer();
+        $this->webhook('checkout.session.completed', ['id' => $this->paidSession($player)])->assertOk();
+        $dispute = ['id' => 'dp_1', 'object' => 'dispute', 'payment_intent' => 'pi_test_1'];
+
+        $this->webhook('charge.dispute.closed', ['status' => 'won'] + $dispute)->assertOk();
+        $this->webhook('charge.dispute.created', ['status' => 'needs_response'] + $dispute)->assertOk();
+
+        $this->assertSame(1200, $player->fresh()->money);
+        $this->assertNull($player->fresh()->shop_locked_at);
+    }
+
+    public function test_a_charge_the_website_did_not_create_is_recorded_and_ignored(): void
+    {
+        $this->webhook('charge.refunded', ['id' => 'ch_x', 'object' => 'charge', 'payment_intent' => 'pi_foreign', 'amount' => 500, 'amount_refunded' => 500], 'evt_foreign')
+            ->assertOk();
+
+        $this->assertDatabaseHas('stripe_events', ['id' => 'evt_foreign']);
+    }
+
+    public function test_a_paid_session_that_does_not_match_its_payment_is_held_for_review(): void
+    {
+        $player = $this->buyer();
+        $session = $this->paidSession($player);
+        $this->stripe->sessions[$session]['amount_total'] = 499;
+
+        $this->webhook('checkout.session.completed', ['id' => $session])->assertOk();
+
+        $this->assertSame(0, $player->fresh()->money);
+        $this->assertSame('review', Payment::sole()->status);
+        $this->assertSame(['enabled' => 'false'], $this->stripe->requests[0]['params']['adaptive_pricing']);
+    }
+
+    public function test_a_stripe_outage_at_checkout_frees_the_monthly_cap(): void
+    {
+        $player = $this->buyer();
+        $this->stripe->failSessions = true;
+
+        $this->checkout($player)->assertRedirect(route('shop.arffs'));
+
+        $this->assertSame('failed', Payment::sole()->status);
+        $this->assertSame(0, app(Payments::class)->spentThisMonth($player));
     }
 
     public function test_the_supporter_pack_gives_its_items_once_and_cannot_be_bought_twice(): void

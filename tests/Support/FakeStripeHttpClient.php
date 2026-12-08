@@ -14,6 +14,9 @@ final class FakeStripeHttpClient implements ClientInterface
     /** @var array<string, array<string, mixed>> Checkout Sessions by id, as GET returns them */
     public array $sessions = [];
 
+    /** When set, creating a Checkout Session fails as a Stripe outage would. */
+    public bool $failSessions = false;
+
     private int $next = 0;
 
     public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
@@ -21,6 +24,9 @@ final class FakeStripeHttpClient implements ClientInterface
         $this->requests[] = ['method' => $method, 'url' => $absUrl, 'headers' => $headers, 'params' => $params];
         $path = (string) parse_url($absUrl, PHP_URL_PATH);
 
+        if ($method === 'post' && $path === '/v1/checkout/sessions' && $this->failSessions) {
+            return $this->answer(['error' => ['type' => 'api_error', 'message' => 'Stripe is down']], 500);
+        }
         if ($method === 'post' && $path === '/v1/checkout/sessions') {
             $id = 'cs_test_'.(++$this->next);
             $this->sessions[$id] = ['id' => $id, 'object' => 'checkout.session', 'payment_status' => 'unpaid', 'status' => 'open',
@@ -33,6 +39,15 @@ final class FakeStripeHttpClient implements ClientInterface
             return isset($this->sessions[$m[1]])
                 ? $this->answer($this->sessions[$m[1]])
                 : $this->answer(['error' => ['type' => 'invalid_request_error', 'message' => 'No such session']], 404);
+        }
+        if ($method === 'get' && preg_match('#^/v1/payment_intents/(pi_[A-Za-z0-9_]+)$#', $path, $m)) {
+            foreach ($this->sessions as $session) {
+                if ($session['payment_intent'] === $m[1]) {
+                    return $this->answer(['id' => $m[1], 'object' => 'payment_intent', 'metadata' => $session['metadata']]);
+                }
+            }
+
+            return $this->answer(['id' => $m[1], 'object' => 'payment_intent', 'metadata' => []]);
         }
         if ($method === 'post' && $path === '/v1/refunds') {
             return $this->answer(['id' => 're_test_'.(++$this->next), 'object' => 'refund', 'payment_intent' => $params['payment_intent']]);

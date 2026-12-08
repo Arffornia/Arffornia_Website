@@ -225,7 +225,13 @@ php artisan route:list --path=api
   the `currency` and `cosmetic` entries. `POST /api/payments/stripe/webhook` verifies the signature with the SDK, drops
   known event ids (`stripe_events`) and runs inline (there is no queue worker). Refunds and disputes take the Arffs back
   through the ledger (`ref payment:<id>`, never twice) and revoke the supporter items; a dispute locks the shop
-  (`users.shop_locked_at`). An event that comes before its fulfilment answers 409 and is not recorded, so Stripe retries.
+  (`users.shop_locked_at`); a won dispute or a `warning_closed` inquiry gives everything back, a lost one keeps the lock
+  until an admin clears `shop_locked_at` by hand. An event that comes before its fulfilment answers 409 and is not
+  recorded, so Stripe retries; an event about a charge the site did not create is recorded and ignored. A paid Session
+  that does not match its payment row (amount, currency, metadata) delivers nothing, becomes `review` and logs a
+  critical line for an admin. Adaptive Pricing is off so the amount is always the euro price. The monthly cap counts
+  open sessions under a lock, so racing checkouts cannot pass it; a payment counts in the month its session was opened,
+  so a session opened late on the last day and paid after midnight leaves the next month's cap untouched.
   Tests fake Stripe at the SDK HTTP client (`tests/Support/FakeStripeHttpClient.php`), never the network. Local runs:
   `stripe listen --forward-to <host>/api/payments/stripe/webhook`.
 - phpstan is gated in CI against `phpstan-baseline.neon`: do not add errors, and shrink the baseline when you fix some. Pint is gated on the files a PR changes.

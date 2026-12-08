@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $fulfilled_at
  * @property Carbon|null $refunded_at
  * @property Carbon|null $disputed_at
+ * @property string|null $closed_dispute_id
  * @property Carbon $created_at
  */
 class Payment extends Model
@@ -40,6 +41,9 @@ class Payment extends Model
     public const STATUS_REFUNDED = 'refunded';
 
     public const STATUS_DISPUTED = 'disputed';
+
+    /** Paid on Stripe but not delivered: the Session did not match the payment row. An admin decides. */
+    public const STATUS_REVIEW = 'review';
 
     protected $guarded = ['id'];
 
