@@ -4,6 +4,7 @@ use App\Http\Controllers\AchievementApiController;
 use App\Http\Controllers\AdminAchievementController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\CosmeticController;
 use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\GameMilestoneEditController;
 use App\Http\Controllers\LauncherController;
@@ -75,6 +76,15 @@ Route::post('/auth/token/svc', [UserController::class, 'getAuthTokenBySvcCredent
 
 // Arffs wallet (spec 027): the owner, an admin or the game server reads it; only the game server earns
 Route::get('players/{playerUuid}/wallet', [WalletController::class, 'show'])->where('playerUuid', WalletController::UUID_PATTERN)->middleware('auth:sanctum');
+
+// Cosmetics (spec 027): public catalogue; ownership and loadout for the owner, an admin or the game server
+Route::get('cosmetics', [CosmeticController::class, 'catalogue']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('players/{playerUuid}/cosmetics', [CosmeticController::class, 'player'])->where('playerUuid', WalletController::UUID_PATTERN);
+    Route::put('players/{playerUuid}/cosmetics/loadout', [CosmeticController::class, 'equip'])->where('playerUuid', WalletController::UUID_PATTERN);
+    Route::post('shop/cosmetics/{key}/buy', [CosmeticController::class, 'buy'])->where('key', CosmeticController::KEY_PATTERN)->middleware('throttle:shop-buy');
+    Route::post('shop/cosmetics/{key}/undo', [CosmeticController::class, 'undo'])->where('key', CosmeticController::KEY_PATTERN)->middleware('throttle:shop-buy');
+});
 
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 

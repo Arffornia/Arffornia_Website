@@ -98,4 +98,14 @@ return [
         'insufficient' => 'Not enough Arffs.',
         'key_reused' => 'This idempotency key was already used for another change.',
     ],
+    'cosmetic' => [
+        'not_for_sale' => 'This cosmetic is not for sale.',
+        'already_owned' => 'You already own this cosmetic.',
+        'insufficient' => 'Not enough Arffs.',
+        'shop_locked' => 'Your shop is locked while your Arffs balance is negative.',
+        'not_undoable' => 'This purchase can no longer be undone.',
+        'not_owned' => 'You do not own this cosmetic.',
+        'wrong_slot' => 'This cosmetic does not go in that slot.',
+        'unknown_slot' => 'Unknown cosmetic slot.',
+    ],
 ];
