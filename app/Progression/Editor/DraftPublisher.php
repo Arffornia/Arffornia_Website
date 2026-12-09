@@ -9,6 +9,7 @@ use App\Progression\ModelService;
 use App\Progression\ModelValidator;
 use App\Progression\RetiredValidations;
 use App\Progression\SnapshotStore;
+use App\Progression\StagedRecipes;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -47,7 +48,7 @@ class DraftPublisher
     public function diff(ProgressionDraft $draft, string|int $against): array
     {
         $snapshot = $against === 'published' ? $this->snapshots->latest() : ($this->snapshots->find($against) ?? throw new DraftActionRefused('unknown_version', ['version' => $against]));
-        $base = $snapshot === null ? ['stages' => [], 'graphs' => [], 'milestones' => []] : json_decode($snapshot->document, true, 512, JSON_THROW_ON_ERROR);
+        $base = $snapshot === null ? ['stages' => [], 'graphs' => [], 'milestones' => []] : StagedRecipes::decode($snapshot->document);
         $diff = $this->diff->between($base, $draft->document);
 
         return ['against' => $snapshot?->version, ...$diff, 'marks' => ModelDiff::marks($diff)];

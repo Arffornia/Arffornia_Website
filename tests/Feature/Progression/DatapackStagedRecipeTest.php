@@ -303,6 +303,21 @@ class DatapackStagedRecipeTest extends ProgressionTestCase
         $this->assertArrayNotHasKey('recipes', $after['document']['milestones'][0]['unlocks'][0]);
     }
 
+    public function test_the_editor_refuses_to_swap_the_item_of_a_locked_unlock(): void
+    {
+        $this->import(self::document([self::wrapper()]))->assertOk();
+        $draft = $this->openEditorDraft();
+
+        $this->editorAct($draft, ['key' => 'tutorial/first_power', 'item' => 'create:shaft', 'original_item' => 'create:water_wheel', 'gate_mode' => 'crafting'])->assertStatus(422);
+    }
+
+    public function test_a_wrapped_mod_crafting_serializer_is_accepted_at_import(): void
+    {
+        $this->import(self::document([self::wrapper(['recipe' => ['type' => 'kubejs:shapeless', 'ingredients' => [['item' => 'create:shaft']], 'result' => ['id' => 'create:water_wheel']]])]))->assertOk();
+
+        $this->assertSame('kubejs:shapeless', $this->packFiles()[self::WATER_WHEEL_PATH]['recipe']['type']);
+    }
+
     public static function refusedMachines(): array
     {
         return ['no machine' => [null], 'the Crafter' => ['arffornia:crafter']];

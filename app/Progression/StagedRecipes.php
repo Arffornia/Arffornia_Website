@@ -20,14 +20,19 @@ final class StagedRecipes
 
     private const BODY_KEYS = ['type', 'gate', 'title', 'recipe'];
 
-    /** Crafting serializers of other mods seen on keystones (docs locked-recipes plan, 22 Nov dump). */
-    private const OTHER_CRAFTING_TYPES = [
-        'ae2:storage_cell_upgrade',
-        'computercraft:impostor_shaped',
-        'computercraft:impostor_shapeless',
-        'ironjetpacks:crafting_jetpack_upgrade',
-        'mekanism:mek_data',
-        'sophisticatedcore:upgrade_next_tier',
+    /**
+     * Vanilla serializers whose recipes are not crafting recipes, which the mod's codec refuses to wrap. Mods' crafting
+     * serializers are too many to list (kubejs, pneumaticcraft, computercraft...): the generator keeps only recipes of
+     * recipe type `minecraft:crafting`, so any other serializer is trusted.
+     */
+    private const NOT_CRAFTING_TYPES = [
+        'minecraft:blasting',
+        'minecraft:campfire_cooking',
+        'minecraft:smelting',
+        'minecraft:smithing_transform',
+        'minecraft:smithing_trim',
+        'minecraft:smoking',
+        'minecraft:stonecutting',
     ];
 
     /** Why the wrapper cannot be used, or null. `$gate` null skips the gate check (the caller rewrites it). */
@@ -60,7 +65,7 @@ final class StagedRecipes
         if ($type === self::TYPE) {
             return 'recipe is itself a staged recipe';
         }
-        if (! str_starts_with($type, 'minecraft:crafting_') && ! in_array($type, self::OTHER_CRAFTING_TYPES, true)) {
+        if (in_array($type, self::NOT_CRAFTING_TYPES, true)) {
             return "recipe type {$type} is not a crafting recipe the lock can wrap";
         }
 

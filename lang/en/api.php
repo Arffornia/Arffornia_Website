@@ -88,6 +88,7 @@ return [
         'link_missing' => 'This link does not exist.',
         'item_exists' => ':item is already in the list.',
         'item_missing' => ':item is not in the list.',
+        'unlock_locked' => 'The recipes of :item are locked to this milestone: switch it out of crafting mode first, or delete it and add the other item.',
         'nothing_to_undo' => 'Nothing to undo.',
         'nothing_to_redo' => 'Nothing to redo.',
         'publish_errors' => 'The draft has errors; nothing was published.',

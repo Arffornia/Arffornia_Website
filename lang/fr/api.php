@@ -85,6 +85,7 @@ return [
         'link_missing' => 'Ce lien n’existe pas.',
         'item_exists' => ':item est déjà dans la liste.',
         'item_missing' => ':item n’est pas dans la liste.',
+        'unlock_locked' => 'Les recettes de :item sont verrouillées sur ce jalon : sors-le d’abord du mode fabrication, ou supprime-le et ajoute l’autre objet.',
         'nothing_to_undo' => 'Rien à annuler.',
         'nothing_to_redo' => 'Rien à rétablir.',
         'publish_errors' => 'Le brouillon contient des erreurs ; rien n’a été publié.',
