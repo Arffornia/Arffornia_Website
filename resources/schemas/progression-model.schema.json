@@ -98,6 +98,7 @@
         "gate_mode": {"enum": ["machine", "ingredient", "crafting"], "description": "machine: original recipes disabled, a machine recipe replaces them. ingredient: recipes rewritten to need an Arffornia item. crafting: original recipe kept but locked to the stage."},
         "recipes_to_ban": {"type": "array", "items": {"type": "string"}},
         "recipe": {"type": ["object", "null"], "description": "Replacement recipe body (spec 001), when gate_mode is machine."},
+        "recipes": {"type": "array", "description": "Original recipes locked in place, when gate_mode is crafting: each original recipe id and the arffornia:staged body written at that id (spec 001).", "items": {"type": "object", "required": ["id", "body"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"}, "body": {"type": "object"}}}},
         "shop_price": {"type": ["integer", "null"], "minimum": 0}
       }
     },

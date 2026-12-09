@@ -16,7 +16,7 @@ test('the layer buttons switch the grid, the materials and the lit layer', async
 });
 
 test('the sidebar marks the current page and the page lists its sections', async ({ page }) => {
-  await page.goto('/wiki/machines/crafter');
-  await expect(page.locator('.wiki-side a[aria-current="page"]')).toHaveAttribute('href', /\/wiki\/machines\/crafter$/);
+  await page.goto('/wiki/multiblocks/smelter');
+  await expect(page.locator('.wiki-side a[aria-current="page"]')).toHaveAttribute('href', /\/wiki\/multiblocks\/smelter$/);
   await expect(page.locator('.wiki-toc a').first()).toHaveAttribute('href', /^#/);
 });

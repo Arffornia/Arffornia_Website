@@ -10,7 +10,6 @@ import { proof, signIn, type Role } from './proof';
 const pages: { name: string; path: string; roles: Role[] }[] = [
   { name: 'profile', path: '/profile/E2E_Gold', roles: ['guest', 'user', 'team', 'admin'] },
   { name: 'wiki-smelter', path: '/wiki/multiblocks/smelter', roles: ['guest'] },
-  { name: 'wiki-crafter', path: '/wiki/machines/crafter', roles: ['guest'] },
   { name: 'wiki-index', path: '/wiki', roles: ['guest'] },
   { name: 'news', path: '/news', roles: ['guest'] },
   { name: 'news-post', path: '/news/1', roles: ['guest'] },

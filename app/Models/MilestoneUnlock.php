@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
@@ -57,6 +58,7 @@ class MilestoneUnlock extends Model
      */
     protected $appends = ['image_url'];
 
+    /** @return BelongsTo<Milestone, $this> */
     public function milestone(): BelongsTo
     {
         return $this->belongsTo(Milestone::class);
@@ -120,5 +122,11 @@ class MilestoneUnlock extends Model
     public function recipe(): HasOne
     {
         return $this->hasOne(Recipe::class);
+    }
+
+    /** @return HasMany<StagedRecipe, $this> */
+    public function stagedRecipes(): HasMany
+    {
+        return $this->hasMany(StagedRecipe::class)->orderBy('id');
     }
 }

@@ -11,10 +11,6 @@ Tout pour construire ton usine : machines, multiblocs et leurs recettes.
 
 <SubPages id="components/index.md" icons={true} />
 
-## Machines
-
-<SubPages id="machines/index.md" icons={true} />
-
 ## Multiblocs
 
 <SubPages id="multiblocks/index.md" icons={true} />

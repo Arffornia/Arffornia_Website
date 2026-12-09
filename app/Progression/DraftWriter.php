@@ -10,6 +10,7 @@ use App\Models\Progression;
 use App\Models\ProgressionGraph;
 use App\Models\Recipe;
 use App\Models\Stage;
+use App\Models\StagedRecipe;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -189,6 +190,7 @@ class DraftWriter
             ]);
             $row->save();
             $kept[] = $row->id;
+            $this->stagedRecipes($row, $unlock['recipes'] ?? []);
 
             $recipe = $unlock['recipe'] ?? null;
             if ($recipe === null || ! isset($recipe['type'], $recipe['ingredients'], $recipe['result'])) {
@@ -207,5 +209,15 @@ class DraftWriter
             ]);
         }
         MilestoneUnlock::where('milestone_id', $milestone->id)->whereNotIn('id', $kept)->delete();
+    }
+
+    /** @param  list<array{id: string, body: array<string, mixed>}>  $wrappers  checked by ModelValidator before any write */
+    private function stagedRecipes(MilestoneUnlock $unlock, array $wrappers): void
+    {
+        $ids = array_column($wrappers, 'id');
+        StagedRecipe::where('milestone_unlock_id', $unlock->id)->whereNotIn('recipe_id', $ids)->delete();
+        foreach ($wrappers as $wrapper) {
+            StagedRecipe::updateOrCreate(['milestone_unlock_id' => $unlock->id, 'recipe_id' => $wrapper['id']], ['body' => $wrapper['body']]);
+        }
     }
 }

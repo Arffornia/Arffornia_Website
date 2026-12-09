@@ -12,7 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
+ * @property string|null $key
  * @property string $name
+ * @property string|null $name_fr
  * @property string $description
  * @property int $stage_id
  * @property int $reward_progress_points

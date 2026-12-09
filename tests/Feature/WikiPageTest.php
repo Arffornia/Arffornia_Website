@@ -15,8 +15,9 @@ class WikiPageTest extends TestCase
     {
         $this->get('/wiki')
             ->assertOk()
-            ->assertSee('href="'.url('/wiki/machines/crafter').'"', false)
-            ->assertSee('href="'.url('/wiki/multiblocks/smelter').'"', false);
+            ->assertSee('href="'.url('/wiki/components/stage-1').'"', false)
+            ->assertSee('href="'.url('/wiki/multiblocks/smelter').'"', false)
+            ->assertDontSee('href="'.url('/wiki/machines/crafter').'"', false);
     }
 
     public function test_a_multiblock_page_shows_block_counts_and_one_grid_per_layer(): void
@@ -38,11 +39,11 @@ class WikiPageTest extends TestCase
             ->assertSeeInOrder(['On this page', 'href="#blocks-needed"', 'href="#whole-structure"', 'href="#layer-by-layer"'], false);
     }
 
-    public function test_a_machine_page_draws_the_crafting_grid_of_its_recipe(): void
+    public function test_a_recipe_draws_the_crafting_grid(): void
     {
-        $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/machines/crafter')->assertOk();
+        $response = $this->withUnencryptedCookie('locale', 'en')->get('/wiki/multiblocks/smelter')->assertOk();
 
-        $response->assertSee('src="'.url('/icons/128/minecraft/lava_bucket.png').'"', false)
+        $response->assertSee('src="'.url('/icons/128/minecraft/bricks.png').'"', false)
             ->assertSee('class="ui-panel wiki-recipe"', false)
             ->assertSeeInOrder(['Station', 'Crafting Table', 'Shape', 'Shaped'])
             ->assertSee('class="wiki-head__lead"', false);
@@ -50,8 +51,13 @@ class WikiPageTest extends TestCase
 
     public function test_an_item_link_points_to_the_page_that_owns_the_item(): void
     {
-        $this->withUnencryptedCookie('locale', 'en')->get('/wiki/machines/crafter')
-            ->assertSee('<a class="wiki-item" href="'.url('/wiki/machines/crafter').'">', false);
+        $this->withUnencryptedCookie('locale', 'en')->get('/wiki/components/stage-1')
+            ->assertSee('<a class="wiki-item" href="'.url('/wiki/components/stage-1').'">', false);
+    }
+
+    public function test_the_retired_crafter_page_is_gone(): void
+    {
+        $this->get('/wiki/machines/crafter')->assertNotFound();
     }
 
     public function test_the_french_page_is_served_to_a_french_visitor(): void
@@ -64,11 +70,11 @@ class WikiPageTest extends TestCase
 
     public function test_a_french_recipe_names_vanilla_ingredients_in_french(): void
     {
-        $this->withUnencryptedCookie('locale', 'fr')->get('/wiki/machines/crafter')
+        $this->withUnencryptedCookie('locale', 'fr')->get('/wiki/multiblocks/smelter')
             ->assertOk()
-            ->assertSee('title="Établi"', false)
-            ->assertSee('title="Bloc de fer"', false)
-            ->assertDontSee('title="Crafting Table"', false);
+            ->assertSee('title="Haut fourneau"', false)
+            ->assertSee('title="Briques"', false)
+            ->assertDontSee('title="Blast Furnace"', false);
     }
 
     public function test_an_item_name_falls_back_to_english_then_to_the_id(): void

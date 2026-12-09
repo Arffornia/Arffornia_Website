@@ -8,7 +8,7 @@ import { signIn, type Role } from './proof';
 // (E2E_SMOKE_DIR, uploaded by CI as the visual-smoke artifact).
 
 const publicPages = [
-  '/', '/news', '/news/1', '/wiki', '/wiki/machines/crafter', '/progression', '/progression/E2E_Gold',
+  '/', '/news', '/news/1', '/wiki', '/wiki/components/stage-1', '/progression', '/progression/E2E_Gold',
   '/profile/E2E_Gold', '/badges', '/badges/scoreboard', '/badges/arffornia:goal_getter', '/shop', '/mods',
   '/vote', '/faq', '/reglement', '/legal',
 ];
@@ -129,13 +129,13 @@ test('a news card opens its post in the visitor language', async ({ page, baseUR
 
 test('a guide page names the items in the visitor language', async ({ page, baseURL }) => {
   await signIn(page, baseURL!, 'guest', 'fr');
-  await page.goto('/wiki/machines/crafter');
-  await expect(page.locator('main')).toContainText('Bloc de fabrication');
-  await expect(page.locator('main')).not.toContainText('Crafter Block');
+  await page.goto('/wiki/multiblocks/smelter');
+  await expect(page.locator('main')).toContainText('Contrôleur de fonderie');
+  await expect(page.locator('main')).not.toContainText('Smelter Controller');
 
   await page.locator('.ui-nav__actions .ui-lang button[value="en"]').click();
 
-  await expect(page).toHaveURL(/\/wiki\/machines\/crafter/);
-  await expect(page.locator('main')).toContainText('Crafter Block');
-  await expect(page.locator('main')).not.toContainText('Bloc de fabrication');
+  await expect(page).toHaveURL(/\/wiki\/multiblocks\/smelter/);
+  await expect(page.locator('main')).toContainText('Smelter Controller');
+  await expect(page.locator('main')).not.toContainText('Contrôleur de fonderie');
 });
