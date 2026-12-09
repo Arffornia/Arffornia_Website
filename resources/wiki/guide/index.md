@@ -11,10 +11,6 @@ Everything you need to build your factory: machines, multiblock structures and t
 
 <SubPages id="components/index.md" icons={true} />
 
-## Machines
-
-<SubPages id="machines/index.md" icons={true} />
-
 ## Multiblocks
 
 <SubPages id="multiblocks/index.md" icons={true} />

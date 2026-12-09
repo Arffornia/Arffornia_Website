@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\StagedAwareJson;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -32,7 +33,7 @@ class ProgressionDraftEntry extends Model
 
     protected $fillable = ['draft_id', 'user_id', 'type', 'action', 'subject', 'changes', 'state', 'target_id', 'revision'];
 
-    protected $casts = ['changes' => 'array'];
+    protected $casts = ['changes' => StagedAwareJson::class];
 
     public function user(): BelongsTo
     {

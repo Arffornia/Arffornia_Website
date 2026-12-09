@@ -24,7 +24,8 @@ final class DraftChanges
             foreach ($old as $key => [$index, $entity]) {
                 if (! isset($new[$key])) {
                     $changes[] = ['type' => $type, 'key' => (string) $key, 'index' => $index, 'before' => $entity, 'after' => null];
-                } elseif ($new[$key][1] !== $entity) {
+                    // As JSON: staged recipe bodies hold objects, which `!==` compares by identity.
+                } elseif (json_encode($new[$key][1]) !== json_encode($entity)) {
                     $changes[] = ['type' => $type, 'key' => (string) $key, 'index' => $index, 'before' => $entity, 'after' => $new[$key][1]];
                 }
             }

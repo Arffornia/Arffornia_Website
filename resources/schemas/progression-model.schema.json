@@ -95,9 +95,10 @@
       "additionalProperties": false,
       "properties": {
         "item": {"$ref": "#/$defs/itemId"},
-        "gate_mode": {"enum": ["machine", "ingredient", "crafting"], "description": "machine: original recipes disabled, a machine recipe replaces them. ingredient: recipes rewritten to need an Arffornia item. crafting: original recipe kept but locked to the stage."},
+        "gate_mode": {"enum": ["machine", "ingredient", "crafting"], "description": "machine: original recipes disabled, a recipe of an Arffornia machine replaces them. ingredient: recipes rewritten to need an Arffornia item. crafting: each original recipe kept at its id, wrapped by arffornia:staged and locked to the milestone (recipes)."},
         "recipes_to_ban": {"type": "array", "items": {"type": "string"}},
-        "recipe": {"type": ["object", "null"], "description": "Replacement recipe body (spec 001), when gate_mode is machine."},
+        "recipe": {"type": ["object", "null"], "description": "Replacement recipe body (spec 001) run by an Arffornia machine, when gate_mode is machine; null otherwise."},
+        "recipes": {"type": "array", "description": "When gate_mode is crafting: one wrapper per original recipe of the item, written at the original's id.", "items": {"type": "object", "required": ["id", "body"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "Resource id of the original recipe."}, "body": {"type": "object", "description": "arffornia:staged recipe: gate, title {en, fr} and the original recipe verbatim (spec 001)."}}}},
         "shop_price": {"type": ["integer", "null"], "minimum": 0}
       }
     },

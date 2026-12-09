@@ -3,6 +3,7 @@
 namespace App\Progression\Editor;
 
 use App\Progression\Keys;
+use App\Services\RecipeDatapackService;
 
 /**
  * The actions of the admin editor (spec 019), each a pure function from a draft document to the next
@@ -79,7 +80,7 @@ final class DraftEditor
                 'recipe.result' => ['required_with:recipe', 'array', 'min:1'],
                 'recipe.result.*.item' => ['required', 'string', 'max:191'],
                 'recipe.result.*.count' => ['sometimes', 'integer', 'min:1'],
-                'recipe.machine' => ['nullable', 'string', 'max:191'],
+                'recipe.machine' => ['required_with:recipe', 'string', 'max:191', 'not_in:'.RecipeDatapackService::RETIRED_CRAFTER],
                 'recipe.energy' => ['nullable', 'integer', 'min:0'],
                 'recipe.time' => ['nullable', 'integer', 'min:0'],
             ],
@@ -335,12 +336,21 @@ final class DraftEditor
         $recipe = $p['recipe'] ?? null;
         $unlock['recipe'] = $recipe === null ? null : array_filter([
             'type' => 'arffornia:'.str_replace(':', '_', $p['item']).'_recipe',
-            'machine' => ($recipe['machine'] ?? null) === '' ? null : ($recipe['machine'] ?? null),
+            'machine' => $recipe['machine'],
             'ingredients' => array_values($recipe['ingredients']),
             'result' => array_values($recipe['result']),
             'energy' => $recipe['energy'] ?? null,
             'time' => $recipe['time'] ?? null,
         ], fn ($value) => $value !== null);
+        // The editor has no form for locked originals: they stay with the unlock while it stays in crafting mode, and
+        // belong to its item, so the item cannot be swapped under them.
+        $locked = $position !== null && ! empty($unlocks[$position]['recipes']);
+        if ($locked && $p['gate_mode'] === 'crafting' && $unlocks[$position]['item'] !== $p['item']) {
+            throw new DraftActionRefused('unlock_locked', ['item' => $unlocks[$position]['item']]);
+        }
+        if ($locked && $p['gate_mode'] === 'crafting') {
+            $unlock['recipes'] = $unlocks[$position]['recipes'];
+        }
         if ($position === null) {
             $unlocks[] = $unlock;
         } else {

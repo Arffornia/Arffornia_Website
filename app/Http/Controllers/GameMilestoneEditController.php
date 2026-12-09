@@ -10,6 +10,7 @@ use App\Models\Milestone;
 use App\Models\MilestoneRequirement;
 use App\Models\MilestoneUnlock;
 use App\Models\Recipe;
+use App\Models\StagedRecipe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -142,6 +143,7 @@ class GameMilestoneEditController extends Controller
                     $oldRecipe->milestone_unlock_id = $newUnlock->id;
                     $oldRecipe->save();
                 }
+                StagedRecipe::where('milestone_unlock_id', $unlock->id)->update(['milestone_unlock_id' => $newUnlock->id]);
 
                 $unlock->delete();
                 $movedItemType = __('api.stages.item_type.unlock');

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Progression\Finding;
 use App\Progression\ModelService;
 use App\Progression\SnapshotStore;
+use App\Progression\StagedRecipes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -53,7 +54,7 @@ class ProgressionModelController extends Controller
     {
         $request->validate(['document' => 'required|array']);
         // The raw body, not the input bag: the global middleware would trim strings and turn "" into null.
-        $document = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR)['document'];
+        $document = StagedRecipes::decode($request->getContent())['document'];
         ['applied' => $applied, 'findings' => $findings] = $this->models->replaceDraft($document);
 
         if (! $applied) {

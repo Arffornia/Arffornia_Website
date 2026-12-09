@@ -279,7 +279,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:never_sleeps",
-      "version": 2,
+      "version": 3,
       "category": "factory",
       "source": "game",
       "name": {
@@ -291,7 +291,7 @@
         "fr": "Tes machines terminent %target% recettes"
       },
       "icon": {
-        "item": "arffornia:crafter_block"
+        "item": "arffornia:smelter_controller"
       },
       "visibility": "visible",
       "announce": "team",

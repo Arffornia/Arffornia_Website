@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\StagedAwareJson;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -28,7 +29,7 @@ class ProgressionDraft extends Model
 
     protected $fillable = ['status', 'document', 'revision', 'base_version', 'base_hash', 'published_version', 'created_by'];
 
-    protected $casts = ['document' => 'array'];
+    protected $casts = ['document' => StagedAwareJson::class];
 
     public function isOpen(): bool
     {

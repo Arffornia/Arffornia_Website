@@ -4,6 +4,7 @@ namespace App\Progression;
 
 use App\Models\Milestone;
 use App\Models\MilestoneClosure;
+use App\Models\MilestoneUnlock;
 use App\Models\ProgressionGraph;
 use App\Models\Stage;
 
@@ -27,7 +28,7 @@ class ModelSerializer
         $stages = Stage::orderBy('number')->get();
         $stageNumbers = $stages->pluck('number', 'id');
         $graphs = ProgressionGraph::orderBy('id')->get();
-        $milestones = Milestone::with(['requirements', 'unlocks.recipe'])->orderBy('id')->get();
+        $milestones = Milestone::with(['requirements', 'unlocks.recipe', 'unlocks.stagedRecipes'])->orderBy('id')->get();
 
         $this->provisionalKeys($graphs, $milestones);
         $graphKeys = $graphs->pluck('key', 'id')->all();
@@ -142,7 +143,7 @@ class ModelSerializer
                 continue;
             }
             $recipe = $unlock->recipe;
-            $unlocks[] = [
+            $entry = [
                 'item' => $unlock->item_id,
                 'gate_mode' => $unlock->gate_mode ?? ($recipe ? 'machine' : 'crafting'),
                 'recipes_to_ban' => array_values(array_map('strval', $unlock->recipes_to_ban ?? [])),
@@ -155,6 +156,11 @@ class ModelSerializer
                     'time' => $recipe->time,
                 ], fn ($value) => $value !== null) : null,
             ];
+            $wrappers = $this->stagedRecipes($milestone, $unlock);
+            if ($wrappers !== []) {
+                $entry['recipes'] = $wrappers;
+            }
+            $unlocks[] = $entry;
         }
 
         $entry = [
@@ -178,6 +184,26 @@ class ModelSerializer
         }
 
         return $entry;
+    }
+
+    /**
+     * Gate and title are taken from the milestone as it is now, so a renamed key exports a body that still validates.
+     *
+     * @return list<array{id: string, body: array<string, mixed>}>
+     */
+    private function stagedRecipes(Milestone $milestone, MilestoneUnlock $unlock): array
+    {
+        $wrappers = [];
+        foreach ($unlock->stagedRecipes as $staged) {
+            if (StagedRecipes::problem($staged->recipe_id, $staged->body, null) !== null) {
+                $this->finding('warning', 'bad_staged_recipe', $milestone->key, "wrapped recipe {$staged->recipe_id} is unusable; left out");
+
+                continue;
+            }
+            $wrappers[] = ['id' => $staged->recipe_id, 'body' => StagedRecipes::body($staged->body, $milestone->key, self::text($milestone->name, $milestone->name_fr))];
+        }
+
+        return $wrappers;
     }
 
     /** Delivering the requirements in the Space Elevator is the only way to complete a milestone (docs ADR 0017). */

@@ -141,8 +141,8 @@ class E2ESeeder extends Seeder
 
         $keys = $this->profile($stage, $team);
 
-        // Keys of the published tree, since only those count. Gold already did First Crafter and keeps Hot Metal next.
-        $order = [$keys['First Crafter'], $keys['Kinetic Basics'], $keys['Hot Metal'], $keys['Brass Age']];
+        // Keys of the published tree, since only those count. Gold already did First Power and keeps Hot Metal next.
+        $order = [$keys['First Power'], $keys['Kinetic Basics'], $keys['Hot Metal'], $keys['Brass Age']];
         foreach ($boardMilestones as [$progressionId, $uuid, $count]) {
             $done = DB::table('progression_milestones')->where('progression_id', $progressionId)->pluck('milestone_key')->all();
             foreach (array_slice(array_values(array_diff($order, $done)), 0, $count - count($done)) as $key) {
@@ -167,7 +167,7 @@ class E2ESeeder extends Seeder
         $stage->forceFill(['threshold' => 0.8, 'module' => [['item' => 'arffornia:machine_casing', 'count' => 64]]])->save();
         $milestones = [];
         foreach ([
-            ['First Crafter', 'Premier crafteur', [['arffornia:crafter_block', 1]]],
+            ['First Power', 'Première énergie', [['create:water_wheel', 1]]],
             ['Hot Metal', 'Métal chaud', [['minecraft:bricks', 32], ['minecraft:iron_ingot', 16]]],
             ['Kinetic Basics', 'Bases cinétiques', [['create:andesite_alloy', 24]]],
             ['Brass Age', 'L’âge du laiton', [['create:brass_ingot', 32]]],
@@ -191,10 +191,10 @@ class E2ESeeder extends Seeder
         $gold = User::where('name', 'E2E_Gold')->first();
         $progressionId = $gold->active_progression_id;
         $at = Carbon::now()->subHours(3);
-        DB::table('progression_milestones')->insert(['progression_id' => $progressionId, 'milestone_key' => $milestones['First Crafter'], 'completed_at' => $at->copy()->subDay(), 'completed_by' => $gold->uuid]);
+        DB::table('progression_milestones')->insert(['progression_id' => $progressionId, 'milestone_key' => $milestones['First Power'], 'completed_at' => $at->copy()->subDay(), 'completed_by' => $gold->uuid]);
         DB::table('progression_deliveries')->insert(['progression_id' => $progressionId, 'stage_number' => 1, 'item' => 'arffornia:machine_casing', 'count' => 40]);
         DB::table('progression_events')->insert([
-            ['progression_id' => $progressionId, 'type' => ProgressionStateService::EVENT_MILESTONE, 'event_id' => 'e2e-gold-crafter', 'milestone_key' => $milestones['First Crafter'],
+            ['progression_id' => $progressionId, 'type' => ProgressionStateService::EVENT_MILESTONE, 'event_id' => 'e2e-gold-power', 'milestone_key' => $milestones['First Power'],
                 'payload' => null, 'actor' => $gold->uuid, 'occurred_at' => $at->copy()->subDay()],
             ['progression_id' => $progressionId, 'type' => ProgressionStateService::EVENT_MODULE, 'event_id' => 'e2e-gold-casing', 'milestone_key' => null,
                 'payload' => json_encode(['item' => 'arffornia:machine_casing', 'count' => 40]), 'actor' => $gold->uuid, 'occurred_at' => $at],

@@ -5,23 +5,31 @@ namespace App\Services;
 use App\Models\Milestone;
 use App\Models\MilestoneUnlock;
 use App\Models\Recipe;
+use App\Models\StagedRecipe;
 use App\Progression\Keys;
+use App\Progression\ModelSerializer;
+use App\Progression\StagedRecipes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use ZipArchive;
 
 /**
- * Builds the recipe datapack the mod downloads (Arffornia_Mods#14): Crafter recipes as
- * `arffornia:machine` recipes gated by `arffornia:milestone/<key>`, every banned recipe disabled with a
- * `neoforge:false` condition. No advancements: milestones complete in the Space Elevator only (docs ADR 0017).
+ * Builds the recipe datapack the mod downloads (Arffornia_Mods#14):
+ * - each wrapped keystone original as the mod's `arffornia:staged` lock at the original's own id, gated by
+ *   `arffornia:milestone/<key>` and titled from the owning milestone as they are now;
+ * - each banned recipe disabled with a `neoforge:false` condition, except at a wrapped id, where the lock replaces it,
+ *   and except the bans of an unlock whose replacement was a retired Crafter recipe, so the original still crafts;
+ * - machine recipes as `arffornia:machine` recipes for the machine they name. The Crafter is retired (owner decision
+ *   2026-12-09): a recipe with no machine or `arffornia:crafter` is not published.
+ * No advancements: milestones complete in the Space Elevator only (docs ADR 0017).
  * Identical data gives identical bytes, so the sha256 is a stable version and ETag.
  */
 class RecipeDatapackService
 {
     public const PACK_FORMAT = 48;
 
-    public const CRAFTER = 'arffornia:crafter';
+    public const RETIRED_CRAFTER = 'arffornia:crafter';
 
     private const NAMESPACE = '[a-z0-9_.-]+';
 
@@ -47,18 +55,25 @@ class RecipeDatapackService
     {
         $files = [];
 
-        $bans = MilestoneUnlock::pluck('recipes_to_ban')->flatten()->filter()->unique();
+        $wrapped = $this->stagedFiles();
+        // A ban whose only replacement was a retired Crafter recipe would leave the item with no recipe at all.
+        $bans = MilestoneUnlock::query()
+            ->whereDoesntHave('recipe', fn ($recipe) => $recipe->where(fn ($machine) => $machine->whereNull('machine')->orWhere('machine', self::RETIRED_CRAFTER)))
+            ->pluck('recipes_to_ban')->flatten()->filter()->unique();
         foreach ($bans as $recipeId) {
             $path = $this->recipePath((string) $recipeId);
-            if ($path !== null) {
+            if ($path !== null && ! isset($wrapped[$path])) {
                 $files[$path] = ['neoforge:conditions' => [['type' => 'neoforge:false']]];
             }
         }
 
         $recipes = Recipe::with('milestoneUnlock.milestone:id,key')->orderBy('id')->get();
         foreach ($recipes as $recipe) {
+            if ($recipe->machine === null || $recipe->machine === self::RETIRED_CRAFTER) {
+                continue;
+            }
             $path = $this->recipePath($recipe->type);
-            $body = $path !== null ? $this->machineRecipe($recipe) : null;
+            $body = $path !== null && ! isset($wrapped[$path]) ? $this->machineRecipe($recipe) : null;
             if ($body === null) {
                 Log::warning('Recipe datapack: skipping unusable recipe', ['id' => $recipe->id, 'type' => $recipe->type]);
 
@@ -67,13 +82,14 @@ class RecipeDatapackService
             $files[$path] = $body;
         }
 
+        $files = $wrapped + $files;
         ksort($files, SORT_STRING);
 
         return $files;
     }
 
     /**
-     * The zip and its sha256, cached until a recipe, an unlock or a milestone key changes. The
+     * The zip and its sha256, cached until a recipe, a wrapper, an unlock or a milestone key or title changes. The
      * short TTL bounds two edits landing in the same second, which the key cannot tell apart.
      *
      * @return array{0: string, 1: string}
@@ -83,7 +99,8 @@ class RecipeDatapackService
         $key = 'recipe-datapack:'.sha1(json_encode([
             Recipe::count(), Recipe::max('updated_at'), Recipe::max('id'),
             MilestoneUnlock::count(), MilestoneUnlock::max('updated_at'), MilestoneUnlock::max('id'),
-            Milestone::orderBy('id')->get(['id', 'key'])->toArray(),
+            StagedRecipe::count(), StagedRecipe::max('updated_at'), StagedRecipe::max('id'),
+            Milestone::orderBy('id')->get(['id', 'key', 'name', 'name_fr'])->toArray(),
         ]));
 
         return Cache::remember($key, now()->addMinutes(5), function () {
@@ -91,6 +108,32 @@ class RecipeDatapackService
 
             return [$zip, hash('sha256', $zip)];
         });
+    }
+
+    /** @return array<string, array<mixed>> pack path => staged body; the first row wins an id wrapped twice */
+    private function stagedFiles(): array
+    {
+        $files = [];
+        $rows = StagedRecipe::with('milestoneUnlock:id,milestone_id,gate_mode', 'milestoneUnlock.milestone:id,key,name,name_fr')->orderBy('id')->get();
+        foreach ($rows as $staged) {
+            $milestone = $staged->milestoneUnlock?->milestone;
+            $path = $this->recipePath($staged->recipe_id);
+            $problem = match (true) {
+                $milestone === null || ! self::isGateKey($milestone->key) => 'no milestone key the mod can gate on',
+                ($staged->milestoneUnlock->gate_mode ?? 'crafting') !== 'crafting' => 'its unlock is not in crafting gate mode',
+                $path === null => 'id is not a resource id',
+                isset($files[$path]) => 'id is already wrapped',
+                default => StagedRecipes::problem($staged->recipe_id, $staged->body, null),
+            };
+            if ($problem !== null) {
+                Log::warning('Recipe datapack: skipping unusable staged recipe', ['id' => $staged->id, 'recipe' => $staged->recipe_id, 'reason' => $problem]);
+
+                continue;
+            }
+            $files[$path] = StagedRecipes::body($staged->body, $milestone->key, ModelSerializer::text($milestone->name, $milestone->name_fr));
+        }
+
+        return $files;
     }
 
     /** @return string the zip bytes */
@@ -170,7 +213,7 @@ class RecipeDatapackService
             $results[] = ['id' => $result['item'], 'count' => $count];
         }
 
-        $machine = $recipe->machine ?? self::CRAFTER;
+        $machine = (string) $recipe->machine;
         if (! self::isResourceId($machine)) {
             return null;
         }

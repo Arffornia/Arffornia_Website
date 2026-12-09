@@ -200,7 +200,7 @@ class ProgressionDraftApiTest extends ProgressionTestCase
             'original_item' => 'mekanism:steel_casing',
             'gate_mode' => 'machine',
             'recipes_to_ban' => ['mekanism:steel_casing', ' '],
-            'recipe' => ['ingredients' => [['item' => 'minecraft:iron_ingot', 'count' => 4], ['tag' => 'c:glass']], 'result' => [['item' => 'mekanism:steel_casing']], 'energy' => 200, 'time' => 100],
+            'recipe' => ['machine' => 'arffornia:alloy_furnace', 'ingredients' => [['item' => 'minecraft:iron_ingot', 'count' => 4], ['tag' => 'c:glass']], 'result' => [['item' => 'mekanism:steel_casing']], 'energy' => 200, 'time' => 100],
         ])->assertOk()->json();
 
         $unlocks = $this->milestoneIn($draft, 'arffornia/basic_machines')['unlocks'];
@@ -211,6 +211,7 @@ class ProgressionDraftApiTest extends ProgressionTestCase
             'recipes_to_ban' => ['mekanism:steel_casing'],
             'recipe' => [
                 'type' => 'arffornia:mekanism_steel_casing_recipe',
+                'machine' => 'arffornia:alloy_furnace',
                 'ingredients' => [['item' => 'minecraft:iron_ingot', 'count' => 4], ['tag' => 'c:glass']],
                 'result' => [['item' => 'mekanism:steel_casing']],
                 'energy' => 200,

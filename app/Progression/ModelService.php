@@ -9,7 +9,7 @@ use App\Models\ProgressionGraph;
 /** The working draft (the editable tables) and its publication as a numbered snapshot. */
 class ModelService
 {
-    private const REFERENTIAL = ['duplicate_key', 'unknown_stage', 'unknown_graph', 'unknown_requirement'];
+    private const REFERENTIAL = ['duplicate_key', 'unknown_stage', 'unknown_graph', 'unknown_requirement', 'bad_staged_recipe', 'duplicate_staged_recipe'];
 
     public function __construct(
         private readonly ModelSerializer $serializer,

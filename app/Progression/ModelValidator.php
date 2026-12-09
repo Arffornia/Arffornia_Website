@@ -2,6 +2,7 @@
 
 namespace App\Progression;
 
+use App\Services\RecipeDatapackService;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
 
@@ -86,6 +87,7 @@ class ModelValidator
         }
 
         array_push($findings, ...$this->cycles($byKey));
+        array_push($findings, ...$this->stagedRecipes($document['milestones']));
 
         foreach ($stages as $number) {
             if (($perStage[$number] ?? 0) === 0) {
@@ -102,6 +104,40 @@ class ModelValidator
         $schemaErrors = $this->schemaErrors($document);
 
         return $schemaErrors !== [] ? $schemaErrors : $this->ruleFindings($document);
+    }
+
+    /**
+     * Each wrapped original must be a usable `arffornia:staged` body gated by its own milestone, and an id may be
+     * wrapped once: the datapack writes one file per id.
+     *
+     * @return list<Finding>
+     */
+    private function stagedRecipes(array $milestones): array
+    {
+        $findings = [];
+        $owners = [];
+        foreach ($milestones as $milestone) {
+            $gate = RecipeDatapackService::milestoneStage($milestone['key']);
+            foreach ($milestone['unlocks'] ?? [] as $unlock) {
+                foreach ($unlock['recipes'] ?? [] as $wrapper) {
+                    $id = $wrapper['id'] ?? null;
+                    $problem = $unlock['gate_mode'] === 'crafting'
+                        ? StagedRecipes::problem($id, $wrapper['body'] ?? null, $gate)
+                        : 'locked recipes need gate_mode crafting';
+                    if ($problem !== null) {
+                        $findings[] = new Finding('error', 'bad_staged_recipe', $milestone['key'], "wrapped recipe {$id}: {$problem}", ['recipe' => $id]);
+
+                        continue;
+                    }
+                    if (isset($owners[$id])) {
+                        $findings[] = new Finding('error', 'duplicate_staged_recipe', $milestone['key'], "recipe {$id} is already wrapped by {$owners[$id]}", ['recipe' => $id]);
+                    }
+                    $owners[$id] ??= $milestone['key'];
+                }
+            }
+        }
+
+        return $findings;
     }
 
     /** @return list<Finding> */

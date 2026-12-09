@@ -176,6 +176,7 @@ test('add, edit and delete an unlock with its recipe', async () => {
   await form.locator('[name="gate_mode"]').selectOption('machine');
   await form.locator('[name="recipes_to_ban"]').fill('create:andesite_casing');
   await form.locator('[name="has_recipe"]').check();
+  await form.locator('[name="machine"]').fill('arffornia:alloy_furnace');
   await form.locator('[name="ingredients"]').fill('minecraft:andesite 2\n#c:planks 1');
   await form.locator('[name="result"]').fill('create:andesite_casing 1');
   await form.locator('[name="energy"]').fill('200');

@@ -13,6 +13,8 @@ use ZipArchive;
  */
 class RecipeDatapackTest extends ApiTestCase
 {
+    private const MACHINE = 'arffornia:alloy_furnace';
+
     private function unlock(array $bans): MilestoneUnlock
     {
         return MilestoneUnlock::factory()->create([
@@ -44,6 +46,7 @@ class RecipeDatapackTest extends ApiTestCase
         $unlock = $this->unlock(['mekanism:steel_casing', 'mekanism:steel_casing_alt']);
         Recipe::factory()->create([
             'type' => 'arffornia:mekanism_steel_casing_recipe',
+            'machine' => 'arffornia:assembler',
             'milestone_unlock_id' => $unlock->id,
             'ingredients' => [
                 ['item' => 'minecraft:iron_ingot', 'count' => 1],
@@ -64,7 +67,7 @@ class RecipeDatapackTest extends ApiTestCase
         $this->assertSame(['neoforge:conditions' => [['type' => 'neoforge:false']]], $entries['data/mekanism/recipe/steel_casing_alt.json']);
         $this->assertSame([
             'type' => 'arffornia:machine',
-            'machine' => 'arffornia:crafter',
+            'machine' => 'arffornia:assembler',
             'stage' => 'arffornia:milestone/'.$unlock->milestone->key,
             'ingredients' => [
                 ['ingredient' => ['item' => 'minecraft:iron_ingot'], 'count' => 2],
@@ -80,7 +83,7 @@ class RecipeDatapackTest extends ApiTestCase
     {
         $service = app(RecipeDatapackService::class);
         foreach (['a', 'b', 'c'] as $suffix) {
-            Recipe::factory()->create(['type' => "arffornia:recipe_$suffix", 'milestone_unlock_id' => $this->unlock(["mekanism:item_$suffix"])->id]);
+            Recipe::factory()->create(['type' => "arffornia:recipe_$suffix", 'machine' => self::MACHINE, 'milestone_unlock_id' => $this->unlock(["mekanism:item_$suffix"])->id]);
         }
         $first = $service->build();
         sleep(2);
@@ -91,7 +94,7 @@ class RecipeDatapackTest extends ApiTestCase
         Recipe::query()->delete();
         MilestoneUnlock::query()->delete();
         foreach (['c', 'b', 'a'] as $suffix) {
-            Recipe::factory()->create(['type' => "arffornia:recipe_$suffix", 'milestone_unlock_id' => $this->unlock(["mekanism:item_$suffix"])->id]);
+            Recipe::factory()->create(['type' => "arffornia:recipe_$suffix", 'machine' => self::MACHINE, 'milestone_unlock_id' => $this->unlock(["mekanism:item_$suffix"])->id]);
         }
         $reversed = $service->files();
 
@@ -102,7 +105,7 @@ class RecipeDatapackTest extends ApiTestCase
 
     public function test_etag_is_the_sha256_of_the_body_and_answers_not_modified(): void
     {
-        Recipe::factory()->create(['milestone_unlock_id' => $this->unlock(['mekanism:item'])->id]);
+        Recipe::factory()->create(['machine' => self::MACHINE, 'milestone_unlock_id' => $this->unlock(['mekanism:item'])->id]);
 
         $response = $this->get('/api/progression/datapack');
         $etag = $response->headers->get('ETag');
@@ -114,7 +117,7 @@ class RecipeDatapackTest extends ApiTestCase
     public function test_etag_changes_when_a_recipe_or_an_unlock_changes(): void
     {
         $unlock = $this->unlock(['mekanism:item']);
-        $recipe = Recipe::factory()->create(['milestone_unlock_id' => $unlock->id]);
+        $recipe = Recipe::factory()->create(['machine' => self::MACHINE, 'milestone_unlock_id' => $unlock->id]);
         $initial = $this->get('/api/progression/datapack')->headers->get('ETag');
 
         $this->travel(2)->seconds();
@@ -147,6 +150,7 @@ class RecipeDatapackTest extends ApiTestCase
         $unlock = $this->unlock([]);
         Recipe::factory()->create([
             'type' => 'arffornia:broken',
+            'machine' => self::MACHINE,
             'milestone_unlock_id' => $unlock->id,
             'ingredients' => [['item' => 'minecraft:iron_ingot', 'count' => 1], ['item' => 'Minecraft:Diamond', 'count' => 1]],
         ]);
@@ -160,6 +164,7 @@ class RecipeDatapackTest extends ApiTestCase
     {
         Recipe::factory()->create([
             'type' => 'arffornia:too_many',
+            'machine' => self::MACHINE,
             'milestone_unlock_id' => $this->unlock([])->id,
             'result' => [['item' => 'minecraft:stone', 'count' => 100]],
         ]);
@@ -178,7 +183,7 @@ class RecipeDatapackTest extends ApiTestCase
     {
         $milestone = $this->milestone(['key' => 'mekanism/steel']);
         $unlock = MilestoneUnlock::factory()->create(['milestone_id' => $milestone->id, 'recipes_to_ban' => []]);
-        Recipe::factory()->create(['type' => 'arffornia:steel', 'milestone_unlock_id' => $unlock->id]);
+        Recipe::factory()->create(['type' => 'arffornia:steel', 'machine' => self::MACHINE, 'milestone_unlock_id' => $unlock->id]);
 
         $entries = $this->entries($this->get('/api/progression/datapack')->getContent());
 
@@ -189,7 +194,7 @@ class RecipeDatapackTest extends ApiTestCase
     {
         $milestone = $this->milestone(['key' => '42']);
         $unlock = MilestoneUnlock::factory()->create(['milestone_id' => $milestone->id, 'recipes_to_ban' => []]);
-        Recipe::factory()->create(['type' => 'arffornia:ambiguous', 'milestone_unlock_id' => $unlock->id]);
+        Recipe::factory()->create(['type' => 'arffornia:ambiguous', 'machine' => self::MACHINE, 'milestone_unlock_id' => $unlock->id]);
 
         $entries = $this->entries($this->get('/api/progression/datapack')->getContent());
 
@@ -238,13 +243,13 @@ class RecipeDatapackTest extends ApiTestCase
         ], $entries['data/arffornia/recipe/alloy_furnace/bronze_ingot.json']);
     }
 
-    public function test_recipe_without_a_machine_is_published_for_the_crafter(): void
+    public function test_recipe_without_a_machine_is_not_published_since_the_crafter_is_retired(): void
     {
         Recipe::factory()->create(['type' => 'arffornia:plain', 'machine' => null, 'milestone_unlock_id' => $this->unlock([])->id]);
 
         $entries = $this->entries($this->get('/api/progression/datapack')->getContent());
 
-        $this->assertSame('arffornia:crafter', $entries['data/arffornia/recipe/plain.json']['machine']);
+        $this->assertArrayNotHasKey('data/arffornia/recipe/plain.json', $entries);
     }
 
     public function test_recipe_with_an_invalid_machine_id_is_skipped(): void
