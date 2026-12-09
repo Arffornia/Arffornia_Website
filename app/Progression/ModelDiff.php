@@ -9,7 +9,7 @@ namespace App\Progression;
  */
 final class ModelDiff
 {
-    /** An unlock without wrapped recipes may omit the list. */
+    /** An unlock without wrapped recipes may omit the list. Values compare as JSON: wrapped recipes hold objects. */
     private const ABSENT = ['recipes' => []];
 
     private const MILESTONE_FIELDS = ['title', 'description', 'icon_type', 'validation', 'effort', 'power', 'source'];
@@ -95,7 +95,7 @@ final class ModelDiff
 
                 continue;
             }
-            $fields = array_values(array_filter(['gate_mode', 'recipes_to_ban', 'recipe', 'recipes'], fn ($f) => ($old[$item][$f] ?? self::ABSENT[$f] ?? null) !== ($unlock[$f] ?? self::ABSENT[$f] ?? null)));
+            $fields = array_values(array_filter(['gate_mode', 'recipes_to_ban', 'recipe', 'recipes'], fn ($f) => json_encode($old[$item][$f] ?? self::ABSENT[$f] ?? null) !== json_encode($unlock[$f] ?? self::ABSENT[$f] ?? null)));
             if ($fields !== []) {
                 $result['changed'][] = ['milestone' => $milestone, 'item' => $item, 'fields' => $fields];
             }

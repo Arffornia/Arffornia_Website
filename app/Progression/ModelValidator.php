@@ -121,7 +121,9 @@ class ModelValidator
             foreach ($milestone['unlocks'] ?? [] as $unlock) {
                 foreach ($unlock['recipes'] ?? [] as $wrapper) {
                     $id = $wrapper['id'] ?? null;
-                    $problem = StagedRecipes::problem($id, $wrapper['body'] ?? null, $gate);
+                    $problem = $unlock['gate_mode'] === 'crafting'
+                        ? StagedRecipes::problem($id, $wrapper['body'] ?? null, $gate)
+                        : 'locked recipes need gate_mode crafting';
                     if ($problem !== null) {
                         $findings[] = new Finding('error', 'bad_staged_recipe', $milestone['key'], "wrapped recipe {$id}: {$problem}", ['recipe' => $id]);
 

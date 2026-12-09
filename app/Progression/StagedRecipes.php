@@ -3,18 +3,32 @@
 namespace App\Progression;
 
 use App\Services\RecipeDatapackService;
+use stdClass;
 
 /**
  * The mod's milestone lock (`arffornia:staged`, Arffornia_Mods recipe/staged): a wrapper written at an original
  * recipe's id, with a `gate`, an optional `title` {en, fr} and the original crafting recipe as `recipe`. The gate and
  * title are derived from the owning milestone wherever the site writes the body, so a renamed key never leaves a
  * stale gate.
+ *
+ * The inner recipe is kept as decoded JSON objects (stdClass), never PHP arrays: an empty `{}` or a `{"0": ...}`
+ * key map would come back as a JSON list, which the game's codec refuses, and the original would then be gone.
  */
 final class StagedRecipes
 {
     public const TYPE = 'arffornia:staged';
 
     private const BODY_KEYS = ['type', 'gate', 'title', 'recipe'];
+
+    /** Crafting serializers of other mods seen on keystones (docs locked-recipes plan, 22 Nov dump). */
+    private const OTHER_CRAFTING_TYPES = [
+        'ae2:storage_cell_upgrade',
+        'computercraft:impostor_shaped',
+        'computercraft:impostor_shapeless',
+        'ironjetpacks:crafting_jetpack_upgrade',
+        'mekanism:mek_data',
+        'sophisticatedcore:upgrade_next_tier',
+    ];
 
     /** Why the wrapper cannot be used, or null. `$gate` null skips the gate check (the caller rewrites it). */
     public static function problem(mixed $id, mixed $body, ?string $gate): ?string
@@ -35,12 +49,19 @@ final class StagedRecipes
             return 'title is not {en, fr}';
         }
         $inner = $body['recipe'] ?? null;
-        $type = is_array($inner) ? ($inner['type'] ?? null) : null;
+        $type = match (true) {
+            $inner instanceof stdClass => $inner->type ?? null,
+            is_array($inner) => $inner['type'] ?? null,
+            default => null,
+        };
         if (! is_string($type) || ! RecipeDatapackService::isResourceId($type)) {
             return 'recipe is not a recipe with a type';
         }
         if ($type === self::TYPE) {
             return 'recipe is itself a staged recipe';
+        }
+        if (! str_starts_with($type, 'minecraft:crafting_') && ! in_array($type, self::OTHER_CRAFTING_TYPES, true)) {
+            return "recipe type {$type} is not a crafting recipe the lock can wrap";
         }
 
         return null;
@@ -59,5 +80,32 @@ final class StagedRecipes
             'title' => $title,
             'recipe' => $stored['recipe'],
         ];
+    }
+
+    /**
+     * json_decode(..., true), except that the inner recipe of every staged body keeps its JSON objects.
+     *
+     * @throws \JsonException
+     */
+    public static function decode(string $json): mixed
+    {
+        return self::arrays(json_decode($json, false, 512, JSON_THROW_ON_ERROR));
+    }
+
+    private static function arrays(mixed $node): mixed
+    {
+        if (is_array($node)) {
+            return array_map(self::arrays(...), $node);
+        }
+        if (! $node instanceof stdClass) {
+            return $node;
+        }
+        $staged = ($node->type ?? null) === self::TYPE;
+        $result = [];
+        foreach (get_object_vars($node) as $key => $value) {
+            $result[$key] = $staged && $key === 'recipe' ? $value : self::arrays($value);
+        }
+
+        return $result;
     }
 }

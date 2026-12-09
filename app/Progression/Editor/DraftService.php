@@ -8,6 +8,7 @@ use App\Progression\ModelSerializer;
 use App\Progression\ModelValidator;
 use App\Progression\RetiredValidations;
 use App\Progression\SnapshotStore;
+use App\Progression\StagedRecipes;
 use Illuminate\Support\Facades\DB;
 
 /** Opens, edits and imports the editor's draft (spec 019). One open draft at a time. */
@@ -41,7 +42,7 @@ class DraftService
             }
             if ($fromVersion !== null) {
                 $snapshot = $this->snapshots->find($fromVersion) ?? throw new DraftActionRefused('unknown_version', ['version' => $fromVersion]);
-                $document = RetiredValidations::strip(json_decode($snapshot->document, true, 512, JSON_THROW_ON_ERROR));
+                $document = RetiredValidations::strip(StagedRecipes::decode($snapshot->document));
             } else {
                 $document = $this->serializer->draft()[0];
             }

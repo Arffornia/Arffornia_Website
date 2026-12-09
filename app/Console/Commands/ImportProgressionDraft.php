@@ -7,6 +7,7 @@ use App\Progression\Editor\DraftActionRefused;
 use App\Progression\Editor\DraftPublisher;
 use App\Progression\Editor\DraftService;
 use App\Progression\Finding;
+use App\Progression\StagedRecipes;
 use Illuminate\Console\Command;
 
 /**
@@ -31,7 +32,7 @@ class ImportProgressionDraft extends Command
             return self::FAILURE;
         }
         try {
-            $document = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+            $document = StagedRecipes::decode((string) file_get_contents($path));
         } catch (\JsonException $e) {
             $this->error("{$path} is not JSON: {$e->getMessage()}");
 

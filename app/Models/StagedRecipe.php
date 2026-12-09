@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\StagedAwareJson;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,7 +16,7 @@ class StagedRecipe extends Model
 {
     protected $fillable = ['milestone_unlock_id', 'recipe_id', 'body'];
 
-    protected $casts = ['body' => 'array'];
+    protected $casts = ['body' => StagedAwareJson::class];
 
     /** @return BelongsTo<MilestoneUnlock, $this> */
     public function milestoneUnlock(): BelongsTo

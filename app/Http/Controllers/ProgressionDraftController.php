@@ -13,6 +13,7 @@ use App\Progression\Editor\DraftPublisher;
 use App\Progression\Editor\DraftService;
 use App\Progression\Editor\PublishRefused;
 use App\Progression\Finding;
+use App\Progression\StagedRecipes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -65,7 +66,7 @@ class ProgressionDraftController extends Controller
     public function import(Request $request, ProgressionDraft $draft): JsonResponse
     {
         $request->validate(['revision' => 'required|integer|min:0', 'document' => 'required|array']);
-        $document = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR)['document'];
+        $document = StagedRecipes::decode($request->getContent())['document'];
 
         return $this->guard(function () use ($request, $draft, $document) {
             [$draft, $changes] = $this->drafts->import($draft, (int) $request->input('revision'), self::userId($request), $document);

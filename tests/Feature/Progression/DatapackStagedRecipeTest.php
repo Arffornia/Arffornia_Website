@@ -77,10 +77,10 @@ class DatapackStagedRecipeTest extends ProgressionTestCase
         return $this->asService('admin')->putJson('/api/progression/drafts/current', ['document' => $document]);
     }
 
-    /** @return array<string, array<mixed>> */
+    /** @return array<string, array<mixed>> as the mod reads them: decoded from the JSON written in the zip */
     private function packFiles(): array
     {
-        return app(RecipeDatapackService::class)->files();
+        return json_decode(json_encode(app(RecipeDatapackService::class)->files(), JSON_THROW_ON_ERROR), true);
     }
 
     public function test_imported_water_wheel_wrapper_is_written_at_the_original_path_as_a_staged_recipe(): void
@@ -153,6 +153,7 @@ class DatapackStagedRecipeTest extends ProgressionTestCase
             'id climbs out of the namespace' => [['id' => 'create:../water_wheel', 'body' => self::wrapper()['body']]],
             'nested staged recipe' => [self::wrapper(['recipe' => $nested])],
             'inner recipe without a type' => [self::wrapper(['recipe' => ['pattern' => ['P']]])],
+            'inner recipe is not a crafting recipe' => [self::wrapper(['recipe' => ['type' => 'minecraft:smelting', 'ingredient' => ['item' => 'create:shaft'], 'result' => ['id' => 'create:water_wheel']]])],
         ];
     }
 
@@ -162,6 +163,14 @@ class DatapackStagedRecipeTest extends ProgressionTestCase
         $this->import(self::document([$wrapper]))->assertUnprocessable();
 
         $this->assertSame(0, StagedRecipe::count());
+    }
+
+    public function test_locked_recipes_on_an_unlock_not_in_crafting_mode_are_rejected_at_import(): void
+    {
+        $document = self::document([self::wrapper()]);
+        $document['milestones'][0]['unlocks'][0]['gate_mode'] = 'machine';
+
+        $this->import($document)->assertUnprocessable();
     }
 
     public function test_the_same_id_wrapped_twice_is_rejected_at_import(): void
@@ -225,5 +234,103 @@ class DatapackStagedRecipeTest extends ProgressionTestCase
         $files = $this->packFiles();
 
         $this->assertArrayNotHasKey('data/arffornia/recipe/old_crafter_recipe.json', $files);
+    }
+
+    public function test_bans_of_an_unlock_whose_replacement_was_a_crafter_recipe_are_not_written(): void
+    {
+        $crafterUnlock = MilestoneUnlock::factory()->create(['milestone_id' => $this->milestone(['key' => 'tutorial/old'])->id, 'recipes_to_ban' => ['create:crafting/kinetics/shaft']]);
+        Recipe::factory()->create(['machine' => null, 'milestone_unlock_id' => $crafterUnlock->id]);
+        $machineUnlock = MilestoneUnlock::factory()->create(['milestone_id' => $this->milestone(['key' => 'tutorial/alloys'])->id, 'recipes_to_ban' => ['mekanism:bronze']]);
+        Recipe::factory()->create(['machine' => 'arffornia:alloy_furnace', 'milestone_unlock_id' => $machineUnlock->id]);
+
+        $files = $this->packFiles();
+
+        $this->assertSame([false, true], [isset($files['data/create/recipe/crafting/kinetics/shaft.json']), isset($files['data/mekanism/recipe/bronze.json'])]);
+    }
+
+    public function test_empty_objects_and_numeric_keys_of_the_original_recipe_are_written_verbatim(): void
+    {
+        $raw = '{"document":'.json_encode(self::document([self::wrapper()]), JSON_UNESCAPED_UNICODE).'}';
+        $inner = '{"type":"minecraft:crafting_shaped","key":{"0":{"item":"create:shaft"}},"pattern":["0"],"result":{"id":"create:water_wheel","components":{"minecraft:enchantments":{"levels":{}}}}}';
+        $raw = str_replace(json_encode(self::innerRecipe()), $inner, $raw);
+        $server = $this->transformHeadersToServerVars($this->asService('admin')->defaultHeaders + ['Content-Type' => 'application/json', 'Accept' => 'application/json']);
+        $this->call('PUT', '/api/progression/drafts/current', [], [], [], $server, $raw)->assertOk();
+
+        $written = json_encode(app(RecipeDatapackService::class)->files()[self::WATER_WHEEL_PATH]['recipe']);
+
+        $this->assertSame($inner, $written);
+    }
+
+    public function test_moving_an_unlock_in_game_keeps_its_locked_recipes(): void
+    {
+        $this->import(self::document([self::wrapper()]))->assertOk();
+        $target = $this->milestone(['key' => 'tutorial/power_on', 'stage_id' => Milestone::first()->stage_id]);
+
+        $this->asService('progression_editor')->postJson('/api/milestone-items/move', [
+            'from_milestone_id' => Milestone::where('key', 'tutorial/first_power')->value('id'), 'to_milestone_id' => $target->id, 'item_id' => 'create:water_wheel',
+        ])->assertOk();
+
+        $this->assertSame('arffornia:milestone/tutorial/power_on', $this->packFiles()[self::WATER_WHEEL_PATH]['gate']);
+    }
+
+    private function openEditorDraft(): array
+    {
+        return $this->actingAs($this->admin(), 'sanctum')->postJson('/api/progression/drafts')->assertSuccessful()->json();
+    }
+
+    private function editorAct(array $draft, array $payload): TestResponse
+    {
+        return $this->postJson("/api/progression/drafts/{$draft['id']}/actions", ['revision' => $draft['revision'], 'action' => 'unlock.upsert', 'payload' => $payload]);
+    }
+
+    public function test_editing_a_crafting_unlock_in_the_editor_keeps_its_locked_recipes(): void
+    {
+        $this->import(self::document([self::wrapper()]))->assertOk();
+        $draft = $this->openEditorDraft();
+
+        $after = $this->editorAct($draft, ['key' => 'tutorial/first_power', 'item' => 'create:water_wheel', 'original_item' => 'create:water_wheel', 'gate_mode' => 'crafting'])->assertOk()->json();
+
+        $this->assertSame([self::wrapper()], $after['document']['milestones'][0]['unlocks'][0]['recipes']);
+    }
+
+    public function test_switching_an_unlock_out_of_crafting_mode_in_the_editor_drops_its_locked_recipes(): void
+    {
+        $this->import(self::document([self::wrapper()]))->assertOk();
+        $draft = $this->openEditorDraft();
+
+        $after = $this->editorAct($draft, ['key' => 'tutorial/first_power', 'item' => 'create:water_wheel', 'original_item' => 'create:water_wheel', 'gate_mode' => 'machine', 'recipes_to_ban' => [self::WATER_WHEEL]])->assertOk()->json();
+
+        $this->assertArrayNotHasKey('recipes', $after['document']['milestones'][0]['unlocks'][0]);
+    }
+
+    public static function refusedMachines(): array
+    {
+        return ['no machine' => [null], 'the Crafter' => ['arffornia:crafter']];
+    }
+
+    #[DataProvider('refusedMachines')]
+    public function test_the_editor_refuses_a_recipe_for_no_machine_or_the_crafter(?string $machine): void
+    {
+        $this->import(self::document([]))->assertOk();
+        $draft = $this->openEditorDraft();
+
+        $this->editorAct($draft, [
+            'key' => 'tutorial/first_power', 'item' => 'create:water_wheel', 'gate_mode' => 'machine',
+            'recipe' => ['machine' => $machine, 'ingredients' => [['item' => 'create:shaft']], 'result' => [['item' => 'create:water_wheel']]],
+        ])->assertUnprocessable();
+    }
+
+    public function test_etag_changes_when_a_locked_recipe_or_its_milestone_title_changes(): void
+    {
+        $this->import(self::document([self::wrapper()]))->assertOk();
+        $initial = $this->get('/api/progression/datapack')->headers->get('ETag');
+
+        $this->travel(2)->seconds();
+        StagedRecipe::first()->update(['body' => self::wrapper(['recipe' => ['type' => 'minecraft:crafting_shapeless', 'ingredients' => [], 'result' => ['id' => 'create:water_wheel']]])['body']]);
+        $afterBody = $this->get('/api/progression/datapack')->headers->get('ETag');
+        Milestone::where('key', 'tutorial/first_power')->update(['name' => 'Water power']);
+        $afterTitle = $this->get('/api/progression/datapack')->headers->get('ETag');
+
+        $this->assertSame(3, count(array_unique([$initial, $afterBody, $afterTitle])));
     }
 }

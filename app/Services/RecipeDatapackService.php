@@ -18,7 +18,8 @@ use ZipArchive;
  * Builds the recipe datapack the mod downloads (Arffornia_Mods#14):
  * - each wrapped keystone original as the mod's `arffornia:staged` lock at the original's own id, gated by
  *   `arffornia:milestone/<key>` and titled from the owning milestone as they are now;
- * - each banned recipe disabled with a `neoforge:false` condition, except at a wrapped id, where the lock replaces it;
+ * - each banned recipe disabled with a `neoforge:false` condition, except at a wrapped id, where the lock replaces it,
+ *   and except the bans of an unlock whose replacement was a retired Crafter recipe, so the original still crafts;
  * - machine recipes as `arffornia:machine` recipes for the machine they name. The Crafter is retired (owner decision
  *   2026-12-09): a recipe with no machine or `arffornia:crafter` is not published.
  * No advancements: milestones complete in the Space Elevator only (docs ADR 0017).
@@ -55,7 +56,10 @@ class RecipeDatapackService
         $files = [];
 
         $wrapped = $this->stagedFiles();
-        $bans = MilestoneUnlock::pluck('recipes_to_ban')->flatten()->filter()->unique();
+        // A ban whose only replacement was a retired Crafter recipe would leave the item with no recipe at all.
+        $bans = MilestoneUnlock::query()
+            ->whereDoesntHave('recipe', fn ($recipe) => $recipe->where(fn ($machine) => $machine->whereNull('machine')->orWhere('machine', self::RETIRED_CRAFTER)))
+            ->pluck('recipes_to_ban')->flatten()->filter()->unique();
         foreach ($bans as $recipeId) {
             $path = $this->recipePath((string) $recipeId);
             if ($path !== null && ! isset($wrapped[$path])) {
@@ -110,12 +114,13 @@ class RecipeDatapackService
     private function stagedFiles(): array
     {
         $files = [];
-        $rows = StagedRecipe::with('milestoneUnlock.milestone:id,key,name,name_fr')->orderBy('id')->get();
+        $rows = StagedRecipe::with('milestoneUnlock:id,milestone_id,gate_mode', 'milestoneUnlock.milestone:id,key,name,name_fr')->orderBy('id')->get();
         foreach ($rows as $staged) {
             $milestone = $staged->milestoneUnlock?->milestone;
             $path = $this->recipePath($staged->recipe_id);
             $problem = match (true) {
                 $milestone === null || ! self::isGateKey($milestone->key) => 'no milestone key the mod can gate on',
+                ($staged->milestoneUnlock->gate_mode ?? 'crafting') !== 'crafting' => 'its unlock is not in crafting gate mode',
                 $path === null => 'id is not a resource id',
                 isset($files[$path]) => 'id is already wrapped',
                 default => StagedRecipes::problem($staged->recipe_id, $staged->body, null),

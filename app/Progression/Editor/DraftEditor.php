@@ -342,8 +342,8 @@ final class DraftEditor
             'energy' => $recipe['energy'] ?? null,
             'time' => $recipe['time'] ?? null,
         ], fn ($value) => $value !== null);
-        // The editor has no form for wrapped originals: keep the ones the item already had.
-        if ($position !== null && $unlocks[$position]['item'] === $p['item'] && ! empty($unlocks[$position]['recipes'])) {
+        // The editor has no form for locked originals: they stay with the unlock while it stays in crafting mode.
+        if ($position !== null && $p['gate_mode'] === 'crafting' && ! empty($unlocks[$position]['recipes'])) {
             $unlock['recipes'] = $unlocks[$position]['recipes'];
         }
         if ($position === null) {
