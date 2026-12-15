@@ -64,7 +64,7 @@ class ProgressionService
         if (! $progression) {
             return null;
         }
-        $firstStageId = Stage::where('number', 1)->firstOrFail()->id;
+        $firstStageId = Stage::where('number', 1)->value('id') ?? throw new \RuntimeException('No stage 1: cannot reset a progression.');
 
         DB::transaction(function () use ($progression, $firstStageId) {
             $locked = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
