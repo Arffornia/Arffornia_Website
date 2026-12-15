@@ -52,6 +52,37 @@ class ProgressionService
     }
 
     /**
+     * Puts the user's active progression back to a new player's: no milestone, delivery or event, no target, the
+     * first stage. A team progression is reset for the whole team.
+     *
+     * @return int|null the progression id, or null when the user has none
+     */
+    public function resetProgression(User $user): ?int
+    {
+        $progression = $user->activeProgression;
+        if (! $progression) {
+            return null;
+        }
+
+        DB::transaction(function () use ($progression) {
+            $locked = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
+            DB::table('progression_milestones')->where('progression_id', $locked->id)->delete();
+            DB::table('progression_deliveries')->where('progression_id', $locked->id)->delete();
+            DB::table('progression_events')->where('progression_id', $locked->id)->delete();
+            $locked->forceFill([
+                'completed_milestones' => [],
+                'current_milestone_id' => null,
+                'open_stage' => null,
+                'evaluated_version' => null,
+                'max_stage_id' => Stage::where('number', 1)->value('id') ?? $locked->max_stage_id,
+            ])->save();
+        });
+        Log::info('Progression reset to a new player\'s.', ['progression_id' => $progression->id, 'user_uuid' => $user->uuid]);
+
+        return $progression->id;
+    }
+
+    /**
      * Targets a milestone by key (spec 017 rule 3): it must be in the published snapshot, not done yet,
      * its stage open and every prerequisite done. Same rule as the Space Elevator delivery, so a
      * target can always be delivered.

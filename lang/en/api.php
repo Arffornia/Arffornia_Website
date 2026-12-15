@@ -40,6 +40,8 @@ return [
         'invalid_milestone_id' => 'Invalid milestone_id.',
         'milestone_added' => 'Milestone added successfully.',
         'milestone_removed' => 'Milestone removed successfully.',
+        'reset' => 'Progression reset to a new player\'s.',
+        'reset_failed' => 'The player has no active progression to reset.',
         'target_updated' => 'Target milestone updated successfully.',
         'target_update_failed' => 'Failed to update target milestone.',
         'target_refused' => 'The milestone cannot be targeted: it is done, unknown or not available yet.',

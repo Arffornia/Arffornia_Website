@@ -26,6 +26,7 @@ class ProtectedEndpointsContractTest extends ApiTestCase
         return [
             'progression/remove' => ['POST', '/api/progression/remove', $progression],
             'progression/list' => ['POST', '/api/progression/list', $progression],
+            'progression/reset' => ['POST', '/api/progression/reset', $progression],
             'progression/set-target' => ['POST', '/api/progression/set-target', $progression],
             'progression/embed-tokens' => ['POST', '/api/progression/embed-tokens', $progression],
             'milestone-items/move' => ['POST', '/api/milestone-items/move', $progression],
