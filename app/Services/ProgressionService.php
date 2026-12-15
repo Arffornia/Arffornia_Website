@@ -9,6 +9,7 @@ use App\Models\Stage;
 use App\Models\Team;
 use App\Models\User;
 use App\Progression\ProgressionStateService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -49,6 +50,39 @@ class ProgressionService
 
             return true;
         });
+    }
+
+    /**
+     * Puts the user's active progression back to a new player's: no milestone, delivery or event, no target, the
+     * first stage. A team progression is reset for the whole team.
+     *
+     * @return int|null the progression id, or null when the user has none
+     */
+    public function resetProgression(User $user, string $actor): ?int
+    {
+        $progression = $user->activeProgression;
+        if (! $progression) {
+            return null;
+        }
+        $firstStageId = Stage::where('number', 1)->value('id') ?? throw new \RuntimeException('No stage 1: cannot reset a progression.');
+
+        DB::transaction(function () use ($progression, $firstStageId) {
+            $locked = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
+            DB::table('progression_milestones')->where('progression_id', $locked->id)->delete();
+            DB::table('progression_deliveries')->where('progression_id', $locked->id)->delete();
+            DB::table('progression_events')->where('progression_id', $locked->id)->delete();
+            $locked->forceFill([
+                'completed_milestones' => [],
+                'current_milestone_id' => null,
+                'open_stage' => null,
+                'evaluated_version' => null,
+                'max_stage_id' => $firstStageId,
+            ])->save();
+        });
+        Cache::forget(HomeService::RANKINGS_CACHE_KEY);
+        Log::info('Progression reset to a new player\'s.', ['progression_id' => $progression->id, 'user_uuid' => $user->uuid, 'by' => $actor]);
+
+        return $progression->id;
     }
 
     /**

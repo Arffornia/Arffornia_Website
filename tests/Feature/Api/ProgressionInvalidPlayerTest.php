@@ -11,6 +11,7 @@ class ProgressionInvalidPlayerTest extends ApiTestCase
         return [
             'list' => ['/api/progression/list'],
             'remove' => ['/api/progression/remove'],
+            'reset' => ['/api/progression/reset'],
             'set-target' => ['/api/progression/set-target'],
         ];
     }

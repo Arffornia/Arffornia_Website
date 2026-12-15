@@ -72,6 +72,24 @@ class ProgressionController extends Controller
         return response()->json(['message' => __('api.progression.milestone_removed')]);
     }
 
+    public function resetProgression(Request $request): JsonResponse
+    {
+        $user = $this->getUserFromRequest($request);
+        if (! config('progression.allow_reset')) {
+            return response()->json(['message' => __('api.progression.reset_disabled')], Response::HTTP_FORBIDDEN);
+        }
+        if (! $user) {
+            return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
+        }
+
+        $progressionId = $this->progressionService->resetProgression($user, (string) $request->user()?->getKey());
+        if ($progressionId === null) {
+            return response()->json(['message' => __('api.progression.reset_failed')], Response::HTTP_CONFLICT);
+        }
+
+        return response()->json(['message' => __('api.progression.reset'), 'progression_id' => $progressionId]);
+    }
+
     public function listMilestones(Request $request): JsonResponse
     {
         $user = $this->getUserFromRequest($request);
