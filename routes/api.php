@@ -163,7 +163,7 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,team_editor'])->group(function
 
 Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(function () {
     Route::post('/progression/remove', [ProgressionController::class, 'removeMilestone']);
-    // Admin "reset as first join" of the game (staging and playtest servers only, behind a server flag).
+    // Refused unless config('progression.allow_reset') is on (staging only).
     Route::post('/progression/reset', [ProgressionController::class, 'resetProgression']);
     Route::post('/progression/list', [ProgressionController::class, 'listMilestones']);
 

@@ -9,6 +9,7 @@ use App\Models\Stage;
 use App\Models\Team;
 use App\Models\User;
 use App\Progression\ProgressionStateService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -57,14 +58,15 @@ class ProgressionService
      *
      * @return int|null the progression id, or null when the user has none
      */
-    public function resetProgression(User $user): ?int
+    public function resetProgression(User $user, string $actor): ?int
     {
         $progression = $user->activeProgression;
         if (! $progression) {
             return null;
         }
+        $firstStageId = Stage::where('number', 1)->firstOrFail()->id;
 
-        DB::transaction(function () use ($progression) {
+        DB::transaction(function () use ($progression, $firstStageId) {
             $locked = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
             DB::table('progression_milestones')->where('progression_id', $locked->id)->delete();
             DB::table('progression_deliveries')->where('progression_id', $locked->id)->delete();
@@ -74,10 +76,11 @@ class ProgressionService
                 'current_milestone_id' => null,
                 'open_stage' => null,
                 'evaluated_version' => null,
-                'max_stage_id' => Stage::where('number', 1)->value('id') ?? $locked->max_stage_id,
+                'max_stage_id' => $firstStageId,
             ])->save();
         });
-        Log::info('Progression reset to a new player\'s.', ['progression_id' => $progression->id, 'user_uuid' => $user->uuid]);
+        Cache::forget(HomeService::RANKINGS_CACHE_KEY);
+        Log::info('Progression reset to a new player\'s.', ['progression_id' => $progression->id, 'user_uuid' => $user->uuid, 'by' => $actor]);
 
         return $progression->id;
     }

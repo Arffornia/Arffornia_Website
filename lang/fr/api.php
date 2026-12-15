@@ -38,6 +38,7 @@ return [
         'milestone_added' => 'Jalon ajouté.',
         'milestone_removed' => 'Jalon retiré.',
         'reset' => "Progression remise à celle d'un nouveau joueur.",
+        'reset_disabled' => 'La remise à zéro des progressions est désactivée sur ce site.',
         'reset_failed' => "Le joueur n'a pas de progression active à remettre à zéro.",
         'target_updated' => 'Jalon ciblé mis à jour.',
         'target_update_failed' => 'Impossible de mettre à jour le jalon ciblé.',

@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
 
 class ProgressionResetTest extends ApiTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['progression.allow_reset' => true]);
+    }
+
     public function test_reset_puts_the_active_progression_back_to_a_new_players(): void
     {
         // Arrange
@@ -61,6 +67,46 @@ class ProgressionResetTest extends ApiTestCase
 
         // Assert
         $this->assertSame([$milestone->id], Progression::findOrFail($other->active_progression_id)->completed_milestones);
+    }
+
+    public function test_reset_is_refused_when_the_site_does_not_allow_it(): void
+    {
+        // Arrange
+        config(['progression.allow_reset' => false]);
+        $player = $this->player();
+        $milestone = $this->milestone();
+        $player->activeProgression->update(['completed_milestones' => [$milestone->id]]);
+
+        // Act
+        $response = $this->asService('progression_editor')->postJson('/api/progression/reset', ['player_uuid' => $player->uuid]);
+
+        // Assert
+        $response->assertForbidden();
+        $this->assertSame([$milestone->id], Progression::findOrFail($player->active_progression_id)->completed_milestones);
+    }
+
+    public function test_reset_of_a_team_progression_resets_it_for_every_member(): void
+    {
+        // Arrange
+        $player = $this->player();
+        $teammate = $this->player(['active_progression_id' => $player->active_progression_id]);
+        $milestone = $this->milestone();
+        $player->activeProgression->update(['completed_milestones' => [$milestone->id]]);
+
+        // Act
+        $this->asService('progression_editor')->postJson('/api/progression/reset', ['player_uuid' => $player->uuid])->assertOk();
+
+        // Assert
+        $this->assertSame([], $teammate->fresh()->activeProgression->completed_milestones);
+    }
+
+    public function test_reset_of_a_player_without_an_active_progression_returns_409(): void
+    {
+        $player = $this->player(['active_progression_id' => null]);
+
+        $this->asService('progression_editor')
+            ->postJson('/api/progression/reset', ['player_uuid' => $player->uuid])
+            ->assertConflict();
     }
 
     public function test_reset_of_an_unknown_player_returns_404(): void
