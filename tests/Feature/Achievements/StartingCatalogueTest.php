@@ -105,15 +105,31 @@ class StartingCatalogueTest extends TestCase
         $this->assertSame(array_fill(0, 3, ['event', ['from' => '2026-12-20T18:00:00+01:00', 'until' => '2027-01-04T23:59:59+01:00'], []]), $shapes);
     }
 
-    public function test_winter_lights_badges_stay_published_through_the_event_and_retire_after_it(): void
+    public function test_winter_lights_badges_stay_published_through_the_grace_day(): void
     {
-        $this->travelTo('2027-01-04 22:00:00');
+        // Arrange
+        $this->travelTo('2026-12-19 12:00:00');
         $this->artisan('achievements:seed-catalogue')->assertSuccessful();
+        $this->travelTo('2027-01-05 20:00:00');
+
+        // Act
+        $this->artisan('achievements:nightly')->assertSuccessful();
+
+        // Assert
         $this->assertSame(Achievement::PUBLISHED, Achievement::find('arffornia:winter_lights_2026_lanterns')->status);
+    }
 
-        $this->travelTo('2027-01-06 12:00:00');
+    public function test_winter_lights_badges_retire_once_the_grace_day_is_over(): void
+    {
+        // Arrange
+        $this->travelTo('2026-12-19 12:00:00');
         $this->artisan('achievements:seed-catalogue')->assertSuccessful();
+        $this->travelTo('2027-01-05 23:30:00');
 
+        // Act
+        $this->artisan('achievements:nightly')->assertSuccessful();
+
+        // Assert
         $this->assertSame(Achievement::RETIRED, Achievement::find('arffornia:winter_lights_2026_lanterns')->status);
     }
 }

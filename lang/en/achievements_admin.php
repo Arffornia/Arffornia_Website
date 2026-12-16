@@ -149,6 +149,7 @@ return [
         'reward_type' => 'Rewards are crate keys or titles (permission nodes) only, not :type.',
         'reward_invalid' => 'Level :level: the reward is not valid.',
         'loopable_counter' => 'A counter on :trigger needs "distinct_positions": true.',
+        'event_key' => 'A dated event achievement never gives a crate key.',
         'window' => 'The window must end after it starts.',
         'hidden_share' => ':hidden of :total achievements would be hidden or secret: at most one in five.',
         'key_budget' => 'The catalogue would give up to :keys keys per player, over the budget of :budget.',
