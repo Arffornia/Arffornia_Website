@@ -235,7 +235,7 @@ final class ContentLint
                 continue;
             }
             if (! is_scalar($value)) {
-                $out[] = ['argument_shape', "argument {$argument} is a list or an object; the mod's matcher skips those, so it never narrows the trigger", null];
+                $out[] = ['argument_shape', "argument {$argument} is not a string, number or boolean; the mod's matcher skips it, so it never narrows the trigger", null];
 
                 continue;
             }
