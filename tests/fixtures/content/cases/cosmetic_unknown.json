@@ -1,0 +1,6 @@
+{
+  "about": "a level gives a cosmetic the catalogue does not have",
+  "cosmetics": [],
+  "severity": "error",
+  "expect": "cosmetic_unknown"
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arffornia.com/schemas/kit.schema.json",
+  "title": "Arffornia kit (spec 027)",
+  "description": "A file of resources/kits. contents is a RewardCatalog list; content:check runs RewardCatalog::validate on it (types, 64 entries, 36 slots).",
+  "type": "object",
+  "required": ["id", "label", "contents"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "label": {
+      "type": "object",
+      "required": ["en", "fr"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"type": "string", "minLength": 1, "maxLength": 80},
+        "fr": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "contents": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["type"]}}
+  }
+}

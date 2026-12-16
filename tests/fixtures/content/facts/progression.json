@@ -1,0 +1,32 @@
+{
+  "model": {
+    "version": 3,
+    "status": "published"
+  },
+  "milestones": {
+    "create/crafters": 3,
+    "create/water_power": 1
+  },
+  "unlocks": {
+    "create:mechanical_crafter": {
+      "stage": 3,
+      "milestone": "create/crafters"
+    },
+    "create:water_wheel": {
+      "stage": 1,
+      "milestone": "create/water_power"
+    }
+  },
+  "deliveries": {
+    "create:andesite_alloy": {
+      "stage": 1,
+      "milestone": "create/water_power",
+      "count": 64
+    },
+    "create:shaft": {
+      "stage": 1,
+      "milestone": "create/water_power",
+      "count": 20
+    }
+  }
+}

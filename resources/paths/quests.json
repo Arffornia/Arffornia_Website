@@ -17,12 +17,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 1
+            "n": 1
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -37,14 +37,10 @@
       "arffs": 30,
       "criteria": {
         "trigger": "item_crafted",
-        "items": [
-          "create:wrench",
-          "create:goggles"
-        ],
-        "all": true
+        "item": "create:goggles"
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -59,10 +55,10 @@
       "arffs": 30,
       "criteria": {
         "trigger": "multiblock_formed",
-        "multiblock": "arffornia:smelter"
+        "multiblock": "arffornia:smelter_controller"
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -119,12 +115,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 1
+            "n": 1
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -143,12 +139,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 1
+            "n": 1
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -221,13 +217,13 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 4
+            "n": 4
           }
         ],
         "count": true
       },
       "target": 8,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -246,12 +242,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 5
+            "n": 5
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -270,12 +266,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 5
+            "n": 5
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -423,12 +419,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 2
+            "n": 2
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -483,12 +479,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 2
+            "n": 2
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -507,12 +503,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 2
+            "n": 2
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -567,12 +563,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 4
+            "n": 4
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -688,8 +684,8 @@
         "all": true
       },
       "target": 1,
-      "version": 1,
-      "status": "published"
+      "version": 2,
+      "status": "draft"
     },
     {
       "key": "arffornia:grower/sap",
@@ -725,12 +721,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 2
+            "n": 2
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -745,16 +741,10 @@
       "arffs": 80,
       "criteria": {
         "trigger": "place_block",
-        "blocks": [
-          "cookingforblockheads:cooking_table",
-          "cookingforblockheads:fridge",
-          "cookingforblockheads:sink",
-          "cookingforblockheads:oven"
-        ],
-        "all": true
+        "block": "cookingforblockheads:cooking_table"
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -810,12 +800,12 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 1
+            "n": 1
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -834,13 +824,13 @@
         "conditions": [
           {
             "type": "stage_at_least",
-            "stage": 3
+            "n": 3
           }
         ],
         "count": true
       },
       "target": 256,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -1010,8 +1000,8 @@
         ]
       },
       "target": 1,
-      "version": 1,
-      "status": "published"
+      "version": 2,
+      "status": "draft"
     },
     {
       "key": "arffornia:frontier/into_the_twilight",
@@ -1187,15 +1177,11 @@
       "criteria": {
         "trigger": "place_block",
         "block": "waystones:waystone",
-        "conditions": [
-          {
-            "type": "distinct_biomes"
-          }
-        ],
-        "count": true
+        "count": true,
+        "distinct_positions": true
       },
       "target": 5,
-      "version": 1,
+      "version": 2,
       "status": "published"
     }
   ]

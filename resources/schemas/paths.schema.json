@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arffornia.com/schemas/paths.schema.json",
+  "title": "Arffornia player paths (spec 027)",
+  "description": "The shape of resources/paths/paths.json. mods lists the mod namespaces a path's kits and quests may use (P9); shared_mods are allowed on every path.",
+  "type": "object",
+  "required": ["version", "shared_mods", "paths"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "shared_mods": {"$ref": "#/$defs/mods"},
+    "paths": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/path"}}
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": ["en", "fr"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"type": "string", "minLength": 1, "maxLength": 80},
+        "fr": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "mods": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9_.-]+$"}},
+    "path": {
+      "type": "object",
+      "required": ["key", "theme", "name", "mods", "levels"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {"type": "string", "pattern": "^[a-z]+$"},
+        "theme": {"type": "string"},
+        "name": {"$ref": "#/$defs/text"},
+        "mods": {"$ref": "#/$defs/mods"},
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["level", "name", "kit", "cosmetics"],
+            "additionalProperties": false,
+            "properties": {
+              "level": {"type": "integer", "minimum": 1},
+              "name": {"$ref": "#/$defs/text"},
+              "kit": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+              "cosmetics": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

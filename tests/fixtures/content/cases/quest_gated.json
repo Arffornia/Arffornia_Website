@@ -1,0 +1,25 @@
+{
+  "about": "a gated target without a condition",
+  "quests": [
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:water_wheel"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "quest_gated"
+}

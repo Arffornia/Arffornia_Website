@@ -1,5 +1,5 @@
 # Thin wrappers over the native tools. `make check` is what CI runs.
-.PHONY: check lint lint-i18n test test-js build fmt pint-test phpstan phpstan-baseline install tokens tokens-check icons-export icons-publish
+.PHONY: check lint lint-i18n test test-js build fmt pint-test phpstan phpstan-baseline install tokens tokens-check icons-export icons-publish content-check content-facts
 
 install:
 	composer install
@@ -57,3 +57,11 @@ icons-export:
 
 icons-publish:
 	scripts/icons/publish.sh "$(ICONS)"
+
+# Path kits and quests (spec 027, resources/content/README.md). make test runs the same check on the shipped files.
+content-check:
+	php artisan content:check
+
+# DUMP is a `/arffornia dump recipes` folder, MODEL a progression model document (live export or proposal).
+content-facts:
+	php artisan content:facts --dump="$(DUMP)" --model="$(MODEL)"

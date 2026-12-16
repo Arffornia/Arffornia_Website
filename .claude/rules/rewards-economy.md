@@ -5,6 +5,7 @@ paths:
   - "app/Economy/**"
   - "app/Cosmetics/**"
   - "app/Paths/**"
+  - "app/Content/**"
   - "app/Payments/**"
   - "app/Models/**"
   - "config/achievements.php"
@@ -14,6 +15,8 @@ paths:
   - "resources/cosmetics/**"
   - "resources/paths/**"
   - "resources/kits/**"
+  - "resources/content/**"
+  - "resources/content-facts/**"
   - "resources/schemas/**"
   - "routes/**"
   - "database/migrations/**"
@@ -57,6 +60,10 @@ paths:
   its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
   XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
   `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
+  Kits and quests are checked by `php artisan content:check` (`app/Content`, run in `make test`) against the mod's
+  quest grammar (`resources/content/trigger-registry.json`), the pack items and milestone gates
+  (`resources/content-facts`, rebuilt with `content:facts`) and the denylist; `content:draft <path>` proposes drafts.
+  See `resources/content/README.md`.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
   rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly; `POST

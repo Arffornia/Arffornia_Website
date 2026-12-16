@@ -1,0 +1,418 @@
+{
+    "format": "arffornia.path-drafts/1",
+    "path": "grower",
+    "facts": {
+        "file": "proposal-docs168.json",
+        "sha256": "5ec2710b35a8dcc58fe26dc72a48abaa0d536241d9a094b5e1dcfe8e9a180c04",
+        "version": 0,
+        "status": "draft",
+        "source": "progression_gen.py arffornia-recipe-graph.json"
+    },
+    "quests": [
+        {
+            "key": "arffornia:grower/farmersdelight_cutting_board",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Place: Cutting Board",
+                "fr": "Poser : Planche à découper"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "farmersdelight:cutting_board",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "farmersdelight/cutting_board"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/farmersdelight_milk_bottle",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Make 32: Milk Bottle",
+                "fr": "Produire 32 : Bouteille de lait"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "farmersdelight:milk_bottle",
+                "count": true
+            },
+            "target": 32,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/farmersdelight_safety_net",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Place: Safety Net",
+                "fr": "Poser : Filet"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "farmersdelight:safety_net",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "farmersdelight/safety_net"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/mysticalagriculture_awakening_altar",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Place: Awakening Altar",
+                "fr": "Poser : Autel d'éveil"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "mysticalagriculture:awakening_altar",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "mysticalagriculture/awakening_altar"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/mysticalagriculture_soul_extractor",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Place: Soul Extractor",
+                "fr": "Poser : Extracteur d'âme"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "mysticalagriculture:soul_extractor",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "mysticalagriculture/soul_extractor"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/mysticalagriculture_soulium_dagger",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Make 8: Soulium Dagger",
+                "fr": "Produire 8 : Dague en Soulium"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "mysticalagriculture:soulium_dagger",
+                "count": true
+            },
+            "target": 8,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/sushigocrafting_cleaver_knife",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Make 8: Cleaver Knife",
+                "fr": "Produire 8 : Cleaver Knife"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "sushigocrafting:cleaver_knife",
+                "count": true
+            },
+            "target": 8,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/sushigocrafting_fermentation_barrel",
+            "path": "grower",
+            "band": "mid",
+            "name": {
+                "en": "Place: Fermentation Barrel",
+                "fr": "Poser : Fermentation Barrel"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "sushigocrafting:fermentation_barrel",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "sushigocrafting/fermentation_barrel"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/mysticalagriculture_imperium_essence",
+            "path": "grower",
+            "band": "late",
+            "name": {
+                "en": "Craft: Imperium Essence",
+                "fr": "Fabriquer : Essence d'Imperium"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "mysticalagriculture:imperium_essence",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "mysticalagriculture/imperium_essence"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/mysticalagriculture_master_infusion_crystal",
+            "path": "grower",
+            "band": "late",
+            "name": {
+                "en": "Craft: Master Infusion Crystal",
+                "fr": "Fabriquer : Crystal d'infusion Infini"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "mysticalagriculture:master_infusion_crystal",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "mysticalagriculture/master_infusion_crystal"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/mysticalagriculture_supremium_essence",
+            "path": "grower",
+            "band": "late",
+            "name": {
+                "en": "Craft: Supremium Essence",
+                "fr": "Fabriquer : Essence de Supremium"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "mysticalagriculture:supremium_essence",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "mysticalagriculture/supremium_essence"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:grower/mysticalagriculture_tertium_essence",
+            "path": "grower",
+            "band": "late",
+            "name": {
+                "en": "Craft: Tertium Essence",
+                "fr": "Fabriquer : Essence de Tertium"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "mysticalagriculture:tertium_essence",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "mysticalagriculture/tertium_essence"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        }
+    ],
+    "kit_candidates": [
+        {
+            "type": "item",
+            "item": "farmersdelight:beetroot_crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "mysticalagriculture:diamond_sickle",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "productivetrees:almond_crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "sushigocrafting:cleaver_knife",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "farmersdelight:cabbage_crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "mysticalagriculture:imperium_sickle",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "productivetrees:apricot_crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "farmersdelight:carrot_crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "mysticalagriculture:imperium_watering_can",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "productivetrees:asai_berry_crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "farmersdelight:diamond_knife",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "mysticalagriculture:inferium_sickle",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "productivetrees:avocado_crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "farmersdelight:golden_knife",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "mysticalagriculture:inferium_watering_can",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "productivetrees:banana_crate",
+            "count": 1
+        }
+    ],
+    "report": {
+        "published_xp": {
+            "early": 200,
+            "mid": 750,
+            "late": 1600,
+            "total_with_tour": 2650
+        },
+        "draft_xp": {
+            "early": 0,
+            "mid": 1200,
+            "late": 1600
+        },
+        "levels": {
+            "1": 0,
+            "2": 200,
+            "3": 600,
+            "4": 1400,
+            "5": 3000
+        },
+        "quests_per_mod": {
+            "farmersdelight": {
+                "published": 5,
+                "drafts": 3
+            },
+            "mysticalagriculture": {
+                "published": 4,
+                "drafts": 7
+            },
+            "productivetrees": {
+                "published": 0,
+                "drafts": 0
+            },
+            "treetap": {
+                "published": 1,
+                "drafts": 0
+            },
+            "cookingforblockheads": {
+                "published": 1,
+                "drafts": 0
+            },
+            "farmingforblockheads": {
+                "published": 0,
+                "drafts": 0
+            },
+            "sushigocrafting": {
+                "published": 1,
+                "drafts": 2
+            }
+        }
+    }
+}

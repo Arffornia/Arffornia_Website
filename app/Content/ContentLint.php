@@ -1,0 +1,475 @@
+<?php
+
+namespace App\Content;
+
+use App\Progression\Finding;
+use App\Rewards\RewardCatalog;
+use Illuminate\Validation\ValidationException;
+use Opis\JsonSchema\Errors\ErrorFormatter;
+use Opis\JsonSchema\Validator;
+
+/**
+ * `check-content` of spec 027: paths, kits and quests against their schemas, the mod's quest grammar (the trigger
+ * registry), the pack's items and the progression model (the content facts), the denylist and the pacing rules.
+ * A published quest breaking a rule is an error; a draft one a warning, since drafts never reach the mod.
+ */
+final class ContentLint
+{
+    public const SPACE_ELEVATOR = 'arffornia:space_elevator';
+
+    private const SCHEMAS = ['paths', 'path-quests', 'kit'];
+
+    /** @var array<string, mixed> */
+    private array $registry;
+
+    /** @var list<array{pattern: string, reason: string}> */
+    private array $denylist;
+
+    /**
+     * @param  array<string, mixed>|null  $registry  the trigger registry document, resources/content by default
+     * @param  array<string, mixed>|null  $denylist  the denylist document, resources/content by default
+     */
+    public function __construct(?array $registry = null, ?array $denylist = null)
+    {
+        $this->registry = $registry ?? self::read(resource_path('content/trigger-registry.json'));
+        $this->denylist = ($denylist ?? self::read(resource_path('content/denylist.json')))['entries'];
+    }
+
+    /** @return list<Finding> */
+    public function lint(ContentSet $set, ContentFacts $facts): array
+    {
+        $findings = [
+            ...$this->schema('paths', $set->paths, 'paths.json'),
+            ...$this->schema('path-quests', $set->quests, 'quests.json'),
+        ];
+        foreach ($set->kits as $id => $kit) {
+            $findings = [...$findings, ...$this->schema('kit', $kit, "kit:{$id}")];
+        }
+        if ($findings !== []) {
+            return $findings;
+        }
+
+        if ($facts->isEmpty()) {
+            $findings[] = new Finding('warning', 'facts_missing', 'content-facts', 'no content facts: item, gate and denylist checks skipped (php artisan content:facts)');
+        }
+
+        return [
+            ...$findings,
+            ...$this->paths($set),
+            ...$this->kits($set, $facts),
+            ...$this->quests($set, $facts),
+            ...$this->pacing($set),
+            ...$this->staleDenylist($facts),
+        ];
+    }
+
+    /** @return list<Finding> */
+    private function schema(string $name, array $document, string $subject): array
+    {
+        $id = "https://arffornia.com/schemas/{$name}.schema.json";
+        $validator = new Validator;
+        $validator->setMaxErrors(20);
+        foreach (self::SCHEMAS as $schema) {
+            $validator->resolver()->registerFile("https://arffornia.com/schemas/{$schema}.schema.json", resource_path("schemas/{$schema}.schema.json"));
+        }
+        $result = $validator->validate(json_decode(json_encode($document, JSON_THROW_ON_ERROR)), $id);
+        if ($result->isValid()) {
+            return [];
+        }
+
+        $findings = [];
+        foreach ((new ErrorFormatter)->format($result->error(), true) as $pointer => $messages) {
+            foreach ((array) $messages as $message) {
+                $findings[] = new Finding('error', 'schema', $subject.($pointer === '' ? '' : " {$pointer}"), $message);
+            }
+        }
+
+        return $findings;
+    }
+
+    /** @return list<Finding> */
+    private function paths(ContentSet $set): array
+    {
+        $findings = [];
+        $levels = array_map('intval', array_keys(config('paths.levels')));
+        foreach ($set->pathsByKey() as $key => $path) {
+            $subject = "path:{$key}";
+            if (array_column($path['levels'], 'level') !== $levels) {
+                $findings[] = new Finding('error', 'levels', $subject, 'levels must be '.implode(', ', $levels).' in order, as in config/paths.php');
+            }
+            foreach ($path['levels'] as $level) {
+                if (! isset($set->kits[$level['kit']])) {
+                    $findings[] = new Finding('error', 'kit_missing', $subject, "level {$level['level']} names kit {$level['kit']}, which has no file");
+                }
+                foreach ($level['cosmetics'] as $cosmetic) {
+                    if (! in_array($cosmetic, $set->cosmetics, true)) {
+                        $findings[] = new Finding('error', 'cosmetic_unknown', $subject, "level {$level['level']} gives {$cosmetic}, which is not in the cosmetics catalogue");
+                    }
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    /** @return list<Finding> */
+    private function kits(ContentSet $set, ContentFacts $facts): array
+    {
+        $owners = [];
+        foreach ($set->pathsByKey() as $key => $path) {
+            foreach ($path['levels'] as $level) {
+                $owners[$level['kit']] = $key;
+            }
+        }
+
+        $findings = [];
+        foreach ($set->kits as $id => $kit) {
+            $subject = "kit:{$id}";
+            if ($kit['id'] !== $id) {
+                $findings[] = new Finding('error', 'kit_id', $subject, "the file is {$id}.json but its id is {$kit['id']}");
+            }
+            try {
+                RewardCatalog::validate($kit['contents']);
+            } catch (ValidationException $exception) {
+                $findings[] = new Finding('error', 'kit_invalid', $subject, (string) collect($exception->errors())->flatten()->first());
+            }
+            foreach ($kit['contents'] as $entry) {
+                if (($entry['type'] ?? null) !== 'item' || ! is_string($entry['item'] ?? null)) {
+                    continue;
+                }
+                $item = $entry['item'];
+                if ($item === self::SPACE_ELEVATOR) {
+                    $findings[] = new Finding('error', 'space_elevator', $subject, 'no kit ever holds the Space Elevator');
+                }
+                if (isset($owners[$id]) && ! in_array(self::namespace($item), $set->allowedNamespaces($owners[$id]), true)) {
+                    $findings[] = new Finding('error', 'path_scope', $subject, "{$item} is not from a mod of the {$owners[$id]} path (paths.json mods)");
+                }
+                if ($facts->isEmpty()) {
+                    continue;
+                }
+                if (! $facts->hasItem($item)) {
+                    $findings[] = new Finding('error', 'item_unknown', $subject, "{$item} is not an item of the pack");
+                }
+                if (isset($facts->unlocks[$item])) {
+                    $gate = $facts->unlocks[$item];
+                    $findings[] = new Finding('error', 'kit_gated', $subject, "{$item} is unlocked by milestone {$gate['milestone']} (stage {$gate['stage']}); kits never hold gated items");
+                }
+                if (($reason = $this->denied($item)) !== null) {
+                    $findings[] = new Finding('error', 'denylisted', $subject, "{$item} is on the denylist ({$reason})");
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    /** @return list<Finding> */
+    private function quests(ContentSet $set, ContentFacts $facts): array
+    {
+        $findings = [];
+        $paths = $set->pathsByKey();
+        $seen = [];
+        foreach ($set->questList() as $quest) {
+            $key = $quest['key'];
+            if (isset($seen[$key])) {
+                $findings[] = new Finding('error', 'duplicate_key', $key, 'the key is used twice');
+            }
+            $seen[$key] = true;
+            if (! isset($paths[$quest['path']])) {
+                $findings[] = new Finding('error', 'path_unknown', $key, "path {$quest['path']} is not in paths.json");
+
+                continue;
+            }
+            if (! str_starts_with($key, "arffornia:{$quest['path']}/")) {
+                $findings[] = new Finding('error', 'key_path', $key, "the key must start with arffornia:{$quest['path']}/");
+            }
+            if ($quest['status'] === 'retired') {
+                continue;
+            }
+            $severity = $quest['status'] === 'published' ? 'error' : 'warning';
+            foreach ($this->questRules($quest, $set, $facts) as [$code, $message, $always]) {
+                $findings[] = new Finding($always ?? $severity, $code, $key, $message);
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * The rules of one quest, as [code, message, severity override or null].
+     *
+     * @return list<array{0: string, 1: string, 2: string|null}>
+     */
+    private function questRules(array $quest, ContentSet $set, ContentFacts $facts): array
+    {
+        $out = [];
+        $criteria = $quest['criteria'];
+        $triggerName = $criteria['trigger'];
+        $trigger = $this->registry['triggers'][$triggerName] ?? null;
+
+        [$min, $max] = config("paths.band_xp.{$quest['band']}");
+        if ($quest['xp'] < $min || $quest['xp'] > $max) {
+            $out[] = ['band_xp', "a {$quest['band']} quest gives {$min} to {$max} XP, not {$quest['xp']}", null];
+        }
+        [$minArffs, $maxArffs] = [(int) config('paths.quest_arffs.min'), (int) config('paths.quest_arffs.max')];
+        if ($quest['arffs'] < $minArffs || $quest['arffs'] > $maxArffs) {
+            $out[] = ['arffs', "a quest gives {$minArffs} to {$maxArffs} Arffs, not {$quest['arffs']}", null];
+        }
+
+        if ($trigger === null) {
+            $out[] = ['trigger_unknown', "the mod has no trigger {$triggerName}", null];
+
+            return $out;
+        }
+        if (($trigger['status'] ?? 'emitted') === 'planned') {
+            // Its event fields are not fixed until the mod emits it, so its arguments cannot be checked yet.
+            $out[] = ['trigger_planned', "trigger {$triggerName} is planned by spec {$trigger['spec']} but the mod does not emit it yet", 'warning'];
+
+            return $out;
+        }
+
+        $fields = $trigger['fields'];
+        $targets = [];
+        foreach ($criteria as $argument => $value) {
+            if (in_array($argument, $this->registry['reserved'], true)) {
+                continue;
+            }
+            if (! is_scalar($value)) {
+                $out[] = ['argument_shape', "argument {$argument} is not a string, number or boolean; the mod's matcher skips it, so it never narrows the trigger", null];
+
+                continue;
+            }
+            $field = str_starts_with($argument, 'min_') ? substr($argument, 4) : $argument;
+            $kind = $fields[$field] ?? null;
+            if ($kind === null) {
+                $out[] = ['argument_unknown', "trigger {$triggerName} has no field {$field} (it has: ".(implode(', ', array_keys($fields)) ?: 'none').')', null];
+
+                continue;
+            }
+            if ($field !== $argument && $kind !== 'number') {
+                $out[] = ['argument_shape', "{$argument} is a lower bound, but {$field} is not a number", null];
+            } elseif (is_bool($value) && $kind !== 'boolean') {
+                $out[] = ['argument_shape', "{$argument} is true or false, but {$field} is a {$kind}", null];
+            }
+            if (in_array($kind, ['item', 'block'], true) && is_string($value)) {
+                $targets[] = $value;
+                if (! $facts->isEmpty() && ! $facts->hasItem($value)) {
+                    $out[] = ['item_unknown', "{$value} is not an item or block of the pack", null];
+                }
+                if (! in_array(self::namespace($value), $set->allowedNamespaces($quest['path']), true)) {
+                    $out[] = ['path_scope', "{$value} is not from a mod of the {$quest['path']} path (paths.json mods)", null];
+                }
+            }
+        }
+
+        $count = $criteria['count'] ?? null;
+        if (is_string($count) && ($fields[$count] ?? null) !== 'number') {
+            $out[] = ['count_field', "count sums field {$count}, which trigger {$triggerName} does not have as a number", null];
+        }
+        $counts = $count === true || is_string($count) || ($trigger['progress'] ?? null) === 'value';
+        if ($quest['target'] > 1 && ! $counts) {
+            $out[] = ['target_without_count', "target {$quest['target']} needs count (each firing counts) or a trigger with a value", null];
+        }
+
+        $conditions = $criteria['conditions'] ?? [];
+        foreach ($conditions as $condition) {
+            foreach ($this->conditionErrors($condition, $facts) as $message) {
+                $out[] = ['condition', $message, null];
+            }
+        }
+
+        if (! $facts->isEmpty()) {
+            foreach ($targets as $target) {
+                foreach ($this->gateRules($target, $conditions, $facts) as $rule) {
+                    $out[] = $rule;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * A gated target needs a condition that hides the quest until the team can reach it; a condition stricter than
+     * the gate hides a goal for no reason.
+     *
+     * @return list<array{0: string, 1: string, 2: string|null}>
+     */
+    private function gateRules(string $target, array $conditions, ContentFacts $facts): array
+    {
+        $gate = $facts->unlocks[$target] ?? null;
+        $stage = 0;
+        $milestones = [];
+        foreach ($this->flatten($conditions) as $condition) {
+            if ($condition['type'] === 'stage_at_least' && is_int($condition['n'] ?? null)) {
+                $stage = max($stage, $condition['n']);
+            }
+            if ($condition['type'] === 'team_has' && is_string($condition['milestone'] ?? null)) {
+                $milestones[] = $condition['milestone'];
+                $stage = max($stage, $facts->milestones[$condition['milestone']] ?? 0);
+            }
+        }
+
+        if ($gate === null) {
+            return $stage > 1
+                ? [['gate_unneeded', "{$target} is not gated, yet the quest waits for stage {$stage}", 'warning']]
+                : [];
+        }
+        if (! in_array($gate['milestone'], $milestones, true) && $stage < $gate['stage']) {
+            return [['quest_gated', "{$target} is unlocked by milestone {$gate['milestone']} (stage {$gate['stage']}): add {\"type\": \"team_has\", \"milestone\": \"{$gate['milestone']}\"} or stage_at_least {$gate['stage']}", null]];
+        }
+        if ($stage > $gate['stage']) {
+            return [['gate_stricter', "{$target} is reachable at stage {$gate['stage']} ({$gate['milestone']}), but the quest waits for stage {$stage}", 'warning']];
+        }
+
+        return [];
+    }
+
+    /**
+     * The checks of the mod's Conditions.validate, plus ids the content facts can prove.
+     *
+     * @return list<string>
+     */
+    private function conditionErrors(mixed $condition, ContentFacts $facts): array
+    {
+        if (! is_array($condition) || ! is_string($condition['type'] ?? null)) {
+            return ['a condition is an object with a type'];
+        }
+        $type = $condition['type'];
+        $required = $this->registry['conditions'][$type] ?? null;
+        if ($required === null) {
+            return ["the mod has no condition {$type}"];
+        }
+        $errors = [];
+        foreach ($required as $argument) {
+            if (! array_key_exists($argument, $condition)) {
+                $errors[] = "condition {$type} needs {$argument}";
+            }
+        }
+        if ($type === 'team_has' && isset($condition['milestone']) === isset($condition['block'])) {
+            $errors[] = 'condition team_has needs exactly one of milestone or block';
+        }
+        if ($type === 'team_has' && isset($condition['min_phase']) && ! isset($condition['block'])) {
+            $errors[] = 'condition team_has takes min_phase only with block';
+        }
+        if (! $facts->isEmpty()) {
+            if ($type === 'team_has' && is_string($condition['milestone'] ?? null) && ! isset($facts->milestones[$condition['milestone']])) {
+                $errors[] = "milestone {$condition['milestone']} is not in the progression model";
+            }
+            foreach (['item', 'block'] as $field) {
+                $id = $condition[$field] ?? null;
+                if (in_array($type, ['has_item', 'block_nearby', 'team_has'], true) && is_string($id) && ! str_starts_with($id, '#') && ! $facts->hasItem($id)) {
+                    $errors[] = "{$id} is not an item or block of the pack";
+                }
+            }
+        }
+        if (in_array($type, ['all', 'any', 'not'], true)) {
+            $nested = $condition['conditions'] ?? $condition['condition'] ?? [];
+            foreach (is_array($nested) && array_is_list($nested) ? $nested : [$nested] as $child) {
+                foreach ($this->conditionErrors($child, $facts) as $error) {
+                    $errors[] = "{$type}: {$error}";
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Conditions that must all hold: the top level and nested `all`, never under `any` or `not`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function flatten(array $conditions): array
+    {
+        $flat = [];
+        foreach ($conditions as $condition) {
+            if (! is_array($condition) || ! isset($condition['type'])) {
+                continue;
+            }
+            if ($condition['type'] === 'all') {
+                $nested = $condition['conditions'] ?? [];
+                $flat = [...$flat, ...$this->flatten(is_array($nested) && array_is_list($nested) ? $nested : [$nested])];
+            } else {
+                $flat[] = $condition;
+            }
+        }
+
+        return $flat;
+    }
+
+    /**
+     * Published quest XP plus the tour XP must reach the last level of every path, or that level needs event XP.
+     *
+     * @return list<Finding>
+     */
+    private function pacing(ContentSet $set): array
+    {
+        $levels = config('paths.levels');
+        $last = (int) max(array_keys($levels));
+        $needed = (int) $levels[$last];
+        $findings = [];
+        foreach (array_keys($set->pathsByKey()) as $path) {
+            $xp = (int) config('paths.tutorial_xp');
+            foreach ($set->questList() as $quest) {
+                if ($quest['path'] === $path && $quest['status'] === 'published') {
+                    $xp += $quest['xp'];
+                }
+            }
+            if ($xp < $needed) {
+                $findings[] = new Finding('warning', 'pacing', "path:{$path}", "published quests and the tour give {$xp} XP; level {$last} needs {$needed}");
+            }
+        }
+
+        return $findings;
+    }
+
+    /** @return list<Finding> */
+    private function staleDenylist(ContentFacts $facts): array
+    {
+        if ($facts->isEmpty()) {
+            return [];
+        }
+        $ids = $facts->ids();
+        $findings = [];
+        foreach ($this->denylist as $entry) {
+            if (preg_grep(self::globRegex($entry['pattern']), $ids) === []) {
+                $findings[] = new Finding('warning', 'denylist_stale', 'denylist.json', "pattern {$entry['pattern']} matches no item of the pack");
+            }
+        }
+
+        return $findings;
+    }
+
+    public function isDenied(string $item): bool
+    {
+        return $this->denied($item) !== null;
+    }
+
+    private function denied(string $item): ?string
+    {
+        foreach ($this->denylist as $entry) {
+            if (preg_match(self::globRegex($entry['pattern']), $item) === 1) {
+                return $entry['reason'];
+            }
+        }
+
+        return null;
+    }
+
+    private static function globRegex(string $pattern): string
+    {
+        return '/^'.str_replace('\*', '.*', preg_quote($pattern, '/')).'$/';
+    }
+
+    private static function namespace(string $id): string
+    {
+        return str_contains($id, ':') ? explode(':', $id, 2)[0] : 'minecraft';
+    }
+
+    /** @return array<string, mixed> */
+    private static function read(string $file): array
+    {
+        return json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+    }
+}
