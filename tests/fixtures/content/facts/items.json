@@ -1,0 +1,27 @@
+{
+  "format": "arffornia.content-items/1",
+  "items": {
+    "arffornia": {
+      "space_elevator": "b"
+    },
+    "create": {
+      "andesite_alloy": "c",
+      "mechanical_crafter": "bc",
+      "shaft": "bc",
+      "water_wheel": "bc",
+      "wrench": "c",
+      "goggles": "c",
+      "fluid_pipe": "bc"
+    },
+    "mekanism": {
+      "jetpack": "c"
+    },
+    "minecraft": {
+      "diamond": "",
+      "stone": "b"
+    }
+  },
+  "tags": [
+    "c:ingots/iron"
+  ]
+}

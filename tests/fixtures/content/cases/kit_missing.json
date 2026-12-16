@@ -1,0 +1,8 @@
+{
+  "about": "a level names a kit without a file",
+  "kits_remove": [
+    "workshop_5"
+  ],
+  "severity": "error",
+  "expect": "kit_missing"
+}

@@ -1,0 +1,604 @@
+{
+    "format": "arffornia.path-drafts/1",
+    "path": "workshop",
+    "facts": {
+        "file": "proposal-docs168.json",
+        "sha256": "5ec2710b35a8dcc58fe26dc72a48abaa0d536241d9a094b5e1dcfe8e9a180c04",
+        "version": 0,
+        "status": "draft",
+        "source": "progression_gen.py arffornia-recipe-graph.json"
+    },
+    "quests": [
+        {
+            "key": "arffornia:workshop/create_shaft",
+            "path": "workshop",
+            "band": "early",
+            "name": {
+                "en": "Craft: Shaft",
+                "fr": "Fabriquer : Rotor"
+            },
+            "xp": 50,
+            "arffs": 30,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "create:shaft"
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/mekanism_dust_osmium",
+            "path": "workshop",
+            "band": "early",
+            "name": {
+                "en": "Make 64: Osmium Dust",
+                "fr": "Produire 64 : Poussière d'osmium"
+            },
+            "xp": 50,
+            "arffs": 30,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "mekanism:dust_osmium",
+                "count": true
+            },
+            "target": 64,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/mekanism_ingot_osmium",
+            "path": "workshop",
+            "band": "early",
+            "name": {
+                "en": "Make 64: Osmium Ingot",
+                "fr": "Produire 64 : Lingot d'Osmium"
+            },
+            "xp": 50,
+            "arffs": 30,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "mekanism:ingot_osmium",
+                "count": true
+            },
+            "target": 64,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/ae2_charger",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Place: Charger",
+                "fr": "Poser : Chargeur"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "ae2:charger",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "tutorial/first_storage"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/computercraft_wired_modem",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Place: Wired Modem",
+                "fr": "Poser : Modem filaire"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "computercraft:wired_modem",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "computercraft/wired_modem"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/create_hand_crank",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Place: Hand Crank",
+                "fr": "Poser : Manivelle"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "create:hand_crank",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "tutorial/first_power"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/immersiveengineering_alu_scaffolding_wooden_top",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Place: Treated Aluminium Scaffolding",
+                "fr": "Poser : Échaffaudage en aluminium"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "immersiveengineering:alu_scaffolding_wooden_top",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "immersiveengineering/alu_scaffolding_wooden_top"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/pipez_basic_upgrade",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Craft: Basic Pipe Upgrade",
+                "fr": "Fabriquer : Amélioration de base des tuyaux"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "pipez:basic_upgrade",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "pipez/basic_upgrade"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/powah_dielectric_paste",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Craft: Dielectric Paste",
+                "fr": "Fabriquer : Pâte diélectrique"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "powah:dielectric_paste",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "powah/dielectric_paste"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/rftoolsbase_dimensionalshard",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Make 32: Dimensional Shard",
+                "fr": "Produire 32 : Dimensional Shard"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "rftoolsbase:dimensionalshard",
+                "count": true
+            },
+            "target": 32,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/sophisticatedstorage_chest",
+            "path": "workshop",
+            "band": "mid",
+            "name": {
+                "en": "Place: sophisticatedstorage:chest",
+                "fr": "Poser : sophisticatedstorage:chest"
+            },
+            "xp": 150,
+            "arffs": 80,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "sophisticatedstorage:chest",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "sophisticatedstorage/chest"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/computercraft_computer_advanced",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Place: Advanced Computer",
+                "fr": "Poser : Ordinateur Avancé"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "computercraft:computer_advanced",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "computercraft/computer_advanced"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/computercraft_pocket_computer_advanced",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Craft: Advanced Pocket Computer",
+                "fr": "Fabriquer : Ordinateur de Poche Avancé"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "computercraft:pocket_computer_advanced",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "computercraft/pocket_computer_advanced"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/laserio_laser_connector_advanced",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Place: Advanced Laser Connector",
+                "fr": "Poser : Advanced Laser Connector"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "place_block",
+                "block": "laserio:laser_connector_advanced",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "laserio/laser_connector_advanced"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/pipez_advanced_upgrade",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Craft: Advanced Pipe Upgrade",
+                "fr": "Fabriquer : Amélioration Avancée des tuyaux"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "pipez:advanced_upgrade",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "pipez/advanced_upgrade"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/pipez_ultimate_upgrade",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Craft: Ultimate Pipe Upgrade",
+                "fr": "Fabriquer : Amélioration Ultime des tuyaux"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "pipez:ultimate_upgrade",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "pipez/ultimate_upgrade"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/sophisticatedstorage_advanced_alchemy_upgrade",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Craft: Advanced Alchemy Upgrade",
+                "fr": "Fabriquer : Advanced Alchemy Upgrade"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "sophisticatedstorage:advanced_alchemy_upgrade",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/sophisticatedstorage_stack_downgrade_tier_1",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Craft: Stack Downgrade Tier 1",
+                "fr": "Fabriquer : Stack Downgrade Tier 1"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "sophisticatedstorage:stack_downgrade_tier_1",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "sophisticatedstorage/stack_downgrade_tier_1"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        },
+        {
+            "key": "arffornia:workshop/trashcans_ultimate_trash_can",
+            "path": "workshop",
+            "band": "late",
+            "name": {
+                "en": "Craft: trashcans:ultimate_trash_can",
+                "fr": "Fabriquer : Poubelle ultime"
+            },
+            "xp": 400,
+            "arffs": 150,
+            "criteria": {
+                "trigger": "item_crafted",
+                "item": "trashcans:ultimate_trash_can",
+                "conditions": [
+                    {
+                        "type": "team_has",
+                        "milestone": "trashcans/ultimate_trash_can"
+                    }
+                ]
+            },
+            "target": 1,
+            "version": 1,
+            "status": "draft"
+        }
+    ],
+    "kit_candidates": [
+        {
+            "type": "item",
+            "item": "create:fluid_tank",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "ae2:cable_anchor",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "mekanism:personal_barrel",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "powah:energy_cable_basic",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "pipez:gas_pipe",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "immersiveengineering:crate",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "computercraft:cable",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "functionalstorage:compacting_drawer",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "sophisticatedstorage:copper_barrel",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "trashcans:energy_trash_can",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "create:smart_fluid_pipe",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "ae2:cable_energy_acceptor",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "mekanism:personal_chest",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "powah:energy_cable_blazing",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "pipez:universal_pipe",
+            "count": 1
+        },
+        {
+            "type": "item",
+            "item": "immersiveengineering:electric_lantern",
+            "count": 1
+        }
+    ],
+    "report": {
+        "published_xp": {
+            "early": 250,
+            "mid": 600,
+            "late": 2000,
+            "total_with_tour": 2950
+        },
+        "draft_xp": {
+            "early": 150,
+            "mid": 1200,
+            "late": 3200
+        },
+        "levels": {
+            "1": 0,
+            "2": 200,
+            "3": 600,
+            "4": 1400,
+            "5": 3000
+        },
+        "quests_per_mod": {
+            "create": {
+                "published": 5,
+                "drafts": 2
+            },
+            "ae2": {
+                "published": 1,
+                "drafts": 1
+            },
+            "mekanism": {
+                "published": 2,
+                "drafts": 2
+            },
+            "powah": {
+                "published": 1,
+                "drafts": 1
+            },
+            "pipez": {
+                "published": 1,
+                "drafts": 3
+            },
+            "immersiveengineering": {
+                "published": 0,
+                "drafts": 1
+            },
+            "computercraft": {
+                "published": 1,
+                "drafts": 3
+            },
+            "functionalstorage": {
+                "published": 0,
+                "drafts": 0
+            },
+            "sophisticatedstorage": {
+                "published": 0,
+                "drafts": 3
+            },
+            "laserio": {
+                "published": 0,
+                "drafts": 1
+            },
+            "rftoolsbase": {
+                "published": 0,
+                "drafts": 1
+            },
+            "measurements": {
+                "published": 0,
+                "drafts": 0
+            },
+            "trashcans": {
+                "published": 0,
+                "drafts": 1
+            }
+        }
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "about": "a kit holds an item a milestone unlocks",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit workshop_1",
+        "fr": "Kit workshop_1"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:water_wheel",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "kit_gated"
+}
