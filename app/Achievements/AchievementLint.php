@@ -138,6 +138,11 @@ final class AchievementLint
             $findings[] = new Finding('error', 'window', $id, 'the window must end after it starts');
         }
 
+        // Spec 030 D3: events recur every year, so a key on a dated event would fill the key budget for good.
+        if ($window !== null && $doc->category() === 'event' && self::keys([$doc]) > 0) {
+            $findings[] = new Finding('error', 'event_key', $id, 'a dated event achievement never gives a crate key');
+        }
+
         return $findings;
     }
 
