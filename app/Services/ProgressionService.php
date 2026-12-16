@@ -8,6 +8,7 @@ use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\Team;
 use App\Models\User;
+use App\Paths\PathProgress;
 use App\Progression\ProgressionStateService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Log;
  */
 class ProgressionService
 {
-    public function __construct(private readonly ProgressionStateService $states) {}
+    public function __construct(private readonly ProgressionStateService $states, private readonly PathProgress $paths) {}
 
     /**
      * Removes a milestone from a user's active progression.
@@ -52,37 +53,48 @@ class ProgressionService
         });
     }
 
+    public const RESET_ALL = 'all';
+
+    public const RESET_PATHS = 'paths';
+
     /**
-     * Puts the user's active progression back to a new player's: no milestone, delivery or event, no target, the
-     * first stage. A team progression is reset for the whole team.
+     * Puts the user back to a new player's. `all`: the active progression (no milestone, delivery or event, no
+     * target, the first stage; a team progression is reset for the whole team) and the paths. `paths`: only the
+     * player's paths, path XP, quests and level grants. Arffs, cosmetics, purchases and achievements stay.
      *
-     * @return int|null the progression id, or null when the user has none
+     * @param  self::RESET_*  $scope
+     * @return array{reset: bool, progression_id: int|null} reset false when `all` finds no active progression
      */
-    public function resetProgression(User $user, string $actor): ?int
+    public function resetProgression(User $user, string $actor, string $scope = self::RESET_ALL): array
     {
-        $progression = $user->activeProgression;
-        if (! $progression) {
-            return null;
+        $progression = $scope === self::RESET_ALL ? $user->activeProgression : null;
+        if ($scope === self::RESET_ALL && ! $progression) {
+            return ['reset' => false, 'progression_id' => null];
         }
-        $firstStageId = Stage::where('number', 1)->value('id') ?? throw new \RuntimeException('No stage 1: cannot reset a progression.');
+        $firstStageId = $progression ? (Stage::where('number', 1)->value('id') ?? throw new \RuntimeException('No stage 1: cannot reset a progression.')) : null;
 
-        DB::transaction(function () use ($progression, $firstStageId) {
-            $locked = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
-            DB::table('progression_milestones')->where('progression_id', $locked->id)->delete();
-            DB::table('progression_deliveries')->where('progression_id', $locked->id)->delete();
-            DB::table('progression_events')->where('progression_id', $locked->id)->delete();
-            $locked->forceFill([
-                'completed_milestones' => [],
-                'current_milestone_id' => null,
-                'open_stage' => null,
-                'evaluated_version' => null,
-                'max_stage_id' => $firstStageId,
-            ])->save();
+        DB::transaction(function () use ($user, $progression, $firstStageId) {
+            if ($progression) {
+                $locked = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
+                DB::table('progression_milestones')->where('progression_id', $locked->id)->delete();
+                DB::table('progression_deliveries')->where('progression_id', $locked->id)->delete();
+                DB::table('progression_events')->where('progression_id', $locked->id)->delete();
+                $locked->forceFill([
+                    'completed_milestones' => [],
+                    'current_milestone_id' => null,
+                    'open_stage' => null,
+                    'evaluated_version' => null,
+                    'max_stage_id' => $firstStageId,
+                ])->save();
+            }
+            $this->paths->reset($user);
         });
-        Cache::forget(HomeService::RANKINGS_CACHE_KEY);
-        Log::info('Progression reset to a new player\'s.', ['progression_id' => $progression->id, 'user_uuid' => $user->uuid, 'by' => $actor]);
+        if ($progression) {
+            Cache::forget(HomeService::RANKINGS_CACHE_KEY);
+        }
+        Log::info('Player reset to a new player\'s.', ['scope' => $scope, 'progression_id' => $progression?->id, 'user_uuid' => $user->uuid, 'by' => $actor]);
 
-        return $progression->id;
+        return ['reset' => true, 'progression_id' => $progression?->id];
     }
 
     /**

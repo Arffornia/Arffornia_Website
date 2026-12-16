@@ -11,6 +11,6 @@ return [
     // Lifetime in seconds of the read-only tokens of the in-game viewer (GET /embed/progression).
     'embed_token_ttl' => (int) env('PROGRESSION_EMBED_TOKEN_TTL', 900),
 
-    // POST /api/progression/reset wipes a whole progression: on for staging only, never in production.
+    // POST /api/progression/reset wipes a whole progression and the player's paths: on for staging only, never in production.
     'allow_reset' => filter_var(env('PROGRESSION_ALLOW_RESET', false), FILTER_VALIDATE_BOOLEAN),
 ];
