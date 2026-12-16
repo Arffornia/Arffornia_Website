@@ -55,7 +55,7 @@ const STRINGS = {
     other_graph: 'other graph: :graph',
     gate_machine: 'machine recipe',
     gate_ingredient: 'Arffornia ingredient',
-    gate_crafting: 'locked until the stage',
+    gate_crafting: 'locked until this milestone',
     nothing: 'Nothing',
   },
   fr: {
@@ -112,7 +112,7 @@ const STRINGS = {
     other_graph: 'autre graph : :graph',
     gate_machine: 'recette machine',
     gate_ingredient: 'ingrédient Arffornia',
-    gate_crafting: 'verrouillé jusqu’au palier',
+    gate_crafting: 'verrouillé jusqu’à ce jalon',
     nothing: 'Rien',
   },
 } as const;
