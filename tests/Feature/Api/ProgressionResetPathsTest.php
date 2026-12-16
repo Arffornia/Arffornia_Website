@@ -110,6 +110,7 @@ class ProgressionResetPathsTest extends ApiTestCase
         // Arrange
         $player = $this->veteran();
         PathQuest::where('key', self::QUEST)->update(['arffs' => 99]);
+        $money = (int) $player->fresh()->money;
         $this->reset($player)->assertOk();
         $this->choose($player, 'workshop')->assertOk();
 
@@ -117,7 +118,8 @@ class ProgressionResetPathsTest extends ApiTestCase
         $response = $this->completeQuest($player, 'quest-key-0002');
 
         // Assert
-        $response->assertOk()->assertJsonPath('paths.0.xp', 50);
+        $response->assertOk()->assertJsonPath('paths.0.xp', 50)->assertJsonPath('arffs', 0);
+        $this->assertSame($money, (int) $player->fresh()->money);
     }
 
     public function test_the_first_pick_after_reset_delivers_the_level_1_kit_again(): void
