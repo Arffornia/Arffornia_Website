@@ -60,7 +60,8 @@ paths:
   The staging admin reset (`POST /api/progression/reset`, `scope` `all` or `paths`, `PathProgress::reset`) is the one
   exception to "once ever": it deletes the player's path rows, XP ledger and level grants, frees the grant keys of the
   level and tour kits (undelivered ones are dropped) so a replay delivers them again, and keeps the Arffs ledger, so a
-  replayed quest pays XP but not Arffs.
+  replayed quest pays XP but not Arffs (and answers `arffs: 0`). Kits carry no `currency` today; a kit that did would
+  pay it again on a replay, because `RewardEffects` keys its credit on the new reward id.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
   rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly; `POST

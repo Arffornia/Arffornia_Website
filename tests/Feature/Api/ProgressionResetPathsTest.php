@@ -3,9 +3,12 @@
 namespace Tests\Feature\Api;
 
 use App\Models\MoneyLedgerEntry;
+use App\Models\PathQuest;
+use App\Models\Payment;
 use App\Models\PendingReward;
 use App\Models\Progression;
 use App\Models\User;
+use App\Models\UserAchievement;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -95,10 +98,26 @@ class ProgressionResetPathsTest extends ApiTestCase
         $this->choose($player, 'workshop')->assertOk();
 
         // Act
-        $this->completeQuest($player, 'quest-key-0002')->assertOk();
+        $response = $this->completeQuest($player, 'quest-key-0002');
 
         // Assert
+        $response->assertOk()->assertJsonPath('arffs', 0);
         $this->assertSame($money, (int) $player->fresh()->money);
+    }
+
+    public function test_a_quest_replayed_after_its_arffs_changed_still_grants_xp(): void
+    {
+        // Arrange
+        $player = $this->veteran();
+        PathQuest::where('key', self::QUEST)->update(['arffs' => 99]);
+        $this->reset($player)->assertOk();
+        $this->choose($player, 'workshop')->assertOk();
+
+        // Act
+        $response = $this->completeQuest($player, 'quest-key-0002');
+
+        // Assert
+        $response->assertOk()->assertJsonPath('paths.0.xp', 50);
     }
 
     public function test_the_first_pick_after_reset_delivers_the_level_1_kit_again(): void
@@ -148,8 +167,8 @@ class ProgressionResetPathsTest extends ApiTestCase
     {
         // Arrange
         $player = $this->veteran();
-        DB::table('user_achievements')->insert(['user_id' => $player->id, 'achievement_id' => 'arffornia:first_steps', 'unlocked_at' => now(), 'source' => 'web']);
-        DB::table('payments')->insert(['user_id' => $player->id, 'product' => 'arffs_small', 'amount_cents' => 500, 'currency' => 'eur', 'arffs' => 500, 'status' => 'fulfilled', 'created_at' => now(), 'updated_at' => now()]);
+        UserAchievement::factory()->for($player)->create();
+        Payment::factory()->for($player)->create();
         $before = [
             (int) $player->fresh()->money,
             MoneyLedgerEntry::where('user_id', $player->id)->count(),

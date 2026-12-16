@@ -92,7 +92,9 @@ class ProgressionController extends Controller
             return response()->json(['message' => __('api.progression.reset_failed')], Response::HTTP_CONFLICT);
         }
 
-        return response()->json(['message' => __('api.progression.reset'), 'progression_id' => $result['progression_id'], 'scope' => $scope]);
+        $message = $scope === ProgressionService::RESET_PATHS ? __('api.progression.reset_paths') : __('api.progression.reset');
+
+        return response()->json(['message' => $message, 'progression_id' => $result['progression_id'], 'scope' => $scope]);
     }
 
     public function listMilestones(Request $request): JsonResponse

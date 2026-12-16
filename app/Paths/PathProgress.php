@@ -121,11 +121,12 @@ class PathProgress
 
             $this->addXp($locked, $quest->path, $quest->xp, self::SOURCE_QUEST, $key, $quest->key);
             // After an admin reset the ledger entry stays: a replay pays no Arffs, even if the catalogue amount changed.
-            if ($quest->arffs > 0 && $this->wallet->entryFor($key) === null) {
-                $this->wallet->credit($locked, $quest->arffs, Wallet::REASON_QUEST, $key, $quest->key);
+            $arffs = $quest->arffs > 0 && $this->wallet->entryFor($key) === null ? $quest->arffs : 0;
+            if ($arffs > 0) {
+                $this->wallet->credit($locked, $arffs, Wallet::REASON_QUEST, $key, $quest->key);
             }
 
-            return ['replayed' => false, 'xp' => $quest->xp, 'arffs' => $quest->arffs];
+            return ['replayed' => false, 'xp' => $quest->xp, 'arffs' => $arffs];
         });
     }
 

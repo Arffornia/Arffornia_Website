@@ -43,6 +43,7 @@ return [
         'reset' => 'Progression reset to a new player\'s.',
         'reset_disabled' => 'Progression reset is off on this site.',
         'reset_failed' => 'The player has no active progression to reset.',
+        'reset_paths' => 'Paths, quests and path kits reset to a new player\'s; the progression is kept.',
         'target_updated' => 'Target milestone updated successfully.',
         'target_update_failed' => 'Failed to update target milestone.',
         'target_refused' => 'The milestone cannot be targeted: it is done, unknown or not available yet.',
