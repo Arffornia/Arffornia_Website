@@ -57,6 +57,10 @@ paths:
   its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
   XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
   `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
+  The staging admin reset (`POST /api/progression/reset`, `scope` `all` or `paths`, `PathProgress::reset`) is the one
+  exception to "once ever": it deletes the player's path rows, XP ledger and level grants, frees the grant keys of the
+  level and tour kits (undelivered ones are dropped) so a replay delivers them again, and keeps the Arffs ledger, so a
+  replayed quest pays XP but not Arffs.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
   rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly; `POST

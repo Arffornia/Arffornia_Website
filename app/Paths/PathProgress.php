@@ -120,7 +120,8 @@ class PathProgress
             }
 
             $this->addXp($locked, $quest->path, $quest->xp, self::SOURCE_QUEST, $key, $quest->key);
-            if ($quest->arffs > 0) {
+            // After an admin reset the ledger entry stays: a replay pays no Arffs, even if the catalogue amount changed.
+            if ($quest->arffs > 0 && $this->wallet->entryFor($key) === null) {
                 $this->wallet->credit($locked, $quest->arffs, Wallet::REASON_QUEST, $key, $quest->key);
             }
 
@@ -181,6 +182,27 @@ class PathProgress
             $this->addXp($locked, $path, $amount, $source, $key, $ref, $actorId);
 
             return true;
+        });
+    }
+
+    /**
+     * Admin reset (staging only): the player's paths go back to a first join. Arffs stay: the quest and kit ledger
+     * keys are kept, so a replayed quest pays its XP again but not its Arffs. The level and tour kits are queued
+     * again on replay, so their grant keys are freed and kits not yet delivered are dropped.
+     */
+    public function reset(User $user): void
+    {
+        DB::transaction(function () use ($user) {
+            $locked = $this->lock($user);
+            $kits = PendingReward::where('user_id', $locked->id)
+                ->where(fn ($q) => $q->where('grant_key', 'like', "path_level:{$locked->id}:%")->orWhere('grant_key', "tutorial_end:user:{$locked->id}"));
+            (clone $kits)->whereIn('status', [PendingReward::STATUS_PENDING, PendingReward::STATUS_ON_HOLD])->delete();
+            $kits->update(['grant_key' => null]);
+
+            DB::table('path_level_grants')->where('user_id', $locked->id)->delete();
+            DB::table('path_xp_events')->where('user_id', $locked->id)->delete();
+            DB::table('player_paths')->where('user_id', $locked->id)->delete();
+            $locked->forceFill(['active_path' => null, 'path_switched_at' => null, 'path_xp_banked' => 0])->save();
         });
     }
 

@@ -13,6 +13,7 @@ use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 class ProgressionController extends Controller
@@ -82,12 +83,16 @@ class ProgressionController extends Controller
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 
-        $progressionId = $this->progressionService->resetProgression($user, (string) $request->user()?->getKey());
-        if ($progressionId === null) {
+        $scope = $request->validate([
+            'scope' => ['sometimes', 'string', Rule::in([ProgressionService::RESET_ALL, ProgressionService::RESET_PATHS])],
+        ])['scope'] ?? ProgressionService::RESET_ALL;
+
+        $result = $this->progressionService->resetProgression($user, (string) $request->user()?->getKey(), $scope);
+        if (! $result['reset']) {
             return response()->json(['message' => __('api.progression.reset_failed')], Response::HTTP_CONFLICT);
         }
 
-        return response()->json(['message' => __('api.progression.reset'), 'progression_id' => $progressionId]);
+        return response()->json(['message' => __('api.progression.reset'), 'progression_id' => $result['progression_id'], 'scope' => $scope]);
     }
 
     public function listMilestones(Request $request): JsonResponse
