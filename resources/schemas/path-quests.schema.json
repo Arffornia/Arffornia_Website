@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arffornia.com/schemas/path-quests.schema.json",
+  "title": "Arffornia path quest catalogue (spec 027)",
+  "description": "The shape of resources/paths/quests.json. The trigger grammar (which arguments and conditions the mod evaluates) is checked by content:check against resources/content/trigger-registry.json.",
+  "type": "object",
+  "required": ["version", "quests"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "quests": {"type": "array", "items": {"$ref": "#/$defs/quest"}}
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": ["en", "fr"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"type": "string", "minLength": 1, "maxLength": 80},
+        "fr": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "quest": {
+      "type": "object",
+      "required": ["key", "path", "band", "name", "xp", "arffs", "criteria", "target", "version", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {"type": "string", "pattern": "^arffornia:[a-z]+/[a-z0-9_]+$", "maxLength": 128},
+        "path": {"type": "string", "pattern": "^[a-z]+$"},
+        "band": {"enum": ["early", "mid", "late"]},
+        "name": {"$ref": "#/$defs/text"},
+        "xp": {"type": "integer", "minimum": 1},
+        "arffs": {"type": "integer", "minimum": 0},
+        "criteria": {
+          "type": "object",
+          "required": ["trigger"],
+          "properties": {
+            "trigger": {"type": "string", "pattern": "^[a-z_]+$"},
+            "count": {"type": ["boolean", "string"]},
+            "distinct_positions": {"type": "boolean"},
+            "conditions": {"type": "array", "items": {"type": "object", "required": ["type"]}}
+          }
+        },
+        "target": {"type": "integer", "minimum": 1},
+        "version": {"type": "integer", "minimum": 1},
+        "status": {"enum": ["draft", "published", "retired"]}
+      }
+    }
+  }
+}

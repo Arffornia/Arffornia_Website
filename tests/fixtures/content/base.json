@@ -1,0 +1,175 @@
+{
+  "paths": {
+    "version": 1,
+    "shared_mods": [
+      "minecraft",
+      "arffornia"
+    ],
+    "paths": [
+      {
+        "key": "workshop",
+        "theme": "tech",
+        "name": {
+          "en": "Workshop path",
+          "fr": "Voie de l’Atelier"
+        },
+        "mods": [
+          "create"
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "name": {
+              "en": "L1",
+              "fr": "N1"
+            },
+            "kit": "workshop_1",
+            "cosmetics": [
+              "arffornia:title/tinkerer"
+            ]
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "L2",
+              "fr": "N2"
+            },
+            "kit": "workshop_2",
+            "cosmetics": []
+          },
+          {
+            "level": 3,
+            "name": {
+              "en": "L3",
+              "fr": "N3"
+            },
+            "kit": "workshop_3",
+            "cosmetics": []
+          },
+          {
+            "level": 4,
+            "name": {
+              "en": "L4",
+              "fr": "N4"
+            },
+            "kit": "workshop_4",
+            "cosmetics": []
+          },
+          {
+            "level": 5,
+            "name": {
+              "en": "L5",
+              "fr": "N5"
+            },
+            "kit": "workshop_5",
+            "cosmetics": []
+          }
+        ]
+      }
+    ]
+  },
+  "quests": {
+    "version": 1,
+    "quests": [
+      {
+        "key": "arffornia:workshop/turning_wheels",
+        "path": "workshop",
+        "band": "mid",
+        "name": {
+          "en": "Turning wheels",
+          "fr": "Roues qui tournent"
+        },
+        "xp": 150,
+        "arffs": 80,
+        "criteria": {
+          "trigger": "place_block",
+          "block": "create:water_wheel",
+          "conditions": [
+            {
+              "type": "team_has",
+              "milestone": "create/water_power"
+            }
+          ]
+        },
+        "target": 1,
+        "version": 1,
+        "status": "published"
+      }
+    ]
+  },
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit workshop_1",
+        "fr": "Kit workshop_1"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ]
+    },
+    "workshop_2": {
+      "id": "workshop_2",
+      "label": {
+        "en": "Kit workshop_2",
+        "fr": "Kit workshop_2"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ]
+    },
+    "workshop_3": {
+      "id": "workshop_3",
+      "label": {
+        "en": "Kit workshop_3",
+        "fr": "Kit workshop_3"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ]
+    },
+    "workshop_4": {
+      "id": "workshop_4",
+      "label": {
+        "en": "Kit workshop_4",
+        "fr": "Kit workshop_4"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ]
+    },
+    "workshop_5": {
+      "id": "workshop_5",
+      "label": {
+        "en": "Kit workshop_5",
+        "fr": "Kit workshop_5"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "cosmetics": [
+    "arffornia:title/tinkerer"
+  ]
+}

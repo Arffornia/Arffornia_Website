@@ -1,0 +1,21 @@
+{
+  "about": "a kit holds an id the pack does not have",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit workshop_1",
+        "fr": "Kit workshop_1"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:flux_capacitor",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "item_unknown"
+}

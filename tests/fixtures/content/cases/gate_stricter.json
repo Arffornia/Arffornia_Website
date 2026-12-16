@@ -1,0 +1,31 @@
+{
+  "severity": "warning",
+  "about": "a quest waits for stage 5 for a stage 3 target",
+  "quests": [
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "late",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 400,
+      "arffs": 150,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:mechanical_crafter",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "n": 5
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "expect": "gate_stricter"
+}

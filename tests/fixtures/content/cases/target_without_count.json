@@ -1,0 +1,25 @@
+{
+  "about": "target 16 without count",
+  "quests": [
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:shaft"
+      },
+      "target": 16,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "target_without_count"
+}
