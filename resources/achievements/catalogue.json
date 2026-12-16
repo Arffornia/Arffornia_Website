@@ -719,6 +719,99 @@
     },
     {
       "format": "arffornia.achievement/1",
+      "id": "arffornia:winter_lights_2026_lanterns",
+      "version": 1,
+      "category": "event",
+      "source": "game",
+      "name": {
+        "en": "Winter Lights: Lanterns",
+        "fr": "Lumières d'hiver : lanternes"
+      },
+      "description": {
+        "en": "Place %target% lanterns in different spots, 20 December to 4 January",
+        "fr": "Pose %target% lanternes à des endroits différents, du 20 décembre au 4 janvier"
+      },
+      "icon": {
+        "item": "minecraft:lantern"
+      },
+      "visibility": "visible",
+      "announce": "server",
+      "criteria": {
+        "trigger": "place_block",
+        "block": "minecraft:lantern",
+        "count": true,
+        "distinct_positions": true
+      },
+      "tier": "bronze",
+      "target": 20,
+      "available": {
+        "from": "2026-12-20T18:00:00+01:00",
+        "until": "2027-01-04T23:59:59+01:00"
+      }
+    },
+    {
+      "format": "arffornia.achievement/1",
+      "id": "arffornia:winter_lights_2026_candles",
+      "version": 1,
+      "category": "event",
+      "source": "game",
+      "name": {
+        "en": "Winter Lights: Candles",
+        "fr": "Lumières d'hiver : bougies"
+      },
+      "description": {
+        "en": "Place %target% plain candles in different spots, 20 December to 4 January",
+        "fr": "Pose %target% bougies simples à des endroits différents, du 20 décembre au 4 janvier"
+      },
+      "icon": {
+        "item": "minecraft:candle"
+      },
+      "visibility": "visible",
+      "announce": "server",
+      "criteria": {
+        "trigger": "place_block",
+        "block": "minecraft:candle",
+        "count": true,
+        "distinct_positions": true
+      },
+      "tier": "bronze",
+      "target": 10,
+      "available": {
+        "from": "2026-12-20T18:00:00+01:00",
+        "until": "2027-01-04T23:59:59+01:00"
+      }
+    },
+    {
+      "format": "arffornia.achievement/1",
+      "id": "arffornia:winter_lights_2026_cake",
+      "version": 1,
+      "category": "event",
+      "source": "game",
+      "name": {
+        "en": "Winter Lights: Cake",
+        "fr": "Lumières d'hiver : gâteau"
+      },
+      "description": {
+        "en": "Bake a cake between 20 December and 4 January",
+        "fr": "Prépare un gâteau entre le 20 décembre et le 4 janvier"
+      },
+      "icon": {
+        "item": "minecraft:cake"
+      },
+      "visibility": "visible",
+      "announce": "server",
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "minecraft:cake"
+      },
+      "tier": "bronze",
+      "available": {
+        "from": "2026-12-20T18:00:00+01:00",
+        "until": "2027-01-04T23:59:59+01:00"
+      }
+    },
+    {
+      "format": "arffornia.achievement/1",
       "id": "arffornia:champion",
       "version": 2,
       "category": "event",

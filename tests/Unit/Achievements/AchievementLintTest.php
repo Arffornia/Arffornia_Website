@@ -39,6 +39,7 @@ class AchievementLintTest extends TestCase
             'loopable counter' => [['criteria' => ['trigger' => 'place_block', 'count' => true]], 'loopable_counter'],
             'unknown condition' => [['criteria' => ['conditions' => [['type' => 'moon_phase']]]], 'unknown_condition'],
             'missing french' => [['name' => ['fr' => null]], 'schema'],
+            'key on a seasonal event' => [['category' => 'event', 'available' => ['from' => '2026-12-20T18:00:00+01:00', 'until' => '2027-01-04T23:59:59+01:00'], 'rewards' => [['type' => 'key', 'crate' => 'arffornia:vote', 'count' => 1]]], 'event_key'],
         ];
     }
 
@@ -56,6 +57,13 @@ class AchievementLintTest extends TestCase
     public function test_a_clean_document_has_no_finding(): void
     {
         $this->assertSame([], $this->codes($this->base()));
+    }
+
+    public function test_an_event_without_a_window_may_still_carry_a_key(): void
+    {
+        $document = $this->base(['category' => 'event', 'source' => 'admin', 'criteria' => ['trigger' => 'event_result'], 'tier' => 'diamond', 'rewards' => [['type' => 'key', 'crate' => 'arffornia:legendary', 'count' => 1]]]);
+
+        $this->assertNotContains('event_key', $this->codes($document));
     }
 
     public function test_more_than_one_hidden_in_five_is_refused(): void
