@@ -1,11 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $embed ?? 'dark' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
-    @if (empty($embed))
-        <x-themeScript />
-    @endif
+    <x-themeScript />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
@@ -29,19 +27,15 @@
     <title>{!! View::hasSection('title') ? View::getSection('title') . ' · ' : '' !!}Arffornia</title>
 </head>
 
-<body @if (!empty($embed)) class="is-embed" @endif>
-    @if (empty($embed))
-        <x-ui.navbar>@yield('headerSearch')</x-ui.navbar>
-        <x-ui.toasts />
-    @endif
+<body>
+    <x-ui.navbar>@yield('headerSearch')</x-ui.navbar>
+    <x-ui.toasts />
 
     <main>
         @yield('content')
     </main>
 
-    @if (empty($embed))
-        <x-ui.footer />
-    @endif
+    <x-ui.footer />
 
     @yield('script')
 </body>

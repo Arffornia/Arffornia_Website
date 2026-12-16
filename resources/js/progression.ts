@@ -13,7 +13,6 @@ interface PageConfig {
   locale: Locale;
   title: string | null;
   messages: { private: string; no_model: string; next_title: string; next_empty: string };
-  searchButton: boolean;
   notice: { text: string; action?: { label: string; href: string } } | null;
 }
 
@@ -111,7 +110,7 @@ async function main() {
       icon,
       onThemeChange: (theme) => siteTheme()?.set(theme),
       brand: false,
-      searchButton: config.searchButton,
+      searchButton: false,
       notice: config.notice,
     });
     if (player.state) showNext(laidOut, player.state, config, handle);
