@@ -837,6 +837,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
 
   // ---- pan and zoom ----
   const view = { x: 0, y: 0, k: 1 };
+  // Any other view change bumps this, or the running flight would overwrite it on its next frame.
+  let flight = 0;
   function applyView() {
     world.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
     placeStageBand();
@@ -849,6 +851,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   }
   function zoomAt(factor: number, cx: number, cy: number) {
     userMoved = true;
+    flight++;
     const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.k * factor));
     view.x = cx - ((cx - view.x) * k) / view.k;
     view.y = cy - ((cy - view.y) * k) / view.k;
@@ -860,6 +863,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     zoomAt(factor, v.w / 2, v.h / 2);
   }
   function fit() {
+    flight++;
     const v = viewport();
     const pad = 24;
     const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((v.w - 2 * pad) / worldWidth, (v.h - 2 * pad) / Math.max(worldHeight, 1))));
@@ -873,6 +877,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
    * at the top, at a zoom where captions are legible. The labels of rows starting there sit just left of it.
    */
   function home() {
+    flight++;
     const v = viewport();
     const shown = snapshot.milestones.filter((m) => rowTop.has(m.graph));
     // A tag filter can leave the open stage empty: then start where the shown rows start.
@@ -887,7 +892,6 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     applyView();
   }
 
-  let flight = 0;
   /** Smooth pan and zoom to a target view; a jump when the visitor prefers reduced motion. */
   function flyTo(target: { x: number; y: number; k: number }, done?: () => void) {
     userMoved = true;
@@ -1010,6 +1014,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       return;
     }
     userMoved = true;
+    flight++;
     view.x += dx;
     view.y += dy;
     drag.x = e.clientX;
@@ -1302,6 +1307,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     getView: () => ({ ...view }),
     setView(next: ViewTransform) {
       userMoved = true;
+      flight++;
       Object.assign(view, next);
       applyView();
     },

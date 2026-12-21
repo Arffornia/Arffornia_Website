@@ -206,7 +206,6 @@ async function main() {
 
   async function refresh() {
     const load = ++loads;
-    if (!icon) await loadIcons();
     try {
       const raw = await fetchState();
       if (load !== loads) return;
@@ -235,7 +234,16 @@ async function main() {
     await refresh();
   }
 
-  window.addEventListener('arffornia:shown', () => void refresh());
+  // Not awaited: a slow icon list must not hold back the player's progress.
+  async function retryIcons() {
+    await loadIcons();
+    if (icon && handle) mount();
+  }
+
+  window.addEventListener('arffornia:shown', () => {
+    if (!icon) void retryIcons();
+    void refresh();
+  });
   window.addEventListener('arffornia:highlight', (event) => {
     const milestone = (event as CustomEvent<{ milestone?: string | null } | undefined>).detail?.milestone;
     highlight = typeof milestone === 'string' && milestone !== '' ? milestone : null;
