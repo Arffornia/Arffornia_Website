@@ -7,11 +7,18 @@
 |
 | Requests per minute for the named limiters registered in
 | App\Providers\AppServiceProvider. Authenticated requests are keyed by
-| user id, anonymous ones by client IP (see TRUSTED_PROXIES behind a gateway).
+| user or service account, anonymous ones by client IP (see TRUSTED_PROXIES behind a gateway).
 |
 */
 
 return [
+    // Every /api route (per user, or per IP when anonymous)
+    'api' => (int) env('RATE_LIMIT_API', 60),
+
+    // Every /api route called with a service token (per service account). The game server makes about
+    // ten calls per player join, so this leaves room for a whole server joining at once after a restart.
+    'api_service' => (int) env('RATE_LIMIT_API_SERVICE', 1200),
+
     // POST /api/auth/token/ms and /api/auth/token/svc (anonymous, per IP)
     'auth_token' => (int) env('RATE_LIMIT_AUTH_TOKEN', 10),
 
