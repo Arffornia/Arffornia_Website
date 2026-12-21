@@ -156,3 +156,31 @@ test('at the smallest in-game size the legend and the map fit on screen', async 
   expect(legend.y + legend.height).toBeLessThanOrEqual(720);
   expect(canvas.height).toBeGreaterThanOrEqual(360);
 });
+
+test('the map shows without its icons when the icon list fails, and gets them when the graph is opened again', async ({ page }) => {
+  await stubGame(page);
+  let failing = true;
+  await page.route('**/progression-fixture/icons.json*', (route) => (failing ? route.abort() : route.continue()));
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.arf-pg__node').first()).toBeAttached();
+  await expect(page.locator('.arf-pg__node image')).toHaveCount(0);
+
+  failing = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('arffornia:shown')));
+  await expect(page.locator('.arf-pg__node image').first()).toBeAttached();
+});
+
+test('opening the graph again retries after the milestones failed to load', async ({ page }) => {
+  await stubGame(page);
+  let failing = true;
+  await page.route('**/progression-fixture/*.json*', (route) => (failing ? route.abort() : route.continue()));
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'error');
+  await expect(page.locator('[data-error]')).toBeVisible();
+
+  failing = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('arffornia:shown')));
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.arf-pg__node').first()).toBeAttached();
+});

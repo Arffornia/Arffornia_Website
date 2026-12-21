@@ -50,18 +50,36 @@ function ask<T>(query: Bridge, request: Record<string, unknown>): Promise<T> {
   });
 }
 
+function retry() {
+  const root = document.getElementById('progression-root')!;
+  delete root.dataset.ready;
+  root.querySelector('[data-loading]')?.removeAttribute('hidden');
+  root.querySelectorAll('[data-error], [data-message]').forEach((message) => message.setAttribute('hidden', ''));
+  void main();
+}
+
 async function main() {
   const root = document.getElementById('progression-root');
   const config = (window as unknown as { ArfforniaProgression?: PageConfig }).ArfforniaProgression;
   if (!root || !config) return;
   const query = bridge();
   let snapshot: Snapshot & { layout: GraphLayout };
-  let icon: (item: string) => string | null;
+  let icon: ((item: string) => string | null) | null = null;
+
+  async function loadIcons() {
+    try {
+      icon = iconResolver(await getJson<IconIndex>(config!.iconsUrl), config!.iconBase);
+    } catch (error) {
+      console.error(String(error));
+    }
+  }
+
   try {
-    const [model, iconIndex] = await Promise.all([getJson<Snapshot>(config.modelUrl), getJson<IconIndex>(config.iconsUrl)]);
+    const [model] = await Promise.all([getJson<Snapshot>(config.modelUrl), loadIcons()]);
     snapshot = await withLayout(model);
-    icon = iconResolver(iconIndex, config.iconBase);
   } catch (error) {
+    // The game keeps this page alive between openings, so opening the graph again is the player's retry.
+    window.addEventListener('arffornia:shown', retry, { once: true });
     root.dataset.ready = 'error';
     root.querySelector('[data-loading]')?.setAttribute('hidden', '');
     const message = error instanceof HttpError && error.status === 404 ? root.querySelector('[data-message]') : root.querySelector('[data-error]');
@@ -150,7 +168,7 @@ async function main() {
       state,
       locale: config!.locale,
       theme,
-      icon,
+      icon: icon ?? (() => null),
       deepLink: false,
       notice: query ? null : { text: config!.messages.no_session },
       target,
@@ -188,6 +206,7 @@ async function main() {
 
   async function refresh() {
     const load = ++loads;
+    if (!icon) await loadIcons();
     try {
       const raw = await fetchState();
       if (load !== loads) return;
