@@ -156,3 +156,75 @@ test('at the smallest in-game size the legend and the map fit on screen', async 
   expect(legend.y + legend.height).toBeLessThanOrEqual(720);
   expect(canvas.height).toBeGreaterThanOrEqual(360);
 });
+
+test('the map shows without its icons when the icon list fails, and gets them when the graph is opened again', async ({ page }) => {
+  await stubGame(page);
+  let failing = true;
+  await page.route('**/progression-fixture/icons.json*', (route) => (failing ? route.abort() : route.continue()));
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.arf-pg__node').first()).toBeAttached();
+  await expect(page.locator('.arf-pg__node image')).toHaveCount(0);
+
+  failing = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('arffornia:shown')));
+  await expect(page.locator('.arf-pg__node image').first()).toBeAttached();
+});
+
+test('opening the graph again refreshes the progress without waiting for a stuck icon list', async ({ page }) => {
+  await stubGame(page);
+  let iconRequests = 0;
+  await page.route('**/progression-fixture/icons.json*', async (route) => {
+    iconRequests++;
+    if (iconRequests === 1) await route.abort();
+  });
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  expect(iconRequests).toBe(1);
+  await expect(page.locator('.arf-pg__node.is-done')).not.toHaveCount(0);
+
+  await page.route('**/api/embed/progression/state', (route) => route.fulfill({ json: { ...apiState(null), completed: [] } }));
+  await page.evaluate(() => window.dispatchEvent(new Event('arffornia:shown')));
+  await expect(page.locator('.arf-pg__node.is-done')).toHaveCount(0);
+  expect(iconRequests).toBe(2);
+});
+
+test('opening the graph again retries after the milestones failed to load', async ({ page }) => {
+  await stubGame(page);
+  let failing = true;
+  await page.route('**/progression-fixture/*.json*', (route) => (failing ? route.abort() : route.continue()));
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'error');
+  await expect(page.locator('[data-error]')).toBeVisible();
+
+  failing = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('arffornia:shown')));
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.arf-pg__node').first()).toBeAttached();
+});
+
+for (const gesture of ['fit', 'wheel', 'drag'] as const) {
+  test(`a ${gesture} while the map flies to the tutorial milestone keeps the view the player chose`, async ({ page }) => {
+    await stubGame(page);
+    await page.goto('/embed/progression?locale=en');
+    await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+    // In one task, so the gesture always lands before the first frame of the flight.
+    const chosen = await page.evaluate((kind) => {
+      const milestone = [...document.querySelectorAll<SVGGElement>('.arf-pg__node.is-locked')].at(-1)!.dataset.key;
+      window.dispatchEvent(new CustomEvent('arffornia:highlight', { detail: { milestone } }));
+      const canvas = document.querySelector('.arf-pg__canvas')!;
+      const pointer = (type: string, x: number) => new PointerEvent(type, { bubbles: true, pointerId: 1, button: 0, clientX: x, clientY: 400 });
+      // A synthetic pointer cannot be captured.
+      canvas.setPointerCapture = () => {};
+      if (kind === 'fit') document.querySelector<HTMLElement>('.arf-pg__tool[aria-label="Fit to screen"]')!.click();
+      else if (kind === 'wheel') canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -400, clientX: 400, clientY: 400, cancelable: true }));
+      else [pointer('pointerdown', 400), pointer('pointermove', 600), pointer('pointerup', 600)].forEach((event) => canvas.dispatchEvent(event));
+      return document.querySelector('.arf-pg__node')!.parentElement!.closest('[transform]')!.getAttribute('transform');
+    }, gesture);
+    await page.waitForTimeout(800);
+
+    const after = await page.evaluate(() => document.querySelector('.arf-pg__node')!.parentElement!.closest('[transform]')!.getAttribute('transform'));
+    expect(after).toBe(chosen);
+  });
+}
