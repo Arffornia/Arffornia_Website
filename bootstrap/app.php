@@ -7,7 +7,6 @@ use App\Http\Middleware\MetricsListenerOnly;
 use App\Http\Middleware\RecordHttpMetrics;
 use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +14,6 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -27,10 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            RateLimiter::for('api', function (Request $request) {
-                return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
-            });
-
             // Reached only through the internal nginx listener (METRICS_LISTENER), never the public one.
             Route::get('/_internal/metrics', MetricsController::class)
                 ->middleware(MetricsListenerOnly::class);

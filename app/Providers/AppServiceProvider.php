@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ServiceAccount;
 use App\Rewards\CrateCatalog;
 use Arffornia\MinecraftOauth\MinecraftOauth;
 use GuzzleHttp\Client;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +39,14 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Replaces Sanctum's own format check, which lets through ids larger than bigint: PostgreSQL
+        // refuses those, and a malformed token would answer 500 instead of 401.
+        Sanctum::getAccessTokenFromRequestUsing(function (Request $request): string {
+            $token = (string) $request->bearerToken();
+
+            return ! str_contains($token, '|') || preg_match('/^\d{1,18}\|./', $token) === 1 ? $token : '';
+        });
+
         $this->configureRateLimiting();
     }
 
@@ -45,6 +55,18 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
+        RateLimiter::for('api', function (Request $request) {
+            // Public routes have no auth middleware, so the token is resolved here: one game server
+            // speaks for every player on it and must not share an anonymous or per-player limit.
+            $caller = $request->user() ?? $request->user('sanctum');
+
+            return match (true) {
+                $caller instanceof ServiceAccount => Limit::perMinute(config('ratelimit.api_service'))->by('api|service|'.$caller->id),
+                $caller !== null => Limit::perMinute(config('ratelimit.api'))->by('api|user|'.$caller->getAuthIdentifier()),
+                default => Limit::perMinute(config('ratelimit.api'))->by('api|ip|'.$request->ip()),
+            };
+        });
+
         RateLimiter::for('auth-token', function (Request $request) {
             return Limit::perMinute(config('ratelimit.auth_token'))->by('auth-token|'.$request->ip());
         });
