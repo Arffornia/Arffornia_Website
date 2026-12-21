@@ -59,7 +59,8 @@ class UserRepository
      */
     public function getTopUsersByPoint(int $size)
     {
-        return User::orderByDesc('progress_point')
+        return User::where('show_in_rankings', true)
+            ->orderByDesc('progress_point')
             ->limit($size)
             ->get();
     }

@@ -26,6 +26,17 @@ class PublicEndpointsContractTest extends ApiTestCase
             ]);
     }
 
+    public function test_best_player_point_leaves_out_players_hidden_from_rankings(): void
+    {
+        $visible = $this->player(['progress_point' => 10]);
+        $hidden = $this->player(['progress_point' => 500]);
+        $hidden->forceFill(['show_in_rankings' => false])->save();
+
+        $this->getJson('/api/best_player_point/5')
+            ->assertOk()
+            ->assertExactJson([['name' => $visible->name, 'uuid' => $visible->uuid, 'value' => 10]]);
+    }
+
     public function test_best_player_vote_returns_name_uuid_value(): void
     {
         $voter = $this->player();
