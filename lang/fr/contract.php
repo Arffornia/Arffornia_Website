@@ -1,7 +1,73 @@
 <?php
 
 // Orbital contract (spec 033): reward label and public page.
-
 return [
     'reward_label' => 'Contrat orbital : :name',
+    'title' => 'Contrat orbital',
+    'eyebrow' => 'Contrat orbital de la semaine',
+    'asked' => 'Une caisse contient',
+    'item_count' => ':count × :item',
+    'progress' => 'Caisses envoyées en orbite',
+    'crates_reading' => ':current sur :max',
+    'hold_label' => ':lifted caisses envoyées, :hold dans la soute, :left encore à apporter',
+    'legend' => [
+        'lifted' => '{0,1} :count caisse envoyée|[2,*] :count caisses envoyées',
+        'hold' => '{0,1} :count caisse dans la soute|[2,*] :count caisses dans la soute',
+        'left' => '{0,1} :count caisse à apporter|[2,*] :count caisses à apporter',
+    ],
+    'extra' => '{1} :count caisse de plus que demandé. L’équipage vous remercie.|[2,*] :count caisses de plus que demandé. L’équipage vous remercie.',
+    'done_tag' => 'Objectif atteint',
+    'facts' => [
+        'next_lift' => 'Prochain envoi',
+        'today' => 'Ce soir à :time',
+        'tomorrow' => 'Demain à :time',
+        'lift_max' => ':count caisses au maximum, heure de Paris',
+        'nothing_waiting' => 'La soute est vide pour l’instant',
+        'completed' => 'Tout est en orbite',
+        'completed_on' => 'depuis le :date',
+        'players' => 'Joueurs qui ont aidé',
+        'players_none' => 'La première caisse peut être la tienne',
+        'players_some' => 'avec une caisse ou plus',
+        'next_contract' => 'Prochain contrat',
+        'next_contract_open' => 'si toutes les caisses sont là',
+        'next_contract_done' => 'à :time, heure de Paris',
+    ],
+    'mine' => [
+        'title' => 'Ta part',
+        'none' => 'Tu n’as pas encore apporté de caisse. Une seule suffit pour toute la récompense.',
+        'none_done' => 'L’objectif est atteint, et une caisse te donne encore toute la récompense.',
+        'some' => '{1} Tu as apporté :count caisse. Ta récompense arrive au départ des dernières caisses.|[2,*] Tu as apporté :count caisses. Ta récompense arrive au départ des dernières caisses.',
+        'some_done' => '{1} Tu as apporté :count caisse. Ta récompense t’attend en jeu.|[2,*] Tu as apporté :count caisses. Ta récompense t’attend en jeu.',
+    ],
+    'reward' => [
+        'title' => 'La récompense',
+        'lead' => 'Une seule caisse donne tout, la même chose pour tout le monde.',
+        'arffs' => ':count Arffs',
+        'arffs_hint' => 'pour la boutique',
+        'item_hint' => 'blocs de décoration',
+        'xp' => ':count XP',
+        'xp_hint' => 'sur ta voie, si tu en as choisi une',
+    ],
+    'how' => [
+        'title' => 'Comment ça marche',
+        'steps' => [
+            ['title' => 'Remplis une caisse', 'text' => 'À la main ou avec ton usine. Une caisse représente environ huit minutes de travail.'],
+            ['title' => 'Apporte-la à la Station', 'text' => 'Tape /station en jeu, puis fais un clic droit sur le quai de chargement avec les objets sur toi.'],
+            ['title' => 'La Station l’envoie', 'text' => 'Chaque soir à :time, une partie de la soute part en orbite. Un contrat complet prend au moins trois soirs.'],
+        ],
+        'note' => 'Le contrat est un travail à part : il ne compte jamais pour un jalon de la progression. Si l’objectif n’est pas atteint lundi, le contrat reste ouvert.',
+    ],
+    'empty' => [
+        'title' => 'Pas de contrat en ce moment',
+        'text' => 'L’équipage prépare la prochaine commande. Elle ouvre le :date à :time, heure de Paris.',
+    ],
+    'archive' => [
+        'title' => 'Contrats terminés',
+        'empty' => 'Aucun contrat terminé pour l’instant. Le premier restera sur cette page.',
+        'crates' => '{0,1} :count caisse|[2,*] :count caisses',
+        'players' => '{0,1} :count joueur|[2,*] :count joueurs',
+        'pages' => 'Pages des contrats terminés',
+        'newer' => 'Plus récents',
+        'older' => 'Plus anciens',
+    ],
 ];

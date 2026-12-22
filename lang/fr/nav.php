@@ -20,7 +20,9 @@ return [
     'profile_of' => 'Mon profil (:name)',
     'new_tab' => '(s\'ouvre dans un nouvel onglet)',
     'badges' => 'Badges',
+    'contract' => 'Contrat orbital',
     'hints' => [
+        'contract' => 'La livraison commune de la semaine',
         'badges' => 'Succès et classement',
         'news' => 'Mises à jour et événements',
         'mods' => 'Tous les mods du pack',
