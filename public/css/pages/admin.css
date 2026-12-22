@@ -245,3 +245,9 @@
     color: var(--ui-text);
     white-space: pre;
 }
+
+.ui-admin-contracts .ui-admin-split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+.ui-admin-contracts .ui-admin-form { max-width: none; }
+.ui-admin-contracts > .ui-admin-form { margin-top: 20px; }
+.ui-admin-contracts small { color: var(--ui-muted); }
+.ui-admin-pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px 24px; align-items: start; }

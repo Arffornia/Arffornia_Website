@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminAchievementController;
 use App\Http\Controllers\AdminContentController;
+use App\Http\Controllers\AdminContractController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\AdminTutorialFunnelController;
 use App\Http\Controllers\BadgeController;
@@ -127,6 +128,14 @@ Route::middleware(['auth', 'anyRole:admin'])->group(callback: function () {
 
     Route::get('/admin/crash-reports', [CrashReportController::class, 'adminIndex'])->name('admin.crash-reports.index');
     Route::get('/admin/crash-reports/{crashReport}', [CrashReportController::class, 'adminShow'])->whereNumber('crashReport')->name('admin.crash-reports.show');
+
+    Route::prefix('admin/contracts')->name('admin.contracts.')->middleware('feature:contracts')->controller(AdminContractController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::put('/next', 'plan')->name('plan');
+        Route::post('/next', 'create')->name('create');
+        Route::post('/open', 'open')->name('open');
+        Route::post('/close', 'close')->name('close');
+    });
 
     Route::prefix('admin/achievements')->name('admin.achievements.')->controller(AdminAchievementController::class)->group(function () {
         Route::get('/', 'index')->name('index');

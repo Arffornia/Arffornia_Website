@@ -5,6 +5,7 @@ return [
     'sections' => 'Admin sections',
     'saved' => 'Saved.',
     'nav' => [
+        'contracts' => 'Orbital contract',
         'achievements' => 'Achievements',
         'dashboard' => 'Dashboard',
         'news' => 'News',

@@ -56,16 +56,41 @@ class ContractEngine
     }
 
     /**
-     * An admin opens a contract now. The running one is closed and its players are paid, so nobody loses a crate.
-     * Without a player count the goal follows the active players.
+     * Opens a contract without waiting for Monday: the given catalogue entry, else what would open next. The running one
+     * is closed and its players are paid, so nobody loses a crate. Without a player count the goal follows the active
+     * players.
      */
-    public function openNow(string $key, ?int $players = null, ?User $admin = null): OrbitalContract
+    public function openNow(?string $key = null, ?int $players = null): OrbitalContract
     {
-        return DB::transaction(function () use ($key, $players, $admin) {
-            $this->close($this->lockLive());
+        return DB::transaction(function () use ($key, $players) {
+            $live = $this->lockLive();
+            $next = $key === null ? $this->next() : new OrbitalContract($this->catalogue->columns($key));
+            $this->close($live);
 
-            return $this->open(new OrbitalContract([...$this->catalogue->columns($key), 'created_by' => $admin?->id]), $players ?? $this->activePlayers(), ContractCalendar::shareUntil(now()));
+            return $this->open($next, $players ?? $this->activePlayers(), ContractCalendar::shareUntil(now()));
         }, 3);
+    }
+
+    /**
+     * Sets what opens next. Null goes back to the catalogue's order.
+     *
+     * @param  array<string, mixed>|null  $columns
+     */
+    public function plan(?array $columns, ?User $admin = null): void
+    {
+        DB::transaction(function () use ($columns, $admin) {
+            OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->delete();
+            if ($columns !== null) {
+                OrbitalContract::create([...$columns, 'status' => OrbitalContract::STATUS_PLANNED, 'created_by' => $admin?->id]);
+            }
+        });
+    }
+
+    /** What opens next: the admin's choice, else the catalogue entry after the last one opened. */
+    public function next(): OrbitalContract
+    {
+        return OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->lockForUpdate()->first()
+            ?? new OrbitalContract($this->catalogue->columns($this->catalogue->after($this->lastKey())));
     }
 
     public function closeNow(): void
@@ -196,10 +221,8 @@ class ContractEngine
         if ($live !== null && $live->status === OrbitalContract::STATUS_OPEN) {
             $this->liftCrates($live, $week, $live->hold());
         }
+        $next = $this->next();
         $this->close($live);
-
-        $next = OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->lockForUpdate()->first()
-            ?? new OrbitalContract($this->catalogue->columns($this->catalogue->after($this->lastKey())));
         $this->open($next, $active, ContractCalendar::shareUntil($opening));
     }
 
