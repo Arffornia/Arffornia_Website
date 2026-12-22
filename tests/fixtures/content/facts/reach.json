@@ -9,7 +9,8 @@
   "pack": {
     "1": {
       "create": [
-        "water_wheel"
+        "water_wheel",
+        "gated_in_pack"
       ]
     },
     "2": {

@@ -2,6 +2,7 @@
 
 namespace App\Content;
 
+use App\Achievements\Triggers;
 use App\Progression\Finding;
 use App\Rewards\RewardCatalog;
 use Illuminate\Validation\ValidationException;
@@ -196,7 +197,8 @@ final class ContentLint
         if ($isFirstKit && ! in_array(self::namespace($item), $facts->coreMods, true)) {
             $findings[] = new Finding('error', 'core_mods', $subject, "{$item} is not from a core mod (paths.json core_mods); the kits of levels 1 and 2 hold core items only");
         }
-        $stage = $isFirstKit ? $facts->coreReach($item) : $facts->reach($item);
+        $reaches = $isFirstKit ? [$facts->reach($item), $facts->coreReach($item)] : [$facts->reach($item)];
+        $stage = in_array(null, $reaches, true) ? null : max($reaches);
         if ($stage !== 0 && ! isset($this->kitWaivers[$item])) {
             $findings[] = new Finding('error', 'kit_reach', $subject, $stage === null
                 ? "no recipe or drop gives {$item}, so the kit would be its only source"
@@ -298,6 +300,8 @@ final class ContentLint
                 $out[] = ['argument_shape', "{$argument} is a lower bound, but {$field} is not a number", null];
             } elseif (is_bool($value) && $kind !== 'boolean') {
                 $out[] = ['argument_shape', "{$argument} is true or false, but {$field} is a {$kind}", null];
+            } elseif ($value === false) {
+                $out[] = ['argument_shape', "{$argument}: false matches every event, because the mod only checks true", null];
             }
             if ($kind === 'string' && ! $facts->isEmpty() && ($message = $this->unknownValue($field, (string) $value, $facts)) !== null) {
                 $out[] = ['value_unknown', $message, null];
@@ -306,11 +310,20 @@ final class ContentLint
                 $targets[] = $value;
                 if (! $facts->isEmpty() && ! $facts->hasItem($value)) {
                     $out[] = ['item_unknown', "{$value} is not an item or block of the pack", null];
+                } elseif (! $facts->isEmpty() && $kind === 'block' && ! $facts->isBlock($value)) {
+                    $out[] = ['not_a_block', "{$value} is an item, and {$argument} is a block", null];
                 }
                 if (! in_array(self::namespace($value), $set->allowedNamespaces($quest['path']), true)) {
                     $out[] = ['path_scope', "{$value} is not from a mod of the {$quest['path']} path (paths.json mods)", null];
                 }
             }
+        }
+
+        foreach (array_diff($trigger['required'] ?? [], array_keys($criteria)) as $missing) {
+            $out[] = ['argument_missing', "trigger {$triggerName} never fires without {$missing}", null];
+        }
+        if ($quest['target'] > 1 && in_array($triggerName, Triggers::LOOPABLE, true) && ($criteria['distinct_positions'] ?? false) !== true) {
+            $out[] = ['loopable_counter', "a counter on {$triggerName} needs distinct_positions: true, or one block used again and again finishes it", null];
         }
 
         if ($triggerName === 'biomes_explored' && ! $facts->isEmpty() && $quest['target'] > $facts->biomes) {
@@ -463,6 +476,11 @@ final class ContentLint
         }
         if ($type === 'team_has' && isset($condition['min_phase']) && ! isset($condition['block'])) {
             $errors[] = 'condition team_has takes min_phase only with block';
+        }
+        foreach (['tutorial_status' => 'status', 'dimension' => 'dimension'] as $checked => $field) {
+            if ($type === $checked && isset($condition[$field]) && ! in_array($condition[$field], $this->registry['values'][$checked] ?? [], true)) {
+                $errors[] = "condition {$type}: ".json_encode($condition[$field])." is not in the trigger registry (values.{$checked})";
+            }
         }
         if (! $facts->isEmpty()) {
             if ($type === 'team_has' && is_string($condition['milestone'] ?? null) && ! isset($facts->milestones[$condition['milestone']])) {

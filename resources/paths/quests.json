@@ -33,8 +33,8 @@
         "fr": "Première fournée"
       },
       "description": {
-        "en": "Get 16 items out of Arffornia machines. The Smelter is a good start, and your team’s machines count too.",
-        "fr": "Fais sortir 16 objets de machines Arffornia. La fonderie est un bon début, et les machines de ton équipe comptent aussi."
+        "en": "Complete 16 recipes in Arffornia machines. The Smelter is a good start, and your team’s machines count too.",
+        "fr": "Termine 16 recettes dans des machines Arffornia. La fonderie est un bon début, et les machines de ton équipe comptent aussi."
       },
       "xp": 50,
       "arffs": 30,
@@ -158,7 +158,8 @@
       "criteria": {
         "trigger": "place_block",
         "block": "pipez:item_pipe",
-        "count": true
+        "count": true,
+        "distinct_positions": true
       },
       "target": 16,
       "version": 2,
@@ -279,8 +280,8 @@
         "fr": "Chef de ligne"
       },
       "description": {
-        "en": "Get 1,000 items out of Arffornia machines. Your team’s machines count too.",
-        "fr": "Fais sortir 1 000 objets de machines Arffornia. Les machines de ton équipe comptent aussi."
+        "en": "Complete 1,000 recipes in Arffornia machines. Your team’s machines count too.",
+        "fr": "Termine 1 000 recettes dans des machines Arffornia. Les machines de ton équipe comptent aussi."
       },
       "xp": 150,
       "arffs": 80,
@@ -343,7 +344,8 @@
             "type": "stage_at_least",
             "n": 3
           }
-        ]
+        ],
+        "distinct_positions": true
       },
       "target": 8,
       "version": 3,
@@ -436,15 +438,14 @@
         "fr": "Baron du rail"
       },
       "description": {
-        "en": "Place 500 Train Tracks.",
-        "fr": "Pose 500 rails de train."
+        "en": "Travel more than 5,000 blocks by train, then leave your seat.",
+        "fr": "Voyage sur plus de 5 000 blocs en train, puis quitte ton siège."
       },
       "xp": 400,
       "arffs": 150,
       "criteria": {
-        "trigger": "place_block",
-        "block": "create:track",
-        "count": true,
+        "trigger": "advancement_earned",
+        "advancement": "create:long_travel",
         "conditions": [
           {
             "type": "stage_at_least",
@@ -452,7 +453,7 @@
           }
         ]
       },
-      "target": 500,
+      "target": 1,
       "version": 2,
       "status": "published"
     },
@@ -532,8 +533,8 @@
         "fr": "Un pot pour plus tard"
       },
       "description": {
-        "en": "Place a Source Jar. It will hold the Source your spells and rituals need.",
-        "fr": "Pose un pot source. Il gardera la Source dont tes sorts et tes rituels ont besoin."
+        "en": "Place a Source Jar. It will hold the Source your rituals and magic machines need.",
+        "fr": "Pose un pot source. Il gardera la Source dont tes rituels et tes machines magiques ont besoin."
       },
       "xp": 50,
       "arffs": 30,
@@ -1472,8 +1473,8 @@
         "fr": "Point de passage"
       },
       "description": {
-        "en": "Find a Waystone and touch it to remember the place.",
-        "fr": "Trouve une Waystone et touche-la pour retenir l’endroit."
+        "en": "Find a grey stone Waystone, in a plains village or a forest, and touch it. The sand, moss and Nether ones do not count.",
+        "fr": "Trouve une Waystone en pierre grise, dans un village des plaines ou une forêt, et touche-la. Celles en sable, couvertes de mousse ou du Nether ne comptent pas."
       },
       "xp": 75,
       "arffs": 40,
@@ -1502,7 +1503,8 @@
       "criteria": {
         "trigger": "interact_block",
         "block": "lootr:lootr_chest",
-        "count": true
+        "count": true,
+        "distinct_positions": true
       },
       "target": 10,
       "version": 2,
@@ -1605,14 +1607,14 @@
         "fr": "Naga"
       },
       "description": {
-        "en": "Beat the Naga of the Twilight Forest and pick up its trophy.",
-        "fr": "Bats la Naga de la Twilight Forest et ramasse son trophée."
+        "en": "Beat the Naga of the Twilight Forest. The final blow has to be yours.",
+        "fr": "Bats la Naga de la Twilight Forest. Le dernier coup doit venir de toi."
       },
       "xp": 150,
       "arffs": 80,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "twilightforest:naga_trophy"
+        "trigger": "entity_killed",
+        "entity": "twilightforest:naga"
       },
       "target": 1,
       "version": 2,
@@ -1699,14 +1701,14 @@
         "fr": "La Liche"
       },
       "description": {
-        "en": "Beat the Lich of the Twilight Forest and pick up its trophy.",
-        "fr": "Bats la Liche de la Twilight Forest et ramasse son trophée."
+        "en": "Beat the Lich of the Twilight Forest. The final blow has to be yours.",
+        "fr": "Bats la Liche de la Twilight Forest. Le dernier coup doit venir de toi."
       },
       "xp": 400,
       "arffs": 150,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "twilightforest:lich_trophy"
+        "trigger": "entity_killed",
+        "entity": "twilightforest:lich"
       },
       "target": 1,
       "version": 2,

@@ -93,13 +93,13 @@ class FirstEveningTest extends ApiTestCase
         $this->assertSame(1, PendingReward::where('user_id', $player->id)->where('source', 'path_level')->count());
     }
 
-    public function test_a_kit_the_game_refuses_stays_offered_unchanged(): void
+    public function test_a_kit_nobody_claims_is_offered_again_unchanged(): void
     {
         $player = $this->player();
         $this->choose($player, 'grower')->assertOk();
         $offered = $this->offeredKits($player);
 
-        // The mod does not claim a kit it cannot give, so the next login asks again.
+        // A kit the mod cannot give is never claimed: the server sees no refusal, only the next read.
         $this->assertCount(1, $offered);
         $this->assertSame($offered, $this->offeredKits($player));
     }

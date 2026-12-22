@@ -15,7 +15,8 @@
       "andesite_funnel": "bc",
       "brass_hand": "c",
       "lost_relic": "c",
-      "machine_part": ""
+      "machine_part": "",
+      "gated_in_pack": "c"
     },
     "mekanism": {
       "jetpack": "c"

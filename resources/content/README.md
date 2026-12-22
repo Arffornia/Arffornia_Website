@@ -44,15 +44,17 @@ commands: `content:check` refuses facts from two models.
 
 | Rule | Severity |
 |---|---|
-| Schemas of paths, quests, kits; en and fr texts within 80 characters | error |
+| Schemas of paths, quests, kits; en and fr names within 80 characters and descriptions within 200 | error |
 | Levels match `config/paths.php`; every level kit has a file; level cosmetics exist in the cosmetics catalogue | error |
 | Kits: RewardCatalog valid and 36 slots; ids in the pack; never gated by a milestone; never denylisted; never the Space Elevator; only the path's mods | error |
 | Path kits: items only (no Arffs, keys or permissions, so a reset or a second account gains little); nothing that needs a milestone, directly or through an ingredient, except `kit_waivers`; at most 1 % of a milestone's delivery | error |
-| Kits of levels 1 and 2 and early quests: core mods only, and makeable with those alone | error |
+| Kits of levels 1 and 2: core mods only, and makeable from the start both with those alone and in the whole pack | error |
+| Early quests: core mods only, and makeable at stage 1 with those alone | error (published), warning (draft) |
 | The tour and the early quests open from the start give enough XP for level 2 | error |
 | Quests: trigger emitted by the mod; arguments are fields of that trigger and scalars (the matcher skips lists); `min_` only on numbers; conditions known with their arguments; ids, milestones, advancements and machines exist | error (published), warning (draft) |
 | Quests: `item_crafted` needs a crafting-table recipe, `item_obtained` something that drops the item: the mod sees nothing else | error (published), warning (draft) |
 | Quests: a gated target needs `team_has` of its milestone or `stage_at_least` its stage; an ungated one that needs a later stage, `stage_at_least` that stage | error (published), warning (draft) |
+| Quests: a counter on placed, broken or used blocks needs `distinct_positions`; block arguments name blocks; no `false` argument, which the mod ignores; `stat_reached` names its `stat` | error (published), warning (draft) |
 | Quests: a target above 1 needs `count` or a value trigger; no more biomes than the game counts; XP within the band; Arffs within bounds; unique keys under the path | error (published), warning (draft) |
 | Facts missing `reach.json` or `world.json`, or built from two models | error |
 | A condition stricter than the gate, or a stage condition on an ungated target | warning |
