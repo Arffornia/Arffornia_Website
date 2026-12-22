@@ -1,0 +1,21 @@
+{
+  "about": "a level 1 item free with the core mods but not with the whole pack",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit",
+        "fr": "Kit"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:gated_in_pack",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "kit_reach"
+}

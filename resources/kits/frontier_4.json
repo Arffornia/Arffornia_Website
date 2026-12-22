@@ -12,12 +12,12 @@
     },
     {
       "type": "item",
-      "item": "waystones:waystone",
-      "count": 1
+      "item": "waystones:warp_scroll",
+      "count": 4
     },
     {
       "type": "item",
-      "item": "waystones:warp_scroll",
+      "item": "waystones:return_scroll",
       "count": 4
     },
     {

@@ -7,28 +7,23 @@
   "contents": [
     {
       "type": "item",
-      "item": "mekanism:configurator",
-      "count": 1
-    },
-    {
-      "type": "item",
-      "item": "pipez:wrench",
-      "count": 1
-    },
-    {
-      "type": "item",
-      "item": "pipez:fluid_pipe",
-      "count": 16
-    },
-    {
-      "type": "item",
-      "item": "measurements:tape_measure",
-      "count": 1
-    },
-    {
-      "type": "item",
       "item": "create:clipboard",
       "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:super_glue",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:andesite_funnel",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:gearbox",
+      "count": 4
     }
   ]
 }

@@ -7,28 +7,23 @@
   "contents": [
     {
       "type": "item",
-      "item": "structurecompass:structure_compass",
-      "count": 1
-    },
-    {
-      "type": "item",
-      "item": "sophisticatedbackpacks:backpack",
-      "count": 1
-    },
-    {
-      "type": "item",
-      "item": "waystones:warp_scroll",
-      "count": 2
-    },
-    {
-      "type": "item",
-      "item": "comforts:hammock_orange",
+      "item": "minecraft:compass",
       "count": 1
     },
     {
       "type": "item",
       "item": "minecraft:map",
       "count": 4
+    },
+    {
+      "type": "item",
+      "item": "minecraft:campfire",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:golden_carrot",
+      "count": 16
     }
   ]
 }

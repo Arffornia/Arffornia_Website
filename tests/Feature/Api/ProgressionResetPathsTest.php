@@ -16,7 +16,7 @@ use Illuminate\Testing\TestResponse;
 /** The admin reset (#284) also brings the player's paths, quests and level grants back to a first join. */
 class ProgressionResetPathsTest extends ApiTestCase
 {
-    private const QUEST = 'arffornia:workshop/plumbing';
+    private const QUEST = 'arffornia:workshop/alloy_run';
 
     protected function setUp(): void
     {

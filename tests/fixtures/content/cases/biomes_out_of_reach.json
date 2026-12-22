@@ -1,0 +1,28 @@
+{
+  "about": "more biomes than the game counts",
+  "quests": [
+    {
+      "key": "arffornia:workshop/all",
+      "path": "workshop",
+      "band": "late",
+      "name": {
+        "en": "all",
+        "fr": "all"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 400,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "biomes_explored"
+      },
+      "target": 60,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "target_out_of_reach"
+}

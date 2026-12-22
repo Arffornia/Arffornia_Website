@@ -1,5 +1,21 @@
 {
   "version": 1,
+  "core_mods": [
+    "minecraft",
+    "arffornia",
+    "create",
+    "ae2",
+    "ars_nouveau",
+    "farmersdelight",
+    "mekanism",
+    "mekanismgenerators",
+    "mysticalagriculture"
+  ],
+  "shared_mods": [
+    "minecraft",
+    "arffornia",
+    "statues"
+  ],
   "paths": [
     {
       "key": "workshop",
@@ -8,6 +24,21 @@
         "en": "Workshop path",
         "fr": "Voie de l’Atelier"
       },
+      "mods": [
+        "create",
+        "ae2",
+        "mekanism",
+        "powah",
+        "pipez",
+        "immersiveengineering",
+        "computercraft",
+        "functionalstorage",
+        "sophisticatedstorage",
+        "laserio",
+        "rftoolsbase",
+        "measurements",
+        "trashcans"
+      ],
       "levels": [
         {
           "level": 1,
@@ -75,6 +106,14 @@
         "en": "Arcane path",
         "fr": "Voie des Arcanes"
       },
+      "mods": [
+        "ars_nouveau",
+        "ars_elemental",
+        "occultism",
+        "irons_spellbooks",
+        "forbidden_arcanus",
+        "theurgy"
+      ],
       "levels": [
         {
           "level": 1,
@@ -141,6 +180,15 @@
         "en": "Grower path",
         "fr": "Voie du Terroir"
       },
+      "mods": [
+        "farmersdelight",
+        "mysticalagriculture",
+        "productivetrees",
+        "treetap",
+        "cookingforblockheads",
+        "farmingforblockheads",
+        "sushigocrafting"
+      ],
       "levels": [
         {
           "level": 1,
@@ -207,6 +255,17 @@
         "en": "Frontier path",
         "fr": "Voie des Confins"
       },
+      "mods": [
+        "waystones",
+        "lootr",
+        "naturescompass",
+        "structurecompass",
+        "comforts",
+        "sophisticatedbackpacks",
+        "twilightforest",
+        "cataclysm",
+        "stellaris"
+      ],
       "levels": [
         {
           "level": 1,

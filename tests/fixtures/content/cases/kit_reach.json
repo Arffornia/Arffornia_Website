@@ -1,0 +1,21 @@
+{
+  "about": "a kit item that needs a later stage",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit",
+        "fr": "Kit"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:brass_hand",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "kit_reach"
+}

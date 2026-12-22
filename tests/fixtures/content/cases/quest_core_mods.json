@@ -1,0 +1,33 @@
+{
+  "about": "an early quest on a mod outside the core",
+  "quests": [
+    {
+      "key": "arffornia:workshop/knife",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "knife",
+        "fr": "knife"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "farmersdelight:flint_knife"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "paths_mods": [
+    "create",
+    "farmersdelight"
+  ],
+  "severity": "error",
+  "expect": "core_mods"
+}

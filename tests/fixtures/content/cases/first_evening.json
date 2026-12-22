@@ -1,0 +1,29 @@
+{
+  "about": "early quests that do not reach level 2",
+  "quests": [
+    {
+      "key": "arffornia:workshop/first_wrench",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "first_wrench",
+        "fr": "first_wrench"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:wrench"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "draft"
+    }
+  ],
+  "severity": "error",
+  "expect": "first_evening"
+}

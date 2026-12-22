@@ -1,0 +1,25 @@
+{
+  "about": "a level 2 item from a mod outside the core",
+  "kits": {
+    "workshop_2": {
+      "id": "workshop_2",
+      "label": {
+        "en": "Kit",
+        "fr": "Kit"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "farmersdelight:flint_knife",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "paths_mods": [
+    "create",
+    "farmersdelight"
+  ],
+  "severity": "error",
+  "expect": "core_mods"
+}

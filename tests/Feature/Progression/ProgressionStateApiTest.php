@@ -148,6 +148,29 @@ class ProgressionStateApiTest extends ProgressionTestCase
         $this->assertSame(2, Progression::find($progressionId)->maxStage->number);
     }
 
+    /** What the game server does when an answer is lost: the same batch again, with what came in meanwhile. */
+    public function test_a_module_delivered_in_parts_counts_each_part_once_when_batches_are_retried(): void
+    {
+        $this->stage->update(['threshold' => 0.6]);
+        $this->fiveMilestoneModel([['item' => self::STEEL, 'count' => 8]]);
+        $progressionId = $this->player()->active_progression_id;
+        $part = fn (int $n, int $count) => ['id' => "dlv-0000000{$n}", 'type' => 'module_delivered', 'stage' => 1, 'item' => self::STEEL, 'count' => $count];
+        $this->sendEvents($progressionId, array_map(fn ($k, $i) => $this->completed("evt-0000000{$i}", "arffornia/{$k}"), ['a', 'b', 'c'], [1, 2, 3]));
+
+        $this->sendEvents($progressionId, [$part(1, 5)])
+            ->assertJsonPath('state.open_stage', 1)
+            ->assertJsonPath('state.stages.0.module.0.delivered', 5);
+        $this->sendEvents($progressionId, [$part(1, 5), $part(2, 2)])
+            ->assertJsonPath('results.*.status', ['duplicate', 'applied'])
+            ->assertJsonPath('state.stages.0.module.0.delivered', 7);
+        $this->sendEvents($progressionId, [$part(1, 5), $part(2, 2), $part(3, 1)])
+            ->assertJsonPath('results.*.status', ['duplicate', 'duplicate', 'applied'])
+            ->assertJsonPath('state.open_stage', 2);
+        $this->sendEvents($progressionId, [$part(3, 1)])
+            ->assertJsonPath('results.0.status', 'duplicate')
+            ->assertJsonPath('state.open_stage', 2);
+    }
+
     public function test_an_item_outside_the_module_is_rejected(): void
     {
         $this->fiveMilestoneModel([['item' => self::STEEL, 'count' => 4]]);
