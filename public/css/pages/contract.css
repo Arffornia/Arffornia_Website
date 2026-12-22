@@ -2,6 +2,7 @@
 .contract__top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto 1fr;
     gap: 16px;
     align-items: start;
 }
@@ -36,15 +37,16 @@
 
 .contract__done svg { width: 22px; height: 22px; }
 
+.contract__do { margin: 0 0 22px; font-size: 16px; }
 .contract__reading { display: flex; justify-content: space-between; align-items: baseline; margin: 0; color: var(--ui-muted); }
 .contract__reading b { color: var(--ui-text); font: 600 21px var(--ui-display); }
 
 /* One cell per crate of the goal. */
 .contract__hold {
-    --cell: 30px;
+    --cell: 26px;
     display: grid;
     grid-template-columns: repeat(auto-fill, var(--cell));
-    gap: 6px;
+    gap: 5px;
     margin-top: 14px;
 }
 
@@ -78,7 +80,7 @@
 .contract__legend i { width: 14px; flex: none; }
 .contract__extra { margin: 14px 0 0; color: var(--ui-muted); }
 
-.contract__side { display: grid; gap: 16px; }
+.contract__side { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 16px; }
 .contract__mine { padding: 20px 22px; }
 .contract__mine p { margin: 8px 0 0; }
 
@@ -91,7 +93,7 @@
 .contract__facts small { display: block; margin-top: 2px; color: var(--ui-muted); font: 14px/1.5 var(--ui-body); }
 
 .contract__sec { margin-top: 56px; }
-.contract__sec--reward { margin-top: 34px; }
+.contract__sec--reward { grid-column: 1; margin-top: 18px; }
 .contract__sec > .ui-h2 { margin: 0 0 18px; font-size: 30px; }
 .contract__lead { margin: -10px 0 18px; color: var(--ui-muted); font-size: 16px; }
 
@@ -107,7 +109,7 @@
 .contract__rewards li { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
 .contract__rewards svg { width: 48px; height: 48px; flex: none; }
 .contract__rewards b { display: block; font: 600 18px/1.3 var(--ui-display); }
-.contract__rewards small { color: var(--ui-muted); font-size: 14px; }
+.contract__rewards small { display: block; line-height: 1.4; color: var(--ui-muted); font-size: 14px; }
 
 .contract__steps { gap: 28px; }
 .contract__steps p { margin: 10px 0 0; color: var(--ui-muted); }
@@ -129,6 +131,7 @@
 
 @media (max-width: 900px) {
     .contract__top, .contract__rewards, .contract__steps { grid-template-columns: minmax(0, 1fr); }
+    .contract__side { grid-column: 1; grid-row: auto; }
 }
 
 @media (max-width: 600px) {
@@ -138,8 +141,9 @@
     .contract__item { width: 76px; height: 76px; }
     .contract__item img { width: 52px; height: 52px; }
     .contract__goods b { font-size: 21px; }
-    .contract__done { margin-left: 0; }
+    .contract__done { flex-basis: 100%; margin-left: 0; }
     .contract__sec { margin-top: 44px; }
-    .contract__archive li { grid-template-columns: 40px minmax(0, 1fr); padding: 14px 16px; }
+    .contract__archive li { grid-template-columns: 40px minmax(0, 1fr); gap: 2px 16px; padding: 14px 16px; }
+    .contract__archive img { grid-row: 1 / 3; }
     .contract__archive time { grid-column: 2; }
 }

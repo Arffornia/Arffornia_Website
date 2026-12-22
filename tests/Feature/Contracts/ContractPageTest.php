@@ -28,9 +28,9 @@ class ContractPageTest extends ContractTestCase
         app(ContractEngine::class)->openNow('crew_bread', 3);
         $this->bring($this->player(), 4);
 
-        $this->page()->assertOk()->assertSee('Bread for the orbital crew')->assertSee('16 × Bread')->assertSee('0 of 15')
+        $this->page()->assertOk()->assertSee('Bread for the orbital crew')->assertSee('16 × Bread')->assertSee('4 of 15')
             ->assertSee('4 crates in the hold')->assertSee('11 crates to bring')->assertSee('Tonight at 8 pm')->assertSee('150 Arffs');
-        $this->page(locale: 'fr')->assertSee('Du pain pour')->assertSee('0 sur 15')->assertSee('4 caisses dans la soute')->assertSee('Ce soir à 20 h');
+        $this->page(locale: 'fr')->assertSee('Du pain pour')->assertSee('4 sur 15')->assertSee('4 caisses dans la soute')->assertSee('Ce soir à 20 h');
 
         $this->travelToParis('2026-12-14 20:30');
         $this->page()->assertSee('Tomorrow at 8 pm');
@@ -51,7 +51,7 @@ class ContractPageTest extends ContractTestCase
     {
         app(ContractEngine::class)->openNow('crew_bread', 3)->update(['status' => 'completed', 'delivered' => 16, 'lifted' => 15, 'completed_at' => now()]);
 
-        $this->page($this->player())->assertSee('Goal reached')->assertSee('one crate still earns you the whole reward')->assertSee('1 more crate than asked')->assertDontSee('Next launch at');
+        $this->page($this->player())->assertSee('Goal reached')->assertSee('one crate still earns you the whole reward')->assertSee('Plus 1 extra crate')->assertSee('Last launch')->assertDontSee('Next launch');
     }
 
     public function test_the_archive_lists_finished_contracts_only_twelve_a_page(): void
