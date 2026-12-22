@@ -1,6 +1,6 @@
 <?php
 
-// Weekly contract (spec 033): reward label and home page block.
+// Weekly contract (spec 033): reward label and home page block, public page.
 
 return [
     'reward_label' => 'Orbital contract: :name',
@@ -39,4 +39,14 @@ return [
     'filled' => '{1} :count contract completed together so far.|[2,*] :count contracts completed together so far.',
     'empty' => 'The next contract opens soon',
     'empty_text' => 'One small goal for the whole server, every week. Everyone who helps gets the same reward.',
+    'archive' => [
+        'title' => 'Completed contracts',
+        'lead' => 'What the server has done together.',
+        'empty' => 'No contract completed yet. The first one will stay on this page.',
+        'shares' => '{0,1} :count share|[2,*] :count shares',
+        'players' => '{0,1} :count player|[2,*] :count players',
+        'pages' => 'Pages of completed contracts',
+        'newer' => 'Newer',
+        'older' => 'Older',
+    ],
 ];

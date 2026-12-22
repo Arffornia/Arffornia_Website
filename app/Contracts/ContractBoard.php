@@ -5,6 +5,7 @@ namespace App\Contracts;
 use App\Models\OrbitalContract;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ContractBoard
 {
+    private const ARCHIVE_SIZE = 12;
+
     public function __construct(private readonly ContractEngine $engine) {}
 
     /** @return array{contract: array<string, mixed>|null, next_opening_at: string} */
@@ -27,7 +30,7 @@ class ContractBoard
     }
 
     /**
-     * What the home page shows. A signed-in player also reads their own share; nobody else's.
+     * What the home page and the contract page show. A signed-in player also reads their own share; nobody else's.
      *
      * @return array<string, mixed>
      */
@@ -62,6 +65,15 @@ class ContractBoard
         $lastLift = ContractCalendar::local(ContractCalendar::nextLift($now))->addDays($evenings - 1);
 
         return $lastLift->min(ContractCalendar::local(ContractCalendar::nextOpening($now)));
+    }
+
+    /** @return LengthAwarePaginator<int, OrbitalContract> completed contracts that made way for another, newest first */
+    public function archive(): LengthAwarePaginator
+    {
+        return OrbitalContract::where('status', OrbitalContract::STATUS_CLOSED)->whereNotNull('completed_at')
+            ->select('orbital_contracts.*')
+            ->selectSub(DB::table('orbital_contract_players')->whereColumn('contract_id', 'orbital_contracts.id')->selectRaw('COUNT(*)'), 'players_count')
+            ->orderByDesc('completed_at')->orderByDesc('id')->paginate(self::ARCHIVE_SIZE);
     }
 
     /** @return array<string, mixed> */

@@ -1,4 +1,4 @@
-{{-- The weekly contract on the home page (spec 033). $board is ContractBoard::block(). --}}
+{{-- The weekly contract on the home page and /contract (spec 033). $board is ContractBoard::block(). --}}
 @props(['board'])
 
 @php
