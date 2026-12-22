@@ -39,6 +39,12 @@ test('a goal delivered in the tour is done there', () => {
   assert.equal(nodeStates(snapshot, tourState({ ...tour, delivered: ['first'] }, snapshot)).get('first'), 'done');
 });
 
+test('the tour goal drops the text about what the team unlocks with it', () => {
+  const described = { ...snapshot, milestones: [{ ...snapshot.milestones[0], description: { en: 'Unlocks create:water_wheel.' } }] };
+
+  assert.equal(withTourGoals(described, tour).milestones[0].description, undefined);
+});
+
 test('the tour goal shows the quantities and the unlock of the plot, and the published model stays untouched', () => {
   const shown = withTourGoals(snapshot, tour).milestones[0];
 

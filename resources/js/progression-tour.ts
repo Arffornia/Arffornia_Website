@@ -8,6 +8,8 @@ export interface Tour {
   target: string | null;
   delivered: string[];
   goals: { key: string; deliver: ItemCount[]; unlocks: string[] }[];
+  /** The game's own names of the items above, in the player's language. */
+  names?: Record<string, string>;
 }
 
 /** The tour's goals are open there, whatever the team has done or not in its world. */
@@ -26,6 +28,8 @@ export function withTourGoals<T extends Snapshot>(snapshot: T, tour: Tour): T {
       if (!goal) return milestone;
       return {
         ...milestone,
+        // It describes the team's version of the goal, whose unlocks are not the plot's.
+        description: undefined,
         requires: [],
         validation: { type: 'deliver' as const, items: goal.deliver },
         unlocks: goal.unlocks.map((item) => ({ item, gate_mode: 'crafting' as const })),

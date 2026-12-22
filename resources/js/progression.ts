@@ -1,6 +1,6 @@
 import { mountProgressionGraph, nodeStates } from '../../packages/progression-graph/src/index.ts';
 import type { Locale, PlayerState, Snapshot, ViewHandle } from '../../packages/progression-graph/src/index.ts';
-import { fromApi, getJson, HttpError, withLayout, type ApiState } from './progression-data.ts';
+import { fromApi, getJson, HttpError, loadItemNames, withLayout, type ApiState } from './progression-data.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
 import { bindPrivacySwitches } from './privacy-switch.ts';
 
@@ -9,6 +9,7 @@ interface PageConfig {
   modelUrl: string;
   stateUrl: string | null;
   iconsUrl: string;
+  itemNamesUrl?: string;
   iconBase: string;
   locale: Locale;
   title: string | null;
@@ -98,7 +99,7 @@ async function main() {
       }
       throw error;
     }
-    const [laidOut, iconIndex, player] = await Promise.all([withLayout(snapshot), getJson<IconIndex>(config.iconsUrl), loadState(config)]);
+    const [laidOut, iconIndex, player, itemNames] = await Promise.all([withLayout(snapshot), getJson<IconIndex>(config.iconsUrl), loadState(config), loadItemNames(config.itemNamesUrl)]);
     const icon = iconResolver(iconIndex, config.iconBase);
     const handle = mountProgressionGraph(root, {
       snapshot: laidOut,
@@ -108,6 +109,7 @@ async function main() {
       title: player.hidden ? `${config.title ?? ''} · ${config.messages.private}` : (config.title ?? undefined),
       theme: siteTheme()?.get() ?? (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'),
       icon,
+      itemName: (item) => itemNames?.[item] ?? null,
       onThemeChange: (theme) => siteTheme()?.set(theme),
       brand: false,
       searchButton: false,

@@ -8,7 +8,7 @@ import { proof } from './proof';
 const demo = JSON.parse(readFileSync(new URL('../../public/progression-fixture/state-demo.json', import.meta.url), 'utf8')) as { done: string[]; open_stage: number };
 const goal = demo.done[0];
 
-type Tour = { target: string | null; delivered: string[]; goals: { key: string; deliver: { item: string; count: number }[]; unlocks: string[] }[] };
+type Tour = { target: string | null; delivered: string[]; goals: { key: string; deliver: { item: string; count: number }[]; unlocks: string[] }[]; names?: Record<string, string> };
 const tour: Tour = { target: null, delivered: [], goals: [{ key: goal, deliver: [{ item: 'create:andesite_alloy', count: 8 }], unlocks: ['create:hand_crank'] }] };
 
 async function stubGame(page: Page, answer: Tour | null | 'unknown request') {
@@ -45,6 +45,14 @@ async function openGoal(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
+});
+
+test("the tour's items carry the names the game sends", async ({ page }) => {
+  await stubGame(page, { ...tour, names: { 'create:andesite_alloy': "Alliage d'andésite du jeu" } });
+
+  await openGoal(page);
+
+  await expect(page.locator('.arf-pg__panel')).toContainText("Alliage d'andésite du jeu");
 });
 
 test('a goal the team has done can be targeted in the tour, with the quantities of the tour', async ({ page }, testInfo) => {

@@ -17,6 +17,7 @@ use App\Http\Controllers\PlaytimeController;
 use App\Http\Controllers\ProgressionController;
 use App\Http\Controllers\ProgressionDraftController;
 use App\Http\Controllers\ProgressionEmbedController;
+use App\Http\Controllers\ProgressionItemNamesController;
 use App\Http\Controllers\ProgressionModelController;
 use App\Http\Controllers\ProgressionStateController;
 use App\Http\Controllers\ProgressionStatsController;
@@ -44,6 +45,7 @@ Route::get('milestone/get/{milestone}', [MilestoneDetailsController::class, 'sho
 
 Route::get('progression/datapack', [RecipeDatapackController::class, 'show'])->middleware('throttle:recipe-datapack');
 Route::get('progression/model', [ProgressionModelController::class, 'show']);
+Route::get('progression/item-names', ProgressionItemNamesController::class);
 Route::get('progression/{progression}', [ProgressionController::class, 'getProgressionById'])->whereNumber('progression');
 
 // Progression model and state (spec 017)

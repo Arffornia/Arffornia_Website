@@ -1,6 +1,6 @@
 /** Lower case, accents removed, so "creer" finds "Créer". */
 export function fold(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replaceAll('œ', 'oe').replaceAll('æ', 'ae');
 }
 
 function subsequence(q: string, t: string): number | null {

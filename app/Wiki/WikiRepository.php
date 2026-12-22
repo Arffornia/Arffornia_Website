@@ -16,10 +16,10 @@ class WikiRepository
     /** @var array<string, array<string, mixed>>|null */
     private ?array $recipes = null;
 
-    /** @var array<string, array<string, string>> */
+    /** @var array<string, array<string, string|list<array{text: string}>>> */
     private array $names = [];
 
-    /** @var array<string, array<string, string>> */
+    /** @var array<string, array<string, string|list<array{text: string}>>> */
     private array $packNames = [];
 
     public function __construct(private readonly string $root, private readonly array $localeFolders, private readonly ?string $itemNamesPath = null) {}
@@ -127,21 +127,28 @@ class WikiRepository
      */
     public function itemName(string $itemId, string $locale): string
     {
+        return $this->knownItemName($itemId, $locale) ?? ucwords(str_replace(['_', '/'], ' ', explode(':', $itemId, 2)[1] ?? $itemId));
+    }
+
+    /** The name from the lang files alone, null when none has it. */
+    public function knownItemName(string $itemId, string $locale): ?string
+    {
         [$namespace, $path] = array_pad(explode(':', $itemId, 2), -2, 'minecraft');
         foreach (array_unique([$locale, 'en']) as $candidate) {
             $names = $this->names[$candidate] ??= self::readJson($this->root.'/lang/'.$candidate.'.json');
             $packNames = $this->packNames[$candidate] ??= $this->itemNamesPath === null ? [] : self::readJson($this->itemNamesPath.'/'.$candidate.'.json');
             $name = $names["block.$namespace.$path"] ?? $names["item.$namespace.$path"] ?? $packNames["$namespace:$path"] ?? null;
             if ($name !== null) {
-                return $name;
+                // Some mods (Oritech) write a coloured name as a list of text parts.
+                return is_array($name) ? implode('', array_column($name, 'text')) : $name;
             }
         }
 
-        return ucwords(str_replace(['_', '/'], ' ', $path));
+        return null;
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|list<array{text: string}>>
      */
     private static function readJson(string $file): array
     {
