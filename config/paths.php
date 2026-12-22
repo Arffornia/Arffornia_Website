@@ -18,6 +18,9 @@ return [
     // XP of a quest per band (spec 027 Pacing); content:check refuses a quest outside its band.
     'band_xp' => ['early' => [25, 50], 'mid' => [75, 150], 'late' => [200, 400]],
 
+    // A path kit may hold at most this share of what a milestone asks for (content:check, kit_delivery).
+    'kit_delivery_share' => 0.01,
+
     // Defaults of the quest and kit drafts `content:draft` writes (resources/paths/drafts). A gated target whose
     // milestone is at late_from_stage or later is a late quest, an earlier gated one mid; an ungated delivery early.
     'drafts' => [

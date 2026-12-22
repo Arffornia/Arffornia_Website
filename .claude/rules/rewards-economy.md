@@ -67,7 +67,8 @@ paths:
   pay it again on a replay, because `RewardEffects` keys its credit on the new reward id.
   Kits and quests are checked by `php artisan content:check` (`app/Content`, run in `make test`) against the mod's
   quest grammar (`resources/content/trigger-registry.json`), the pack items and milestone gates
-  (`resources/content-facts`, rebuilt with `content:facts`) and the denylist; `content:draft <path>` proposes drafts.
+  (`resources/content-facts`, rebuilt with `content:facts` and `scripts/content/world_facts.py`) and the denylist; the kits
+  of levels 1 and 2 and the early quests use `core_mods` only; `content:draft <path>` proposes drafts.
   See `resources/content/README.md`.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`

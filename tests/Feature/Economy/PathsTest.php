@@ -91,9 +91,9 @@ class PathsTest extends ApiTestCase
         $this->choose($player, 'workshop');
         $before = (int) $player->fresh()->money;
 
-        $this->quest($player, 'workshop', 'arffornia:workshop/plumbing', 'quest-key-0001')
+        $this->quest($player, 'workshop', 'arffornia:workshop/alloy_run', 'quest-key-0001')
             ->assertOk()->assertJsonPath('replayed', false)->assertJsonPath('xp', 50)->assertJsonPath('paths.0.xp', 50);
-        $this->quest($player, 'workshop', 'arffornia:workshop/plumbing', 'quest-key-0002')
+        $this->quest($player, 'workshop', 'arffornia:workshop/alloy_run', 'quest-key-0002')
             ->assertOk()->assertJsonPath('replayed', true)->assertJsonPath('paths.0.xp', 50);
 
         $this->assertSame($before + 30, (int) $player->fresh()->money);
@@ -105,16 +105,16 @@ class PathsTest extends ApiTestCase
         $player = $this->player();
         $this->choose($player, 'arcane');
 
-        $this->quest($player, 'workshop', 'arffornia:workshop/plumbing')->assertStatus(409)->assertJsonPath('code', 'not_active');
-        $this->quest($player, 'arcane', 'arffornia:workshop/plumbing')->assertNotFound();
-        $this->quest($player, 'workshop', 'arffornia:workshop/coke_and_fire')->assertNotFound();
+        $this->quest($player, 'workshop', 'arffornia:workshop/alloy_run')->assertStatus(409)->assertJsonPath('code', 'not_active');
+        $this->quest($player, 'arcane', 'arffornia:workshop/alloy_run')->assertNotFound();
+        $this->quest($player, 'workshop', 'arffornia:workshop/first_smelter')->assertNotFound();
     }
 
     public function test_levelling_up_grants_each_level_once_and_switching_back_gives_nothing_again(): void
     {
         $player = $this->player();
         $this->choose($player, 'workshop');
-        foreach (['turning_wheels', 'right_tools', 'first_smelter', 'alloy_run'] as $quest) {
+        foreach (['small_gears', 'first_batch', 'alloy_run', 'turning_wheels'] as $quest) {
             $this->quest($player, 'workshop', "arffornia:workshop/{$quest}");
         }
 
@@ -169,11 +169,12 @@ class PathsTest extends ApiTestCase
     public function test_the_game_server_reads_the_quest_catalogue_by_version(): void
     {
         $response = $this->asService('reward_service')->getJson('/api/paths/quests')->assertOk()->assertJsonPath('unchanged', false);
-        $this->assertCount(55, $response->json('quests'));
-        $plumbing = collect($response->json('quests'))->firstWhere('key', 'arffornia:workshop/plumbing');
-        $this->assertSame(['trigger' => 'place_block', 'block' => 'pipez:item_pipe', 'count' => true], $plumbing['criteria']);
-        $this->assertSame(16, $plumbing['target']);
-        $this->assertSame(['en' => 'Plumbing', 'fr' => 'Plomberie'], $plumbing['name']);
+        $this->assertCount(68, $response->json('quests'));
+        $alloy = collect($response->json('quests'))->firstWhere('key', 'arffornia:workshop/alloy_run');
+        $this->assertSame(['trigger' => 'item_crafted', 'item' => 'create:andesite_alloy', 'count' => true], $alloy['criteria']);
+        $this->assertSame(32, $alloy['target']);
+        $this->assertSame(['en' => 'Alloy run', 'fr' => 'Série d’alliage'], $alloy['name']);
+        $this->assertSame(['en', 'fr'], array_keys($alloy['description']));
 
         $this->asService('reward_service')->getJson('/api/paths/quests?since='.$response->json('version'))
             ->assertOk()->assertJsonPath('unchanged', true)->assertJsonCount(0, 'quests');
@@ -228,10 +229,10 @@ class PathsTest extends ApiTestCase
     {
         $player = $this->player();
         $this->choose($player, 'workshop');
-        $this->quest($player, 'workshop', 'arffornia:workshop/plumbing')->assertOk();
-        PathQuest::where('key', 'arffornia:workshop/plumbing')->update(['status' => 'retired']);
+        $this->quest($player, 'workshop', 'arffornia:workshop/alloy_run')->assertOk();
+        PathQuest::where('key', 'arffornia:workshop/alloy_run')->update(['status' => 'retired']);
 
-        $this->quest($player, 'workshop', 'arffornia:workshop/plumbing', 'quest-key-0009')->assertOk()->assertJsonPath('replayed', true);
+        $this->quest($player, 'workshop', 'arffornia:workshop/alloy_run', 'quest-key-0009')->assertOk()->assertJsonPath('replayed', true);
     }
 
     public function test_every_kit_is_valid_and_fits_in_the_inventory(): void

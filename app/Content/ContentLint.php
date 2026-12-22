@@ -25,6 +25,9 @@ final class ContentLint
     /** @var list<array{pattern: string, reason: string}> */
     private array $denylist;
 
+    /** @var array<string, string> item => why a path kit may hold it before its stage */
+    private array $kitWaivers;
+
     /**
      * @param  array<string, mixed>|null  $registry  the trigger registry document, resources/content by default
      * @param  array<string, mixed>|null  $denylist  the denylist document, resources/content by default
@@ -32,7 +35,9 @@ final class ContentLint
     public function __construct(?array $registry = null, ?array $denylist = null)
     {
         $this->registry = $registry ?? self::read(resource_path('content/trigger-registry.json'));
-        $this->denylist = ($denylist ?? self::read(resource_path('content/denylist.json')))['entries'];
+        $denylist ??= self::read(resource_path('content/denylist.json'));
+        $this->denylist = $denylist['entries'];
+        $this->kitWaivers = array_column($denylist['kit_waivers'] ?? [], 'reason', 'item');
     }
 
     /** @return list<Finding> */
@@ -51,6 +56,8 @@ final class ContentLint
 
         if ($facts->isEmpty()) {
             $findings[] = new Finding('warning', 'facts_missing', 'content-facts', 'no content facts: item, gate and denylist checks skipped (php artisan content:facts)');
+        } elseif (! $facts->isComplete) {
+            $findings[] = new Finding('error', 'facts_stale', 'content-facts', 'reach.json or world.json is missing, or reach.json comes from another model than progression.json: run scripts/content/world_facts.py with the same --model');
         }
 
         return [
@@ -58,6 +65,7 @@ final class ContentLint
             ...$this->paths($set),
             ...$this->kits($set, $facts),
             ...$this->quests($set, $facts),
+            ...$this->firstEvening($set, $facts),
             ...$this->pacing($set),
             ...$this->staleDenylist($facts),
         ];
@@ -116,9 +124,13 @@ final class ContentLint
     private function kits(ContentSet $set, ContentFacts $facts): array
     {
         $owners = [];
+        $firstKits = [];
         foreach ($set->pathsByKey() as $key => $path) {
             foreach ($path['levels'] as $level) {
                 $owners[$level['kit']] = $key;
+                if ($level['level'] <= 2) {
+                    $firstKits[] = $level['kit'];
+                }
             }
         }
 
@@ -132,6 +144,11 @@ final class ContentLint
                 RewardCatalog::validate($kit['contents']);
             } catch (ValidationException $exception) {
                 $findings[] = new Finding('error', 'kit_invalid', $subject, (string) collect($exception->errors())->flatten()->first());
+            }
+            $isPathKit = isset($owners[$id]);
+            $extras = array_diff(array_column($kit['contents'], 'type'), ['item']);
+            if ($isPathKit && $extras !== []) {
+                $findings[] = new Finding('error', 'kit_farmable', $subject, 'a path kit holds items only, not '.implode(', ', array_unique($extras)).': an account reset or a second account would pay it again');
             }
             foreach ($kit['contents'] as $entry) {
                 if (($entry['type'] ?? null) !== 'item' || ! is_string($entry['item'] ?? null)) {
@@ -154,10 +171,41 @@ final class ContentLint
                     $gate = $facts->unlocks[$item];
                     $findings[] = new Finding('error', 'kit_gated', $subject, "{$item} is unlocked by milestone {$gate['milestone']} (stage {$gate['stage']}); kits never hold gated items");
                 }
+                if ($isPathKit && ! isset($facts->unlocks[$item])) {
+                    $findings = [...$findings, ...$this->kitAheadOfProgression($subject, $entry, in_array($id, $firstKits, true), $facts)];
+                }
                 if (($reason = $this->denied($item)) !== null) {
                     $findings[] = new Finding('error', 'denylisted', $subject, "{$item} is on the denylist ({$reason})");
                 }
             }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * A path kit never does a milestone's work: nothing in it needs one, and it hands over no real share of a delivery.
+     * The kits of levels 1 and 2 hold up with the core mods alone.
+     *
+     * @return list<Finding>
+     */
+    private function kitAheadOfProgression(string $subject, array $entry, bool $isFirstKit, ContentFacts $facts): array
+    {
+        $item = $entry['item'];
+        $findings = [];
+        if ($isFirstKit && ! in_array(self::namespace($item), $facts->coreMods, true)) {
+            $findings[] = new Finding('error', 'core_mods', $subject, "{$item} is not from a core mod (paths.json core_mods); the kits of levels 1 and 2 hold core items only");
+        }
+        $stage = $isFirstKit ? $facts->coreReach($item) : $facts->reach($item);
+        if ($stage !== 0 && ! isset($this->kitWaivers[$item])) {
+            $findings[] = new Finding('error', 'kit_reach', $subject, $stage === null
+                ? "no recipe or drop gives {$item}, so the kit would be its only source"
+                : "{$item} cannot be made before stage {$stage}; the kit would skip the milestones it needs");
+        }
+        $delivery = $facts->deliveries[$item] ?? null;
+        $count = (int) ($entry['count'] ?? 1);
+        if ($delivery !== null && $count > $delivery['count'] * (float) config('paths.kit_delivery_share')) {
+            $findings[] = new Finding('error', 'kit_delivery', $subject, "{$count} {$item} do part of milestone {$delivery['milestone']}, which asks for {$delivery['count']}");
         }
 
         return $findings;
@@ -223,7 +271,7 @@ final class ContentLint
         }
         if (($trigger['status'] ?? 'emitted') === 'planned') {
             // Its event fields are not fixed until the mod emits it, so its arguments cannot be checked yet.
-            $out[] = ['trigger_planned', "trigger {$triggerName} is planned by spec {$trigger['spec']} but the mod does not emit it yet", 'warning'];
+            $out[] = ['trigger_planned', "trigger {$triggerName} is planned by spec {$trigger['spec']} but the mod does not emit it yet", null];
 
             return $out;
         }
@@ -251,6 +299,9 @@ final class ContentLint
             } elseif (is_bool($value) && $kind !== 'boolean') {
                 $out[] = ['argument_shape', "{$argument} is true or false, but {$field} is a {$kind}", null];
             }
+            if ($kind === 'string' && ! $facts->isEmpty() && ($message = $this->unknownValue($field, (string) $value, $facts)) !== null) {
+                $out[] = ['value_unknown', $message, null];
+            }
             if (in_array($kind, ['item', 'block'], true) && is_string($value)) {
                 $targets[] = $value;
                 if (! $facts->isEmpty() && ! $facts->hasItem($value)) {
@@ -260,6 +311,10 @@ final class ContentLint
                     $out[] = ['path_scope', "{$value} is not from a mod of the {$quest['path']} path (paths.json mods)", null];
                 }
             }
+        }
+
+        if ($triggerName === 'biomes_explored' && ! $facts->isEmpty() && $quest['target'] > $facts->biomes) {
+            $out[] = ['target_out_of_reach', "the game counts {$facts->biomes} biomes, not {$quest['target']}", null];
         }
 
         $count = $criteria['count'] ?? null;
@@ -283,10 +338,76 @@ final class ContentLint
                 foreach ($this->gateRules($target, $conditions, $facts) as $rule) {
                     $out[] = $rule;
                 }
+                if ($facts->hasItem($target)) {
+                    $out = [...$out, ...$this->targetRules($triggerName, $target, $quest, $facts)];
+                }
             }
         }
 
         return $out;
+    }
+
+    /** Why a named value cannot be proven to exist, or null. */
+    private function unknownValue(string $field, string $value, ContentFacts $facts): ?string
+    {
+        return match (true) {
+            $field === 'advancement' => $facts->hasAdvancement($value) ? null : "no mod of the pack has the advancement {$value}",
+            $field === 'milestone' => isset($facts->milestones[$value]) ? null : "milestone {$value} is not in the progression model",
+            default => in_array($value, $this->registry['values'][$field] ?? [], true) ? null : "{$field} {$value} is not in the trigger registry (values.{$field})",
+        };
+    }
+
+    /**
+     * The mod must be able to see the action, and the player must be able to do it when the quest shows.
+     *
+     * @return list<array{0: string, 1: string, 2: string|null}>
+     */
+    private function targetRules(string $trigger, string $target, array $quest, ContentFacts $facts): array
+    {
+        $out = [];
+        if ($trigger === 'item_crafted' && ! $facts->isCraftedAtTable($target)) {
+            $out[] = ['craft_unseen', "no crafting-table recipe makes {$target}, and the mod sees no other craft", null];
+        }
+        if ($trigger === 'item_obtained' && ! $facts->drops($target)) {
+            $out[] = ['pickup_unseen', "item_obtained counts what a player picks up from the ground, and nothing drops {$target}", null];
+        }
+
+        if (! in_array($trigger, ['item_crafted', 'item_obtained', 'place_block'], true)) {
+            // The world may hold it already (a waystone in a village), so making it is not the question.
+            return $out;
+        }
+        $stage = $this->requiredStage($quest['criteria']['conditions'] ?? [], $facts);
+        $reach = $facts->reach($target);
+        if ($reach === null) {
+            $out[] = ['quest_reach', "no recipe or drop gives {$target}", null];
+        } elseif ($reach > $stage && ! isset($facts->unlocks[$target])) {
+            $out[] = ['quest_reach', "{$target} cannot be made before stage {$reach}: add stage_at_least {$reach}", null];
+        }
+        if ($quest['band'] === 'early') {
+            if (! in_array(self::namespace($target), $facts->coreMods, true)) {
+                $out[] = ['core_mods', "{$target} is not from a core mod (paths.json core_mods); early quests use core mods only", null];
+            } elseif ($facts->coreReach($target) === null || $facts->coreReach($target) > max(1, $stage)) {
+                $out[] = ['core_mods', "{$target} cannot be made at stage 1 with the core mods alone", null];
+            }
+        }
+
+        return $out;
+    }
+
+    /** The stage the conditions of a quest wait for, 0 for none. */
+    private function requiredStage(array $conditions, ContentFacts $facts): int
+    {
+        $stage = 0;
+        foreach ($this->flatten($conditions) as $condition) {
+            if ($condition['type'] === 'stage_at_least' && is_int($condition['n'] ?? null)) {
+                $stage = max($stage, $condition['n']);
+            }
+            if ($condition['type'] === 'team_has' && is_string($condition['milestone'] ?? null)) {
+                $stage = max($stage, $facts->milestones[$condition['milestone']] ?? 0);
+            }
+        }
+
+        return $stage;
     }
 
     /**
@@ -298,27 +419,18 @@ final class ContentLint
     private function gateRules(string $target, array $conditions, ContentFacts $facts): array
     {
         $gate = $facts->unlocks[$target] ?? null;
-        $stage = 0;
-        $milestones = [];
-        foreach ($this->flatten($conditions) as $condition) {
-            if ($condition['type'] === 'stage_at_least' && is_int($condition['n'] ?? null)) {
-                $stage = max($stage, $condition['n']);
-            }
-            if ($condition['type'] === 'team_has' && is_string($condition['milestone'] ?? null)) {
-                $milestones[] = $condition['milestone'];
-                $stage = max($stage, $facts->milestones[$condition['milestone']] ?? 0);
-            }
-        }
+        $stage = $this->requiredStage($conditions, $facts);
+        $milestones = array_column(array_filter($this->flatten($conditions), fn ($condition) => $condition['type'] === 'team_has'), 'milestone');
 
         if ($gate === null) {
-            return $stage > 1
+            return $stage > max(1, $facts->reach($target) ?? 0)
                 ? [['gate_unneeded', "{$target} is not gated, yet the quest waits for stage {$stage}", 'warning']]
                 : [];
         }
         if (! in_array($gate['milestone'], $milestones, true) && $stage < $gate['stage']) {
             return [['quest_gated', "{$target} is unlocked by milestone {$gate['milestone']} (stage {$gate['stage']}): add {\"type\": \"team_has\", \"milestone\": \"{$gate['milestone']}\"} or stage_at_least {$gate['stage']}", null]];
         }
-        if ($stage > $gate['stage']) {
+        if ($stage > max($gate['stage'], $facts->reach($target) ?? 0)) {
             return [['gate_stricter', "{$target} is reachable at stage {$gate['stage']} ({$gate['milestone']}), but the quest waits for stage {$stage}", 'warning']];
         }
 
@@ -396,6 +508,33 @@ final class ContentLint
         }
 
         return $flat;
+    }
+
+    /**
+     * A new player reaches level 2 on the first evening: the tour and the early quests with no condition, whose target
+     * needs no milestone, give enough XP.
+     *
+     * @return list<Finding>
+     */
+    private function firstEvening(ContentSet $set, ContentFacts $facts): array
+    {
+        $needed = (int) config('paths.levels')[2];
+        $findings = [];
+        foreach (array_keys($set->pathsByKey()) as $path) {
+            $xp = (int) config('paths.tutorial_xp');
+            foreach ($set->questList() as $quest) {
+                $target = $quest['criteria']['item'] ?? $quest['criteria']['block'] ?? null;
+                if ($quest['path'] === $path && $quest['band'] === 'early' && $quest['status'] === 'published'
+                    && ($quest['criteria']['conditions'] ?? []) === [] && (! is_string($target) || $facts->coreReach($target) === 0)) {
+                    $xp += $quest['xp'];
+                }
+            }
+            if ($xp < $needed) {
+                $findings[] = new Finding('error', 'first_evening', "path:{$path}", "the tour and the early quests open from the start give {$xp} XP; level 2 needs {$needed}");
+            }
+        }
+
+        return $findings;
     }
 
     /**

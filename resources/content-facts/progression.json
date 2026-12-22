@@ -1,7 +1,7 @@
 {
     "model": {
-        "version": 0,
-        "status": "draft"
+        "version": 6,
+        "status": "published"
     },
     "milestones": {
         "advanced_ae/quantum_unit": 7,

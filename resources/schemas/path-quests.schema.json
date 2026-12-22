@@ -20,15 +20,25 @@
         "fr": {"type": "string", "minLength": 1, "maxLength": 80}
       }
     },
+    "sentence": {
+      "type": "object",
+      "required": ["en", "fr"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"type": "string", "minLength": 1, "maxLength": 200},
+        "fr": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
     "quest": {
       "type": "object",
-      "required": ["key", "path", "band", "name", "xp", "arffs", "criteria", "target", "version", "status"],
+      "required": ["key", "path", "band", "name", "description", "xp", "arffs", "criteria", "target", "version", "status"],
       "additionalProperties": false,
       "properties": {
         "key": {"type": "string", "pattern": "^arffornia:[a-z]+/[a-z0-9_]+$", "maxLength": 128},
         "path": {"type": "string", "pattern": "^[a-z]+$"},
         "band": {"enum": ["early", "mid", "late"]},
         "name": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/sentence"},
         "xp": {"type": "integer", "minimum": 1},
         "arffs": {"type": "integer", "minimum": 0},
         "criteria": {

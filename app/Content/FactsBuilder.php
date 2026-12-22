@@ -69,7 +69,9 @@ final class FactsBuilder
         }
         foreach ($this->lines($recipesFile) as $row) {
             $result = $row['result']['item'] ?? null;
-            if (($row['type'] ?? null) !== 'minecraft:crafting' || ! is_string($result) || ! str_contains($result, ':')) {
+            if (($row['type'] ?? null) !== 'minecraft:crafting' || ! is_string($result) || ! str_contains($result, ':')
+                // Clearing or dyeing an item gives it back: that is not a way to craft a first one.
+                || in_array([$result], $row['ingredients'] ?? [], true)) {
                 continue;
             }
             [$namespace, $path] = explode(':', $result, 2);

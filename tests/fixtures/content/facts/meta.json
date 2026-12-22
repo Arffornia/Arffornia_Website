@@ -2,6 +2,7 @@
   "format": "arffornia.content-facts/1",
   "model": {
     "version": 3,
-    "status": "published"
+    "status": "published",
+    "sha256": "fixture-model"
   }
 }

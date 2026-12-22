@@ -1,0 +1,21 @@
+{
+  "about": "a level 1 item free with every mod but not with the core mods",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit",
+        "fr": "Kit"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:andesite_funnel",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "kit_reach"
+}

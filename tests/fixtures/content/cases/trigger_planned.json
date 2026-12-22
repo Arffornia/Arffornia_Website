@@ -1,5 +1,5 @@
 {
-  "severity": "warning",
+  "severity": "error",
   "about": "a trigger spec 027 plans but the mod does not emit yet",
   "quests": [
     {
@@ -18,7 +18,11 @@
       },
       "target": 100,
       "version": 1,
-      "status": "published"
+      "status": "published",
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      }
     }
   ],
   "expect": "trigger_planned"

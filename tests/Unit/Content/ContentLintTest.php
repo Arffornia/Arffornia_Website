@@ -6,6 +6,7 @@ use App\Content\ContentFacts;
 use App\Content\ContentLint;
 use App\Content\ContentSet;
 use App\Progression\Finding;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -19,7 +20,7 @@ class ContentLintTest extends TestCase
         return json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    /** The base set with a case's changes: kits replaced by id, quests and cosmetics replaced whole. */
+    /** The base set with a case's changes: kits and quests replaced by id and key, cosmetics replaced whole. */
     private function setFor(array $case): ContentSet
     {
         $document = self::readJson(self::FIXTURES.'/base.json');
@@ -28,7 +29,9 @@ class ContentLintTest extends TestCase
             unset($document['kits'][$id]);
         }
         if (isset($case['quests'])) {
-            $document['quests']['quests'] = $case['quests'];
+            $changed = array_column($case['quests'], 'key');
+            $kept = array_filter($document['quests']['quests'], fn (array $quest) => ! in_array($quest['key'], $changed, true));
+            $document['quests']['quests'] = [...array_values($kept), ...$case['quests']];
         }
         if (isset($case['cosmetics'])) {
             $document['cosmetics'] = $case['cosmetics'];
@@ -99,6 +102,26 @@ class ContentLintTest extends TestCase
         $this->assertSame([], self::codes($findings, 'error'));
     }
 
+    public function test_a_waived_kit_item_may_come_before_its_stage(): void
+    {
+        $lint = new ContentLint(null, ['entries' => [], 'kit_waivers' => [['item' => 'create:brass_hand', 'reason' => 'decoration']]]);
+
+        $findings = $lint->lint($this->setFor(self::readJson(self::FIXTURES.'/cases/kit_reach.json')), ContentFacts::load(self::FIXTURES.'/facts'));
+
+        $this->assertNotContains('kit_reach', self::codes($findings, 'error'));
+    }
+
+    public function test_facts_built_from_two_different_models_are_refused(): void
+    {
+        $dir = sys_get_temp_dir().'/content-facts-stale-'.bin2hex(random_bytes(4));
+        File::copyDirectory(self::FIXTURES.'/facts', $dir);
+        file_put_contents("{$dir}/reach.json", str_replace('fixture-model', 'another-model', (string) file_get_contents("{$dir}/reach.json")));
+
+        $findings = $this->lint($this->setFor([]), ContentFacts::load($dir));
+
+        $this->assertContains('facts_stale', self::codes($findings, 'error'));
+    }
+
     public function test_without_facts_the_item_checks_are_skipped_and_said_so(): void
     {
         $set = $this->setFor(self::readJson(self::FIXTURES.'/cases/item_unknown.json'));
@@ -124,5 +147,12 @@ class ContentLintTest extends TestCase
 
         $errors = array_map(fn (Finding $f) => "{$f->code} {$f->subject}: {$f->message}", array_filter($findings, fn (Finding $f) => $f->isError()));
         $this->assertSame([], array_values($errors));
+    }
+
+    public function test_every_shipped_path_opens_with_four_early_quests(): void
+    {
+        $early = array_filter(ContentSet::fromResources()->questList(), fn (array $quest) => $quest['band'] === 'early' && $quest['status'] === 'published');
+
+        $this->assertSame(['workshop' => 4, 'arcane' => 4, 'grower' => 4, 'frontier' => 4], array_count_values(array_column($early, 'path')));
     }
 }

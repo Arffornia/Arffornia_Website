@@ -1,5 +1,16 @@
 {
   "version": 1,
+  "core_mods": [
+    "minecraft",
+    "arffornia",
+    "create",
+    "ae2",
+    "ars_nouveau",
+    "farmersdelight",
+    "mekanism",
+    "mekanismgenerators",
+    "mysticalagriculture"
+  ],
   "shared_mods": [
     "minecraft",
     "arffornia",

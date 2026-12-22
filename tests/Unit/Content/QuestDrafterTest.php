@@ -61,7 +61,7 @@ class QuestDrafterTest extends TestCase
         $drafts = $this->draft();
         $this->assertSame(['draft'], array_values(array_unique(array_column($drafts['quests'], 'status'))));
         $document = json_decode((string) file_get_contents(self::FIXTURES.'/base.json'), true, flags: JSON_THROW_ON_ERROR);
-        $document['quests']['quests'] = array_map(fn ($q) => ['status' => 'published'] + $q, $drafts['quests']);
+        $document['quests']['quests'] = [...$document['quests']['quests'], ...array_map(fn ($q) => ['status' => 'published'] + $q, $drafts['quests'])];
 
         $findings = (new ContentLint)->lint(ContentSet::fromDocument($document), ContentFacts::load(self::FIXTURES.'/facts'));
 

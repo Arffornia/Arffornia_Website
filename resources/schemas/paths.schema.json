@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arffornia.com/schemas/paths.schema.json",
   "title": "Arffornia player paths (spec 027)",
-  "description": "The shape of resources/paths/paths.json. mods lists the mod namespaces a path's kits and quests may use (P9); shared_mods are allowed on every path.",
+  "description": "The shape of resources/paths/paths.json. mods lists the mod namespaces a path's kits and quests may use (P9); shared_mods are allowed on every path; core_mods are in every version of the pack, and the kits of levels 1 and 2 and the early quests use only those.",
   "type": "object",
-  "required": ["version", "shared_mods", "paths"],
+  "required": ["version", "core_mods", "shared_mods", "paths"],
   "additionalProperties": false,
   "properties": {
     "version": {"type": "integer", "minimum": 1},
+    "core_mods": {"$ref": "#/$defs/mods"},
     "shared_mods": {"$ref": "#/$defs/mods"},
     "paths": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/path"}}
   },

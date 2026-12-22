@@ -1,0 +1,15 @@
+{
+  "format": "arffornia.content-world/1",
+  "biomes": 53,
+  "advancements": {
+    "minecraft": [
+      "story/enter_the_nether"
+    ]
+  },
+  "drops": {
+    "minecraft": [
+      "diamond",
+      "stone"
+    ]
+  }
+}

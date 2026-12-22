@@ -11,7 +11,11 @@
       "water_wheel": "bc",
       "wrench": "c",
       "goggles": "c",
-      "fluid_pipe": "bc"
+      "fluid_pipe": "bc",
+      "andesite_funnel": "bc",
+      "brass_hand": "c",
+      "lost_relic": "c",
+      "machine_part": ""
     },
     "mekanism": {
       "jetpack": "c"
@@ -19,6 +23,9 @@
     "minecraft": {
       "diamond": "",
       "stone": "b"
+    },
+    "farmersdelight": {
+      "flint_knife": "c"
     }
   },
   "tags": [

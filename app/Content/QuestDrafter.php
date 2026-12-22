@@ -40,8 +40,12 @@ final class QuestDrafter
         }
         foreach ($facts->deliveries as $item => $delivery) {
             if (in_array(self::namespace($item), $mods, true) && ! isset($taken[$item]) && ! isset($facts->unlocks[$item]) && $facts->isCraftedAtTable($item)) {
-                $band = $delivery['stage'] <= 1 ? 'early' : 'mid';
-                $candidates[] = $this->deliveryQuest($path, $item, $delivery, $band);
+                $reach = $facts->reach($item);
+                if ($reach === null) {
+                    continue;
+                }
+                $isFirstEvening = $delivery['stage'] <= 1 && $facts->coreReach($item) === 0 && in_array(self::namespace($item), $facts->coreMods, true);
+                $candidates[] = $this->deliveryQuest($path, $item, $delivery, $isFirstEvening ? 'early' : 'mid', $reach);
             }
         }
 
@@ -140,7 +144,7 @@ final class QuestDrafter
         ], 1, $place ? ['Place: %s', 'Poser : %s'] : ['Craft: %s', 'Fabriquer : %s']);
     }
 
-    private function deliveryQuest(string $path, string $item, array $delivery, string $band): array
+    private function deliveryQuest(string $path, string $item, array $delivery, string $band, int $reach): array
     {
         $target = 1;
         while ($target * 2 <= min($delivery['count'], (int) config('paths.drafts.max_target'))) {
@@ -149,6 +153,9 @@ final class QuestDrafter
         $criteria = ['trigger' => 'item_crafted', 'item' => $item];
         if ($target > 1) {
             $criteria['count'] = true;
+        }
+        if ($reach > 0) {
+            $criteria['conditions'] = [['type' => 'stage_at_least', 'n' => $reach]];
         }
 
         $names = $target > 1 ? ["Make {$target}: %s", "Produire {$target} : %s"] : ['Craft: %s', 'Fabriquer : %s'];
@@ -160,15 +167,18 @@ final class QuestDrafter
     private function quest(string $path, string $item, string $band, int $stage, array $criteria, int $target, array $names): array
     {
         $slug = substr(preg_replace('/[^a-z0-9_]+/', '_', str_replace(':', '_', $item)), 0, 100);
+        $name = [
+            'en' => mb_substr(str_replace('%s', $this->name($this->namesEn, $item), $names[0]), 0, 80),
+            'fr' => mb_substr(str_replace('%s', $this->name($this->namesFr, $item, $this->name($this->namesEn, $item)), $names[1]), 0, 80),
+        ];
 
         return [
             'key' => "arffornia:{$path}/{$slug}",
             'path' => $path,
             'band' => $band,
-            'name' => [
-                'en' => mb_substr(str_replace('%s', $this->name($this->namesEn, $item), $names[0]), 0, 80),
-                'fr' => mb_substr(str_replace('%s', $this->name($this->namesFr, $item, $this->name($this->namesEn, $item)), $names[1]), 0, 80),
-            ],
+            'name' => $name,
+            // A person writes the real sentence when they pick the draft.
+            'description' => $name,
             'xp' => (int) config("paths.drafts.xp.{$band}"),
             'arffs' => (int) config("paths.drafts.arffs.{$band}"),
             'criteria' => $criteria,

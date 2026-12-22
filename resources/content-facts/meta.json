@@ -6,11 +6,11 @@
         "tags_sha256": "17c25b66640e0688ae025eec9c7258ad61d2dfe21f295c8568c38d661ed28abc"
     },
     "model": {
-        "file": "proposal-docs168.json",
-        "sha256": "5ec2710b35a8dcc58fe26dc72a48abaa0d536241d9a094b5e1dcfe8e9a180c04",
-        "version": 0,
-        "status": "draft",
-        "source": "progression_gen.py arffornia-recipe-graph.json"
+        "file": "staging-v6.json",
+        "sha256": "19ac0d092d2c343f5e64959db8f57df07da045cee3b667344eca08c517a5a37e",
+        "version": 6,
+        "status": "published",
+        "source": "website"
     },
     "modpack_lock_sha256": null
 }

@@ -12,23 +12,23 @@
     },
     {
       "type": "item",
-      "item": "farmersdelight:rich_soil",
-      "count": 16
-    },
-    {
-      "type": "item",
-      "item": "farmersdelight:organic_compost",
+      "item": "farmersdelight:onion",
       "count": 8
     },
     {
       "type": "item",
-      "item": "treetap:tap",
-      "count": 2
+      "item": "minecraft:carrot",
+      "count": 8
     },
     {
       "type": "item",
-      "item": "farmersdelight:basket",
-      "count": 1
+      "item": "minecraft:potato",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "minecraft:composter",
+      "count": 2
     }
   ]
 }

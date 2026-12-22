@@ -66,6 +66,11 @@
           }
         ]
       }
+    ],
+    "core_mods": [
+      "minecraft",
+      "arffornia",
+      "create"
     ]
   },
   "quests": {
@@ -90,6 +95,54 @@
               "milestone": "create/water_power"
             }
           ]
+        },
+        "target": 1,
+        "version": 1,
+        "status": "published",
+        "description": {
+          "en": "Do it.",
+          "fr": "Fais-le."
+        }
+      },
+      {
+        "key": "arffornia:workshop/first_wrench",
+        "path": "workshop",
+        "band": "early",
+        "name": {
+          "en": "first_wrench",
+          "fr": "first_wrench"
+        },
+        "description": {
+          "en": "Do it.",
+          "fr": "Fais-le."
+        },
+        "xp": 50,
+        "arffs": 30,
+        "criteria": {
+          "trigger": "item_crafted",
+          "item": "create:wrench"
+        },
+        "target": 1,
+        "version": 1,
+        "status": "published"
+      },
+      {
+        "key": "arffornia:workshop/first_goggles",
+        "path": "workshop",
+        "band": "early",
+        "name": {
+          "en": "first_goggles",
+          "fr": "first_goggles"
+        },
+        "description": {
+          "en": "Do it.",
+          "fr": "Fais-le."
+        },
+        "xp": 50,
+        "arffs": 30,
+        "criteria": {
+          "trigger": "item_crafted",
+          "item": "create:goggles"
         },
         "target": 1,
         "version": 1,

@@ -16,7 +16,11 @@
       },
       "target": 1,
       "version": 1,
-      "status": "published"
+      "status": "published",
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      }
     }
   ],
   "severity": "error",

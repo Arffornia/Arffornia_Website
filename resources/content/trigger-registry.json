@@ -1,6 +1,6 @@
 {
   "format": "arffornia.trigger-registry/1",
-  "_about": "The quest grammar the mod evaluates (spec 027 quests, the 023/024 trigger format). Copied by hand from Arffornia_Mods a7a8513: trigger/TriggerEvents.java and the other TriggerEvent.of calls (triggers and event fields), trigger/Conditions.java REQUIRED (conditions), achievement/Criteria.java RESERVED, trigger/TriggerArgs.java (argument shapes). Refresh it when the mod changes; a mod-generated copy replaces it later. Field kinds: item and block ids are checked against the content facts; string, number and boolean are matched as is. progress value: the target is compared to the event's value field (biomes_explored, stat_reached), not counted. status planned: named by a spec, not emitted yet.",
+  "_about": "The quest grammar the mod evaluates (spec 027 quests, the 023/024 trigger format). Copied by hand from Arffornia_Mods a7a8513: trigger/TriggerEvents.java and the other TriggerEvent.of calls (triggers and event fields), trigger/Conditions.java REQUIRED (conditions), achievement/Criteria.java RESERVED, trigger/TriggerArgs.java (argument shapes). Refresh it when the mod changes; a mod-generated copy replaces it later. Field kinds: item and block ids are checked against the content facts; string, number and boolean are matched as is. progress value: the target is compared to the event's value field (biomes_explored, stat_reached), not counted. values: the ids a string field may name; an advancement or a milestone is checked against the content facts instead. status planned: named by a spec, not emitted yet.",
   "source": {
     "repo": "Arffornia_Mods",
     "commit": "a7a8513"
@@ -31,6 +31,9 @@
     "stat_reached": {"fields": {"stat": "string", "value": "number"}, "progress": "value"},
     "structure_entered": {"fields": {"structure": "string"}, "status": "planned", "spec": "027"},
     "market_delivered": {"fields": {"item": "item"}, "status": "planned", "spec": "027"}
+  },
+  "values": {
+    "machine": ["arffornia:smelter", "arffornia:alloy_furnace", "arffornia:assembler"]
   },
   "conditions": {
     "all": ["conditions"],

@@ -1,0 +1,54 @@
+{
+  "format": "arffornia.content-reach/1",
+  "model_sha256": "fixture-model",
+  "core_mods": [
+    "minecraft",
+    "arffornia",
+    "create"
+  ],
+  "pack": {
+    "1": {
+      "create": [
+        "water_wheel"
+      ]
+    },
+    "2": {
+      "create": [
+        "brass_hand"
+      ]
+    },
+    "3": {
+      "create": [
+        "mechanical_crafter"
+      ]
+    },
+    "never": {
+      "create": [
+        "lost_relic"
+      ]
+    }
+  },
+  "core": {
+    "1": {
+      "create": [
+        "water_wheel"
+      ]
+    },
+    "2": {
+      "create": [
+        "brass_hand",
+        "andesite_funnel"
+      ]
+    },
+    "3": {
+      "create": [
+        "mechanical_crafter"
+      ]
+    },
+    "never": {
+      "create": [
+        "lost_relic"
+      ]
+    }
+  }
+}
