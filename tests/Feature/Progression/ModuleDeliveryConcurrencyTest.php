@@ -45,35 +45,54 @@ class ModuleDeliveryConcurrencyTest extends ProgressionTestCase
         $progressionId = $this->player()->active_progression_id;
         $delivery = fn (string $id, int $count) => ['id' => $id, 'type' => 'module_delivered', 'stage' => 1, 'item' => self::CORE, 'count' => $count];
 
-        $this->inParallel([
+        $this->sendEvents($progressionId, [$this->completed('evt-00000001', 'arffornia/a')])->assertJsonPath('state.open_stage', 1);
+
+        $answers = $this->inParallel([
             $delivery('dlv-00000001', 5), $delivery('dlv-00000001', 5), $delivery('dlv-00000001', 5), $delivery('dlv-00000002', 3),
         ], $progressionId);
-        $this->sendEvents($progressionId, [$this->completed('evt-00000001', 'arffornia/a')])->assertJsonPath('state.open_stage', 2);
 
+        sort($answers);
+        $this->assertSame(['applied', 'applied', 'duplicate', 'duplicate'], $answers);
         $this->assertSame(8, (int) DB::table('progression_deliveries')->where('progression_id', $progressionId)->value('count'));
+        $this->assertSame(2, (int) Progression::find($progressionId)->open_stage);
         $this->assertSame(1, DB::table('progression_events')->where('type', 'stage_opened')->count());
     }
 
-    /** @param list<array<string, mixed>> $events one process each */
-    private function inParallel(array $events, int $progressionId): void
+    /**
+     * @param  list<array<string, mixed>>  $events  one process each
+     * @return list<string> what each process was answered: the event's status, or its error
+     */
+    private function inParallel(array $events, int $progressionId): array
     {
         DB::disconnect();
         $children = [];
         foreach ($events as $event) {
+            $answer = tempnam(sys_get_temp_dir(), 'delivery');
             $pid = pcntl_fork();
             if ($pid === 0) {
-                DB::reconnect();
-                $states = app(ProgressionStateService::class);
-                $states->apply(Progression::find($progressionId), [$event], $states->snapshot());
-                DB::disconnect();
-                // Leave the child without running PHPUnit shutdown handlers.
-                posix_kill(getmypid(), SIGKILL);
+                try {
+                    DB::reconnect();
+                    $states = app(ProgressionStateService::class);
+                    $outcome = $states->apply(Progression::find($progressionId), [$event], $states->snapshot());
+                    file_put_contents($answer, $outcome['results'][0]['status']);
+                    DB::disconnect();
+                } catch (\Throwable $e) {
+                    file_put_contents($answer, $e->getMessage());
+                } finally {
+                    // Leave the child without running PHPUnit shutdown handlers.
+                    posix_kill(getmypid(), SIGKILL);
+                }
             }
-            $children[] = $pid;
+            $children[$pid] = $answer;
         }
-        foreach ($children as $pid) {
+        $answers = [];
+        foreach ($children as $pid => $answer) {
             pcntl_waitpid($pid, $status);
+            $answers[] = file_get_contents($answer);
+            unlink($answer);
         }
         DB::reconnect();
+
+        return $answers;
     }
 }
