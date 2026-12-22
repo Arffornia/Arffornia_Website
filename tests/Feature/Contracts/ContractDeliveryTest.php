@@ -163,8 +163,8 @@ class ContractDeliveryTest extends ContractTestCase
         $oldest = $this->players[0];
         $newest = $this->player(['uuid' => $oldest->uuid]);
         // On Postgres an updated row moves to the end of the table, so an unordered read returns it last.
-        $oldest->touch();
-        $newest->touch();
+        DB::table('users')->where('id', $oldest->id)->update(['name' => 'Oldest']);
+        DB::table('users')->where('id', $newest->id)->update(['name' => 'Newest']);
 
         $this->bring($oldest, 2)->assertJsonPath('results.0.accepted', 2);
 
