@@ -33,13 +33,13 @@ async function stubGame(page: Page, initialTarget: string | null = null) {
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.__arfRequests = [];
-    w.arfforniaQuery = (q: { request: string; onSuccess: (r: string) => void }) => {
+    w.arfforniaQuery = (q: { request: string; onSuccess: (r: string) => void; onFailure: (c: number, m: string) => void }) => {
       const request = JSON.parse(q.request) as { type: string; milestone?: string | null };
       (w.__arfRequests as unknown[]).push(request);
       if (request.type === 'session') q.onSuccess(JSON.stringify({ token: 'pe1.test.token', expires_at: Date.now() / 1000 + 900 }));
-      if (request.type === 'target') {
+      else if (request.type === 'target') {
         void (w.__arfTarget as (m: string | null) => Promise<void>)(request.milestone ?? null).then(() => q.onSuccess('{"ok":true}'));
-      }
+      } else q.onFailure(400, 'unknown request');
       return 1;
     };
   });

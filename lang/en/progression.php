@@ -23,6 +23,7 @@ return [
         'no_session' => 'Open this page from the game to see your own progress.',
         'target_set' => 'Target this milestone',
         'target_clear' => 'Targeted: click to clear',
+        'target_tour' => 'Goal set. Press Esc to go back',
         'target_done' => 'Already done',
         'target_locked' => 'Not available yet',
         'target_pending' => 'Sending…',

@@ -104,6 +104,8 @@ export interface PlayerState {
   player?: { name: string; uuid?: string };
   done: string[];
   open_stage: number;
+  /** When set, the only milestones that can be available. */
+  only?: string[];
   deliveries?: Delivery[];
 }
 
