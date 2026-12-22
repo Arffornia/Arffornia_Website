@@ -107,7 +107,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Orbital contract (spec 033, docs/api/contracts.md): public counts; only the game server delivers
 Route::get('contracts/current', [ContractApiController::class, 'current'])->middleware('feature:contracts');
-Route::post('contracts/deliveries', [ContractApiController::class, 'deliveries'])->middleware(['feature:contracts', 'auth:sanctum', 'anyRole:reward_service']);
+Route::post('contracts/deliveries', [ContractApiController::class, 'deliveries'])->middleware(['feature:contracts', 'auth:sanctum']);
 
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 

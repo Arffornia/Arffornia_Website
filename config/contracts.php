@@ -20,8 +20,11 @@ return [
     'min_players' => 3,
     'max_players' => 40,
 
-    // Crates in one delivery call entry; a full inventory never holds more.
-    'max_crates_per_delivery' => 64,
+    // Crates in one delivery. A full inventory holds 144 of the smallest crate (16 bread).
+    'max_crates_per_delivery' => 256,
+
+    // How long after a contract closed a first crate brought in time is still paid. Longer than any outage we expect.
+    'late_delivery_days' => 14,
 
     'reward' => [
         'arffs' => 150,

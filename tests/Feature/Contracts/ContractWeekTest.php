@@ -133,6 +133,87 @@ class ContractWeekTest extends ContractTestCase
         $this->assertSame('station_windows', $this->live()->key);
     }
 
+    public function test_crates_brought_before_monday_and_sent_after_still_open_the_next_contract(): void
+    {
+        [$first, $second, $third] = $this->activePlayers(3);
+        $this->runAt('2026-12-14 18:00');
+        $this->travelToParis('2026-12-20 12:00');
+        array_map(fn ($player) => $this->play($player, 1800), [$first, $second, $third]);
+        $this->bring($first, 5);
+        $this->bring($second, 5);
+        $late = $this->delivery($third, 5);
+        $this->runAt('2026-12-21 18:00');
+        $this->assertSame('crew_bread', $this->live()->key);
+
+        $this->travelToParis('2026-12-21 18:02');
+        $this->send($late)->assertOk()->assertJsonPath('results.0.accepted', 5)->assertJsonPath('contract.key', 'station_windows');
+
+        $this->assertSame(3, PendingReward::where('source', 'contract')->count());
+        $this->assertSame(['opened', 'opened'], DB::table('orbital_contract_weeks')->pluck('outcome')->all());
+    }
+
+    public function test_crates_brought_after_monday_wait_for_the_next_one(): void
+    {
+        $players = $this->activePlayers(3);
+        $this->runAt('2026-12-14 18:00');
+        $this->travelToParis('2026-12-21 12:00');
+        array_map(fn ($player) => $this->play($player, 1800), $players);
+        $this->runAt('2026-12-21 18:00');
+        $this->travelToParis('2026-12-21 18:30');
+        array_map(fn ($player) => $this->bring($player, 5), $players);
+
+        $this->runAt('2026-12-21 18:31');
+
+        $this->assertSame('crew_bread', $this->live()->key);
+    }
+
+    public function test_a_late_first_run_opens_the_week_with_its_usual_share_limit(): void
+    {
+        $this->activePlayers(3);
+
+        $this->runAt('2026-12-15 20:30');
+
+        $this->assertSame('2026-12-17 19:00:00', $this->live()->share_until->toDateTimeString());
+    }
+
+    public function test_a_late_run_lifts_up_to_monday_then_opens_the_next_contract(): void
+    {
+        $players = $this->activePlayers(3);
+        $this->runAt('2026-12-14 18:00');
+        $first = $this->live();
+        $this->travelToParis('2026-12-18 21:00');
+        array_map(fn ($player) => $this->bring($player, 5), $players);
+        $this->play($players[0], 1800);
+
+        $this->runAt('2026-12-22 21:00');
+
+        $this->assertSame(['2026-12-19' => 5, '2026-12-20' => 5, '2026-12-21' => 5], DB::table('orbital_contract_lifts')->where('contract_id', $first->id)->orderBy('id')->get()
+            ->mapWithKeys(fn ($lift) => [substr((string) $lift->lift_on, 0, 10) => (int) $lift->crates])->all());
+        $this->assertSame(['station_windows', 0], [$this->live()->key, $this->live()->lifted]);
+    }
+
+    public function test_an_evening_with_an_empty_hold_is_not_made_up_later(): void
+    {
+        $players = $this->activePlayers(3);
+        $this->runAt('2026-12-14 18:00');
+        $this->runAt('2026-12-15 20:00');
+        array_map(fn ($player) => $this->bring($player, 5), $players);
+
+        $this->runAt('2026-12-16 20:00');
+
+        $this->assertSame(5, $this->live()->lifted);
+    }
+
+    public function test_a_monday_without_active_players_leaves_the_goal_alone(): void
+    {
+        $this->activePlayers(20);
+        $this->runAt('2026-12-14 18:00');
+
+        $this->runAt('2026-12-28 18:00');
+
+        $this->assertSame([100, 'open'], [$this->live()->goal, $this->live()->status]);
+    }
+
     public function test_the_catalogue_starts_again_after_its_last_entry(): void
     {
         $engine = app(ContractEngine::class);

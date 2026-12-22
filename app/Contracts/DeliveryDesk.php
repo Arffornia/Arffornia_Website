@@ -30,6 +30,8 @@ class DeliveryDesk
     {
         $this->engine->advance();
         $results = DB::transaction(fn () => $this->apply($deliveries), 3);
+        // Crates sent late may have covered the goal in time for Monday's opening.
+        $this->engine->advance();
         $this->engine->payOutstanding();
 
         return $results;
@@ -104,7 +106,8 @@ class DeliveryDesk
         }
         if ($contract->status === OrbitalContract::STATUS_CLOSED) {
             // Brought in time, sent late: a first crate still earns the reward.
-            if ($at->gt($contract->closed_at) || $playerCrates > 0) {
+            $isTooLate = $contract->closed_at->lt(now()->subDays((int) config('contracts.late_delivery_days')));
+            if ($isTooLate || $at->gt($contract->closed_at) || $playerCrates > 0) {
                 return $refuse(self::REASON_CLOSED);
             }
 
