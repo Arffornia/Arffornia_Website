@@ -7,6 +7,7 @@ use App\Models\PathQuest;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Paths\PathCatalogue;
+use App\Paths\PathProgress;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -210,7 +211,8 @@ class PathsTest extends ApiTestCase
     public function test_path_state_of_a_player_hidden_from_rankings_is_read_by_the_game_the_player_and_admins(): void
     {
         $hidden = $this->player(['show_in_rankings' => false]);
-        $this->choose($hidden, 'workshop');
+        // Not through the API: an auth:sanctum request would leave sanctum as the default guard and hide a wrong guard here.
+        app(PathProgress::class)->choose($hidden, 'workshop');
         $admin = $this->player(['role' => 'user,admin']);
 
         $this->asService('reward_service')->getJson("/api/players/{$hidden->uuid}/paths")
