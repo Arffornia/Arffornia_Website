@@ -2,6 +2,7 @@ import { mountProgressionGraph } from '../../packages/progression-graph/src/inde
 import type { GraphLayout, Locale, NodeState, PlayerState, Snapshot, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
 import { fromApi, getJson, HttpError, loadItemNames, withLayout, type ApiState } from './progression-data.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { targetNote, type TargetRequest } from './progression-target.ts';
 import { tourState, withTourGoals, type Tour } from './progression-tour.ts';
 
 /**
@@ -22,7 +23,7 @@ interface PageConfig {
   iconBase: string;
   stateUrl: string;
   locale: Locale;
-  messages: Record<'no_model' | 'no_session' | 'target_set' | 'target_clear' | 'target_tour' | 'target_done' | 'target_locked' | 'target_pending' | 'target_refused', string>;
+  messages: Record<'no_model' | 'no_session' | 'target_set' | 'target_clear' | 'target_tour' | 'target_done' | 'target_locked' | 'target_pending' | 'target_pending_next' | 'target_set_next' | 'target_refused', string>;
 }
 
 interface Session {
@@ -101,8 +102,9 @@ async function main() {
   let theme: 'dark' | 'light' = 'dark';
   let state: PlayerState | null = null;
   let target: string | null = null;
-  let pending: string | null = null;
-  let refusedKey: string | null = null;
+  let pending: TargetRequest | null = null;
+  let answered: (TargetRequest & { accepted: boolean }) | null = null;
+  let answeredUnseen = false;
   let highlight: string | null = null;
   let tour: Tour | null = null;
   let revealed: string | null = null;
@@ -137,7 +139,7 @@ async function main() {
     button.type = 'button';
     button.className = 'embed-target';
     const m = config!.messages;
-    if (pending === key) {
+    if (pending?.key === key) {
       button.textContent = m.target_pending;
       button.disabled = true;
     } else if (nodeState === 'done') {
@@ -157,16 +159,16 @@ async function main() {
       button.textContent = m.target_locked;
       button.disabled = true;
     }
-    if (refusedKey === key) {
-      const wrap = document.createElement('div');
-      const note = document.createElement('p');
-      note.className = 'embed-target__refused';
-      note.setAttribute('role', 'alert');
-      note.textContent = m.target_refused;
-      wrap.append(button, note);
-      return wrap;
-    }
-    return button;
+    const note = targetNote(key, { pending, answered, target, inTour: tour !== null, enabled: !button.disabled });
+    if (!note) return button;
+    const refused = note === 'target_refused';
+    const wrap = document.createElement('div');
+    const line = document.createElement('p');
+    line.className = refused ? 'embed-target__refused' : 'embed-target__next';
+    line.setAttribute('role', refused ? 'alert' : 'status');
+    line.textContent = m[note];
+    wrap.append(button, line);
+    return wrap;
   }
 
   function mount() {
@@ -255,16 +257,20 @@ async function main() {
 
   async function setTarget(key: string, milestone: string | null) {
     if (!query || pending) return;
-    pending = key;
-    refusedKey = null;
+    const request = { key, milestone };
+    pending = request;
+    answered = null;
     mount();
     try {
       await ask(query, { type: 'target', milestone });
+      answered = { ...request, accepted: true };
+      if (!tour) target = milestone;
     } catch (error) {
-      refusedKey = key;
+      answered = { ...request, accepted: false };
       console.error(String(error));
     }
     pending = null;
+    answeredUnseen = !document.hasFocus();
     await refresh();
   }
 
@@ -282,6 +288,9 @@ async function main() {
   }
 
   window.addEventListener('arffornia:shown', () => {
+    // The game takes the focus from a closed graph: an answer that came then still has to be read.
+    if (!answeredUnseen) answered = null;
+    answeredUnseen = false;
     if (!icon) void retryIcons();
     if (!itemNames) void retryItemNames();
     void refresh();

@@ -24,6 +24,7 @@ const STRINGS = {
     data_errors: 'Data errors',
     search_button: 'Search',
     palette_placeholder: 'Search a milestone, an item, a mod or a stage',
+    search_short: 'Milestone, item, mod',
     palette_empty: 'No result',
     palette_keys: '↑ ↓ to move · Enter to open · Esc to close',
     kind_milestone: 'Milestone',
@@ -60,14 +61,14 @@ const STRINGS = {
   },
   fr: {
     title: 'Progression',
-    stage: 'Palier :n',
+    stage: 'Étape :n',
     milestones: ':done / :total jalons',
-    threshold_left: 'Encore {b}:left jalons{/b} pour le seuil de :pct %, puis livre le module pour ouvrir le palier :next',
-    threshold_met: 'Seuil de :pct % atteint : livre le module pour ouvrir le palier :next',
-    elevator: 'Ascenseur orbital',
+    threshold_left: 'Encore {b}:left jalons{/b} pour le seuil de :pct %, puis livre le module pour ouvrir l’étape :next',
+    threshold_met: 'Seuil de :pct % atteint : livre le module pour ouvrir l’étape :next',
+    elevator: 'Ascenseur spatial',
     elevator_phase: 'Phase :n / :total',
-    module_empty: "Pas encore de module pour ce palier",
-    module_hint: 'Livré avec le seuil du palier, il ouvre le palier :next',
+    module_empty: 'Pas encore de module pour cette étape',
+    module_hint: 'Livré avec le seuil de l’étape, il ouvre l’étape :next',
     catalog: 'Tous les jalons, sans joueur',
     all: 'Tout',
     tags_label: 'Filtrer les mods par thème',
@@ -76,17 +77,18 @@ const STRINGS = {
     locked: 'Verrouillé',
     incoming: 'Nécessaire avant (en amont)',
     outgoing: 'Ouvert ensuite (en aval)',
-    backward: 'Prérequis placé à un palier ultérieur : erreur de données, visible au survol',
-    backward_tip: 'Demande « :title » du palier :from, plus tard que ce jalon (palier :to) : erreur de données dans l’arbre',
+    backward: 'Prérequis placé à une étape ultérieure : erreur de données, visible au survol',
+    backward_tip: 'Demande « :title » de l’étape :from, plus tard que ce jalon (étape :to) : erreur de données dans l’arbre',
     data_errors: 'Erreurs de données',
     search_button: 'Rechercher',
-    palette_placeholder: 'Chercher un jalon, un item, un mod ou un palier',
+    palette_placeholder: 'Chercher un jalon, un item, un mod ou une étape',
+    search_short: 'Jalon, item, mod',
     palette_empty: 'Aucun résultat',
     palette_keys: '↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer',
     kind_milestone: 'Jalon',
     kind_item: 'Item',
     kind_graph: 'Mod',
-    kind_stage: 'Palier',
+    kind_stage: 'Étape',
     item_in: 'dans :title',
     graph_only: 'n’afficher que ce mod',
     path: 'Chemin depuis ta progression',
@@ -103,7 +105,7 @@ const STRINGS = {
     theme_dark: 'Passer au thème sombre',
     theme_light: 'Passer au thème clair',
     close: 'Fermer',
-    stage_of: 'Palier :n',
+    stage_of: 'Étape :n',
     validate_deliver: 'Livrer',
     validate_none: 'Rien à livrer pour le moment',
     unlocks: 'Débloque',
@@ -144,6 +146,10 @@ export function translator(locale: Locale) {
     text(value: Text | undefined): string {
       if (!value) return '';
       return (locale === 'fr' && value.fr) || value.en;
+    },
+    graph(graph: { key: string; name: Text } | undefined): string {
+      if (!graph) return '';
+      return locale === 'fr' && !graph.name.fr && graph.key === 'tutorial' ? table.beacon_tutorial : this.text(graph.name);
     },
     tag(tag: string): string {
       const names: Record<string, string> = TAGS[locale] ?? TAGS.en;
