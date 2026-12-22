@@ -64,6 +64,40 @@ class ContractEngine
         }, 3);
     }
 
+    /** The planned contract, or the next of the catalogue, now instead of on Monday. */
+    public function openNextNow(?int $players = null): OrbitalContract
+    {
+        return DB::transaction(function () use ($players) {
+            $live = $this->lockLive();
+            $next = $this->next();
+            $this->close($live);
+
+            return $this->open($next, $players ?? $this->activePlayers());
+        }, 3);
+    }
+
+    /**
+     * Sets what opens next. Null goes back to the catalogue's order.
+     *
+     * @param  array<string, mixed>|null  $columns
+     */
+    public function plan(?array $columns, ?User $admin = null): void
+    {
+        DB::transaction(function () use ($columns, $admin) {
+            OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->delete();
+            if ($columns !== null) {
+                OrbitalContract::create([...$columns, 'status' => OrbitalContract::STATUS_PLANNED, 'created_by' => $admin?->id]);
+            }
+        });
+    }
+
+    /** What opens next: the admin's choice, else the catalogue entry after the last one opened. */
+    public function next(): OrbitalContract
+    {
+        return OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->lockForUpdate()->first()
+            ?? new OrbitalContract($this->catalogue->columns($this->catalogue->after($this->lastKey())));
+    }
+
     public function closeNow(): void
     {
         DB::transaction(fn () => $this->close($this->lockLive()), 3);
@@ -171,10 +205,8 @@ class ContractEngine
         if ($live !== null && $live->status === OrbitalContract::STATUS_OPEN) {
             $this->liftCrates($live, $week, $live->hold());
         }
+        $next = $this->next();
         $this->close($live);
-
-        $next = OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->lockForUpdate()->first()
-            ?? new OrbitalContract($this->catalogue->columns($this->catalogue->after($this->lastKey())));
         $this->open($next, $active);
     }
 

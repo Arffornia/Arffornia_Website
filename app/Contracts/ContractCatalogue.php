@@ -39,8 +39,15 @@ class ContractCatalogue
      */
     public function columns(string $key): array
     {
-        $entry = $this->entries()[$key];
+        return $this->columnsOf($this->entries()[$key]);
+    }
 
+    /**
+     * @param  array<string, mixed>  $entry  in the catalogue file's format
+     * @return array<string, mixed>
+     */
+    public function columnsOf(array $entry): array
+    {
         return [
             'key' => $entry['key'],
             'item' => $entry['item'],
