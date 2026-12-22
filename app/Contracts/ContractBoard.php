@@ -3,12 +3,16 @@
 namespace App\Contracts;
 
 use App\Models\OrbitalContract;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /** What anyone may read of the live contract: counts only, never who brought what. */
 class ContractBoard
 {
+    private const ARCHIVE_SIZE = 12;
+
     public function __construct(private readonly ContractEngine $engine) {}
 
     /** @return array{contract: array<string, mixed>|null, next_opening_at: string} */
@@ -20,6 +24,36 @@ class ContractBoard
             'contract' => $contract === null ? null : $this->describe($contract),
             'next_opening_at' => ContractCalendar::nextOpening(CarbonImmutable::now())->toIso8601ZuluString(),
         ];
+    }
+
+    /**
+     * What the page shows. A signed-in player also reads their own crates; nobody else's.
+     *
+     * @return array<string, mixed>
+     */
+    public function page(?User $viewer): array
+    {
+        $contract = $this->engine->live();
+        $now = CarbonImmutable::now();
+
+        return [
+            'contract' => $contract,
+            'players' => $contract === null ? 0 : DB::table('orbital_contract_players')->where('contract_id', $contract->id)->count(),
+            'viewerCrates' => $contract === null || $viewer === null ? null
+                : (int) DB::table('orbital_contract_players')->where('contract_id', $contract->id)->where('user_id', $viewer->id)->value('crates'),
+            'nextLift' => $contract?->status === OrbitalContract::STATUS_OPEN ? ContractCalendar::nextLift($now)->setTimezone(config('contracts.timezone')) : null,
+            'nextOpening' => ContractCalendar::nextOpening($now)->setTimezone(config('contracts.timezone')),
+            'archive' => $this->archive(),
+        ];
+    }
+
+    /** @return LengthAwarePaginator<int, OrbitalContract> finished contracts, newest first */
+    private function archive(): LengthAwarePaginator
+    {
+        return OrbitalContract::where('status', OrbitalContract::STATUS_CLOSED)->whereNotNull('completed_at')
+            ->select('orbital_contracts.*')
+            ->selectSub(DB::table('orbital_contract_players')->whereColumn('contract_id', 'orbital_contracts.id')->selectRaw('COUNT(*)'), 'players_count')
+            ->orderByDesc('completed_at')->orderByDesc('id')->paginate(self::ARCHIVE_SIZE);
     }
 
     /** @return array<string, mixed> */

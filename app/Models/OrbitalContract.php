@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $completed_at
  * @property Carbon|null $closed_at
  * @property int|null $created_by
+ * @property-read int|null $players_count
  */
 class OrbitalContract extends Model
 {
@@ -59,6 +60,14 @@ class OrbitalContract extends Model
         'completed_at' => 'datetime',
         'closed_at' => 'datetime',
     ];
+
+    /** A text column in the request's locale. */
+    public function text(string $column): string
+    {
+        $text = $this->getAttribute($column);
+
+        return $text[app()->getLocale()] ?? $text['en'];
+    }
 
     public function hold(): int
     {

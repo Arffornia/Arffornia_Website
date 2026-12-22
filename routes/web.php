@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\AdminTutorialFunnelController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContractController;
 use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -70,6 +71,9 @@ Route::get('embed/progression', [ProgressionEmbedController::class, 'page'])->na
 Route::get('badges', [BadgeController::class, 'catalogueView'])->name('badges');
 Route::get('badges/scoreboard', [BadgeController::class, 'scoreboardView'])->name('badges.scoreboard');
 Route::get('badges/{id}', [BadgeController::class, 'badgeView'])->where('id', '[a-z0-9_.-]+:[a-z0-9_.-]+')->name('badges.show');
+
+// Orbital contract (spec 033)
+Route::get('contract', [ContractController::class, 'show'])->middleware('feature:contracts')->name('contract');
 
 // News
 Route::get('news', [NewsController::class, 'allNewsView']);

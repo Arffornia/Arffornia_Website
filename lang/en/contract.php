@@ -1,7 +1,75 @@
 <?php
 
 // Orbital contract (spec 033): reward label and public page.
-
 return [
     'reward_label' => 'Orbital contract: :name',
+    'title' => 'Orbital contract',
+    'eyebrow' => 'Orbital contract of the week',
+    'asked' => 'One crate holds',
+    'item_count' => ':count × :item',
+    'do' => 'Gather :goods, then type /station in game and right-click the cargo dock. There is nothing else to craft.',
+    'progress' => 'Crates brought',
+    'crates_reading' => ':current of :max',
+    'hold_label' => ':lifted crates sent, :hold in the hold, :left still to bring',
+    'legend' => [
+        'lifted' => '{1} :count crate sent|[0,*] :count crates sent',
+        'hold' => '{1} :count crate in the hold|[0,*] :count crates in the hold',
+        'left' => '{1} :count crate to bring|[0,*] :count crates to bring',
+    ],
+    'extra' => '{1} Plus :count extra crate.|[2,*] Plus :count extra crates. The crew says thanks.',
+    'done_tag' => 'Goal reached',
+    'facts' => [
+        'next_lift' => 'Next launch',
+        'last_lift' => 'Last launch',
+        'today' => 'Tonight at :time',
+        'tomorrow' => 'Tomorrow at :time',
+        'lift_max' => ':count crates at most, Paris time',
+        'nothing_waiting' => 'The hold is empty for now',
+        'completed' => 'Everything is in orbit',
+        'completed_on' => 'since :date',
+        'players' => 'Players who helped',
+        'players_none' => 'The first crate can be yours',
+        'players_some' => 'with one crate or more',
+        'next_contract' => 'Next contract',
+        'next_contract_open' => 'if all the crates are in by then',
+        'next_contract_done' => 'at :time, Paris time',
+    ],
+    'mine' => [
+        'title' => 'Your part',
+        'none' => 'You have not brought a crate yet. One is enough for the whole reward.',
+        'none_done' => 'The goal is reached, and one crate still earns you the whole reward.',
+        'some' => '{1} You brought :count crate: the reward is yours. It comes when the last crates leave.|[2,*] You brought :count crates: the reward is yours. It comes when the last crates leave.',
+        'some_done' => '{1} You brought :count crate. Your reward is ready in game: type /arffornia shop claim_reward.|[2,*] You brought :count crates. Your reward is ready in game: type /arffornia shop claim_reward.',
+    ],
+    'reward' => [
+        'title' => 'The reward',
+        'lead' => 'Bring one crate to get the full reward. It is the same for everyone.',
+        'arffs' => ':count Arffs',
+        'arffs_hint' => 'for the shop',
+        'item_hint' => 'decorative blocks',
+        'xp' => ':count XP',
+        'xp_hint' => 'for your path, if you have one',
+    ],
+    'how' => [
+        'title' => 'How it works',
+        'steps' => [
+            ['title' => 'Gather the items', 'text' => 'By hand or with your factory, about eight minutes of work per crate. The crate itself is not crafted.'],
+            ['title' => 'Bring them to the Station', 'text' => 'Type /station in game, then right-click the cargo dock with the goods on you.'],
+            ['title' => 'The Station launches them', 'text' => 'Every evening at :time, part of the hold leaves for orbit. A full contract takes three evenings at least.'],
+        ],
+        'note' => 'A contract is a side job: it does not move your progression forward. If the goal is not reached by Monday, the contract stays open.',
+    ],
+    'empty' => [
+        'title' => 'No contract at the moment',
+        'text' => 'The crew is getting the next order ready. It opens on :date at :time, Paris time.',
+    ],
+    'archive' => [
+        'title' => 'Finished contracts',
+        'empty' => 'No contract finished yet. The first one will stay on this page.',
+        'crates' => '{1} :count crate|[0,*] :count crates',
+        'players' => '{1} :count player|[0,*] :count players',
+        'pages' => 'Pages of finished contracts',
+        'newer' => 'Newer',
+        'older' => 'Older',
+    ],
 ];

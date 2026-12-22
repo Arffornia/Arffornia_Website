@@ -12,13 +12,14 @@
         ['href' => url('/wiki'), 'label' => __('nav.wiki')],
         ['href' => url('/shop'), 'label' => __('nav.shop')],
         ['href' => url('/vote'), 'label' => __('nav.vote')],
-        ['id' => 'nav-server', 'label' => __('nav.server'), 'title' => __('nav.server_title'), 'children' => [
+        ['id' => 'nav-server', 'label' => __('nav.server'), 'title' => __('nav.server_title'), 'children' => array_values(array_filter([
+            config('contracts.enabled') ? ['href' => route('contract'), 'label' => __('nav.contract'), 'hint' => __('nav.hints.contract'), 'iso' => 'season'] : null,
             ['href' => url('/news'), 'label' => __('nav.news'), 'hint' => __('nav.hints.news'), 'iso' => 'news'],
             ['href' => route('mods'), 'label' => __('nav.mods'), 'hint' => __('nav.hints.mods'), 'iso' => 'mods'],
             ['href' => route('badges'), 'label' => __('nav.badges'), 'hint' => __('nav.hints.badges'), 'iso' => 'badges'],
             ['href' => url('/reglement'), 'label' => __('nav.rules'), 'hint' => __('nav.hints.rules'), 'iso' => 'rules'],
             ['href' => config('site.map_url'), 'label' => __('nav.map'), 'hint' => __('nav.hints.map'), 'iso' => 'map', 'external' => true],
-        ]],
+        ]))],
         $user?->hasRole('admin') ? ['href' => route('adminPanel'), 'label' => __('nav.admin'), 'class' => 'ui-nav__admin'] : null,
     ]));
     $here = url()->current();

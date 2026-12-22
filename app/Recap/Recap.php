@@ -161,7 +161,7 @@ class Recap
         $text = 'recap.contract.'.($isCompleted ? 'completed' : 'open').($crates > 0 ? '_shared' : '');
 
         return $this->fact('contract', __($text, [
-            'name' => $contract->name[app()->getLocale()] ?? $contract->name['en'],
+            'name' => $contract->text('name'),
             'delivered' => min($contract->delivered, $contract->goal),
             'goal' => $contract->goal,
         ]), ['contract_id' => $contract->id, 'status' => $contract->status, 'player_crates' => $crates]);
