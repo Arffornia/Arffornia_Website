@@ -1,0 +1,20 @@
+{
+  "about": "a kit label without French",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:wrench",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "schema"
+}

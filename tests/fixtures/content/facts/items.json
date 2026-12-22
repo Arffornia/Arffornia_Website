@@ -1,0 +1,35 @@
+{
+  "format": "arffornia.content-items/1",
+  "items": {
+    "arffornia": {
+      "space_elevator": "b"
+    },
+    "create": {
+      "andesite_alloy": "c",
+      "mechanical_crafter": "bc",
+      "shaft": "bc",
+      "water_wheel": "bc",
+      "wrench": "c",
+      "goggles": "c",
+      "fluid_pipe": "bc",
+      "andesite_funnel": "bc",
+      "brass_hand": "c",
+      "lost_relic": "c",
+      "machine_part": "",
+      "gated_in_pack": "c"
+    },
+    "mekanism": {
+      "jetpack": "c"
+    },
+    "minecraft": {
+      "diamond": "",
+      "stone": "b"
+    },
+    "farmersdelight": {
+      "flint_knife": "c"
+    }
+  },
+  "tags": [
+    "c:ingots/iron"
+  ]
+}

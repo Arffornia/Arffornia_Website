@@ -1,0 +1,2 @@
+{"id": "create:crafting/wrench", "type": "minecraft:crafting", "ingredients": [], "result": {"item": "create:wrench", "count": 1}}
+{"id": "create:pressing/diamond", "type": "create:pressing", "ingredients": [], "result": {"item": "minecraft:diamond", "count": 1}}

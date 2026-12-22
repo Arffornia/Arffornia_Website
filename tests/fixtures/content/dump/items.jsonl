@@ -1,0 +1,3 @@
+{"id": "create:water_wheel", "mod": "create", "name_key": "block.create.water_wheel"}
+{"id": "create:wrench", "mod": "create", "name_key": "item.create.wrench"}
+{"id": "minecraft:diamond", "mod": "minecraft", "name_key": "item.minecraft.diamond"}

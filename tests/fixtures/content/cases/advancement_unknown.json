@@ -1,0 +1,29 @@
+{
+  "about": "an advancement no mod has",
+  "quests": [
+    {
+      "key": "arffornia:workshop/nowhere",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "nowhere",
+        "fr": "nowhere"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 150,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "advancement_earned",
+        "advancement": "minecraft:story/enter_the_moon"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "value_unknown"
+}

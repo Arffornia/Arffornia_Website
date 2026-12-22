@@ -12,12 +12,12 @@
     },
     {
       "type": "item",
-      "item": "ae2:network_tool",
+      "item": "rftoolsbase:smartwrench",
       "count": 1
     },
     {
       "type": "item",
-      "item": "rftoolsbase:smartwrench",
+      "item": "measurements:tape_measure",
       "count": 1
     },
     {

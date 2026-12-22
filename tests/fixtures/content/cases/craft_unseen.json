@@ -1,0 +1,29 @@
+{
+  "about": "a craft the mod cannot see",
+  "quests": [
+    {
+      "key": "arffornia:workshop/part",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "part",
+        "fr": "part"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 150,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:machine_part"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "craft_unseen"
+}
