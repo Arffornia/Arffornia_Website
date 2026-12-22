@@ -4,6 +4,7 @@ use App\Http\Controllers\AchievementApiController;
 use App\Http\Controllers\AdminAchievementController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\ContractApiController;
 use App\Http\Controllers\CosmeticController;
 use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\GameMilestoneEditController;
@@ -103,6 +104,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('shop/cosmetics/{key}/buy', [CosmeticController::class, 'buy'])->where('key', CosmeticController::KEY_PATTERN)->middleware('throttle:shop-buy');
     Route::post('shop/cosmetics/{key}/undo', [CosmeticController::class, 'undo'])->where('key', CosmeticController::KEY_PATTERN)->middleware('throttle:shop-buy');
 });
+
+// Orbital contract (spec 033, docs/api/contracts.md): public counts; only the game server delivers
+Route::get('contracts/current', [ContractApiController::class, 'current'])->middleware('feature:contracts');
+Route::post('contracts/deliveries', [ContractApiController::class, 'deliveries'])->middleware(['feature:contracts', 'auth:sanctum']);
 
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 

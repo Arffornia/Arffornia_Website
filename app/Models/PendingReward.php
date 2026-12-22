@@ -72,6 +72,8 @@ class PendingReward extends Model
 
     public const SOURCE_ADMIN = 'admin';
 
+    public const SOURCE_CONTRACT = 'contract';
+
     /**
      * `commands` is the legacy console-command form, still written while game servers run a mod version that
      * reads it over JDBC. Delivery uses `contents`.

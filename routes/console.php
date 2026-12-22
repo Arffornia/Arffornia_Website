@@ -23,3 +23,6 @@ Schedule::call(fn () => Cache::forever(config('metrics.scheduler_heartbeat_key')
 
 // Achievements (spec 024): retire ended seasonal entries and recompute rarity, at night.
 Schedule::command('achievements:nightly')->dailyAt('04:10');
+
+// Orbital contract (spec 033): evening lift, Monday opening, payouts. A late run catches up.
+Schedule::command('contracts:advance')->everyMinute()->withoutOverlapping(5)->when(fn () => (bool) config('contracts.enabled'));
