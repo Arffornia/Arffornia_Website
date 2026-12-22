@@ -115,6 +115,8 @@ class ProgressionEmbedTest extends ProgressionTestCase
         $response->assertOk();
         $response->assertSee('api\\/embed\\/progression\\/state', false);
         $response->assertSee(__('progression.embed.target_set', [], 'fr'));
+        $response->assertSee(json_encode(__('progression.embed.target_set_next', [], 'fr')), false);
+        $response->assertSee(json_encode(__('progression.embed.target_pending_next', [], 'fr')), false);
         $response->assertDontSee('headerContainer', false);
         $response->assertDontSee('pe1.', false);
     }

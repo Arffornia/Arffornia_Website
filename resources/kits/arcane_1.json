@@ -12,18 +12,18 @@
     },
     {
       "type": "item",
-      "item": "ars_nouveau:novice_spell_book",
+      "item": "minecraft:book",
       "count": 1
     },
     {
       "type": "item",
-      "item": "occultism:dictionary_of_spirits",
-      "count": 1
+      "item": "ars_nouveau:blue_archwood_sapling",
+      "count": 2
     },
     {
       "type": "item",
-      "item": "ars_nouveau:source_gem",
-      "count": 8
+      "item": "minecraft:bone_meal",
+      "count": 16
     }
   ]
 }

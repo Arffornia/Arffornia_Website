@@ -1,0 +1,16 @@
+{
+    "format": "arffornia.content-facts/1",
+    "dump": {
+        "items_sha256": "f03eba65fc1773b30d95060f35719d4fa9f0d603392a40c02b9b25b2c4404e55",
+        "recipes_sha256": "a64100343de8d0d5d44e54344c13e5e586867c2b1288225689285422bd6b6cac",
+        "tags_sha256": "17c25b66640e0688ae025eec9c7258ad61d2dfe21f295c8568c38d661ed28abc"
+    },
+    "model": {
+        "file": "staging-v6.json",
+        "sha256": "19ac0d092d2c343f5e64959db8f57df07da045cee3b667344eca08c517a5a37e",
+        "version": 6,
+        "status": "published",
+        "source": "website"
+    },
+    "modpack_lock_sha256": null
+}

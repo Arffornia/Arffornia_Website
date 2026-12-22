@@ -17,18 +17,13 @@
     },
     {
       "type": "item",
-      "item": "pipez:item_pipe",
-      "count": 16
+      "item": "create:cogwheel",
+      "count": 8
     },
     {
       "type": "item",
-      "item": "pipez:energy_pipe",
-      "count": 16
-    },
-    {
-      "type": "item",
-      "item": "powah:energy_cable_starter",
-      "count": 16
+      "item": "create:belt_connector",
+      "count": 4
     }
   ]
 }

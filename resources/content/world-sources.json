@@ -1,0 +1,13 @@
+{
+  "format": "arffornia.world-sources/1",
+  "_about": "Items a player gets from the world in a way neither a recipe nor a loot table shows (content-facts reach.json and world.json miss them). stage is the first progression stage a player can have it at; why is the evidence.",
+  "items": {
+    "farmersdelight:straw": {"stage": 0, "why": "drops when a knife cuts grass, rice or wheat (FarmersDelight loot_modifiers/straw_from_*); the flint knife is free"},
+    "ars_nouveau:sourceberry_bush": {"stage": 0, "why": "bushes grow in the overworld (ars_nouveau biome_modifier/common_source_berry)"},
+    "cataclysm:ignitium_ingot": {"stage": 0, "why": "loot of the Ignis boss (L_Ender's Cataclysm loot table)"},
+    "mysticalagriculture:prudentium_essence": {"stage": 3, "why": "its crop drops it from code, not from a loot table; the seed waits for the milestone of the essence"},
+    "farmersdelight:rice_panicle": {"stage": 0, "why": "dropped by the ripe rice crop (FarmersDelight loot_table/blocks/rice_panicles)"},
+    "occultism:spirit_attuned_gem": {"stage": 0, "why": "a diamond thrown in spirit fire comes out as an item on the ground (SpiritFireBlock)"},
+    "occultism:familiar_ring": {"stage": 2, "why": "the ritual drops its result on the ground (occultism Ritual.dropResult)"}
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format": "arffornia.content-denylist/1",
+  "_about": "Items no kit may hold (spec 027 P3: never a tool that changes the pace of a stage). Patterns are shell globs on the registry id. content:check warns when a pattern matches nothing in the content facts, so a renamed item does not slip through. kit_waivers: items a path kit may give before their stage, each with a reason.",
+  "kit_waivers": [
+    {"item": "statues:player_statue", "reason": "decoration: a statue of the player that no recipe uses"}
+  ],
+  "entries": [
+    {"pattern": "minecraft:elytra", "reason": "flight"},
+    {"pattern": "ironjetpacks:jetpack", "reason": "flight"},
+    {"pattern": "mekanism:jetpack*", "reason": "flight"},
+    {"pattern": "mekanism:hdpe_elytra", "reason": "flight"},
+    {"pattern": "mekanism:module_jetpack_unit", "reason": "flight"},
+    {"pattern": "mekanism:module_elytra_unit", "reason": "flight"},
+    {"pattern": "fargostalismans:*_elytra", "reason": "flight"},
+    {"pattern": "fargostalismans:soul_of_flight_mastery*", "reason": "flight"},
+    {"pattern": "cataclysm:ignitium_elytra_chestplate", "reason": "flight"},
+    {"pattern": "enderio:glider_wing", "reason": "flight"},
+    {"pattern": "immersiveengineering:glider", "reason": "flight"},
+    {"pattern": "justdirethings:upgrade_flight", "reason": "flight"},
+    {"pattern": "justdirethings:upgrade_elytra", "reason": "flight"},
+    {"pattern": "advanced_ae:flight_card", "reason": "flight"},
+    {"pattern": "advanced_ae:flight_drift_card", "reason": "flight"},
+    {"pattern": "buildinggadgets2:gadget_*", "reason": "building gadget"},
+    {"pattern": "constructionstick:*", "reason": "building gadget"},
+    {"pattern": "mininggadgets:mininggadget*", "reason": "mining gadget"},
+    {"pattern": "mekanism:atomic_disassembler", "reason": "mining gadget"},
+    {"pattern": "mekanism:meka_tool", "reason": "mining gadget"},
+    {"pattern": "mekanism:mekasuit_*", "reason": "power armour"},
+    {"pattern": "mekanism:module_vein_mining_unit", "reason": "mining gadget"},
+    {"pattern": "mekanism:module_excavation_escalation_unit", "reason": "mining gadget"},
+    {"pattern": "mekanism:portable_teleporter", "reason": "teleporter"},
+    {"pattern": "simplemagnets:*", "reason": "magnet"},
+    {"pattern": "advanced_ae:magnet_card", "reason": "magnet"},
+    {"pattern": "ae2wtlib:magnet_card", "reason": "magnet"},
+    {"pattern": "mekanism:module_magnetic_attraction_unit", "reason": "magnet"},
+    {"pattern": "enderio:electromagnet", "reason": "magnet"},
+    {"pattern": "immersiveengineering:toolupgrade_powerpack_magnet", "reason": "magnet"}
+  ]
+}

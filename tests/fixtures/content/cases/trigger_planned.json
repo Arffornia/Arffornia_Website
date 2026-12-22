@@ -1,0 +1,29 @@
+{
+  "severity": "error",
+  "about": "a trigger spec 027 plans but the mod does not emit yet",
+  "quests": [
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "market_delivered",
+        "count": true
+      },
+      "target": 100,
+      "version": 1,
+      "status": "published",
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      }
+    }
+  ],
+  "expect": "trigger_planned"
+}

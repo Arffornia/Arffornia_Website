@@ -1,0 +1,4352 @@
+{
+    "model": {
+        "version": 6,
+        "status": "published"
+    },
+    "milestones": {
+        "advanced_ae/quantum_unit": 7,
+        "ae2/advanced_card": 6,
+        "ae2/cell_component_16k": 8,
+        "ae2/cell_component_256k": 9,
+        "ae2/cell_component_4k": 7,
+        "ae2/cell_component_64k": 9,
+        "ae2/condenser": 4,
+        "ae2/crafting_terminal": 6,
+        "ae2/dense_energy_cell": 5,
+        "ae2/energy_acceptor": 2,
+        "ae2/fluid_storage_cell_16k": 8,
+        "ae2/fluid_storage_cell_1k": 5,
+        "ae2/fluid_storage_cell_256k": 9,
+        "ae2/fluid_storage_cell_4k": 7,
+        "ae2/fluid_storage_cell_64k": 9,
+        "ae2/pattern_provider": 5,
+        "ae2/vibration_chamber": 3,
+        "ae2things/disk_drive_16k": 8,
+        "ae2things/disk_drive_1k": 6,
+        "ae2things/disk_drive_256k": 9,
+        "ae2things/disk_drive_4k": 7,
+        "ae2things/disk_drive_64k": 9,
+        "apothic_enchanting/sightshelf_t2": 7,
+        "appflux/core_1k": 5,
+        "appflux/core_4k": 6,
+        "appflux/fe_16k_cell": 8,
+        "appflux/fe_16m_cell": 11,
+        "appflux/fe_1k_cell": 6,
+        "appflux/fe_1m_cell": 10,
+        "appflux/fe_256k_cell": 9,
+        "appflux/fe_256m_cell": 11,
+        "appflux/fe_4k_cell": 7,
+        "appflux/fe_4m_cell": 10,
+        "appflux/fe_64k_cell": 9,
+        "appflux/fe_64m_cell": 11,
+        "appmek/chemical_storage_cell_16k": 8,
+        "appmek/chemical_storage_cell_1k": 6,
+        "appmek/chemical_storage_cell_256k": 9,
+        "appmek/chemical_storage_cell_4k": 7,
+        "appmek/chemical_storage_cell_64k": 9,
+        "ars_elemental/advanced_prism": 3,
+        "ars_nouveau/enchanting_apparatus": 4,
+        "ars_nouveau/imbuement_chamber": 2,
+        "ars_nouveau/magebloom_block": 2,
+        "ars_nouveau/sourcestone": 3,
+        "bellsandwhistles/metro_casing": 2,
+        "bigreactors/basic_turbinecasing": 2,
+        "bigreactors/basic_turbinefluidport_forge_active": 2,
+        "bigreactors/cyanite_ingot": 2,
+        "bigreactors/reinforced_reactorcasing": 4,
+        "bigreactors/reinforced_reactorchargingportfe": 4,
+        "bigreactors/reinforced_reactorcomputerport": 4,
+        "bigreactors/reinforced_reactorcontroller": 4,
+        "bigreactors/reinforced_reactorcontrolrod": 4,
+        "bigreactors/reinforced_reactorfluidaccessport": 4,
+        "bigreactors/reinforced_reactorfluidport_forge_active": 4,
+        "bigreactors/reinforced_reactorfluidport_forge_passive": 4,
+        "bigreactors/reinforced_reactorfluidport_mekanism_passive": 4,
+        "bigreactors/reinforced_reactorfuelrod": 3,
+        "bigreactors/reinforced_reactorglass": 4,
+        "bigreactors/reinforced_reactorpowertapfe_active": 4,
+        "bigreactors/reinforced_reactorpowertapfe_passive": 4,
+        "bigreactors/reinforced_reactorredstoneport": 4,
+        "bigreactors/reinforced_reactorsolidaccessport": 4,
+        "bigreactors/reinforced_turbinecasing": 4,
+        "bigreactors/reinforced_turbinechargingportfe": 4,
+        "bigreactors/reinforced_turbinecomputerport": 4,
+        "bigreactors/reinforced_turbinecontroller": 4,
+        "bigreactors/reinforced_turbineglass": 4,
+        "bigreactors/reinforced_turbineredstoneport": 4,
+        "computercraft/computer_advanced": 5,
+        "computercraft/pocket_computer_advanced": 4,
+        "computercraft/turtle_advanced": 5,
+        "computercraft/wired_modem": 2,
+        "computercraft/wireless_modem_advanced": 3,
+        "create/deployer": 4,
+        "create/display_board": 3,
+        "create/electron_tube": 3,
+        "create/encased_fan": 3,
+        "create/item_drain": 2,
+        "create/millstone": 2,
+        "create/sand_paper": 2,
+        "createaddition/rolling_mill": 2,
+        "createrailwaysnavigator/advanced_display": 6,
+        "createrailwaysnavigator/advanced_display_block": 6,
+        "createrailwaysnavigator/advanced_display_half_panel": 6,
+        "enderio/advanced_capacitor_bank": 3,
+        "enderio/advanced_filter": 5,
+        "enderio/ensouled_chassis": 4,
+        "enderio/painting_machine": 2,
+        "enderio/primitive_alloy_smelter": 3,
+        "enderio/slice_and_splice": 5,
+        "enderio/soul_binder": 6,
+        "enderio/void_chassis": 2,
+        "extendedae/crystal_assembler": 6,
+        "extrastorage/advanced_exporter": 8,
+        "extrastorage/block_1048576b_fluid": 10,
+        "extrastorage/block_16384b_fluid": 9,
+        "extrastorage/block_262144b_fluid": 10,
+        "extrastorage/block_65536b_fluid": 9,
+        "extrastorage/disk_1024k": 9,
+        "extrastorage/disk_16384k": 10,
+        "extrastorage/disk_256k": 9,
+        "extrastorage/disk_4096k": 10,
+        "fargostalismans/talisman_base_advanced": 6,
+        "fargostalismans/talisman_base_ultimate": 7,
+        "farmersdelight/canvas": 3,
+        "farmersdelight/cutting_board": 2,
+        "farmersdelight/safety_net": 2,
+        "forbidden_arcanus/deorum_ingot": 3,
+        "forbidden_arcanus/deorum_nugget": 3,
+        "immersiveengineering/alu_scaffolding_wooden_top": 2,
+        "immersiveengineering/blueprint": 2,
+        "immersiveengineering/cloche": 2,
+        "immersiveengineering/concrete_reinforced": 3,
+        "immersiveengineering/hemp_fabric": 4,
+        "immersiveengineering/reinforced_crate": 3,
+        "immersiveengineering/sheetmetal_aluminum": 2,
+        "immersiveengineering/sheetmetal_steel": 2,
+        "immersiveengineering/slab_blastbrick_reinforced": 4,
+        "immersiveengineering/steel_scaffolding_grate_top": 2,
+        "immersiveengineering/wirecoil_copper": 2,
+        "industrialforegoing/diamond_gear": 2,
+        "industrialforegoing/dissolution_chamber": 4,
+        "industrialforegoing/fluid_laser_base": 5,
+        "industrialforegoing/machine_frame_pity": 3,
+        "industrialforegoing/ore_laser_base": 4,
+        "integrateddynamics/mechanical_drying_basin": 3,
+        "integrateddynamics/squeezer": 2,
+        "integrateddynamics/variable": 3,
+        "ironjetpacks/advanced_coil": 3,
+        "ironjetpacks/basic_coil": 2,
+        "ironjetpacks/elite_coil": 4,
+        "ironjetpacks/ultimate_coil": 5,
+        "irons_spellbooks/alchemist_cauldron": 2,
+        "justdirethings/coalblock_t1": 5,
+        "justdirethings/coalblock_t2": 7,
+        "justdirethings/coalblock_t3": 9,
+        "justdirethings/coalblock_t4": 9,
+        "justdirethings/gooblock_tier1": 4,
+        "justdirethings/gooblock_tier2": 6,
+        "justdirethings/gooblock_tier3": 8,
+        "justdirethings/gooblock_tier4": 8,
+        "laserio/laser_connector_advanced": 4,
+        "megacells/cell_component_16m": 11,
+        "megacells/cell_component_1m": 10,
+        "megacells/cell_component_256m": 11,
+        "megacells/cell_component_4m": 10,
+        "megacells/cell_component_64m": 11,
+        "megacells/chemical_storage_cell_16m": 11,
+        "megacells/chemical_storage_cell_1m": 10,
+        "megacells/chemical_storage_cell_256m": 11,
+        "megacells/chemical_storage_cell_4m": 10,
+        "megacells/chemical_storage_cell_64m": 11,
+        "megacells/mega_crafting_unit": 9,
+        "mekanism/advanced_chemical_tank": 5,
+        "mekanism/advanced_combining_factory": 7,
+        "mekanism/advanced_energy_cube": 6,
+        "mekanism/advanced_induction_cell": 7,
+        "mekanism/advanced_pressurized_tube": 5,
+        "mekanism/advanced_thermodynamic_conductor": 5,
+        "mekanism/atomic_disassembler": 4,
+        "mekanism/basic_chemical_tank": 3,
+        "mekanism/basic_combining_factory": 5,
+        "mekanism/basic_energy_cube": 5,
+        "mekanism/basic_induction_cell": 6,
+        "mekanism/basic_pressurized_tube": 2,
+        "mekanism/basic_universal_cable": 2,
+        "mekanism/boiler_casing": 9,
+        "mekanism/chemical_dissolution_chamber": 6,
+        "mekanism/chemical_infuser": 3,
+        "mekanism/chemical_injection_chamber": 5,
+        "mekanism/digital_miner": 5,
+        "mekanism/dynamic_tank": 4,
+        "mekanism/electrolytic_core": 5,
+        "mekanism/electrolytic_separator": 6,
+        "mekanism/elite_bin": 7,
+        "mekanism/elite_chemical_tank": 6,
+        "mekanism/elite_combining_factory": 8,
+        "mekanism/elite_induction_cell": 8,
+        "mekanism/elite_tier_installer": 7,
+        "mekanism/energy_tablet": 4,
+        "mekanism/induction_casing": 9,
+        "mekanism/jetpack": 3,
+        "mekanism/laser": 4,
+        "mekanism/meka_tool": 7,
+        "mekanism/mekasuit_bodyarmor": 7,
+        "mekanism/pigment_extractor": 3,
+        "mekanism/pigment_mixer": 6,
+        "mekanism/precision_sawmill": 2,
+        "mekanism/purification_chamber": 3,
+        "mekanism/solar_neutron_activator": 7,
+        "mekanism/sps_casing": 9,
+        "mekanism/ultimate_chemical_tank": 8,
+        "mekanism/ultimate_combining_factory": 9,
+        "mekanism/ultimate_induction_cell": 9,
+        "mekanism/ultimate_logistical_transporter": 8,
+        "mekanism/ultimate_thermodynamic_conductor": 8,
+        "mekanism_lasers/advanced_laser": 7,
+        "mekanism_lasers/basic_laser": 6,
+        "mekanism_lasers/elite_laser": 8,
+        "mekanism_lasers/ultimate_laser": 8,
+        "mekanism_turrets/advanced_laser_turret": 6,
+        "mekanism_turrets/basic_laser_turret": 5,
+        "mekanism_turrets/elite_laser_turret": 7,
+        "mekanism_turrets/ultimate_laser_turret": 7,
+        "mekanismgenerators/advanced_solar_generator": 6,
+        "mekanismgenerators/fission_reactor_casing": 7,
+        "mekanismgenerators/fusion_reactor_controller": 7,
+        "mekanismgenerators/fusion_reactor_frame": 7,
+        "mekanismgenerators/turbine_casing": 7,
+        "minecolonies/blockhutcomposter": 2,
+        "mob_grinding_utils/tank": 2,
+        "mob_grinding_utils/xpsolidifier": 2,
+        "morered/red_alloy_wire": 2,
+        "mysticalagriculture/awakening_altar": 2,
+        "mysticalagriculture/imperium_essence": 5,
+        "mysticalagriculture/master_infusion_crystal": 5,
+        "mysticalagriculture/prudentium_essence": 3,
+        "mysticalagriculture/soul_extractor": 2,
+        "mysticalagriculture/supremium_essence": 5,
+        "mysticalagriculture/tertium_essence": 4,
+        "occultism/golden_sacrificial_bowl": 2,
+        "occultism/sacrificial_bowl": 2,
+        "oritech/advanced_augment_station": 5,
+        "oritech/centrifuge_block": 3,
+        "oritech/deep_drill_block": 5,
+        "oritech/exo_jetpack": 6,
+        "oritech/foundry_block": 2,
+        "oritech/item_pipe": 2,
+        "oritech/jetpack": 2,
+        "oritech/jetpack_elytra": 6,
+        "oritech/laser_arm_block": 4,
+        "oritech/machine_ultimate_addon": 7,
+        "oritech/particle_collector_block": 6,
+        "oritech/reactor_controller": 8,
+        "oritech/refinery_block": 5,
+        "pipez/advanced_upgrade": 4,
+        "pipez/basic_upgrade": 3,
+        "pipez/ultimate_upgrade": 5,
+        "pneumaticcraft/advanced_air_compressor": 7,
+        "pneumaticcraft/assembly_controller": 6,
+        "pneumaticcraft/fluid_mixer": 4,
+        "pneumaticcraft/pneumatic_cylinder": 4,
+        "pneumaticcraft/pressure_tube": 3,
+        "pneumaticcraft/printed_circuit_board": 5,
+        "pneumaticcraft/refinery": 2,
+        "pneumaticcraft/small_tank": 2,
+        "pneumaticcraft/thermopneumatic_processing_plant": 3,
+        "powah/battery_hardened": 6,
+        "powah/capacitor_basic": 3,
+        "powah/capacitor_hardened": 6,
+        "powah/capacitor_nitro": 5,
+        "powah/capacitor_spirited": 4,
+        "powah/dielectric_casing": 4,
+        "powah/dielectric_paste": 2,
+        "powah/ender_cell_hardened": 6,
+        "powah/ender_gate_hardened": 6,
+        "powah/energizing_orb": 4,
+        "powah/energizing_rod_hardened": 6,
+        "powah/energy_cable_hardened": 6,
+        "powah/energy_discharger_hardened": 6,
+        "powah/energy_hopper_hardened": 6,
+        "powah/furnator_hardened": 6,
+        "powah/magmator_hardened": 6,
+        "powah/player_transmitter_hardened": 6,
+        "powah/reactor_hardened": 6,
+        "powah/solar_panel_hardened": 6,
+        "powah/thermo_generator_hardened": 6,
+        "projectred_core/copper_coil": 2,
+        "projectred_core/motor": 2,
+        "railcraft/advanced_item_loader": 3,
+        "railcraft/charge_motor": 5,
+        "railcraft/control_track_kit": 4,
+        "railcraft/crusher": 6,
+        "railcraft/detector_track_kit": 4,
+        "railcraft/embarking_track_kit": 4,
+        "railcraft/locomotive_track_kit": 4,
+        "railcraft/manual_rolling_machine": 2,
+        "railcraft/radio_circuit": 2,
+        "railcraft/reinforced_activator_track": 7,
+        "railcraft/reinforced_track": 7,
+        "railcraft/routing_track_kit": 4,
+        "railcraft/stone_railbed": 6,
+        "railcraft/strap_iron_track": 4,
+        "railcraft/wooden_railbed": 3,
+        "railcraft/wooden_tie": 3,
+        "refinedstorage/1024b_fluid_storage_block": 7,
+        "refinedstorage/1024b_fluid_storage_part": 7,
+        "refinedstorage/1k_storage_block": 4,
+        "refinedstorage/1k_storage_disk": 3,
+        "refinedstorage/1k_storage_part": 2,
+        "refinedstorage/256b_fluid_storage_block": 6,
+        "refinedstorage/256b_fluid_storage_part": 6,
+        "refinedstorage/4096b_fluid_storage_block": 8,
+        "refinedstorage/4096b_fluid_storage_part": 8,
+        "refinedstorage/construction_core": 5,
+        "refinedstorage/machine_casing": 3,
+        "refinedstorage/raw_advanced_processor": 5,
+        "refinedstorage_mekanism_integration/1024b_chemical_storage_block": 6,
+        "refinedstorage_mekanism_integration/256b_chemical_storage_block": 5,
+        "refinedstorage_mekanism_integration/64b_chemical_storage_block": 4,
+        "refinedstorage_mekanism_integration/64b_chemical_storage_disk": 3,
+        "refinedstorage_mekanism_integration/64b_chemical_storage_part": 2,
+        "refinedstorage_mekanism_integration/8192b_chemical_storage_block": 7,
+        "refinedstorage_mekanism_integration/8192b_chemical_storage_disk": 8,
+        "rftoolsbase/machine_frame": 2,
+        "rftoolspower/dimensionalcell_advanced": 3,
+        "rftoolsutility/advanced_charged_porter": 3,
+        "simplemagnets/advanced_demagnetization_coil": 3,
+        "solargeneration/solar_core_advanced": 6,
+        "solargeneration/solar_core_ultimate": 8,
+        "solargeneration/solar_helmet_advanced": 7,
+        "solargeneration/solar_helmet_ultimate": 9,
+        "sophisticatedbackpacks/advanced_alchemy_upgrade": 5,
+        "sophisticatedbackpacks/stack_downgrade_tier_1": 4,
+        "sophisticatedbackpacks/stack_downgrade_tier_2": 5,
+        "sophisticatedbackpacks/stack_downgrade_tier_3": 6,
+        "sophisticatedbackpacks/stack_upgrade_tier_2": 6,
+        "sophisticatedbackpacks/stack_upgrade_tier_3": 7,
+        "sophisticatedbackpacks/stack_upgrade_tier_4": 8,
+        "sophisticatedstorage/advanced_alchemy_upgrade": 5,
+        "sophisticatedstorage/chest": 3,
+        "sophisticatedstorage/stack_downgrade_tier_1": 4,
+        "sophisticatedstorage/stack_downgrade_tier_2": 5,
+        "sophisticatedstorage/stack_downgrade_tier_3": 6,
+        "sophisticatedstorage/stack_upgrade_tier_1_plus": 5,
+        "sophisticatedstorage/stack_upgrade_tier_2": 6,
+        "sophisticatedstorage/stack_upgrade_tier_3": 7,
+        "sophisticatedstorage/stack_upgrade_tier_4": 8,
+        "sophisticatedstorage/stack_upgrade_tier_5": 9,
+        "stellaris/base_module_tier_1": 5,
+        "stellaris/base_module_tier_2": 5,
+        "stellaris/cable_t2": 4,
+        "stellaris/pipe_t1": 4,
+        "stellaris/water_pump": 3,
+        "stevescarts/component_advanced_solar_panel": 4,
+        "stevescarts/component_blank_upgrade": 5,
+        "stevescarts/component_hardened_mesh": 5,
+        "stevescarts/component_hardened_saw_blade": 6,
+        "stevescarts/component_reinforced_wheels": 6,
+        "stevescarts/component_simple_pcb": 3,
+        "stevescarts/module_advanced_control_system": 5,
+        "stevescarts/module_advanced_crafter": 5,
+        "stevescarts/module_advanced_sctank": 6,
+        "stevescarts/module_reinforced_hull": 6,
+        "structurize/sceptergold": 2,
+        "sushigocrafting/fermentation_barrel": 2,
+        "theurgy/digestion_vat": 2,
+        "theurgy/divination_rod_t1": 2,
+        "theurgy/divination_rod_t2": 4,
+        "theurgy/divination_rod_t3": 5,
+        "theurgy/divination_rod_t4": 6,
+        "theurgy/liquefaction_cauldron": 3,
+        "theurgy/sal_ammoniac_accumulator": 2,
+        "trashcans/ultimate_trash_can": 7,
+        "tutorial/first_automation": 1,
+        "tutorial/first_electricity": 1,
+        "tutorial/first_farm": 1,
+        "tutorial/first_power": 1,
+        "tutorial/first_storage": 1,
+        "tutorial/ore_doubling": 1,
+        "tutorial/water_power": 1,
+        "twilightforest/carminite": 2,
+        "waterframes/remote": 2,
+        "waystones/warp_stone": 2,
+        "xnet/advanced_connector_blue": 4,
+        "xnet/advanced_connector_yellow": 4,
+        "xycraft_machines/machine_base": 2,
+        "xycraft_world/glass_viewer_reinforced": 4
+    },
+    "unlocks": {
+        "advanced_ae:quantum_unit": {
+            "stage": 7,
+            "milestone": "advanced_ae/quantum_unit"
+        },
+        "ae2:16k_crafting_storage": {
+            "stage": 8,
+            "milestone": "ae2/cell_component_16k"
+        },
+        "ae2:1k_crafting_storage": {
+            "stage": 5,
+            "milestone": "ae2/fluid_storage_cell_1k"
+        },
+        "ae2:256k_crafting_storage": {
+            "stage": 9,
+            "milestone": "ae2/cell_component_256k"
+        },
+        "ae2:4k_crafting_storage": {
+            "stage": 7,
+            "milestone": "ae2/cell_component_4k"
+        },
+        "ae2:64k_crafting_storage": {
+            "stage": 9,
+            "milestone": "ae2/cell_component_64k"
+        },
+        "ae2:advanced_card": {
+            "stage": 6,
+            "milestone": "ae2/advanced_card"
+        },
+        "ae2:annihilation_core": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:cell_component_16k": {
+            "stage": 8,
+            "milestone": "ae2/cell_component_16k"
+        },
+        "ae2:cell_component_1k": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:cell_component_256k": {
+            "stage": 9,
+            "milestone": "ae2/cell_component_256k"
+        },
+        "ae2:cell_component_4k": {
+            "stage": 7,
+            "milestone": "ae2/cell_component_4k"
+        },
+        "ae2:cell_component_64k": {
+            "stage": 9,
+            "milestone": "ae2/cell_component_64k"
+        },
+        "ae2:charger": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:condenser": {
+            "stage": 4,
+            "milestone": "ae2/condenser"
+        },
+        "ae2:crafting_accelerator": {
+            "stage": 5,
+            "milestone": "ae2/pattern_provider"
+        },
+        "ae2:crafting_terminal": {
+            "stage": 6,
+            "milestone": "ae2/crafting_terminal"
+        },
+        "ae2:crafting_unit": {
+            "stage": 5,
+            "milestone": "ae2/dense_energy_cell"
+        },
+        "ae2:dense_energy_cell": {
+            "stage": 5,
+            "milestone": "ae2/dense_energy_cell"
+        },
+        "ae2:drive": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:energy_acceptor": {
+            "stage": 2,
+            "milestone": "ae2/energy_acceptor"
+        },
+        "ae2:fluid_storage_cell_16k": {
+            "stage": 8,
+            "milestone": "ae2/fluid_storage_cell_16k"
+        },
+        "ae2:fluid_storage_cell_1k": {
+            "stage": 5,
+            "milestone": "ae2/fluid_storage_cell_1k"
+        },
+        "ae2:fluid_storage_cell_256k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_256k"
+        },
+        "ae2:fluid_storage_cell_4k": {
+            "stage": 7,
+            "milestone": "ae2/fluid_storage_cell_4k"
+        },
+        "ae2:fluid_storage_cell_64k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_64k"
+        },
+        "ae2:fluix_glass_cable": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:fluix_smart_cable": {
+            "stage": 5,
+            "milestone": "ae2/dense_energy_cell"
+        },
+        "ae2:formation_core": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:inscriber": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:interface": {
+            "stage": 5,
+            "milestone": "ae2/pattern_provider"
+        },
+        "ae2:item_storage_cell_16k": {
+            "stage": 8,
+            "milestone": "ae2/fluid_storage_cell_16k"
+        },
+        "ae2:item_storage_cell_1k": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:item_storage_cell_256k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_256k"
+        },
+        "ae2:item_storage_cell_4k": {
+            "stage": 7,
+            "milestone": "ae2/fluid_storage_cell_4k"
+        },
+        "ae2:item_storage_cell_64k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_64k"
+        },
+        "ae2:pattern_provider": {
+            "stage": 5,
+            "milestone": "ae2/pattern_provider"
+        },
+        "ae2:portable_fluid_cell_16k": {
+            "stage": 8,
+            "milestone": "ae2/fluid_storage_cell_16k"
+        },
+        "ae2:portable_fluid_cell_1k": {
+            "stage": 5,
+            "milestone": "ae2/fluid_storage_cell_1k"
+        },
+        "ae2:portable_fluid_cell_256k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_256k"
+        },
+        "ae2:portable_fluid_cell_4k": {
+            "stage": 7,
+            "milestone": "ae2/fluid_storage_cell_4k"
+        },
+        "ae2:portable_fluid_cell_64k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_64k"
+        },
+        "ae2:portable_item_cell_16k": {
+            "stage": 8,
+            "milestone": "ae2/fluid_storage_cell_16k"
+        },
+        "ae2:portable_item_cell_1k": {
+            "stage": 5,
+            "milestone": "ae2/fluid_storage_cell_1k"
+        },
+        "ae2:portable_item_cell_256k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_256k"
+        },
+        "ae2:portable_item_cell_4k": {
+            "stage": 7,
+            "milestone": "ae2/fluid_storage_cell_4k"
+        },
+        "ae2:portable_item_cell_64k": {
+            "stage": 9,
+            "milestone": "ae2/fluid_storage_cell_64k"
+        },
+        "ae2:sky_stone_tank": {
+            "stage": 4,
+            "milestone": "ae2/condenser"
+        },
+        "ae2:storage_monitor": {
+            "stage": 5,
+            "milestone": "ae2/dense_energy_cell"
+        },
+        "ae2:terminal": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage"
+        },
+        "ae2:vibration_chamber": {
+            "stage": 3,
+            "milestone": "ae2/vibration_chamber"
+        },
+        "ae2things:disk_drive_16k": {
+            "stage": 8,
+            "milestone": "ae2things/disk_drive_16k"
+        },
+        "ae2things:disk_drive_1k": {
+            "stage": 6,
+            "milestone": "ae2things/disk_drive_1k"
+        },
+        "ae2things:disk_drive_256k": {
+            "stage": 9,
+            "milestone": "ae2things/disk_drive_256k"
+        },
+        "ae2things:disk_drive_4k": {
+            "stage": 7,
+            "milestone": "ae2things/disk_drive_4k"
+        },
+        "ae2things:disk_drive_64k": {
+            "stage": 9,
+            "milestone": "ae2things/disk_drive_64k"
+        },
+        "apothic_enchanting:sightshelf_t2": {
+            "stage": 7,
+            "milestone": "apothic_enchanting/sightshelf_t2"
+        },
+        "appflux:core_16k": {
+            "stage": 8,
+            "milestone": "appflux/fe_16k_cell"
+        },
+        "appflux:core_16m": {
+            "stage": 11,
+            "milestone": "appflux/fe_16m_cell"
+        },
+        "appflux:core_1k": {
+            "stage": 5,
+            "milestone": "appflux/core_1k"
+        },
+        "appflux:core_1m": {
+            "stage": 10,
+            "milestone": "appflux/fe_1m_cell"
+        },
+        "appflux:core_256k": {
+            "stage": 9,
+            "milestone": "appflux/fe_256k_cell"
+        },
+        "appflux:core_256m": {
+            "stage": 11,
+            "milestone": "appflux/fe_256m_cell"
+        },
+        "appflux:core_4k": {
+            "stage": 6,
+            "milestone": "appflux/core_4k"
+        },
+        "appflux:core_4m": {
+            "stage": 10,
+            "milestone": "appflux/fe_4m_cell"
+        },
+        "appflux:core_64k": {
+            "stage": 9,
+            "milestone": "appflux/fe_64k_cell"
+        },
+        "appflux:core_64m": {
+            "stage": 11,
+            "milestone": "appflux/fe_64m_cell"
+        },
+        "appflux:fe_16k_cell": {
+            "stage": 8,
+            "milestone": "appflux/fe_16k_cell"
+        },
+        "appflux:fe_16k_portable_cell": {
+            "stage": 8,
+            "milestone": "appflux/fe_16k_cell"
+        },
+        "appflux:fe_16m_cell": {
+            "stage": 11,
+            "milestone": "appflux/fe_16m_cell"
+        },
+        "appflux:fe_16m_portable_cell": {
+            "stage": 11,
+            "milestone": "appflux/fe_16m_cell"
+        },
+        "appflux:fe_1k_cell": {
+            "stage": 6,
+            "milestone": "appflux/fe_1k_cell"
+        },
+        "appflux:fe_1k_portable_cell": {
+            "stage": 6,
+            "milestone": "appflux/fe_1k_cell"
+        },
+        "appflux:fe_1m_cell": {
+            "stage": 10,
+            "milestone": "appflux/fe_1m_cell"
+        },
+        "appflux:fe_1m_portable_cell": {
+            "stage": 10,
+            "milestone": "appflux/fe_1m_cell"
+        },
+        "appflux:fe_256k_cell": {
+            "stage": 9,
+            "milestone": "appflux/fe_256k_cell"
+        },
+        "appflux:fe_256k_portable_cell": {
+            "stage": 9,
+            "milestone": "appflux/fe_256k_cell"
+        },
+        "appflux:fe_256m_cell": {
+            "stage": 11,
+            "milestone": "appflux/fe_256m_cell"
+        },
+        "appflux:fe_256m_portable_cell": {
+            "stage": 11,
+            "milestone": "appflux/fe_256m_cell"
+        },
+        "appflux:fe_4k_cell": {
+            "stage": 7,
+            "milestone": "appflux/fe_4k_cell"
+        },
+        "appflux:fe_4k_portable_cell": {
+            "stage": 7,
+            "milestone": "appflux/fe_4k_cell"
+        },
+        "appflux:fe_4m_cell": {
+            "stage": 10,
+            "milestone": "appflux/fe_4m_cell"
+        },
+        "appflux:fe_4m_portable_cell": {
+            "stage": 10,
+            "milestone": "appflux/fe_4m_cell"
+        },
+        "appflux:fe_64k_cell": {
+            "stage": 9,
+            "milestone": "appflux/fe_64k_cell"
+        },
+        "appflux:fe_64k_portable_cell": {
+            "stage": 9,
+            "milestone": "appflux/fe_64k_cell"
+        },
+        "appflux:fe_64m_cell": {
+            "stage": 11,
+            "milestone": "appflux/fe_64m_cell"
+        },
+        "appflux:fe_64m_portable_cell": {
+            "stage": 11,
+            "milestone": "appflux/fe_64m_cell"
+        },
+        "appmek:chemical_storage_cell_16k": {
+            "stage": 8,
+            "milestone": "appmek/chemical_storage_cell_16k"
+        },
+        "appmek:chemical_storage_cell_1k": {
+            "stage": 6,
+            "milestone": "appmek/chemical_storage_cell_1k"
+        },
+        "appmek:chemical_storage_cell_256k": {
+            "stage": 9,
+            "milestone": "appmek/chemical_storage_cell_256k"
+        },
+        "appmek:chemical_storage_cell_4k": {
+            "stage": 7,
+            "milestone": "appmek/chemical_storage_cell_4k"
+        },
+        "appmek:chemical_storage_cell_64k": {
+            "stage": 9,
+            "milestone": "appmek/chemical_storage_cell_64k"
+        },
+        "appmek:portable_chemical_cell_16k": {
+            "stage": 8,
+            "milestone": "appmek/chemical_storage_cell_16k"
+        },
+        "appmek:portable_chemical_cell_1k": {
+            "stage": 6,
+            "milestone": "appmek/chemical_storage_cell_1k"
+        },
+        "appmek:portable_chemical_cell_256k": {
+            "stage": 9,
+            "milestone": "appmek/chemical_storage_cell_256k"
+        },
+        "appmek:portable_chemical_cell_4k": {
+            "stage": 7,
+            "milestone": "appmek/chemical_storage_cell_4k"
+        },
+        "appmek:portable_chemical_cell_64k": {
+            "stage": 9,
+            "milestone": "appmek/chemical_storage_cell_64k"
+        },
+        "ars_elemental:advanced_prism": {
+            "stage": 3,
+            "milestone": "ars_elemental/advanced_prism"
+        },
+        "ars_nouveau:enchanting_apparatus": {
+            "stage": 4,
+            "milestone": "ars_nouveau/enchanting_apparatus"
+        },
+        "ars_nouveau:imbuement_chamber": {
+            "stage": 2,
+            "milestone": "ars_nouveau/imbuement_chamber"
+        },
+        "ars_nouveau:magebloom_block": {
+            "stage": 2,
+            "milestone": "ars_nouveau/magebloom_block"
+        },
+        "ars_nouveau:magebloom_fiber": {
+            "stage": 2,
+            "milestone": "ars_nouveau/imbuement_chamber"
+        },
+        "ars_nouveau:scribes_table": {
+            "stage": 2,
+            "milestone": "ars_nouveau/imbuement_chamber"
+        },
+        "ars_nouveau:sourcestone": {
+            "stage": 3,
+            "milestone": "ars_nouveau/sourcestone"
+        },
+        "ars_nouveau:spell_prism": {
+            "stage": 2,
+            "milestone": "ars_nouveau/imbuement_chamber"
+        },
+        "bellsandwhistles:metro_casing": {
+            "stage": 2,
+            "milestone": "bellsandwhistles/metro_casing"
+        },
+        "bigreactors:basic_reactorcasing": {
+            "stage": 2,
+            "milestone": "bigreactors/cyanite_ingot"
+        },
+        "bigreactors:basic_turbinecasing": {
+            "stage": 2,
+            "milestone": "bigreactors/basic_turbinecasing"
+        },
+        "bigreactors:basic_turbinefluidport_forge_active": {
+            "stage": 2,
+            "milestone": "bigreactors/basic_turbinefluidport_forge_active"
+        },
+        "bigreactors:cyanite_ingot": {
+            "stage": 2,
+            "milestone": "bigreactors/cyanite_ingot"
+        },
+        "bigreactors:energizercasing": {
+            "stage": 2,
+            "milestone": "bigreactors/cyanite_ingot"
+        },
+        "bigreactors:fluidizercasing": {
+            "stage": 2,
+            "milestone": "bigreactors/cyanite_ingot"
+        },
+        "bigreactors:reinforced_reactorcasing": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorcasing"
+        },
+        "bigreactors:reinforced_reactorchargingportfe": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorchargingportfe"
+        },
+        "bigreactors:reinforced_reactorcomputerport": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorcomputerport"
+        },
+        "bigreactors:reinforced_reactorcontroller": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorcontroller"
+        },
+        "bigreactors:reinforced_reactorcontrolrod": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorcontrolrod"
+        },
+        "bigreactors:reinforced_reactorfluidaccessport": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorfluidaccessport"
+        },
+        "bigreactors:reinforced_reactorfluidport_forge_active": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorfluidport_forge_active"
+        },
+        "bigreactors:reinforced_reactorfluidport_forge_passive": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorfluidport_forge_passive"
+        },
+        "bigreactors:reinforced_reactorfluidport_mekanism_passive": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorfluidport_mekanism_passive"
+        },
+        "bigreactors:reinforced_reactorfuelrod": {
+            "stage": 3,
+            "milestone": "bigreactors/reinforced_reactorfuelrod"
+        },
+        "bigreactors:reinforced_reactorglass": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorglass"
+        },
+        "bigreactors:reinforced_reactorpowertapfe_active": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorpowertapfe_active"
+        },
+        "bigreactors:reinforced_reactorpowertapfe_passive": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorpowertapfe_passive"
+        },
+        "bigreactors:reinforced_reactorredstoneport": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorredstoneport"
+        },
+        "bigreactors:reinforced_reactorsolidaccessport": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorsolidaccessport"
+        },
+        "bigreactors:reinforced_turbinecasing": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_turbinecasing"
+        },
+        "bigreactors:reinforced_turbinechargingportfe": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_turbinechargingportfe"
+        },
+        "bigreactors:reinforced_turbinecomputerport": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_turbinecomputerport"
+        },
+        "bigreactors:reinforced_turbinecontroller": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_turbinecontroller"
+        },
+        "bigreactors:reinforced_turbinefluidport_forge_active": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorpowertapfe_active"
+        },
+        "bigreactors:reinforced_turbinefluidport_forge_passive": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorpowertapfe_passive"
+        },
+        "bigreactors:reinforced_turbineglass": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_turbineglass"
+        },
+        "bigreactors:reinforced_turbinepowertapfe_active": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorpowertapfe_active"
+        },
+        "bigreactors:reinforced_turbinepowertapfe_passive": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_reactorpowertapfe_passive"
+        },
+        "bigreactors:reinforced_turbineredstoneport": {
+            "stage": 4,
+            "milestone": "bigreactors/reinforced_turbineredstoneport"
+        },
+        "bigreactors:reinforced_turbinerotorbearing": {
+            "stage": 3,
+            "milestone": "bigreactors/reinforced_reactorfuelrod"
+        },
+        "bigreactors:reinforced_turbinerotorblade": {
+            "stage": 3,
+            "milestone": "bigreactors/reinforced_reactorfuelrod"
+        },
+        "bigreactors:reinforced_turbinerotorshaft": {
+            "stage": 3,
+            "milestone": "bigreactors/reinforced_reactorfuelrod"
+        },
+        "bigreactors:reprocessorcasing": {
+            "stage": 2,
+            "milestone": "bigreactors/basic_turbinecasing"
+        },
+        "computercraft:computer_advanced": {
+            "stage": 5,
+            "milestone": "computercraft/computer_advanced"
+        },
+        "computercraft:monitor_advanced": {
+            "stage": 5,
+            "milestone": "computercraft/computer_advanced"
+        },
+        "computercraft:pocket_computer_advanced": {
+            "stage": 4,
+            "milestone": "computercraft/pocket_computer_advanced"
+        },
+        "computercraft:turtle_advanced": {
+            "stage": 5,
+            "milestone": "computercraft/turtle_advanced"
+        },
+        "computercraft:wired_modem": {
+            "stage": 2,
+            "milestone": "computercraft/wired_modem"
+        },
+        "computercraft:wireless_modem_advanced": {
+            "stage": 3,
+            "milestone": "computercraft/wireless_modem_advanced"
+        },
+        "computercraft:wireless_modem_normal": {
+            "stage": 2,
+            "milestone": "computercraft/wired_modem"
+        },
+        "create:chute": {
+            "stage": 2,
+            "milestone": "create/item_drain"
+        },
+        "create:crushing_wheel": {
+            "stage": 2,
+            "milestone": "create/sand_paper"
+        },
+        "create:deployer": {
+            "stage": 4,
+            "milestone": "create/deployer"
+        },
+        "create:display_board": {
+            "stage": 3,
+            "milestone": "create/display_board"
+        },
+        "create:electron_tube": {
+            "stage": 3,
+            "milestone": "create/electron_tube"
+        },
+        "create:encased_fan": {
+            "stage": 3,
+            "milestone": "create/encased_fan"
+        },
+        "create:fluid_pipe": {
+            "stage": 2,
+            "milestone": "create/item_drain"
+        },
+        "create:hand_crank": {
+            "stage": 1,
+            "milestone": "tutorial/first_power"
+        },
+        "create:item_drain": {
+            "stage": 2,
+            "milestone": "create/item_drain"
+        },
+        "create:mechanical_crafter": {
+            "stage": 3,
+            "milestone": "create/display_board"
+        },
+        "create:mechanical_mixer": {
+            "stage": 1,
+            "milestone": "tutorial/first_automation"
+        },
+        "create:mechanical_press": {
+            "stage": 1,
+            "milestone": "tutorial/first_automation"
+        },
+        "create:mechanical_saw": {
+            "stage": 2,
+            "milestone": "create/item_drain"
+        },
+        "create:millstone": {
+            "stage": 2,
+            "milestone": "create/millstone"
+        },
+        "create:sand_paper": {
+            "stage": 2,
+            "milestone": "create/sand_paper"
+        },
+        "create:spout": {
+            "stage": 2,
+            "milestone": "create/sand_paper"
+        },
+        "create:stock_link": {
+            "stage": 3,
+            "milestone": "create/electron_tube"
+        },
+        "create:transmitter": {
+            "stage": 2,
+            "milestone": "create/sand_paper"
+        },
+        "create:water_wheel": {
+            "stage": 1,
+            "milestone": "tutorial/water_power"
+        },
+        "createaddition:capacitor": {
+            "stage": 2,
+            "milestone": "createaddition/rolling_mill"
+        },
+        "createaddition:copper_spool": {
+            "stage": 2,
+            "milestone": "createaddition/rolling_mill"
+        },
+        "createaddition:rolling_mill": {
+            "stage": 2,
+            "milestone": "createaddition/rolling_mill"
+        },
+        "createrailwaysnavigator:advanced_display": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display"
+        },
+        "createrailwaysnavigator:advanced_display_block": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display_block"
+        },
+        "createrailwaysnavigator:advanced_display_half_panel": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display_half_panel"
+        },
+        "createrailwaysnavigator:advanced_display_panel": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display_block"
+        },
+        "createrailwaysnavigator:advanced_display_sloped": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display_half_panel"
+        },
+        "createrailwaysnavigator:advanced_display_small": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display_block"
+        },
+        "enderio:advanced_capacitor_bank": {
+            "stage": 3,
+            "milestone": "enderio/advanced_capacitor_bank"
+        },
+        "enderio:advanced_filter": {
+            "stage": 5,
+            "milestone": "enderio/advanced_filter"
+        },
+        "enderio:alloy_smelter": {
+            "stage": 2,
+            "milestone": "enderio/painting_machine"
+        },
+        "enderio:ensouled_chassis": {
+            "stage": 4,
+            "milestone": "enderio/ensouled_chassis"
+        },
+        "enderio:fluid_tank": {
+            "stage": 2,
+            "milestone": "enderio/void_chassis"
+        },
+        "enderio:painting_machine": {
+            "stage": 2,
+            "milestone": "enderio/painting_machine"
+        },
+        "enderio:primitive_alloy_smelter": {
+            "stage": 3,
+            "milestone": "enderio/primitive_alloy_smelter"
+        },
+        "enderio:pulsating_crystal": {
+            "stage": 2,
+            "milestone": "enderio/void_chassis"
+        },
+        "enderio:reinforced_obsidian_block": {
+            "stage": 3,
+            "milestone": "enderio/primitive_alloy_smelter"
+        },
+        "enderio:sag_mill": {
+            "stage": 2,
+            "milestone": "enderio/painting_machine"
+        },
+        "enderio:slice_and_splice": {
+            "stage": 5,
+            "milestone": "enderio/slice_and_splice"
+        },
+        "enderio:soul_binder": {
+            "stage": 6,
+            "milestone": "enderio/soul_binder"
+        },
+        "enderio:void_chassis": {
+            "stage": 2,
+            "milestone": "enderio/void_chassis"
+        },
+        "extendedae:crystal_assembler": {
+            "stage": 6,
+            "milestone": "extendedae/crystal_assembler"
+        },
+        "extrastorage:advanced_exporter": {
+            "stage": 8,
+            "milestone": "extrastorage/advanced_exporter"
+        },
+        "extrastorage:advanced_importer": {
+            "stage": 8,
+            "milestone": "extrastorage/advanced_exporter"
+        },
+        "extrastorage:block_1024k": {
+            "stage": 9,
+            "milestone": "extrastorage/block_65536b_fluid"
+        },
+        "extrastorage:block_1048576b_fluid": {
+            "stage": 10,
+            "milestone": "extrastorage/block_1048576b_fluid"
+        },
+        "extrastorage:block_16384b_fluid": {
+            "stage": 9,
+            "milestone": "extrastorage/block_16384b_fluid"
+        },
+        "extrastorage:block_16384k": {
+            "stage": 10,
+            "milestone": "extrastorage/block_1048576b_fluid"
+        },
+        "extrastorage:block_256k": {
+            "stage": 9,
+            "milestone": "extrastorage/block_16384b_fluid"
+        },
+        "extrastorage:block_262144b_fluid": {
+            "stage": 10,
+            "milestone": "extrastorage/block_262144b_fluid"
+        },
+        "extrastorage:block_4096k": {
+            "stage": 10,
+            "milestone": "extrastorage/block_262144b_fluid"
+        },
+        "extrastorage:block_65536b_fluid": {
+            "stage": 9,
+            "milestone": "extrastorage/block_65536b_fluid"
+        },
+        "extrastorage:disk_1024k": {
+            "stage": 9,
+            "milestone": "extrastorage/disk_1024k"
+        },
+        "extrastorage:disk_1048576b_fluid": {
+            "stage": 10,
+            "milestone": "extrastorage/block_1048576b_fluid"
+        },
+        "extrastorage:disk_16384b_fluid": {
+            "stage": 9,
+            "milestone": "extrastorage/block_16384b_fluid"
+        },
+        "extrastorage:disk_16384k": {
+            "stage": 10,
+            "milestone": "extrastorage/disk_16384k"
+        },
+        "extrastorage:disk_256k": {
+            "stage": 9,
+            "milestone": "extrastorage/disk_256k"
+        },
+        "extrastorage:disk_262144b_fluid": {
+            "stage": 10,
+            "milestone": "extrastorage/block_262144b_fluid"
+        },
+        "extrastorage:disk_4096k": {
+            "stage": 10,
+            "milestone": "extrastorage/disk_4096k"
+        },
+        "extrastorage:disk_65536b_fluid": {
+            "stage": 9,
+            "milestone": "extrastorage/block_65536b_fluid"
+        },
+        "extrastorage:storagepart_1024k": {
+            "stage": 9,
+            "milestone": "extrastorage/disk_1024k"
+        },
+        "extrastorage:storagepart_1048576b_fluid": {
+            "stage": 10,
+            "milestone": "extrastorage/block_1048576b_fluid"
+        },
+        "extrastorage:storagepart_16384b_fluid": {
+            "stage": 9,
+            "milestone": "extrastorage/block_16384b_fluid"
+        },
+        "extrastorage:storagepart_16384k": {
+            "stage": 10,
+            "milestone": "extrastorage/disk_16384k"
+        },
+        "extrastorage:storagepart_256k": {
+            "stage": 9,
+            "milestone": "extrastorage/disk_256k"
+        },
+        "extrastorage:storagepart_262144b_fluid": {
+            "stage": 10,
+            "milestone": "extrastorage/block_262144b_fluid"
+        },
+        "extrastorage:storagepart_4096k": {
+            "stage": 10,
+            "milestone": "extrastorage/disk_4096k"
+        },
+        "extrastorage:storagepart_65536b_fluid": {
+            "stage": 9,
+            "milestone": "extrastorage/block_65536b_fluid"
+        },
+        "fargostalismans:talisman_base_advanced": {
+            "stage": 6,
+            "milestone": "fargostalismans/talisman_base_advanced"
+        },
+        "fargostalismans:talisman_base_ultimate": {
+            "stage": 7,
+            "milestone": "fargostalismans/talisman_base_ultimate"
+        },
+        "farmersdelight:canvas": {
+            "stage": 3,
+            "milestone": "farmersdelight/canvas"
+        },
+        "farmersdelight:cooking_pot": {
+            "stage": 2,
+            "milestone": "farmersdelight/cutting_board"
+        },
+        "farmersdelight:cutting_board": {
+            "stage": 2,
+            "milestone": "farmersdelight/cutting_board"
+        },
+        "farmersdelight:pie_crust": {
+            "stage": 2,
+            "milestone": "farmersdelight/cutting_board"
+        },
+        "farmersdelight:safety_net": {
+            "stage": 2,
+            "milestone": "farmersdelight/safety_net"
+        },
+        "forbidden_arcanus:clibano_core": {
+            "stage": 3,
+            "milestone": "forbidden_arcanus/deorum_ingot"
+        },
+        "forbidden_arcanus:deorum_ingot": {
+            "stage": 3,
+            "milestone": "forbidden_arcanus/deorum_ingot"
+        },
+        "forbidden_arcanus:deorum_nugget": {
+            "stage": 3,
+            "milestone": "forbidden_arcanus/deorum_nugget"
+        },
+        "immersiveengineering:alu_scaffolding_grate_top": {
+            "stage": 2,
+            "milestone": "immersiveengineering/cloche"
+        },
+        "immersiveengineering:alu_scaffolding_standard": {
+            "stage": 2,
+            "milestone": "immersiveengineering/wirecoil_copper"
+        },
+        "immersiveengineering:alu_scaffolding_wooden_top": {
+            "stage": 2,
+            "milestone": "immersiveengineering/alu_scaffolding_wooden_top"
+        },
+        "immersiveengineering:basic_engineering": {
+            "stage": 2,
+            "milestone": "immersiveengineering/blueprint"
+        },
+        "immersiveengineering:blueprint": {
+            "stage": 2,
+            "milestone": "immersiveengineering/blueprint"
+        },
+        "immersiveengineering:cloche": {
+            "stage": 2,
+            "milestone": "immersiveengineering/cloche"
+        },
+        "immersiveengineering:coil_lv": {
+            "stage": 2,
+            "milestone": "immersiveengineering/cloche"
+        },
+        "immersiveengineering:coil_mv": {
+            "stage": 2,
+            "milestone": "immersiveengineering/sheetmetal_steel"
+        },
+        "immersiveengineering:concrete_reinforced": {
+            "stage": 3,
+            "milestone": "immersiveengineering/concrete_reinforced"
+        },
+        "immersiveengineering:connector_redstone": {
+            "stage": 2,
+            "milestone": "immersiveengineering/cloche"
+        },
+        "immersiveengineering:conveyor_basic": {
+            "stage": 2,
+            "milestone": "immersiveengineering/sheetmetal_steel"
+        },
+        "immersiveengineering:fluid_pipe": {
+            "stage": 2,
+            "milestone": "immersiveengineering/wirecoil_copper"
+        },
+        "immersiveengineering:hemp_fabric": {
+            "stage": 4,
+            "milestone": "immersiveengineering/hemp_fabric"
+        },
+        "immersiveengineering:redstone_acid_bucket": {
+            "stage": 2,
+            "milestone": "immersiveengineering/sheetmetal_steel"
+        },
+        "immersiveengineering:reinforced_crate": {
+            "stage": 3,
+            "milestone": "immersiveengineering/reinforced_crate"
+        },
+        "immersiveengineering:reinforced_window": {
+            "stage": 3,
+            "milestone": "immersiveengineering/concrete_reinforced"
+        },
+        "immersiveengineering:sheetmetal_aluminum": {
+            "stage": 2,
+            "milestone": "immersiveengineering/sheetmetal_aluminum"
+        },
+        "immersiveengineering:sheetmetal_iron": {
+            "stage": 2,
+            "milestone": "immersiveengineering/blueprint"
+        },
+        "immersiveengineering:sheetmetal_steel": {
+            "stage": 2,
+            "milestone": "immersiveengineering/sheetmetal_steel"
+        },
+        "immersiveengineering:slab_blastbrick_reinforced": {
+            "stage": 4,
+            "milestone": "immersiveengineering/slab_blastbrick_reinforced"
+        },
+        "immersiveengineering:steel_scaffolding_grate_top": {
+            "stage": 2,
+            "milestone": "immersiveengineering/steel_scaffolding_grate_top"
+        },
+        "immersiveengineering:steel_scaffolding_standard": {
+            "stage": 2,
+            "milestone": "immersiveengineering/wirecoil_copper"
+        },
+        "immersiveengineering:steel_scaffolding_wooden_top": {
+            "stage": 2,
+            "milestone": "immersiveengineering/alu_scaffolding_wooden_top"
+        },
+        "immersiveengineering:stick_treated": {
+            "stage": 2,
+            "milestone": "immersiveengineering/blueprint"
+        },
+        "immersiveengineering:wirecoil_copper": {
+            "stage": 2,
+            "milestone": "immersiveengineering/wirecoil_copper"
+        },
+        "industrialforegoing:diamond_gear": {
+            "stage": 2,
+            "milestone": "industrialforegoing/diamond_gear"
+        },
+        "industrialforegoing:dissolution_chamber": {
+            "stage": 4,
+            "milestone": "industrialforegoing/dissolution_chamber"
+        },
+        "industrialforegoing:fluid_extractor": {
+            "stage": 4,
+            "milestone": "industrialforegoing/dissolution_chamber"
+        },
+        "industrialforegoing:fluid_laser_base": {
+            "stage": 5,
+            "milestone": "industrialforegoing/fluid_laser_base"
+        },
+        "industrialforegoing:machine_frame_pity": {
+            "stage": 3,
+            "milestone": "industrialforegoing/machine_frame_pity"
+        },
+        "industrialforegoing:ore_laser_base": {
+            "stage": 4,
+            "milestone": "industrialforegoing/ore_laser_base"
+        },
+        "integrateddynamics:drying_basin": {
+            "stage": 2,
+            "milestone": "integrateddynamics/squeezer"
+        },
+        "integrateddynamics:energy_battery": {
+            "stage": 3,
+            "milestone": "integrateddynamics/variable"
+        },
+        "integrateddynamics:mechanical_drying_basin": {
+            "stage": 3,
+            "milestone": "integrateddynamics/mechanical_drying_basin"
+        },
+        "integrateddynamics:mechanical_squeezer": {
+            "stage": 3,
+            "milestone": "integrateddynamics/mechanical_drying_basin"
+        },
+        "integrateddynamics:squeezer": {
+            "stage": 2,
+            "milestone": "integrateddynamics/squeezer"
+        },
+        "integrateddynamics:variable": {
+            "stage": 3,
+            "milestone": "integrateddynamics/variable"
+        },
+        "ironjetpacks:advanced_coil": {
+            "stage": 3,
+            "milestone": "ironjetpacks/advanced_coil"
+        },
+        "ironjetpacks:basic_coil": {
+            "stage": 2,
+            "milestone": "ironjetpacks/basic_coil"
+        },
+        "ironjetpacks:elite_coil": {
+            "stage": 4,
+            "milestone": "ironjetpacks/elite_coil"
+        },
+        "ironjetpacks:ultimate_coil": {
+            "stage": 5,
+            "milestone": "ironjetpacks/ultimate_coil"
+        },
+        "irons_spellbooks:alchemist_cauldron": {
+            "stage": 2,
+            "milestone": "irons_spellbooks/alchemist_cauldron"
+        },
+        "irons_spellbooks:magic_cloth": {
+            "stage": 2,
+            "milestone": "irons_spellbooks/alchemist_cauldron"
+        },
+        "justdirethings:coalblock_t1": {
+            "stage": 5,
+            "milestone": "justdirethings/coalblock_t1"
+        },
+        "justdirethings:coalblock_t2": {
+            "stage": 7,
+            "milestone": "justdirethings/coalblock_t2"
+        },
+        "justdirethings:coalblock_t3": {
+            "stage": 9,
+            "milestone": "justdirethings/coalblock_t3"
+        },
+        "justdirethings:coalblock_t4": {
+            "stage": 9,
+            "milestone": "justdirethings/coalblock_t4"
+        },
+        "justdirethings:gooblock_tier1": {
+            "stage": 4,
+            "milestone": "justdirethings/gooblock_tier1"
+        },
+        "justdirethings:gooblock_tier2": {
+            "stage": 6,
+            "milestone": "justdirethings/gooblock_tier2"
+        },
+        "justdirethings:gooblock_tier3": {
+            "stage": 8,
+            "milestone": "justdirethings/gooblock_tier3"
+        },
+        "justdirethings:gooblock_tier4": {
+            "stage": 8,
+            "milestone": "justdirethings/gooblock_tier4"
+        },
+        "laserio:laser_connector_advanced": {
+            "stage": 4,
+            "milestone": "laserio/laser_connector_advanced"
+        },
+        "megacells:16m_crafting_storage": {
+            "stage": 11,
+            "milestone": "megacells/cell_component_16m"
+        },
+        "megacells:1m_crafting_storage": {
+            "stage": 10,
+            "milestone": "megacells/cell_component_1m"
+        },
+        "megacells:256m_crafting_storage": {
+            "stage": 11,
+            "milestone": "megacells/cell_component_256m"
+        },
+        "megacells:4m_crafting_storage": {
+            "stage": 10,
+            "milestone": "megacells/cell_component_4m"
+        },
+        "megacells:64m_crafting_storage": {
+            "stage": 11,
+            "milestone": "megacells/cell_component_64m"
+        },
+        "megacells:cell_component_16m": {
+            "stage": 11,
+            "milestone": "megacells/cell_component_16m"
+        },
+        "megacells:cell_component_1m": {
+            "stage": 10,
+            "milestone": "megacells/cell_component_1m"
+        },
+        "megacells:cell_component_256m": {
+            "stage": 11,
+            "milestone": "megacells/cell_component_256m"
+        },
+        "megacells:cell_component_4m": {
+            "stage": 10,
+            "milestone": "megacells/cell_component_4m"
+        },
+        "megacells:cell_component_64m": {
+            "stage": 11,
+            "milestone": "megacells/cell_component_64m"
+        },
+        "megacells:chemical_storage_cell_16m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_16m"
+        },
+        "megacells:chemical_storage_cell_1m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_1m"
+        },
+        "megacells:chemical_storage_cell_256m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_256m"
+        },
+        "megacells:chemical_storage_cell_4m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_4m"
+        },
+        "megacells:chemical_storage_cell_64m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_64m"
+        },
+        "megacells:fluid_storage_cell_16m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_16m"
+        },
+        "megacells:fluid_storage_cell_1m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_1m"
+        },
+        "megacells:fluid_storage_cell_256m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_256m"
+        },
+        "megacells:fluid_storage_cell_4m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_4m"
+        },
+        "megacells:fluid_storage_cell_64m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_64m"
+        },
+        "megacells:item_storage_cell_16m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_16m"
+        },
+        "megacells:item_storage_cell_1m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_1m"
+        },
+        "megacells:item_storage_cell_256m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_256m"
+        },
+        "megacells:item_storage_cell_4m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_4m"
+        },
+        "megacells:item_storage_cell_64m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_64m"
+        },
+        "megacells:mega_crafting_unit": {
+            "stage": 9,
+            "milestone": "megacells/mega_crafting_unit"
+        },
+        "megacells:portable_chemical_cell_16m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_16m"
+        },
+        "megacells:portable_chemical_cell_1m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_1m"
+        },
+        "megacells:portable_chemical_cell_256m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_256m"
+        },
+        "megacells:portable_chemical_cell_4m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_4m"
+        },
+        "megacells:portable_chemical_cell_64m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_64m"
+        },
+        "megacells:portable_fluid_cell_16m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_16m"
+        },
+        "megacells:portable_fluid_cell_1m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_1m"
+        },
+        "megacells:portable_fluid_cell_256m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_256m"
+        },
+        "megacells:portable_fluid_cell_4m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_4m"
+        },
+        "megacells:portable_fluid_cell_64m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_64m"
+        },
+        "megacells:portable_item_cell_16m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_16m"
+        },
+        "megacells:portable_item_cell_1m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_1m"
+        },
+        "megacells:portable_item_cell_256m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_256m"
+        },
+        "megacells:portable_item_cell_4m": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_4m"
+        },
+        "megacells:portable_item_cell_64m": {
+            "stage": 11,
+            "milestone": "megacells/chemical_storage_cell_64m"
+        },
+        "mekanism:advanced_bin": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_chemical_tank"
+        },
+        "mekanism:advanced_chemical_tank": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_chemical_tank"
+        },
+        "mekanism:advanced_combining_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_compressing_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_crushing_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_energy_cube": {
+            "stage": 6,
+            "milestone": "mekanism/advanced_energy_cube"
+        },
+        "mekanism:advanced_enriching_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_fluid_tank": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_chemical_tank"
+        },
+        "mekanism:advanced_induction_cell": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_induction_cell"
+        },
+        "mekanism:advanced_induction_provider": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_induction_cell"
+        },
+        "mekanism:advanced_infusing_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_injecting_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_logistical_transporter": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_thermodynamic_conductor"
+        },
+        "mekanism:advanced_mechanical_pipe": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_thermodynamic_conductor"
+        },
+        "mekanism:advanced_pressurized_tube": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_pressurized_tube"
+        },
+        "mekanism:advanced_purifying_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_sawing_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_smelting_factory": {
+            "stage": 7,
+            "milestone": "mekanism/advanced_combining_factory"
+        },
+        "mekanism:advanced_thermodynamic_conductor": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_thermodynamic_conductor"
+        },
+        "mekanism:advanced_tier_installer": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_thermodynamic_conductor"
+        },
+        "mekanism:advanced_universal_cable": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_chemical_tank"
+        },
+        "mekanism:atomic_disassembler": {
+            "stage": 4,
+            "milestone": "mekanism/atomic_disassembler"
+        },
+        "mekanism:basic_bin": {
+            "stage": 3,
+            "milestone": "mekanism/basic_chemical_tank"
+        },
+        "mekanism:basic_chemical_tank": {
+            "stage": 3,
+            "milestone": "mekanism/basic_chemical_tank"
+        },
+        "mekanism:basic_combining_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_compressing_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_crushing_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_energy_cube": {
+            "stage": 5,
+            "milestone": "mekanism/basic_energy_cube"
+        },
+        "mekanism:basic_enriching_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_fluid_tank": {
+            "stage": 3,
+            "milestone": "mekanism/basic_chemical_tank"
+        },
+        "mekanism:basic_induction_cell": {
+            "stage": 6,
+            "milestone": "mekanism/basic_induction_cell"
+        },
+        "mekanism:basic_induction_provider": {
+            "stage": 6,
+            "milestone": "mekanism/basic_induction_cell"
+        },
+        "mekanism:basic_infusing_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_injecting_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_logistical_transporter": {
+            "stage": 3,
+            "milestone": "mekanism/basic_chemical_tank"
+        },
+        "mekanism:basic_mechanical_pipe": {
+            "stage": 2,
+            "milestone": "mekanism/basic_universal_cable"
+        },
+        "mekanism:basic_pressurized_tube": {
+            "stage": 2,
+            "milestone": "mekanism/basic_pressurized_tube"
+        },
+        "mekanism:basic_purifying_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_sawing_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_smelting_factory": {
+            "stage": 5,
+            "milestone": "mekanism/basic_combining_factory"
+        },
+        "mekanism:basic_thermodynamic_conductor": {
+            "stage": 2,
+            "milestone": "mekanism/basic_universal_cable"
+        },
+        "mekanism:basic_tier_installer": {
+            "stage": 2,
+            "milestone": "mekanism/basic_universal_cable"
+        },
+        "mekanism:basic_universal_cable": {
+            "stage": 2,
+            "milestone": "mekanism/basic_universal_cable"
+        },
+        "mekanism:boiler_casing": {
+            "stage": 9,
+            "milestone": "mekanism/boiler_casing"
+        },
+        "mekanism:chemical_crystallizer": {
+            "stage": 3,
+            "milestone": "mekanism/pigment_extractor"
+        },
+        "mekanism:chemical_dissolution_chamber": {
+            "stage": 6,
+            "milestone": "mekanism/chemical_dissolution_chamber"
+        },
+        "mekanism:chemical_infuser": {
+            "stage": 3,
+            "milestone": "mekanism/chemical_infuser"
+        },
+        "mekanism:chemical_injection_chamber": {
+            "stage": 5,
+            "milestone": "mekanism/chemical_injection_chamber"
+        },
+        "mekanism:chemical_oxidizer": {
+            "stage": 4,
+            "milestone": "mekanism/energy_tablet"
+        },
+        "mekanism:chemical_washer": {
+            "stage": 5,
+            "milestone": "mekanism/electrolytic_core"
+        },
+        "mekanism:combiner": {
+            "stage": 2,
+            "milestone": "mekanism/precision_sawmill"
+        },
+        "mekanism:crusher": {
+            "stage": 2,
+            "milestone": "mekanism/precision_sawmill"
+        },
+        "mekanism:digital_miner": {
+            "stage": 5,
+            "milestone": "mekanism/digital_miner"
+        },
+        "mekanism:dynamic_tank": {
+            "stage": 4,
+            "milestone": "mekanism/dynamic_tank"
+        },
+        "mekanism:electric_bow": {
+            "stage": 4,
+            "milestone": "mekanism/laser"
+        },
+        "mekanism:electrolytic_core": {
+            "stage": 5,
+            "milestone": "mekanism/electrolytic_core"
+        },
+        "mekanism:electrolytic_separator": {
+            "stage": 6,
+            "milestone": "mekanism/electrolytic_separator"
+        },
+        "mekanism:elite_bin": {
+            "stage": 7,
+            "milestone": "mekanism/elite_bin"
+        },
+        "mekanism:elite_chemical_tank": {
+            "stage": 6,
+            "milestone": "mekanism/elite_chemical_tank"
+        },
+        "mekanism:elite_combining_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_compressing_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_crushing_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_energy_cube": {
+            "stage": 7,
+            "milestone": "mekanism/elite_bin"
+        },
+        "mekanism:elite_enriching_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_fluid_tank": {
+            "stage": 6,
+            "milestone": "mekanism/elite_chemical_tank"
+        },
+        "mekanism:elite_induction_cell": {
+            "stage": 8,
+            "milestone": "mekanism/elite_induction_cell"
+        },
+        "mekanism:elite_induction_provider": {
+            "stage": 8,
+            "milestone": "mekanism/elite_induction_cell"
+        },
+        "mekanism:elite_infusing_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_injecting_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_logistical_transporter": {
+            "stage": 7,
+            "milestone": "mekanism/elite_tier_installer"
+        },
+        "mekanism:elite_mechanical_pipe": {
+            "stage": 7,
+            "milestone": "mekanism/elite_tier_installer"
+        },
+        "mekanism:elite_pressurized_tube": {
+            "stage": 7,
+            "milestone": "mekanism/elite_tier_installer"
+        },
+        "mekanism:elite_purifying_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_sawing_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_smelting_factory": {
+            "stage": 8,
+            "milestone": "mekanism/elite_combining_factory"
+        },
+        "mekanism:elite_thermodynamic_conductor": {
+            "stage": 7,
+            "milestone": "mekanism/elite_bin"
+        },
+        "mekanism:elite_tier_installer": {
+            "stage": 7,
+            "milestone": "mekanism/elite_tier_installer"
+        },
+        "mekanism:elite_universal_cable": {
+            "stage": 7,
+            "milestone": "mekanism/elite_bin"
+        },
+        "mekanism:energy_tablet": {
+            "stage": 4,
+            "milestone": "mekanism/energy_tablet"
+        },
+        "mekanism:enrichment_chamber": {
+            "stage": 1,
+            "milestone": "tutorial/ore_doubling"
+        },
+        "mekanism:induction_casing": {
+            "stage": 9,
+            "milestone": "mekanism/induction_casing"
+        },
+        "mekanism:isotopic_centrifuge": {
+            "stage": 5,
+            "milestone": "mekanism/electrolytic_core"
+        },
+        "mekanism:jetpack": {
+            "stage": 3,
+            "milestone": "mekanism/jetpack"
+        },
+        "mekanism:jetpack_armored": {
+            "stage": 3,
+            "milestone": "mekanism/jetpack"
+        },
+        "mekanism:laser": {
+            "stage": 4,
+            "milestone": "mekanism/laser"
+        },
+        "mekanism:laser_amplifier": {
+            "stage": 5,
+            "milestone": "mekanism/chemical_injection_chamber"
+        },
+        "mekanism:meka_tool": {
+            "stage": 7,
+            "milestone": "mekanism/meka_tool"
+        },
+        "mekanism:mekasuit_bodyarmor": {
+            "stage": 7,
+            "milestone": "mekanism/mekasuit_bodyarmor"
+        },
+        "mekanism:mekasuit_boots": {
+            "stage": 7,
+            "milestone": "mekanism/mekasuit_bodyarmor"
+        },
+        "mekanism:mekasuit_helmet": {
+            "stage": 7,
+            "milestone": "mekanism/mekasuit_bodyarmor"
+        },
+        "mekanism:mekasuit_pants": {
+            "stage": 7,
+            "milestone": "mekanism/mekasuit_bodyarmor"
+        },
+        "mekanism:metallurgic_infuser": {
+            "stage": 1,
+            "milestone": "tutorial/ore_doubling"
+        },
+        "mekanism:osmium_compressor": {
+            "stage": 2,
+            "milestone": "mekanism/precision_sawmill"
+        },
+        "mekanism:painting_machine": {
+            "stage": 3,
+            "milestone": "mekanism/pigment_extractor"
+        },
+        "mekanism:pigment_extractor": {
+            "stage": 3,
+            "milestone": "mekanism/pigment_extractor"
+        },
+        "mekanism:pigment_mixer": {
+            "stage": 6,
+            "milestone": "mekanism/pigment_mixer"
+        },
+        "mekanism:precision_sawmill": {
+            "stage": 2,
+            "milestone": "mekanism/precision_sawmill"
+        },
+        "mekanism:pressurized_reaction_chamber": {
+            "stage": 6,
+            "milestone": "mekanism/electrolytic_separator"
+        },
+        "mekanism:purification_chamber": {
+            "stage": 3,
+            "milestone": "mekanism/purification_chamber"
+        },
+        "mekanism:rotary_condensentrator": {
+            "stage": 4,
+            "milestone": "mekanism/laser"
+        },
+        "mekanism:solar_neutron_activator": {
+            "stage": 7,
+            "milestone": "mekanism/solar_neutron_activator"
+        },
+        "mekanism:sps_casing": {
+            "stage": 9,
+            "milestone": "mekanism/sps_casing"
+        },
+        "mekanism:steel_casing": {
+            "stage": 1,
+            "milestone": "tutorial/ore_doubling"
+        },
+        "mekanism:teleportation_core": {
+            "stage": 5,
+            "milestone": "mekanism/electrolytic_core"
+        },
+        "mekanism:thermal_evaporation_controller": {
+            "stage": 3,
+            "milestone": "mekanism/pigment_extractor"
+        },
+        "mekanism:ultimate_bin": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_chemical_tank"
+        },
+        "mekanism:ultimate_chemical_tank": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_chemical_tank"
+        },
+        "mekanism:ultimate_combining_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_compressing_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_crushing_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_energy_cube": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_thermodynamic_conductor"
+        },
+        "mekanism:ultimate_enriching_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_fluid_tank": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_chemical_tank"
+        },
+        "mekanism:ultimate_induction_cell": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_induction_cell"
+        },
+        "mekanism:ultimate_induction_provider": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_induction_cell"
+        },
+        "mekanism:ultimate_infusing_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_injecting_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_logistical_transporter": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_logistical_transporter"
+        },
+        "mekanism:ultimate_mechanical_pipe": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_thermodynamic_conductor"
+        },
+        "mekanism:ultimate_pressurized_tube": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_logistical_transporter"
+        },
+        "mekanism:ultimate_purifying_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_sawing_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_smelting_factory": {
+            "stage": 9,
+            "milestone": "mekanism/ultimate_combining_factory"
+        },
+        "mekanism:ultimate_thermodynamic_conductor": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_thermodynamic_conductor"
+        },
+        "mekanism:ultimate_tier_installer": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_thermodynamic_conductor"
+        },
+        "mekanism:ultimate_universal_cable": {
+            "stage": 8,
+            "milestone": "mekanism/ultimate_chemical_tank"
+        },
+        "mekanism_lasers:advanced_laser": {
+            "stage": 7,
+            "milestone": "mekanism_lasers/advanced_laser"
+        },
+        "mekanism_lasers:advanced_toggleable_laser": {
+            "stage": 7,
+            "milestone": "mekanism_lasers/advanced_laser"
+        },
+        "mekanism_lasers:basic_laser": {
+            "stage": 6,
+            "milestone": "mekanism_lasers/basic_laser"
+        },
+        "mekanism_lasers:basic_toggleable_laser": {
+            "stage": 6,
+            "milestone": "mekanism_lasers/basic_laser"
+        },
+        "mekanism_lasers:elite_laser": {
+            "stage": 8,
+            "milestone": "mekanism_lasers/elite_laser"
+        },
+        "mekanism_lasers:elite_toggleable_laser": {
+            "stage": 8,
+            "milestone": "mekanism_lasers/elite_laser"
+        },
+        "mekanism_lasers:ultimate_laser": {
+            "stage": 8,
+            "milestone": "mekanism_lasers/ultimate_laser"
+        },
+        "mekanism_lasers:ultimate_toggleable_laser": {
+            "stage": 8,
+            "milestone": "mekanism_lasers/ultimate_laser"
+        },
+        "mekanism_turrets:advanced_laser_turret": {
+            "stage": 6,
+            "milestone": "mekanism_turrets/advanced_laser_turret"
+        },
+        "mekanism_turrets:basic_laser_turret": {
+            "stage": 5,
+            "milestone": "mekanism_turrets/basic_laser_turret"
+        },
+        "mekanism_turrets:elite_laser_turret": {
+            "stage": 7,
+            "milestone": "mekanism_turrets/elite_laser_turret"
+        },
+        "mekanism_turrets:ultimate_laser_turret": {
+            "stage": 7,
+            "milestone": "mekanism_turrets/ultimate_laser_turret"
+        },
+        "mekanismgenerators:advanced_solar_generator": {
+            "stage": 6,
+            "milestone": "mekanismgenerators/advanced_solar_generator"
+        },
+        "mekanismgenerators:fission_reactor_casing": {
+            "stage": 7,
+            "milestone": "mekanismgenerators/fission_reactor_casing"
+        },
+        "mekanismgenerators:fusion_reactor_controller": {
+            "stage": 7,
+            "milestone": "mekanismgenerators/fusion_reactor_controller"
+        },
+        "mekanismgenerators:fusion_reactor_frame": {
+            "stage": 7,
+            "milestone": "mekanismgenerators/fusion_reactor_frame"
+        },
+        "mekanismgenerators:heat_generator": {
+            "stage": 1,
+            "milestone": "tutorial/first_electricity"
+        },
+        "mekanismgenerators:turbine_casing": {
+            "stage": 7,
+            "milestone": "mekanismgenerators/turbine_casing"
+        },
+        "minecolonies:blockhutcomposter": {
+            "stage": 2,
+            "milestone": "minecolonies/blockhutcomposter"
+        },
+        "mob_grinding_utils:tank": {
+            "stage": 2,
+            "milestone": "mob_grinding_utils/tank"
+        },
+        "mob_grinding_utils:xpsolidifier": {
+            "stage": 2,
+            "milestone": "mob_grinding_utils/xpsolidifier"
+        },
+        "morered:red_alloy_wire": {
+            "stage": 2,
+            "milestone": "morered/red_alloy_wire"
+        },
+        "morered:soldering_table": {
+            "stage": 2,
+            "milestone": "morered/red_alloy_wire"
+        },
+        "mysticalagriculture:awakening_altar": {
+            "stage": 2,
+            "milestone": "mysticalagriculture/awakening_altar"
+        },
+        "mysticalagriculture:imperium_essence": {
+            "stage": 5,
+            "milestone": "mysticalagriculture/imperium_essence"
+        },
+        "mysticalagriculture:infusion_altar": {
+            "stage": 1,
+            "milestone": "tutorial/first_farm"
+        },
+        "mysticalagriculture:machine_frame": {
+            "stage": 2,
+            "milestone": "mysticalagriculture/awakening_altar"
+        },
+        "mysticalagriculture:master_infusion_crystal": {
+            "stage": 5,
+            "milestone": "mysticalagriculture/master_infusion_crystal"
+        },
+        "mysticalagriculture:prudentium_essence": {
+            "stage": 3,
+            "milestone": "mysticalagriculture/prudentium_essence"
+        },
+        "mysticalagriculture:seed_reprocessor": {
+            "stage": 2,
+            "milestone": "mysticalagriculture/soul_extractor"
+        },
+        "mysticalagriculture:soul_extractor": {
+            "stage": 2,
+            "milestone": "mysticalagriculture/soul_extractor"
+        },
+        "mysticalagriculture:supremium_essence": {
+            "stage": 5,
+            "milestone": "mysticalagriculture/supremium_essence"
+        },
+        "mysticalagriculture:tertium_essence": {
+            "stage": 4,
+            "milestone": "mysticalagriculture/tertium_essence"
+        },
+        "occultism:golden_sacrificial_bowl": {
+            "stage": 2,
+            "milestone": "occultism/golden_sacrificial_bowl"
+        },
+        "occultism:sacrificial_bowl": {
+            "stage": 2,
+            "milestone": "occultism/sacrificial_bowl"
+        },
+        "oritech:advanced_augment_station": {
+            "stage": 5,
+            "milestone": "oritech/advanced_augment_station"
+        },
+        "oritech:assembler_block": {
+            "stage": 2,
+            "milestone": "oritech/foundry_block"
+        },
+        "oritech:atomic_forge_block": {
+            "stage": 5,
+            "milestone": "oritech/refinery_block"
+        },
+        "oritech:basic_generator_block": {
+            "stage": 2,
+            "milestone": "oritech/foundry_block"
+        },
+        "oritech:centrifuge_block": {
+            "stage": 3,
+            "milestone": "oritech/centrifuge_block"
+        },
+        "oritech:cooler_block": {
+            "stage": 2,
+            "milestone": "oritech/item_pipe"
+        },
+        "oritech:deep_drill_block": {
+            "stage": 5,
+            "milestone": "oritech/deep_drill_block"
+        },
+        "oritech:dubios_container": {
+            "stage": 3,
+            "milestone": "oritech/centrifuge_block"
+        },
+        "oritech:energy_pipe": {
+            "stage": 2,
+            "milestone": "oritech/item_pipe"
+        },
+        "oritech:exo_jetpack": {
+            "stage": 6,
+            "milestone": "oritech/exo_jetpack"
+        },
+        "oritech:fluid_pipe": {
+            "stage": 2,
+            "milestone": "oritech/foundry_block"
+        },
+        "oritech:foundry_block": {
+            "stage": 2,
+            "milestone": "oritech/foundry_block"
+        },
+        "oritech:item_pipe": {
+            "stage": 2,
+            "milestone": "oritech/item_pipe"
+        },
+        "oritech:jetpack": {
+            "stage": 2,
+            "milestone": "oritech/jetpack"
+        },
+        "oritech:jetpack_elytra": {
+            "stage": 6,
+            "milestone": "oritech/jetpack_elytra"
+        },
+        "oritech:jetpack_exo_elytra": {
+            "stage": 6,
+            "milestone": "oritech/jetpack_elytra"
+        },
+        "oritech:laser_arm_block": {
+            "stage": 4,
+            "milestone": "oritech/laser_arm_block"
+        },
+        "oritech:machine_ultimate_addon": {
+            "stage": 7,
+            "milestone": "oritech/machine_ultimate_addon"
+        },
+        "oritech:particle_collector_block": {
+            "stage": 6,
+            "milestone": "oritech/particle_collector_block"
+        },
+        "oritech:pulverizer_block": {
+            "stage": 2,
+            "milestone": "oritech/item_pipe"
+        },
+        "oritech:reactor_controller": {
+            "stage": 8,
+            "milestone": "oritech/reactor_controller"
+        },
+        "oritech:refinery_block": {
+            "stage": 5,
+            "milestone": "oritech/refinery_block"
+        },
+        "pipez:advanced_upgrade": {
+            "stage": 4,
+            "milestone": "pipez/advanced_upgrade"
+        },
+        "pipez:basic_upgrade": {
+            "stage": 3,
+            "milestone": "pipez/basic_upgrade"
+        },
+        "pipez:improved_upgrade": {
+            "stage": 4,
+            "milestone": "pipez/advanced_upgrade"
+        },
+        "pipez:ultimate_upgrade": {
+            "stage": 5,
+            "milestone": "pipez/ultimate_upgrade"
+        },
+        "pneumaticcraft:advanced_air_compressor": {
+            "stage": 7,
+            "milestone": "pneumaticcraft/advanced_air_compressor"
+        },
+        "pneumaticcraft:advanced_liquid_compressor": {
+            "stage": 7,
+            "milestone": "pneumaticcraft/advanced_air_compressor"
+        },
+        "pneumaticcraft:air_compressor": {
+            "stage": 3,
+            "milestone": "pneumaticcraft/thermopneumatic_processing_plant"
+        },
+        "pneumaticcraft:assembly_controller": {
+            "stage": 6,
+            "milestone": "pneumaticcraft/assembly_controller"
+        },
+        "pneumaticcraft:fluid_mixer": {
+            "stage": 4,
+            "milestone": "pneumaticcraft/fluid_mixer"
+        },
+        "pneumaticcraft:pneumatic_cylinder": {
+            "stage": 4,
+            "milestone": "pneumaticcraft/pneumatic_cylinder"
+        },
+        "pneumaticcraft:pressure_tube": {
+            "stage": 3,
+            "milestone": "pneumaticcraft/pressure_tube"
+        },
+        "pneumaticcraft:printed_circuit_board": {
+            "stage": 5,
+            "milestone": "pneumaticcraft/printed_circuit_board"
+        },
+        "pneumaticcraft:refinery": {
+            "stage": 2,
+            "milestone": "pneumaticcraft/refinery"
+        },
+        "pneumaticcraft:reinforced_air_canister": {
+            "stage": 7,
+            "milestone": "pneumaticcraft/advanced_air_compressor"
+        },
+        "pneumaticcraft:reinforced_air_canister_array": {
+            "stage": 7,
+            "milestone": "pneumaticcraft/advanced_air_compressor"
+        },
+        "pneumaticcraft:reinforced_chest": {
+            "stage": 3,
+            "milestone": "pneumaticcraft/pressure_tube"
+        },
+        "pneumaticcraft:reinforced_chest_kit": {
+            "stage": 3,
+            "milestone": "pneumaticcraft/thermopneumatic_processing_plant"
+        },
+        "pneumaticcraft:small_tank": {
+            "stage": 2,
+            "milestone": "pneumaticcraft/small_tank"
+        },
+        "pneumaticcraft:thermopneumatic_processing_plant": {
+            "stage": 3,
+            "milestone": "pneumaticcraft/thermopneumatic_processing_plant"
+        },
+        "pneumaticcraft:turbine_rotor": {
+            "stage": 4,
+            "milestone": "pneumaticcraft/pneumatic_cylinder"
+        },
+        "powah:battery_hardened": {
+            "stage": 6,
+            "milestone": "powah/battery_hardened"
+        },
+        "powah:capacitor_basic": {
+            "stage": 3,
+            "milestone": "powah/capacitor_basic"
+        },
+        "powah:capacitor_basic_tiny": {
+            "stage": 4,
+            "milestone": "powah/dielectric_casing"
+        },
+        "powah:capacitor_blazing": {
+            "stage": 4,
+            "milestone": "powah/dielectric_casing"
+        },
+        "powah:capacitor_hardened": {
+            "stage": 6,
+            "milestone": "powah/capacitor_hardened"
+        },
+        "powah:capacitor_niotic": {
+            "stage": 4,
+            "milestone": "powah/dielectric_casing"
+        },
+        "powah:capacitor_nitro": {
+            "stage": 5,
+            "milestone": "powah/capacitor_nitro"
+        },
+        "powah:capacitor_spirited": {
+            "stage": 4,
+            "milestone": "powah/capacitor_spirited"
+        },
+        "powah:dielectric_casing": {
+            "stage": 4,
+            "milestone": "powah/dielectric_casing"
+        },
+        "powah:dielectric_paste": {
+            "stage": 2,
+            "milestone": "powah/dielectric_paste"
+        },
+        "powah:dielectric_rod": {
+            "stage": 3,
+            "milestone": "powah/capacitor_basic"
+        },
+        "powah:dielectric_rod_horizontal": {
+            "stage": 3,
+            "milestone": "powah/capacitor_basic"
+        },
+        "powah:ender_cell_hardened": {
+            "stage": 6,
+            "milestone": "powah/ender_cell_hardened"
+        },
+        "powah:ender_gate_hardened": {
+            "stage": 6,
+            "milestone": "powah/ender_gate_hardened"
+        },
+        "powah:energizing_orb": {
+            "stage": 4,
+            "milestone": "powah/energizing_orb"
+        },
+        "powah:energizing_rod_hardened": {
+            "stage": 6,
+            "milestone": "powah/energizing_rod_hardened"
+        },
+        "powah:energy_cable_hardened": {
+            "stage": 6,
+            "milestone": "powah/energy_cable_hardened"
+        },
+        "powah:energy_cell_hardened": {
+            "stage": 6,
+            "milestone": "powah/ender_cell_hardened"
+        },
+        "powah:energy_discharger_hardened": {
+            "stage": 6,
+            "milestone": "powah/energy_discharger_hardened"
+        },
+        "powah:energy_hopper_hardened": {
+            "stage": 6,
+            "milestone": "powah/energy_hopper_hardened"
+        },
+        "powah:furnator_hardened": {
+            "stage": 6,
+            "milestone": "powah/furnator_hardened"
+        },
+        "powah:magmator_hardened": {
+            "stage": 6,
+            "milestone": "powah/magmator_hardened"
+        },
+        "powah:player_transmitter_hardened": {
+            "stage": 6,
+            "milestone": "powah/player_transmitter_hardened"
+        },
+        "powah:reactor_hardened": {
+            "stage": 6,
+            "milestone": "powah/reactor_hardened"
+        },
+        "powah:solar_panel_hardened": {
+            "stage": 6,
+            "milestone": "powah/solar_panel_hardened"
+        },
+        "powah:thermo_generator_hardened": {
+            "stage": 6,
+            "milestone": "powah/thermo_generator_hardened"
+        },
+        "powah:thermoelectric_plate": {
+            "stage": 4,
+            "milestone": "powah/energizing_orb"
+        },
+        "projectred_core:copper_coil": {
+            "stage": 2,
+            "milestone": "projectred_core/copper_coil"
+        },
+        "projectred_core:motor": {
+            "stage": 2,
+            "milestone": "projectred_core/motor"
+        },
+        "railcraft:abandoned_track": {
+            "stage": 3,
+            "milestone": "railcraft/wooden_railbed"
+        },
+        "railcraft:activator_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/detector_track_kit"
+        },
+        "railcraft:advanced_detector": {
+            "stage": 2,
+            "milestone": "railcraft/radio_circuit"
+        },
+        "railcraft:advanced_item_loader": {
+            "stage": 3,
+            "milestone": "railcraft/advanced_item_loader"
+        },
+        "railcraft:advanced_item_unloader": {
+            "stage": 3,
+            "milestone": "railcraft/advanced_item_loader"
+        },
+        "railcraft:booster_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/detector_track_kit"
+        },
+        "railcraft:brass_nugget": {
+            "stage": 2,
+            "milestone": "railcraft/manual_rolling_machine"
+        },
+        "railcraft:buffer_stop_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/locomotive_track_kit"
+        },
+        "railcraft:charge_motor": {
+            "stage": 5,
+            "milestone": "railcraft/charge_motor"
+        },
+        "railcraft:control_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/control_track_kit"
+        },
+        "railcraft:controller_circuit": {
+            "stage": 2,
+            "milestone": "railcraft/manual_rolling_machine"
+        },
+        "railcraft:coupler_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/control_track_kit"
+        },
+        "railcraft:crusher": {
+            "stage": 6,
+            "milestone": "railcraft/crusher"
+        },
+        "railcraft:detector_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/detector_track_kit"
+        },
+        "railcraft:disembarking_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/control_track_kit"
+        },
+        "railcraft:dumping_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/control_track_kit"
+        },
+        "railcraft:electric_track": {
+            "stage": 6,
+            "milestone": "railcraft/crusher"
+        },
+        "railcraft:embarking_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/embarking_track_kit"
+        },
+        "railcraft:gated_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/embarking_track_kit"
+        },
+        "railcraft:high_speed_electric_track": {
+            "stage": 6,
+            "milestone": "railcraft/crusher"
+        },
+        "railcraft:high_speed_track": {
+            "stage": 6,
+            "milestone": "railcraft/crusher"
+        },
+        "railcraft:launcher_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/embarking_track_kit"
+        },
+        "railcraft:locking_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/detector_track_kit"
+        },
+        "railcraft:locomotive_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/locomotive_track_kit"
+        },
+        "railcraft:manual_rolling_machine": {
+            "stage": 2,
+            "milestone": "railcraft/manual_rolling_machine"
+        },
+        "railcraft:one_way_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/embarking_track_kit"
+        },
+        "railcraft:radio_circuit": {
+            "stage": 2,
+            "milestone": "railcraft/radio_circuit"
+        },
+        "railcraft:receiver_circuit": {
+            "stage": 2,
+            "milestone": "railcraft/manual_rolling_machine"
+        },
+        "railcraft:reinforced_activator_track": {
+            "stage": 7,
+            "milestone": "railcraft/reinforced_activator_track"
+        },
+        "railcraft:reinforced_booster_track": {
+            "stage": 7,
+            "milestone": "railcraft/reinforced_activator_track"
+        },
+        "railcraft:reinforced_track": {
+            "stage": 7,
+            "milestone": "railcraft/reinforced_track"
+        },
+        "railcraft:routing_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/routing_track_kit"
+        },
+        "railcraft:signal_circuit": {
+            "stage": 2,
+            "milestone": "railcraft/radio_circuit"
+        },
+        "railcraft:stone_railbed": {
+            "stage": 6,
+            "milestone": "railcraft/stone_railbed"
+        },
+        "railcraft:strap_iron_track": {
+            "stage": 4,
+            "milestone": "railcraft/strap_iron_track"
+        },
+        "railcraft:throttle_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/locomotive_track_kit"
+        },
+        "railcraft:whistle_track_kit": {
+            "stage": 4,
+            "milestone": "railcraft/locomotive_track_kit"
+        },
+        "railcraft:wooden_rail": {
+            "stage": 3,
+            "milestone": "railcraft/wooden_railbed"
+        },
+        "railcraft:wooden_railbed": {
+            "stage": 3,
+            "milestone": "railcraft/wooden_railbed"
+        },
+        "railcraft:wooden_tie": {
+            "stage": 3,
+            "milestone": "railcraft/wooden_tie"
+        },
+        "refinedstorage:1024b_fluid_storage_block": {
+            "stage": 7,
+            "milestone": "refinedstorage/1024b_fluid_storage_block"
+        },
+        "refinedstorage:1024b_fluid_storage_disk": {
+            "stage": 7,
+            "milestone": "refinedstorage/1024b_fluid_storage_block"
+        },
+        "refinedstorage:1024b_fluid_storage_part": {
+            "stage": 7,
+            "milestone": "refinedstorage/1024b_fluid_storage_part"
+        },
+        "refinedstorage:16k_storage_block": {
+            "stage": 7,
+            "milestone": "refinedstorage/1024b_fluid_storage_block"
+        },
+        "refinedstorage:16k_storage_disk": {
+            "stage": 7,
+            "milestone": "refinedstorage/1024b_fluid_storage_block"
+        },
+        "refinedstorage:16k_storage_part": {
+            "stage": 7,
+            "milestone": "refinedstorage/1024b_fluid_storage_part"
+        },
+        "refinedstorage:1k_storage_block": {
+            "stage": 4,
+            "milestone": "refinedstorage/1k_storage_block"
+        },
+        "refinedstorage:1k_storage_disk": {
+            "stage": 3,
+            "milestone": "refinedstorage/1k_storage_disk"
+        },
+        "refinedstorage:1k_storage_part": {
+            "stage": 2,
+            "milestone": "refinedstorage/1k_storage_part"
+        },
+        "refinedstorage:256b_fluid_storage_block": {
+            "stage": 6,
+            "milestone": "refinedstorage/256b_fluid_storage_block"
+        },
+        "refinedstorage:256b_fluid_storage_disk": {
+            "stage": 6,
+            "milestone": "refinedstorage/256b_fluid_storage_block"
+        },
+        "refinedstorage:256b_fluid_storage_part": {
+            "stage": 6,
+            "milestone": "refinedstorage/256b_fluid_storage_part"
+        },
+        "refinedstorage:4096b_fluid_storage_block": {
+            "stage": 8,
+            "milestone": "refinedstorage/4096b_fluid_storage_block"
+        },
+        "refinedstorage:4096b_fluid_storage_disk": {
+            "stage": 8,
+            "milestone": "refinedstorage/4096b_fluid_storage_block"
+        },
+        "refinedstorage:4096b_fluid_storage_part": {
+            "stage": 8,
+            "milestone": "refinedstorage/4096b_fluid_storage_part"
+        },
+        "refinedstorage:4k_storage_block": {
+            "stage": 6,
+            "milestone": "refinedstorage/256b_fluid_storage_block"
+        },
+        "refinedstorage:4k_storage_disk": {
+            "stage": 6,
+            "milestone": "refinedstorage/256b_fluid_storage_block"
+        },
+        "refinedstorage:4k_storage_part": {
+            "stage": 6,
+            "milestone": "refinedstorage/256b_fluid_storage_part"
+        },
+        "refinedstorage:64b_fluid_storage_block": {
+            "stage": 4,
+            "milestone": "refinedstorage/1k_storage_block"
+        },
+        "refinedstorage:64b_fluid_storage_disk": {
+            "stage": 3,
+            "milestone": "refinedstorage/1k_storage_disk"
+        },
+        "refinedstorage:64b_fluid_storage_part": {
+            "stage": 2,
+            "milestone": "refinedstorage/1k_storage_part"
+        },
+        "refinedstorage:64k_storage_block": {
+            "stage": 8,
+            "milestone": "refinedstorage/4096b_fluid_storage_block"
+        },
+        "refinedstorage:64k_storage_disk": {
+            "stage": 8,
+            "milestone": "refinedstorage/4096b_fluid_storage_block"
+        },
+        "refinedstorage:64k_storage_part": {
+            "stage": 8,
+            "milestone": "refinedstorage/4096b_fluid_storage_part"
+        },
+        "refinedstorage:construction_core": {
+            "stage": 5,
+            "milestone": "refinedstorage/construction_core"
+        },
+        "refinedstorage:destruction_core": {
+            "stage": 5,
+            "milestone": "refinedstorage/construction_core"
+        },
+        "refinedstorage:machine_casing": {
+            "stage": 3,
+            "milestone": "refinedstorage/machine_casing"
+        },
+        "refinedstorage:raw_advanced_processor": {
+            "stage": 5,
+            "milestone": "refinedstorage/raw_advanced_processor"
+        },
+        "refinedstorage:raw_improved_processor": {
+            "stage": 5,
+            "milestone": "refinedstorage/raw_advanced_processor"
+        },
+        "refinedstorage_mekanism_integration:1024b_chemical_storage_block": {
+            "stage": 6,
+            "milestone": "refinedstorage_mekanism_integration/1024b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:1024b_chemical_storage_disk": {
+            "stage": 6,
+            "milestone": "refinedstorage_mekanism_integration/1024b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:1024b_chemical_storage_part": {
+            "stage": 6,
+            "milestone": "refinedstorage_mekanism_integration/1024b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:256b_chemical_storage_block": {
+            "stage": 5,
+            "milestone": "refinedstorage_mekanism_integration/256b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:256b_chemical_storage_disk": {
+            "stage": 5,
+            "milestone": "refinedstorage_mekanism_integration/256b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:256b_chemical_storage_part": {
+            "stage": 5,
+            "milestone": "refinedstorage_mekanism_integration/256b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:64b_chemical_storage_block": {
+            "stage": 4,
+            "milestone": "refinedstorage_mekanism_integration/64b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:64b_chemical_storage_disk": {
+            "stage": 3,
+            "milestone": "refinedstorage_mekanism_integration/64b_chemical_storage_disk"
+        },
+        "refinedstorage_mekanism_integration:64b_chemical_storage_part": {
+            "stage": 2,
+            "milestone": "refinedstorage_mekanism_integration/64b_chemical_storage_part"
+        },
+        "refinedstorage_mekanism_integration:8192b_chemical_storage_block": {
+            "stage": 7,
+            "milestone": "refinedstorage_mekanism_integration/8192b_chemical_storage_block"
+        },
+        "refinedstorage_mekanism_integration:8192b_chemical_storage_disk": {
+            "stage": 8,
+            "milestone": "refinedstorage_mekanism_integration/8192b_chemical_storage_disk"
+        },
+        "refinedstorage_mekanism_integration:8192b_chemical_storage_part": {
+            "stage": 7,
+            "milestone": "refinedstorage_mekanism_integration/8192b_chemical_storage_block"
+        },
+        "rftoolsbase:infused_diamond": {
+            "stage": 2,
+            "milestone": "rftoolsbase/machine_frame"
+        },
+        "rftoolsbase:infused_enderpearl": {
+            "stage": 2,
+            "milestone": "rftoolsbase/machine_frame"
+        },
+        "rftoolsbase:machine_base": {
+            "stage": 2,
+            "milestone": "rftoolsbase/machine_frame"
+        },
+        "rftoolsbase:machine_frame": {
+            "stage": 2,
+            "milestone": "rftoolsbase/machine_frame"
+        },
+        "rftoolspower:dimensionalcell_advanced": {
+            "stage": 3,
+            "milestone": "rftoolspower/dimensionalcell_advanced"
+        },
+        "rftoolsutility:advanced_charged_porter": {
+            "stage": 3,
+            "milestone": "rftoolsutility/advanced_charged_porter"
+        },
+        "simplemagnets:advanced_demagnetization_coil": {
+            "stage": 3,
+            "milestone": "simplemagnets/advanced_demagnetization_coil"
+        },
+        "solargeneration:solar_core_advanced": {
+            "stage": 6,
+            "milestone": "solargeneration/solar_core_advanced"
+        },
+        "solargeneration:solar_core_hardened": {
+            "stage": 6,
+            "milestone": "solargeneration/solar_core_advanced"
+        },
+        "solargeneration:solar_core_ultimate": {
+            "stage": 8,
+            "milestone": "solargeneration/solar_core_ultimate"
+        },
+        "solargeneration:solar_helmet_advanced": {
+            "stage": 7,
+            "milestone": "solargeneration/solar_helmet_advanced"
+        },
+        "solargeneration:solar_helmet_hardened": {
+            "stage": 7,
+            "milestone": "solargeneration/solar_helmet_advanced"
+        },
+        "solargeneration:solar_helmet_ultimate": {
+            "stage": 9,
+            "milestone": "solargeneration/solar_helmet_ultimate"
+        },
+        "solargeneration:solar_panel_advanced": {
+            "stage": 7,
+            "milestone": "solargeneration/solar_helmet_advanced"
+        },
+        "solargeneration:solar_panel_hardened": {
+            "stage": 7,
+            "milestone": "solargeneration/solar_helmet_advanced"
+        },
+        "solargeneration:solar_panel_ultimate": {
+            "stage": 9,
+            "milestone": "solargeneration/solar_helmet_ultimate"
+        },
+        "sophisticatedbackpacks:advanced_alchemy_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_compacting_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_deposit_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_feeding_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_filter_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_jukebox_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_magnet_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_pickup_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_pump_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_refill_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_restock_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_tool_swapper_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:advanced_void_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:stack_downgrade_tier_1": {
+            "stage": 4,
+            "milestone": "sophisticatedbackpacks/stack_downgrade_tier_1"
+        },
+        "sophisticatedbackpacks:stack_downgrade_tier_2": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/stack_downgrade_tier_2"
+        },
+        "sophisticatedbackpacks:stack_downgrade_tier_3": {
+            "stage": 6,
+            "milestone": "sophisticatedbackpacks/stack_downgrade_tier_3"
+        },
+        "sophisticatedbackpacks:stack_upgrade_tier_1": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade"
+        },
+        "sophisticatedbackpacks:stack_upgrade_tier_2": {
+            "stage": 6,
+            "milestone": "sophisticatedbackpacks/stack_upgrade_tier_2"
+        },
+        "sophisticatedbackpacks:stack_upgrade_tier_3": {
+            "stage": 7,
+            "milestone": "sophisticatedbackpacks/stack_upgrade_tier_3"
+        },
+        "sophisticatedbackpacks:stack_upgrade_tier_4": {
+            "stage": 8,
+            "milestone": "sophisticatedbackpacks/stack_upgrade_tier_4"
+        },
+        "sophisticatedstorage:advanced_alchemy_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_compacting_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_feeding_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_filter_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_hopper_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_jukebox_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_magnet_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_pickup_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:advanced_void_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:chest": {
+            "stage": 3,
+            "milestone": "sophisticatedstorage/chest"
+        },
+        "sophisticatedstorage:stack_downgrade_tier_1": {
+            "stage": 4,
+            "milestone": "sophisticatedstorage/stack_downgrade_tier_1"
+        },
+        "sophisticatedstorage:stack_downgrade_tier_2": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/stack_downgrade_tier_2"
+        },
+        "sophisticatedstorage:stack_downgrade_tier_3": {
+            "stage": 6,
+            "milestone": "sophisticatedstorage/stack_downgrade_tier_3"
+        },
+        "sophisticatedstorage:stack_upgrade_tier_1": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade"
+        },
+        "sophisticatedstorage:stack_upgrade_tier_1_plus": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_1_plus"
+        },
+        "sophisticatedstorage:stack_upgrade_tier_2": {
+            "stage": 6,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_2"
+        },
+        "sophisticatedstorage:stack_upgrade_tier_3": {
+            "stage": 7,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_3"
+        },
+        "sophisticatedstorage:stack_upgrade_tier_4": {
+            "stage": 8,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_4"
+        },
+        "sophisticatedstorage:stack_upgrade_tier_5": {
+            "stage": 9,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_5"
+        },
+        "stellaris:base_module_tier_1": {
+            "stage": 5,
+            "milestone": "stellaris/base_module_tier_1"
+        },
+        "stellaris:base_module_tier_2": {
+            "stage": 5,
+            "milestone": "stellaris/base_module_tier_2"
+        },
+        "stellaris:cable_t2": {
+            "stage": 4,
+            "milestone": "stellaris/cable_t2"
+        },
+        "stellaris:fuel_refinery": {
+            "stage": 3,
+            "milestone": "stellaris/water_pump"
+        },
+        "stellaris:pipe_t1": {
+            "stage": 4,
+            "milestone": "stellaris/pipe_t1"
+        },
+        "stellaris:water_pump": {
+            "stage": 3,
+            "milestone": "stellaris/water_pump"
+        },
+        "stevescarts:component_advanced_pcb": {
+            "stage": 5,
+            "milestone": "stevescarts/module_advanced_crafter"
+        },
+        "stevescarts:component_advanced_solar_panel": {
+            "stage": 4,
+            "milestone": "stevescarts/component_advanced_solar_panel"
+        },
+        "stevescarts:component_blank_upgrade": {
+            "stage": 5,
+            "milestone": "stevescarts/component_blank_upgrade"
+        },
+        "stevescarts:component_hardened_mesh": {
+            "stage": 5,
+            "milestone": "stevescarts/component_hardened_mesh"
+        },
+        "stevescarts:component_hardened_saw_blade": {
+            "stage": 6,
+            "milestone": "stevescarts/component_hardened_saw_blade"
+        },
+        "stevescarts:component_reinforced_wheels": {
+            "stage": 6,
+            "milestone": "stevescarts/component_reinforced_wheels"
+        },
+        "stevescarts:component_simple_pcb": {
+            "stage": 3,
+            "milestone": "stevescarts/component_simple_pcb"
+        },
+        "stevescarts:module_advanced_control_system": {
+            "stage": 5,
+            "milestone": "stevescarts/module_advanced_control_system"
+        },
+        "stevescarts:module_advanced_crafter": {
+            "stage": 5,
+            "milestone": "stevescarts/module_advanced_crafter"
+        },
+        "stevescarts:module_advanced_sctank": {
+            "stage": 6,
+            "milestone": "stevescarts/module_advanced_sctank"
+        },
+        "stevescarts:module_advanced_shooter": {
+            "stage": 5,
+            "milestone": "stevescarts/module_advanced_crafter"
+        },
+        "stevescarts:module_advanced_smelter": {
+            "stage": 5,
+            "milestone": "stevescarts/module_advanced_crafter"
+        },
+        "stevescarts:module_advanced_thermal_engine": {
+            "stage": 6,
+            "milestone": "stevescarts/component_hardened_saw_blade"
+        },
+        "stevescarts:module_hardened_drill": {
+            "stage": 6,
+            "milestone": "stevescarts/component_hardened_saw_blade"
+        },
+        "stevescarts:module_hardened_wood_cutter": {
+            "stage": 6,
+            "milestone": "stevescarts/component_hardened_saw_blade"
+        },
+        "stevescarts:module_reinforced_hull": {
+            "stage": 6,
+            "milestone": "stevescarts/module_reinforced_hull"
+        },
+        "stevescarts:reinforced_metal": {
+            "stage": 6,
+            "milestone": "stevescarts/component_reinforced_wheels"
+        },
+        "structurize:sceptergold": {
+            "stage": 2,
+            "milestone": "structurize/sceptergold"
+        },
+        "sushigocrafting:fermentation_barrel": {
+            "stage": 2,
+            "milestone": "sushigocrafting/fermentation_barrel"
+        },
+        "theurgy:calcination_oven": {
+            "stage": 2,
+            "milestone": "theurgy/sal_ammoniac_accumulator"
+        },
+        "theurgy:digestion_vat": {
+            "stage": 2,
+            "milestone": "theurgy/digestion_vat"
+        },
+        "theurgy:distiller": {
+            "stage": 2,
+            "milestone": "theurgy/sal_ammoniac_accumulator"
+        },
+        "theurgy:divination_rod_t1": {
+            "stage": 2,
+            "milestone": "theurgy/divination_rod_t1"
+        },
+        "theurgy:divination_rod_t2": {
+            "stage": 4,
+            "milestone": "theurgy/divination_rod_t2"
+        },
+        "theurgy:divination_rod_t3": {
+            "stage": 5,
+            "milestone": "theurgy/divination_rod_t3"
+        },
+        "theurgy:divination_rod_t4": {
+            "stage": 6,
+            "milestone": "theurgy/divination_rod_t4"
+        },
+        "theurgy:incubator": {
+            "stage": 2,
+            "milestone": "theurgy/digestion_vat"
+        },
+        "theurgy:liquefaction_cauldron": {
+            "stage": 3,
+            "milestone": "theurgy/liquefaction_cauldron"
+        },
+        "theurgy:reformation_result_pedestal": {
+            "stage": 2,
+            "milestone": "theurgy/sal_ammoniac_accumulator"
+        },
+        "theurgy:sal_ammoniac_accumulator": {
+            "stage": 2,
+            "milestone": "theurgy/sal_ammoniac_accumulator"
+        },
+        "trashcans:ultimate_trash_can": {
+            "stage": 7,
+            "milestone": "trashcans/ultimate_trash_can"
+        },
+        "twilightforest:carminite": {
+            "stage": 2,
+            "milestone": "twilightforest/carminite"
+        },
+        "waterframes:remote": {
+            "stage": 2,
+            "milestone": "waterframes/remote"
+        },
+        "waystones:warp_stone": {
+            "stage": 2,
+            "milestone": "waystones/warp_stone"
+        },
+        "xnet:advanced_connector_blue": {
+            "stage": 4,
+            "milestone": "xnet/advanced_connector_blue"
+        },
+        "xnet:advanced_connector_green": {
+            "stage": 4,
+            "milestone": "xnet/advanced_connector_blue"
+        },
+        "xnet:advanced_connector_red": {
+            "stage": 4,
+            "milestone": "xnet/advanced_connector_blue"
+        },
+        "xnet:advanced_connector_routing": {
+            "stage": 4,
+            "milestone": "xnet/advanced_connector_blue"
+        },
+        "xnet:advanced_connector_yellow": {
+            "stage": 4,
+            "milestone": "xnet/advanced_connector_yellow"
+        },
+        "xycraft_machines:machine_base": {
+            "stage": 2,
+            "milestone": "xycraft_machines/machine_base"
+        },
+        "xycraft_machines:port_item": {
+            "stage": 2,
+            "milestone": "xycraft_machines/machine_base"
+        },
+        "xycraft_world:glass_viewer_reinforced": {
+            "stage": 4,
+            "milestone": "xycraft_world/glass_viewer_reinforced"
+        }
+    },
+    "deliveries": {
+        "advanced_ae:quantum_upgrade_base": {
+            "stage": 7,
+            "milestone": "advanced_ae/quantum_unit",
+            "count": 5800
+        },
+        "ae2:calculation_processor": {
+            "stage": 6,
+            "milestone": "ae2/advanced_card",
+            "count": 5200
+        },
+        "ae2:engineering_processor": {
+            "stage": 5,
+            "milestone": "ae2/pattern_provider",
+            "count": 3200
+        },
+        "ae2:fluix_crystal": {
+            "stage": 3,
+            "milestone": "ae2/vibration_chamber",
+            "count": 150
+        },
+        "ae2:fluix_dust": {
+            "stage": 4,
+            "milestone": "ae2/condenser",
+            "count": 1000
+        },
+        "ae2:item_cell_housing": {
+            "stage": 5,
+            "milestone": "ae2/fluid_storage_cell_1k",
+            "count": 790
+        },
+        "ae2:level_emitter": {
+            "stage": 5,
+            "milestone": "ae2/dense_energy_cell",
+            "count": 790
+        },
+        "ae2:wireless_booster": {
+            "stage": 2,
+            "milestone": "ae2/energy_acceptor",
+            "count": 13
+        },
+        "ae2things:disk_housing": {
+            "stage": 6,
+            "milestone": "ae2things/disk_drive_1k",
+            "count": 1300
+        },
+        "apothic_enchanting:improved_scrap_tome": {
+            "stage": 7,
+            "milestone": "apothic_enchanting/sightshelf_t2",
+            "count": 16
+        },
+        "appflux:energy_processor": {
+            "stage": 6,
+            "milestone": "appflux/core_4k",
+            "count": 5200
+        },
+        "appflux:fe_cell_housing": {
+            "stage": 6,
+            "milestone": "appflux/fe_1k_cell",
+            "count": 1300
+        },
+        "appflux:redstone_crystal": {
+            "stage": 5,
+            "milestone": "appflux/core_1k",
+            "count": 3200
+        },
+        "appmek:chemical_cell_housing": {
+            "stage": 6,
+            "milestone": "appmek/chemical_storage_cell_1k",
+            "count": 1300
+        },
+        "arffornia:charged_lens": {
+            "stage": 1,
+            "milestone": "tutorial/first_electricity",
+            "count": 12
+        },
+        "arffornia:drive_core": {
+            "stage": 1,
+            "milestone": "tutorial/first_automation",
+            "count": 8
+        },
+        "arffornia:energy_lattice": {
+            "stage": 2,
+            "milestone": "ae2/energy_acceptor",
+            "count": 1
+        },
+        "arffornia:growth_matrix": {
+            "stage": 2,
+            "milestone": "bellsandwhistles/metro_casing",
+            "count": 1
+        },
+        "arffornia:logic_module": {
+            "stage": 3,
+            "milestone": "ae2/vibration_chamber",
+            "count": 6
+        },
+        "arffornia:machine_core_pack": {
+            "stage": 2,
+            "milestone": "ars_nouveau/imbuement_chamber",
+            "count": 2
+        },
+        "arffornia:mob_matrix": {
+            "stage": 3,
+            "milestone": "ars_nouveau/sourcestone",
+            "count": 5
+        },
+        "arffornia:osmium_lattice": {
+            "stage": 1,
+            "milestone": "tutorial/first_automation",
+            "count": 8
+        },
+        "arffornia:polymer_plate": {
+            "stage": 2,
+            "milestone": "ae2/energy_acceptor",
+            "count": 4
+        },
+        "arffornia:power_pack": {
+            "stage": 3,
+            "milestone": "ars_elemental/advanced_prism",
+            "count": 2
+        },
+        "arffornia:pressure_frame": {
+            "stage": 3,
+            "milestone": "ae2/vibration_chamber",
+            "count": 4
+        },
+        "arffornia:tarred_plank": {
+            "stage": 1,
+            "milestone": "tutorial/water_power",
+            "count": 16
+        },
+        "ars_elemental:lesser_water_focus": {
+            "stage": 3,
+            "milestone": "ars_elemental/advanced_prism",
+            "count": 3
+        },
+        "ars_nouveau:blank_parchment": {
+            "stage": 2,
+            "milestone": "ars_nouveau/magebloom_block",
+            "count": 13
+        },
+        "ars_nouveau:dowsing_rod": {
+            "stage": 2,
+            "milestone": "ars_nouveau/imbuement_chamber",
+            "count": 13
+        },
+        "ars_nouveau:source_gem": {
+            "stage": 3,
+            "milestone": "ars_nouveau/sourcestone",
+            "count": 150
+        },
+        "ars_nouveau:water_essence": {
+            "stage": 4,
+            "milestone": "ars_nouveau/enchanting_apparatus",
+            "count": 16
+        },
+        "bigreactors:graphite_ingot": {
+            "stage": 2,
+            "milestone": "bigreactors/cyanite_ingot",
+            "count": 51
+        },
+        "bigreactors:wrench": {
+            "stage": 2,
+            "milestone": "bigreactors/basic_turbinecasing",
+            "count": 13
+        },
+        "computercraft:pocket_computer_normal": {
+            "stage": 5,
+            "milestone": "computercraft/turtle_advanced",
+            "count": 790
+        },
+        "computercraft:printed_pages": {
+            "stage": 3,
+            "milestone": "computercraft/wireless_modem_advanced",
+            "count": 38
+        },
+        "create:andesite_alloy": {
+            "stage": 1,
+            "milestone": "tutorial/first_power",
+            "count": 32
+        },
+        "create:brass_hand": {
+            "stage": 4,
+            "milestone": "create/deployer",
+            "count": 260
+        },
+        "create:iron_sheet": {
+            "stage": 1,
+            "milestone": "tutorial/first_electricity",
+            "count": 32
+        },
+        "create:polished_rose_quartz": {
+            "stage": 2,
+            "milestone": "create/millstone",
+            "count": 51
+        },
+        "create:propeller": {
+            "stage": 3,
+            "milestone": "create/encased_fan",
+            "count": 38
+        },
+        "create:shaft": {
+            "stage": 1,
+            "milestone": "tutorial/first_automation",
+            "count": 1
+        },
+        "create:sturdy_sheet": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display",
+            "count": 5200
+        },
+        "create:whisk": {
+            "stage": 2,
+            "milestone": "create/item_drain",
+            "count": 13
+        },
+        "createaddition:zinc_sheet": {
+            "stage": 2,
+            "milestone": "createaddition/rolling_mill",
+            "count": 51
+        },
+        "createrailwaysnavigator:navigator": {
+            "stage": 6,
+            "milestone": "createrailwaysnavigator/advanced_display_block",
+            "count": 1300
+        },
+        "enderio:double_layer_capacitor": {
+            "stage": 3,
+            "milestone": "enderio/advanced_capacitor_bank",
+            "count": 38
+        },
+        "enderio:energized_gear": {
+            "stage": 5,
+            "milestone": "enderio/slice_and_splice",
+            "count": 790
+        },
+        "enderio:pulsating_alloy_nugget": {
+            "stage": 2,
+            "milestone": "enderio/void_chassis",
+            "count": 13
+        },
+        "enderio:redstone_alloy_ingot": {
+            "stage": 2,
+            "milestone": "enderio/painting_machine",
+            "count": 51
+        },
+        "enderio:soularium_ingot": {
+            "stage": 4,
+            "milestone": "enderio/ensouled_chassis",
+            "count": 1000
+        },
+        "enderio:yeta_wrench": {
+            "stage": 3,
+            "milestone": "enderio/primitive_alloy_smelter",
+            "count": 38
+        },
+        "enderio:z_logic_controller": {
+            "stage": 5,
+            "milestone": "enderio/advanced_filter",
+            "count": 3200
+        },
+        "extendedae:entro_ingot": {
+            "stage": 6,
+            "milestone": "extendedae/crystal_assembler",
+            "count": 5200
+        },
+        "extrastorage:neural_processor": {
+            "stage": 8,
+            "milestone": "extrastorage/advanced_exporter",
+            "count": 76000
+        },
+        "fargostalismans:talisman_base_legendary": {
+            "stage": 7,
+            "milestone": "fargostalismans/talisman_base_ultimate",
+            "count": 5800
+        },
+        "fargostalismans:talisman_base_normal": {
+            "stage": 6,
+            "milestone": "fargostalismans/talisman_base_advanced",
+            "count": 1300
+        },
+        "farmersdelight:milk_bottle": {
+            "stage": 2,
+            "milestone": "farmersdelight/cutting_board",
+            "count": 51
+        },
+        "farmersdelight:straw": {
+            "stage": 3,
+            "milestone": "farmersdelight/canvas",
+            "count": 150
+        },
+        "farmersdelight:sweet_berry_cheesecake_slice": {
+            "stage": 2,
+            "milestone": "farmersdelight/safety_net",
+            "count": 51
+        },
+        "forbidden_arcanus:mundabitur_dust": {
+            "stage": 3,
+            "milestone": "forbidden_arcanus/deorum_ingot",
+            "count": 38
+        },
+        "forbidden_arcanus:rune": {
+            "stage": 3,
+            "milestone": "forbidden_arcanus/deorum_nugget",
+            "count": 150
+        },
+        "immersiveengineering:hemp_fiber": {
+            "stage": 4,
+            "milestone": "immersiveengineering/hemp_fabric",
+            "count": 1000
+        },
+        "immersiveengineering:light_bulb": {
+            "stage": 2,
+            "milestone": "immersiveengineering/cloche",
+            "count": 13
+        },
+        "immersiveengineering:plate_iron": {
+            "stage": 2,
+            "milestone": "immersiveengineering/blueprint",
+            "count": 51
+        },
+        "immersiveengineering:stick_aluminum": {
+            "stage": 2,
+            "milestone": "immersiveengineering/wirecoil_copper",
+            "count": 51
+        },
+        "immersiveengineering:stick_netherite": {
+            "stage": 3,
+            "milestone": "immersiveengineering/concrete_reinforced",
+            "count": 150
+        },
+        "immersiveengineering:stick_steel": {
+            "stage": 3,
+            "milestone": "immersiveengineering/reinforced_crate",
+            "count": 150
+        },
+        "immersiveengineering:toolupgrade_railgun_scope": {
+            "stage": 4,
+            "milestone": "immersiveengineering/slab_blastbrick_reinforced",
+            "count": 260
+        },
+        "immersiveengineering:wire_electrum": {
+            "stage": 2,
+            "milestone": "immersiveengineering/sheetmetal_aluminum",
+            "count": 51
+        },
+        "immersiveengineering:wirecoil_electrum": {
+            "stage": 2,
+            "milestone": "immersiveengineering/sheetmetal_steel",
+            "count": 13
+        },
+        "immersiveengineering:wirecutter": {
+            "stage": 2,
+            "milestone": "immersiveengineering/steel_scaffolding_grate_top",
+            "count": 13
+        },
+        "immersiveengineering:wooden_grip": {
+            "stage": 2,
+            "milestone": "immersiveengineering/alu_scaffolding_wooden_top",
+            "count": 13
+        },
+        "industrialforegoing:iron_gear": {
+            "stage": 3,
+            "milestone": "industrialforegoing/machine_frame_pity",
+            "count": 150
+        },
+        "industrialforegoing:plastic": {
+            "stage": 4,
+            "milestone": "industrialforegoing/dissolution_chamber",
+            "count": 1000
+        },
+        "integrateddynamics:crystalized_menril_chunk": {
+            "stage": 3,
+            "milestone": "integrateddynamics/variable",
+            "count": 150
+        },
+        "integrateddynamics:proto_chorus": {
+            "stage": 2,
+            "milestone": "integrateddynamics/squeezer",
+            "count": 13
+        },
+        "integrateddynamics:wrench": {
+            "stage": 3,
+            "milestone": "integrateddynamics/mechanical_drying_basin",
+            "count": 38
+        },
+        "irons_spellbooks:divine_pearl": {
+            "stage": 2,
+            "milestone": "irons_spellbooks/alchemist_cauldron",
+            "count": 13
+        },
+        "justdirethings:charcoal": {
+            "stage": 6,
+            "milestone": "justdirethings/gooblock_tier2",
+            "count": 9
+        },
+        "justdirethings:coal_t1": {
+            "stage": 5,
+            "milestone": "justdirethings/coalblock_t1",
+            "count": 790
+        },
+        "justdirethings:coal_t2": {
+            "stage": 7,
+            "milestone": "justdirethings/coalblock_t2",
+            "count": 5800
+        },
+        "justdirethings:coal_t3": {
+            "stage": 9,
+            "milestone": "justdirethings/coalblock_t3",
+            "count": 36000
+        },
+        "justdirethings:coal_t4": {
+            "stage": 9,
+            "milestone": "justdirethings/coalblock_t4",
+            "count": 36000
+        },
+        "justdirethings:portal_fluid_catalyst": {
+            "stage": 8,
+            "milestone": "justdirethings/gooblock_tier3",
+            "count": 19000
+        },
+        "justdirethings:upgrade_blank": {
+            "stage": 8,
+            "milestone": "justdirethings/gooblock_tier4",
+            "count": 19000
+        },
+        "laserio:laser_wrench": {
+            "stage": 4,
+            "milestone": "laserio/laser_connector_advanced",
+            "count": 260
+        },
+        "megacells:accumulation_processor": {
+            "stage": 9,
+            "milestone": "megacells/mega_crafting_unit",
+            "count": 140000
+        },
+        "megacells:mega_item_cell_housing": {
+            "stage": 10,
+            "milestone": "megacells/chemical_storage_cell_1m",
+            "count": 190000
+        },
+        "mekanism:advanced_control_circuit": {
+            "stage": 3,
+            "milestone": "mekanism/purification_chamber",
+            "count": 150
+        },
+        "mekanism:alloy_atomic": {
+            "stage": 4,
+            "milestone": "mekanism/atomic_disassembler",
+            "count": 1000
+        },
+        "mekanism:alloy_infused": {
+            "stage": 5,
+            "milestone": "mekanism/advanced_pressurized_tube",
+            "count": 3200
+        },
+        "mekanism:alloy_reinforced": {
+            "stage": 4,
+            "milestone": "mekanism/laser",
+            "count": 1000
+        },
+        "mekanism:basic_control_circuit": {
+            "stage": 2,
+            "milestone": "mekanism/basic_universal_cable",
+            "count": 51
+        },
+        "mekanism:dust_lithium": {
+            "stage": 6,
+            "milestone": "mekanism/basic_induction_cell",
+            "count": 5200
+        },
+        "mekanism:dust_osmium": {
+            "stage": 1,
+            "milestone": "tutorial/first_storage",
+            "count": 64
+        },
+        "mekanism:elite_control_circuit": {
+            "stage": 2,
+            "milestone": "mekanism/precision_sawmill",
+            "count": 51
+        },
+        "mekanism:hdpe_rod": {
+            "stage": 6,
+            "milestone": "mekanism/pigment_mixer",
+            "count": 1300
+        },
+        "mekanism:hdpe_sheet": {
+            "stage": 7,
+            "milestone": "mekanism/solar_neutron_activator",
+            "count": 23000
+        },
+        "mekanism:ingot_osmium": {
+            "stage": 1,
+            "milestone": "tutorial/ore_doubling",
+            "count": 64
+        },
+        "mekanism:ingot_steel": {
+            "stage": 3,
+            "milestone": "mekanism/jetpack",
+            "count": 150
+        },
+        "mekanism:nugget_osmium": {
+            "stage": 4,
+            "milestone": "mekanism/dynamic_tank",
+            "count": 1000
+        },
+        "mekanism:nugget_refined_obsidian": {
+            "stage": 2,
+            "milestone": "mekanism/basic_pressurized_tube",
+            "count": 51
+        },
+        "mekanism:pellet_polonium": {
+            "stage": 7,
+            "milestone": "mekanism/meka_tool",
+            "count": 23000
+        },
+        "mekanism:robit": {
+            "stage": 5,
+            "milestone": "mekanism/digital_miner",
+            "count": 790
+        },
+        "mekanism:sawdust": {
+            "stage": 9,
+            "milestone": "mekanism/boiler_casing",
+            "count": 140000
+        },
+        "mekanism:scuba_mask": {
+            "stage": 5,
+            "milestone": "mekanism/basic_energy_cube",
+            "count": 790
+        },
+        "mekanism:ultimate_control_circuit": {
+            "stage": 3,
+            "milestone": "mekanism/pigment_extractor",
+            "count": 150
+        },
+        "mekanism_lasers:remote_control": {
+            "stage": 6,
+            "milestone": "mekanism_lasers/basic_laser",
+            "count": 1300
+        },
+        "mekanism_turrets:electric_fence": {
+            "stage": 5,
+            "milestone": "mekanism_turrets/basic_laser_turret",
+            "count": 7
+        },
+        "mekanismgenerators:hohlraum": {
+            "stage": 7,
+            "milestone": "mekanismgenerators/fission_reactor_casing",
+            "count": 23000
+        },
+        "mekanismgenerators:solar_panel": {
+            "stage": 6,
+            "milestone": "mekanismgenerators/advanced_solar_generator",
+            "count": 1300
+        },
+        "minecolonies:pierogi": {
+            "stage": 2,
+            "milestone": "minecolonies/blockhutcomposter",
+            "count": 13
+        },
+        "minecraft:copper_block": {
+            "stage": 2,
+            "milestone": "waterframes/remote",
+            "count": 3
+        },
+        "minecraft:diamond": {
+            "stage": 2,
+            "milestone": "industrialforegoing/diamond_gear",
+            "count": 51
+        },
+        "minecraft:green_dye": {
+            "stage": 2,
+            "milestone": "bellsandwhistles/metro_casing",
+            "count": 51
+        },
+        "minecraft:iron_ingot": {
+            "stage": 2,
+            "milestone": "mob_grinding_utils/tank",
+            "count": 51
+        },
+        "minecraft:stick": {
+            "stage": 2,
+            "milestone": "ironjetpacks/basic_coil",
+            "count": 51
+        },
+        "minecraft:stone": {
+            "stage": 2,
+            "milestone": "computercraft/wired_modem",
+            "count": 3
+        },
+        "minecraft:sugar": {
+            "stage": 4,
+            "milestone": "justdirethings/gooblock_tier1",
+            "count": 1000
+        },
+        "mob_grinding_utils:solid_xp_mould_blank": {
+            "stage": 2,
+            "milestone": "mob_grinding_utils/xpsolidifier",
+            "count": 13
+        },
+        "morered:stone_plate": {
+            "stage": 2,
+            "milestone": "morered/red_alloy_wire",
+            "count": 3
+        },
+        "mysticalagriculture:inferium_essence": {
+            "stage": 1,
+            "milestone": "tutorial/first_farm",
+            "count": 32
+        },
+        "mysticalagriculture:infusion_crystal": {
+            "stage": 3,
+            "milestone": "mysticalagriculture/prudentium_essence",
+            "count": 38
+        },
+        "mysticalagriculture:soulium_dagger": {
+            "stage": 2,
+            "milestone": "mysticalagriculture/soul_extractor",
+            "count": 13
+        },
+        "mysticalagriculture:supremium_gemstone": {
+            "stage": 5,
+            "milestone": "mysticalagriculture/master_infusion_crystal",
+            "count": 790
+        },
+        "mysticalagriculture:upgrade_base": {
+            "stage": 2,
+            "milestone": "mysticalagriculture/awakening_altar",
+            "count": 13
+        },
+        "occultism:spirit_attuned_gem": {
+            "stage": 2,
+            "milestone": "occultism/sacrificial_bowl",
+            "count": 1
+        },
+        "occultism:spirit_attuned_pickaxe_head": {
+            "stage": 2,
+            "milestone": "occultism/golden_sacrificial_bowl",
+            "count": 13
+        },
+        "oritech:enderic_lens": {
+            "stage": 4,
+            "milestone": "oritech/laser_arm_block",
+            "count": 1000
+        },
+        "oritech:flux_gate": {
+            "stage": 5,
+            "milestone": "oritech/advanced_augment_station",
+            "count": 3200
+        },
+        "oritech:heisenberg_compensator": {
+            "stage": 5,
+            "milestone": "oritech/deep_drill_block",
+            "count": 3200
+        },
+        "oritech:ion_thruster": {
+            "stage": 6,
+            "milestone": "oritech/exo_jetpack",
+            "count": 5200
+        },
+        "oritech:motor": {
+            "stage": 2,
+            "milestone": "oritech/foundry_block",
+            "count": 51
+        },
+        "oritech:plastic_sheet": {
+            "stage": 3,
+            "milestone": "oritech/centrifuge_block",
+            "count": 150
+        },
+        "oritech:processing_unit": {
+            "stage": 6,
+            "milestone": "oritech/jetpack_elytra",
+            "count": 5200
+        },
+        "oritech:wrench": {
+            "stage": 2,
+            "milestone": "oritech/jetpack",
+            "count": 13
+        },
+        "pipez:wrench": {
+            "stage": 4,
+            "milestone": "pipez/advanced_upgrade",
+            "count": 260
+        },
+        "pneumaticcraft:air_canister": {
+            "stage": 7,
+            "milestone": "pneumaticcraft/advanced_air_compressor",
+            "count": 5800
+        },
+        "pneumaticcraft:ingot_iron_compressed": {
+            "stage": 2,
+            "milestone": "pneumaticcraft/small_tank",
+            "count": 51
+        },
+        "pneumaticcraft:spawner_core_shell": {
+            "stage": 2,
+            "milestone": "pneumaticcraft/refinery",
+            "count": 13
+        },
+        "pneumaticcraft:turbine_blade": {
+            "stage": 4,
+            "milestone": "pneumaticcraft/pneumatic_cylinder",
+            "count": 1000
+        },
+        "pneumaticcraft:unassembled_pcb": {
+            "stage": 4,
+            "milestone": "pneumaticcraft/fluid_mixer",
+            "count": 1000
+        },
+        "powah:battery_basic": {
+            "stage": 6,
+            "milestone": "powah/battery_hardened",
+            "count": 1300
+        },
+        "powah:capacitor_basic_large": {
+            "stage": 4,
+            "milestone": "powah/capacitor_spirited",
+            "count": 260
+        },
+        "powah:crystal_nitro": {
+            "stage": 5,
+            "milestone": "powah/capacitor_nitro",
+            "count": 3200
+        },
+        "powah:ender_core": {
+            "stage": 6,
+            "milestone": "powah/ender_cell_hardened",
+            "count": 5200
+        },
+        "powah:photoelectric_pane": {
+            "stage": 6,
+            "milestone": "powah/energy_cable_hardened",
+            "count": 1300
+        },
+        "powah:steel_energized": {
+            "stage": 3,
+            "milestone": "powah/capacitor_basic",
+            "count": 150
+        },
+        "powah:uraninite": {
+            "stage": 2,
+            "milestone": "powah/dielectric_paste",
+            "count": 51
+        },
+        "projectred_core:draw_plate": {
+            "stage": 2,
+            "milestone": "projectred_core/copper_coil",
+            "count": 13
+        },
+        "projectred_core:sand_coal_comp": {
+            "stage": 2,
+            "milestone": "projectred_core/motor",
+            "count": 13
+        },
+        "railcraft:bronze_gear": {
+            "stage": 2,
+            "milestone": "railcraft/manual_rolling_machine",
+            "count": 51
+        },
+        "railcraft:charge_coil": {
+            "stage": 5,
+            "milestone": "railcraft/charge_motor",
+            "count": 790
+        },
+        "railcraft:charge_terminal": {
+            "stage": 4,
+            "milestone": "railcraft/strap_iron_track",
+            "count": 1000
+        },
+        "railcraft:high_speed_rail": {
+            "stage": 6,
+            "milestone": "railcraft/crusher",
+            "count": 5200
+        },
+        "railcraft:reinforced_rail": {
+            "stage": 7,
+            "milestone": "railcraft/reinforced_track",
+            "count": 23000
+        },
+        "railcraft:standard_rail": {
+            "stage": 3,
+            "milestone": "railcraft/wooden_railbed",
+            "count": 150
+        },
+        "railcraft:steel_shovel": {
+            "stage": 3,
+            "milestone": "railcraft/advanced_item_loader",
+            "count": 38
+        },
+        "railcraft:stone_tie": {
+            "stage": 6,
+            "milestone": "railcraft/stone_railbed",
+            "count": 1300
+        },
+        "railcraft:track_parts": {
+            "stage": 4,
+            "milestone": "railcraft/control_track_kit",
+            "count": 1000
+        },
+        "railcraft:turbine_rotor": {
+            "stage": 7,
+            "milestone": "railcraft/reinforced_activator_track",
+            "count": 5800
+        },
+        "railcraft:zinc_plate": {
+            "stage": 2,
+            "milestone": "railcraft/radio_circuit",
+            "count": 51
+        },
+        "refinedstorage:advanced_processor": {
+            "stage": 8,
+            "milestone": "refinedstorage/4096b_fluid_storage_part",
+            "count": 76000
+        },
+        "refinedstorage:basic_processor": {
+            "stage": 5,
+            "milestone": "refinedstorage/construction_core",
+            "count": 3200
+        },
+        "refinedstorage:improved_processor": {
+            "stage": 7,
+            "milestone": "refinedstorage/1024b_fluid_storage_part",
+            "count": 23000
+        },
+        "refinedstorage:processor_binding": {
+            "stage": 5,
+            "milestone": "refinedstorage/raw_advanced_processor",
+            "count": 790
+        },
+        "refinedstorage:quartz_enriched_iron": {
+            "stage": 2,
+            "milestone": "refinedstorage/1k_storage_part",
+            "count": 51
+        },
+        "rftoolsbase:dimensionalshard": {
+            "stage": 2,
+            "milestone": "rftoolsbase/machine_frame",
+            "count": 51
+        },
+        "rftoolspower:power_core3": {
+            "stage": 3,
+            "milestone": "rftoolspower/dimensionalcell_advanced",
+            "count": 38
+        },
+        "rftoolsutility:charged_porter": {
+            "stage": 3,
+            "milestone": "rftoolsutility/advanced_charged_porter",
+            "count": 38
+        },
+        "simplemagnets:basic_demagnetization_coil": {
+            "stage": 3,
+            "milestone": "simplemagnets/advanced_demagnetization_coil",
+            "count": 38
+        },
+        "solargeneration:solar_core_leadstone": {
+            "stage": 6,
+            "milestone": "solargeneration/solar_core_advanced",
+            "count": 1300
+        },
+        "solargeneration:solar_helmet_leadstone": {
+            "stage": 7,
+            "milestone": "solargeneration/solar_helmet_advanced",
+            "count": 5800
+        },
+        "solargeneration:solar_helmet_resonant": {
+            "stage": 9,
+            "milestone": "solargeneration/solar_helmet_ultimate",
+            "count": 36000
+        },
+        "sophisticatedbackpacks:magnet_upgrade": {
+            "stage": 8,
+            "milestone": "sophisticatedbackpacks/stack_upgrade_tier_4",
+            "count": 19000
+        },
+        "sophisticatedbackpacks:restock_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedbackpacks/advanced_alchemy_upgrade",
+            "count": 790
+        },
+        "sophisticatedbackpacks:smoking_upgrade": {
+            "stage": 7,
+            "milestone": "sophisticatedbackpacks/stack_upgrade_tier_3",
+            "count": 5800
+        },
+        "sophisticatedbackpacks:upgrade_base": {
+            "stage": 4,
+            "milestone": "sophisticatedbackpacks/stack_downgrade_tier_1",
+            "count": 260
+        },
+        "sophisticatedbackpacks:void_upgrade": {
+            "stage": 6,
+            "milestone": "sophisticatedbackpacks/stack_upgrade_tier_2",
+            "count": 1300
+        },
+        "sophisticatedstorage:chipped/glassblower_upgrade": {
+            "stage": 9,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_5",
+            "count": 36000
+        },
+        "sophisticatedstorage:magnet_upgrade": {
+            "stage": 8,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_4",
+            "count": 19000
+        },
+        "sophisticatedstorage:pickup_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/advanced_alchemy_upgrade",
+            "count": 790
+        },
+        "sophisticatedstorage:smoking_upgrade": {
+            "stage": 7,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_3",
+            "count": 5800
+        },
+        "sophisticatedstorage:upgrade_base": {
+            "stage": 3,
+            "milestone": "sophisticatedstorage/chest",
+            "count": 38
+        },
+        "sophisticatedstorage:void_upgrade": {
+            "stage": 5,
+            "milestone": "sophisticatedstorage/stack_upgrade_tier_1_plus",
+            "count": 790
+        },
+        "stellaris:desh_ingot": {
+            "stage": 4,
+            "milestone": "stellaris/cable_t2",
+            "count": 1000
+        },
+        "stellaris:heavy_metal_ingot": {
+            "stage": 3,
+            "milestone": "stellaris/water_pump",
+            "count": 150
+        },
+        "stellaris:heavy_metal_nugget": {
+            "stage": 4,
+            "milestone": "stellaris/pipe_t1",
+            "count": 260
+        },
+        "stellaris:neptunium_ingot": {
+            "stage": 5,
+            "milestone": "stellaris/base_module_tier_2",
+            "count": 3200
+        },
+        "stevescarts:component_graphical_interface": {
+            "stage": 5,
+            "milestone": "stevescarts/module_advanced_control_system",
+            "count": 790
+        },
+        "stevescarts:component_huge_sctank_pane": {
+            "stage": 6,
+            "milestone": "stevescarts/module_advanced_sctank",
+            "count": 1300
+        },
+        "stevescarts:component_refined_hardener": {
+            "stage": 5,
+            "milestone": "stevescarts/component_hardened_mesh",
+            "count": 3200
+        },
+        "stevescarts:component_reinforced_metal": {
+            "stage": 5,
+            "milestone": "stevescarts/component_blank_upgrade",
+            "count": 3200
+        },
+        "stevescarts:component_shooting_station": {
+            "stage": 5,
+            "milestone": "stevescarts/module_advanced_crafter",
+            "count": 790
+        },
+        "stevescarts:component_solar_panel_component": {
+            "stage": 4,
+            "milestone": "stevescarts/component_advanced_solar_panel",
+            "count": 260
+        },
+        "sushigocrafting:cleaver_knife": {
+            "stage": 2,
+            "milestone": "sushigocrafting/fermentation_barrel",
+            "count": 13
+        },
+        "theurgy:sal_ammoniac_crystal": {
+            "stage": 2,
+            "milestone": "theurgy/digestion_vat",
+            "count": 51
+        },
+        "trashcans:liquid_trash_can": {
+            "stage": 7,
+            "milestone": "trashcans/ultimate_trash_can",
+            "count": 5800
+        },
+        "twilightforest:charm_of_keeping_2": {
+            "stage": 2,
+            "milestone": "twilightforest/carminite",
+            "count": 13
+        },
+        "waystones:warp_dust": {
+            "stage": 2,
+            "milestone": "waystones/warp_stone",
+            "count": 13
+        },
+        "xnet:connector_routing": {
+            "stage": 4,
+            "milestone": "xnet/advanced_connector_blue",
+            "count": 260
+        },
+        "xnet:connector_yellow": {
+            "stage": 4,
+            "milestone": "xnet/advanced_connector_yellow",
+            "count": 260
+        },
+        "xycraft_machines:sulfur": {
+            "stage": 2,
+            "milestone": "xycraft_machines/machine_base",
+            "count": 51
+        },
+        "xycraft_world:glass_viewer_phantom_glowing": {
+            "stage": 3,
+            "milestone": "refinedstorage_mekanism_integration/64b_chemical_storage_disk",
+            "count": 4
+        },
+        "xycraft_world:glass_viewer_rgb_glowing_white": {
+            "stage": 5,
+            "milestone": "refinedstorage_mekanism_integration/256b_chemical_storage_block",
+            "count": 7
+        },
+        "xycraft_world:xychorium_gem_red": {
+            "stage": 4,
+            "milestone": "xycraft_world/glass_viewer_reinforced",
+            "count": 1000
+        }
+    }
+}

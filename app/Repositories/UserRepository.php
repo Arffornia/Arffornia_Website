@@ -6,6 +6,7 @@ use App\Economy\Wallet;
 use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -31,12 +32,13 @@ class UserRepository
     /**
      * Get user by uuid
      *
-     * @param  int  $uuid
-     * @return User
+     * @param  string  $uuid
+     * @return User|null
      */
     public function getUserByUuid($uuid)
     {
-        return User::where('uuid', $uuid)->first();
+        // Login must find the same account every time, also on a database that does not have the unique index yet.
+        return User::where('uuid', $uuid)->orderBy('id')->first();
     }
 
     /**
@@ -66,11 +68,19 @@ class UserRepository
     }
 
     /**
-     * Create a new user and return it
-     *
-     * @return User
+     * Creates the account of a player, or returns the one a parallel request has just created
+     * (`wasRecentlyCreated` tells them apart).
      */
-    public function createUser(string $name, string $uuid)
+    public function createUser(string $name, string $uuid): User
+    {
+        try {
+            return $this->insertUser($name, $uuid);
+        } catch (UniqueConstraintViolationException $e) {
+            return $this->getUserByUuid($uuid) ?? throw $e;
+        }
+    }
+
+    private function insertUser(string $name, string $uuid): User
     {
         return DB::transaction(function () use ($name, $uuid) {
             $startStageId = Stage::where('number', 1)->first()->id;

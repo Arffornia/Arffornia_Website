@@ -46,3 +46,9 @@ body {
     color: #ff6b6b;
     font-size: 12px;
 }
+
+.embed-target__next {
+    margin: 6px 0 0;
+    color: var(--arf-text, #f4eefb);
+    font-size: 12px;
+}

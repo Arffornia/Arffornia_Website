@@ -1,0 +1,29 @@
+{
+  "about": "a milestone that does not exist",
+  "quests": [
+    {
+      "key": "arffornia:workshop/ghost",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "ghost",
+        "fr": "ghost"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 150,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "milestone_delivered",
+        "milestone": "create/ghost"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "value_unknown"
+}

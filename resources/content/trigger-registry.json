@@ -1,0 +1,57 @@
+{
+  "format": "arffornia.trigger-registry/1",
+  "_about": "The quest grammar the mod evaluates (spec 027 quests, the 023/024 trigger format). Copied by hand from Arffornia_Mods f26e5c5b: trigger/TriggerEvents.java and the other TriggerEvent.of calls (triggers and event fields), trigger/Conditions.java REQUIRED (conditions), achievement/Criteria.java RESERVED, trigger/TriggerArgs.java (argument shapes). Refresh it when the mod changes; a mod-generated copy replaces it later. Field kinds: item and block ids are checked against the content facts; string, number and boolean are matched as is. progress value: the target is compared to the event's value field (biomes_explored, stat_reached), not counted. values: the ids a string field may name; an advancement or a milestone is checked against the content facts instead. required: arguments without which the trigger never fires. status planned: named by a spec, not emitted yet.",
+  "source": {
+    "repo": "Arffornia_Mods",
+    "commit": "f26e5c5b"
+  },
+  "reserved": ["trigger", "count", "distinct_positions", "conditions"],
+  "triggers": {
+    "place_block": {"fields": {"block": "block"}},
+    "break_block": {"fields": {"block": "block"}},
+    "interact_block": {"fields": {"block": "block"}},
+    "item_crafted": {"fields": {"item": "item"}},
+    "item_obtained": {"fields": {"item": "item"}},
+    "machine_output": {"fields": {"machine": "string"}},
+    "multiblock_formed": {"fields": {"multiblock": "block"}},
+    "milestone_delivered": {"fields": {"milestone": "string", "all": "boolean"}},
+    "milestone_targeted": {"fields": {"milestone": "string"}},
+    "stage_opened": {"fields": {"stage": "number", "last": "boolean"}},
+    "recipe_locked": {"fields": {"machine": "string"}},
+    "machine_unpowered": {"fields": {"machine": "string", "seconds": "number"}},
+    "elevator_built": {"fields": {"phase": "number"}},
+    "team_joined": {"fields": {}},
+    "claim_entered": {"fields": {"foreign": "boolean"}},
+    "crate_opened": {"fields": {"crate": "string", "rarity": "string"}},
+    "tutorial_completed": {"fields": {"tutorial": "string", "party": "boolean"}},
+    "station_left": {"fields": {}},
+    "player_died": {"fields": {"damage_type": "string"}},
+    "entity_killed": {"fields": {"entity": "string"}},
+    "advancement_earned": {"fields": {"advancement": "string"}},
+    "biomes_explored": {"fields": {"value": "number"}, "progress": "value"},
+    "stat_reached": {"required": ["stat"], "fields": {"stat": "string", "value": "number"}, "progress": "value"},
+    "structure_entered": {"fields": {"structure": "string"}, "status": "planned", "spec": "027"},
+    "market_delivered": {"fields": {"item": "item"}, "status": "planned", "spec": "027"}
+  },
+  "values": {
+    "entity": ["twilightforest:lich", "twilightforest:naga"],
+    "dimension": ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end", "twilightforest:twilight_forest"],
+    "tutorial_status": ["not_started", "in_progress", "paused", "completed", "skipped"],
+    "machine": ["arffornia:smelter", "arffornia:alloy_furnace", "arffornia:assembler"]
+  },
+  "conditions": {
+    "all": ["conditions"],
+    "any": ["conditions"],
+    "not": [],
+    "time_of_day": ["from", "to"],
+    "dimension": ["dimension"],
+    "block_nearby": ["block"],
+    "in_team": [],
+    "stage_at_least": ["n"],
+    "permission": ["node"],
+    "first_on_server": [],
+    "has_item": ["item"],
+    "tutorial_status": ["id", "status"],
+    "team_has": []
+  }
+}

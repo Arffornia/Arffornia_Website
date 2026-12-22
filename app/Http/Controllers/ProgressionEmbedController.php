@@ -66,6 +66,8 @@ class ProgressionEmbedController extends Controller
                     'target_done' => __('progression.embed.target_done'),
                     'target_locked' => __('progression.embed.target_locked'),
                     'target_pending' => __('progression.embed.target_pending'),
+                    'target_pending_next' => __('progression.embed.target_pending_next'),
+                    'target_set_next' => __('progression.embed.target_set_next'),
                     'target_refused' => __('progression.embed.target_refused'),
                 ],
             ],

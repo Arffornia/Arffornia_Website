@@ -1,0 +1,35 @@
+{
+  "about": "an early quest worth 400 XP",
+  "quests": [
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 400,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:water_wheel",
+        "conditions": [
+          {
+            "type": "team_has",
+            "milestone": "create/water_power"
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published",
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      }
+    }
+  ],
+  "severity": "error",
+  "expect": "band_xp"
+}

@@ -1,0 +1,29 @@
+{
+  "about": "a target nothing makes",
+  "quests": [
+    {
+      "key": "arffornia:workshop/relic",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "relic",
+        "fr": "relic"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 150,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:lost_relic"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "quest_reach"
+}

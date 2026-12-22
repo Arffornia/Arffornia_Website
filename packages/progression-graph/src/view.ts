@@ -5,6 +5,7 @@ import { contains, edgeBeacon, spread, type Rect } from './beacon.ts';
 import { graphTags, graphsTagged, rowOrder } from './tags.ts';
 import { graphIcon as graphIconOf, milestoneIcon } from './icons.ts';
 import type { Graph, GraphLayout, ItemCount, Locale, Milestone, NodeState, PlayerState, Point, Snapshot } from './types.ts';
+import { readableDescription, stageHeading } from './text.ts';
 
 export interface ViewOptions {
   snapshot: Snapshot & { layout: GraphLayout };
@@ -234,7 +235,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     search.type = 'button';
     search.setAttribute('aria-label', `${tr.t('search_button')} (${isMac ? '⌘' : 'Ctrl'}+K)`);
     search.append(iconSvg(ICONS.search));
-    html('span', '', search, tr.t('palette_placeholder'));
+    html('span', '', search, tr.t('search_short'));
     html('kbd', '', search, isMac ? '⌘K' : 'Ctrl K');
     search.addEventListener('click', () => openPalette());
   }
@@ -383,7 +384,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       img.alt = '';
       onMissing(img);
     }
-    chip.append(tr.text(g.name));
+    chip.append(tr.graph(g));
     chip.addEventListener('click', () => {
       activeTag = null;
       if (hidden.has(g.key)) hidden.delete(g.key);
@@ -461,7 +462,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const src = graphIcon(g);
       if (src) onMissing(svg('image', { href: src, x: 0, y: -11, width: 22, height: 22 }, head));
       const label = svg('text', { x: src ? 28 : 0, y: 5, class: 'arf-pg__row-label' }, head);
-      label.textContent = tr.text(g.name);
+      label.textContent = tr.graph(g);
       const width = measure(label) + (src ? 28 : 0);
 
       const points = Object.values(lg.nodes);
@@ -538,7 +539,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const label = svg('text', { class: `arf-pg__col-label${current ? ' is-current' : ''}`, y: STAGE_BAND / 2 + 5, 'text-anchor': 'middle' }, band);
       const s = snapshot.stages.find((st) => st.number === c.stage);
       label.textContent = tr.t('stage', { n: c.stage }).toUpperCase();
-      if (s) svg('title', {}, label).textContent = tr.text(s.name);
+      if (s) svg('title', {}, label).textContent = stageHeading(tr.t('stage', { n: s.number }), s.number, tr.text(s.name));
       bandLabelsByStage.set(c.stage, label);
     }
     placeStageBand();
@@ -676,7 +677,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const pct = Math.round(progress.stage.threshold * 100);
     const w1 = html('section', 'arf-pg__widget', parent);
     const h1 = html('h2', '', w1);
-    html('span', '', h1, `${tr.t('stage', { n: progress.stage.number })} · ${tr.text(progress.stage.name)}`);
+    html('span', '', h1, stageHeading(tr.t('stage', { n: progress.stage.number }), progress.stage.number, tr.text(progress.stage.name)));
     html('strong', '', h1, tr.t('milestones', { done: progress.done, total: progress.total }));
     const bar = html('div', 'arf-pg__bar', w1);
     html('i', '', bar).style.width = `${progress.total ? (100 * progress.done) / progress.total : 0}%`;
@@ -739,7 +740,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const row = html('li', '', parent);
     const b = html('button', `arf-pg__link is-${states.get(m.key) ?? 'neutral'}`, row, tr.text(m.title));
     b.type = 'button';
-    if (m.graph !== from.graph) html('small', '', b, ` · ${tr.t('other_graph', { graph: tr.text(graphByKey.get(m.graph)?.name) })}`);
+    if (m.graph !== from.graph) html('small', '', b, ` · ${tr.t('other_graph', { graph: tr.graph(graphByKey.get(m.graph)) })}`);
     b.addEventListener('click', () => focus(m.key));
   }
 
@@ -768,11 +769,11 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     }
     const titles = html('div', '', head);
     html('h3', '', titles, tr.text(m.title));
-    html('p', 'arf-pg__meta', titles, `${tr.text(graphByKey.get(m.graph)?.name)} · ${tr.t('stage_of', { n: m.stage })}`);
+    html('p', 'arf-pg__meta', titles, `${tr.graph(graphByKey.get(m.graph))} · ${tr.t('stage_of', { n: m.stage })}`);
     if (st !== 'neutral') html('span', `arf-pg__state is-${st}`, titles, tr.t(st));
     const action = options.panelAction?.(m.key, st);
     if (action) panel.append(action);
-    if (m.description) html('p', 'arf-pg__desc', panel, tr.text(m.description));
+    if (m.description) html('p', 'arf-pg__desc', panel, readableDescription(tr.text(m.description), nameOf));
 
     const errors = backwardOf.get(m.key);
     if (errors) {
@@ -1117,7 +1118,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
 
   const entries: Entry[] = [];
   for (const m of snapshot.milestones) {
-    entries.push({ kind: 'milestone', label: tr.text(m.title), meta: `${tr.text(graphByKey.get(m.graph)?.name)} · ${tr.t('stage_of', { n: m.stage })}`, key: m.key, icon: milestoneIcon(m, iconOf) });
+    entries.push({ kind: 'milestone', label: tr.text(m.title), meta: `${tr.graph(graphByKey.get(m.graph))} · ${tr.t('stage_of', { n: m.stage })}`, key: m.key, icon: milestoneIcon(m, iconOf) });
   }
   const itemHome = new Map<string, Milestone>();
   for (const m of snapshot.milestones) {
@@ -1132,10 +1133,10 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   }
   for (const g of snapshot.graphs) {
     if (!layout.graphs[g.key]?.height) continue;
-    entries.push({ kind: 'graph', label: tr.text(g.name), meta: tr.t('graph_only'), graph: g.key, icon: graphIcon(g) });
+    entries.push({ kind: 'graph', label: tr.graph(g), meta: tr.t('graph_only'), graph: g.key, icon: graphIcon(g) });
   }
   for (const st of snapshot.stages) {
-    entries.push({ kind: 'stage', label: `${tr.t('stage', { n: st.number })} · ${tr.text(st.name)}`, meta: '', stage: st.number, icon: null });
+    entries.push({ kind: 'stage', label: stageHeading(tr.t('stage', { n: st.number }), st.number, tr.text(st.name)), meta: '', stage: st.number, icon: null });
   }
 
   const palette = html('div', 'arf-pg__palette', root);
