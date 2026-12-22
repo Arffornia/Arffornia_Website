@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Contracts\ContractBoard;
 use App\Contracts\DeliveryDesk;
+use App\Economy\PlayerAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /** Orbital contract API of the game server (docs/api/contracts.md). */
 class ContractApiController extends Controller
@@ -19,6 +21,9 @@ class ContractApiController extends Controller
 
     public function deliveries(Request $request): JsonResponse
     {
+        if (! PlayerAccess::isGameServer($request->user())) {
+            return response()->json(['message' => __('api.forbidden')], Response::HTTP_FORBIDDEN);
+        }
         $validated = $request->validate([
             'deliveries' => ['required', 'array', 'list', 'max:100'],
             'deliveries.*.id' => ['required', 'uuid', 'distinct:ignore_case'],

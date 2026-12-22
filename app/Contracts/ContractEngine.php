@@ -20,6 +20,10 @@ use Illuminate\Support\Facades\Log;
  */
 class ContractEngine
 {
+    private const OUTCOME_KEPT = 'kept';
+
+    private const OUTCOME_OPENED = 'opened';
+
     public function __construct(
         private readonly ContractCatalogue $catalogue,
         private readonly RewardGrants $grants,
@@ -40,7 +44,7 @@ class ContractEngine
 
         DB::transaction(function () use ($now, $opening) {
             $live = $this->lockLive();
-            if (! $this->isOpeningDue($now, $opening)) {
+            if (! $this->isOpeningDue($live, $now, $opening)) {
                 $this->lift($live, $now);
 
                 return;
@@ -60,7 +64,7 @@ class ContractEngine
         return DB::transaction(function () use ($key, $players, $admin) {
             $this->close($this->lockLive());
 
-            return $this->open(new OrbitalContract([...$this->catalogue->columns($key), 'created_by' => $admin?->id]), $players ?? $this->activePlayers());
+            return $this->open(new OrbitalContract([...$this->catalogue->columns($key), 'created_by' => $admin?->id]), $players ?? $this->activePlayers(), ContractCalendar::shareUntil(now()));
         }, 3);
     }
 
@@ -108,10 +112,25 @@ class ContractEngine
         return OrbitalContract::where('live', 1)->lockForUpdate()->first();
     }
 
-    private function isOpeningDue(CarbonImmutable $now, CarbonImmutable $opening): bool
+    /**
+     * Due once a week. A week kept because crates were missing is decided again when those crates turn out to have been
+     * brought before the opening: the game server sends late after an outage.
+     */
+    private function isOpeningDue(?OrbitalContract $live, CarbonImmutable $now, CarbonImmutable $opening): bool
     {
-        return $opening->addHours((int) config('contracts.opening_grace_hours'))->gt($now)
-            && ! DB::table('orbital_contract_weeks')->where('week', ContractCalendar::week($opening))->exists();
+        if ($opening->addHours((int) config('contracts.opening_grace_hours'))->lte($now)) {
+            return false;
+        }
+        $outcome = DB::table('orbital_contract_weeks')->where('week', ContractCalendar::week($opening))->value('outcome');
+
+        return $outcome === null || ($outcome === self::OUTCOME_KEPT && $live !== null && $live->opened_at->lt($opening)
+            && $this->broughtBefore($live, $opening) >= $live->goal);
+    }
+
+    private function broughtBefore(OrbitalContract $contract, CarbonImmutable $instant): int
+    {
+        return (int) DB::table('orbital_contract_deliveries')->where('contract_id', $contract->id)
+            ->where('occurred_at', '<=', $instant)->sum('accepted');
     }
 
     /** One lift per evening since the last one, including evenings missed while the site was down. */
@@ -157,14 +176,18 @@ class ContractEngine
         }
 
         $outcome = match (true) {
-            $isThisWeeks, $live !== null && ! $live->isCovered() => 'kept',
+            $isThisWeeks, $live !== null && ! $live->isCovered() => self::OUTCOME_KEPT,
             $active === 0 => 'empty',
-            default => 'opened',
+            default => self::OUTCOME_OPENED,
         };
         $claimed = DB::table('orbital_contract_weeks')->insertOrIgnore([
             'week' => $week, 'outcome' => $outcome, 'active_players' => $active, 'created_at' => now(), 'updated_at' => now(),
         ]);
-        if ($claimed === 0 || $outcome !== 'opened') {
+        if ($claimed === 0 && $outcome === self::OUTCOME_OPENED) {
+            $claimed = DB::table('orbital_contract_weeks')->where('week', $week)->where('outcome', self::OUTCOME_KEPT)
+                ->update(['outcome' => $outcome, 'updated_at' => now()]);
+        }
+        if ($claimed === 0 || $outcome !== self::OUTCOME_OPENED) {
             return;
         }
 
@@ -175,12 +198,11 @@ class ContractEngine
 
         $next = OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->lockForUpdate()->first()
             ?? new OrbitalContract($this->catalogue->columns($this->catalogue->after($this->lastKey())));
-        $this->open($next, $active);
+        $this->open($next, $active, ContractCalendar::shareUntil($opening));
     }
 
-    private function open(OrbitalContract $contract, int $players): OrbitalContract
+    private function open(OrbitalContract $contract, int $players, CarbonImmutable $shareUntil): OrbitalContract
     {
-        $now = CarbonImmutable::now();
         $contract->fill([
             'status' => OrbitalContract::STATUS_OPEN,
             'live' => 1,
@@ -188,8 +210,8 @@ class ContractEngine
             'goal' => ContractRules::goal($players),
             'delivered' => 0,
             'lifted' => 0,
-            'opened_at' => $now,
-            'share_until' => ContractCalendar::shareUntil($now),
+            'opened_at' => now(),
+            'share_until' => $shareUntil,
         ])->save();
 
         return $contract;

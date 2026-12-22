@@ -111,7 +111,7 @@ class ContractDeliveryTest extends ContractTestCase
 
         $reward = PendingReward::where('user_id', $player->id)->where('source', 'contract')->sole();
         $this->assertSame([['type' => 'currency', 'amount' => 150], ['type' => 'item', 'item' => 'minecraft:orange_glazed_terracotta', 'count' => 32]], $reward->contents);
-        $this->assertSame('Contrat orbital : Du pain pour l\'équipage', $reward->label['fr']);
+        $this->assertSame('Contrat orbital : Du pain pour l’équipage', $reward->label['fr']);
         $this->assertSame($money + 150, $player->fresh()->money);
         $this->assertSame(100, (int) DB::table('path_xp_events')->where('user_id', $player->id)->where('source', 'contract')->sum('delta'));
         $this->assertSame(0, DB::table('path_xp_events')->where('user_id', $second->id)->count());
@@ -183,6 +183,84 @@ class ContractDeliveryTest extends ContractTestCase
         $this->assertSame([1, 1], [$this->rewards($broken), $this->rewards($fine)]);
     }
 
+    public function test_a_refused_path_xp_leaves_the_rest_of_the_reward(): void
+    {
+        [$player] = $this->players;
+        $player->forceFill(['active_path' => 'workshop'])->save();
+
+        $this->complete();
+
+        $this->assertSame(1, $this->rewards($player));
+        $this->assertSame(0, DB::table('path_xp_events')->count());
+        $this->assertDatabaseMissing('orbital_contract_players', ['user_id' => $player->id, 'rewarded_at' => null]);
+    }
+
+    public function test_a_second_crate_or_a_very_late_one_does_not_enter_a_closed_contract(): void
+    {
+        [$player, $second] = $this->players;
+        $this->bring($player, 1);
+        [$again, $veryLate] = [$this->delivery($player, 1), $this->delivery($second, 1)];
+        app(ContractEngine::class)->closeNow();
+
+        $this->send($again)->assertJsonPath('results.0.reason', 'contract_closed');
+        $this->travelToParis('2026-12-29 12:00');
+        $this->send($veryLate)->assertJsonPath('results.0.accepted', 0)->assertJsonPath('results.0.reason', 'contract_closed');
+        $this->assertSame(0, $this->rewards($second));
+    }
+
+    public function test_a_delivery_after_the_evening_does_not_leave_with_that_evenings_lift(): void
+    {
+        $this->bring($this->players[0], 2);
+        $this->travelToParis('2026-12-14 20:05');
+
+        $this->bring($this->players[1], 2)->assertJsonPath('contract.lifted', 2)->assertJsonPath('contract.hold', 2);
+    }
+
+    public function test_a_player_account_never_delivers_whatever_its_role(): void
+    {
+        $delivery = $this->delivery($this->players[0], 1);
+        $this->players[0]->forceFill(['role' => 'user,reward_service'])->save();
+
+        $this->actingAs($this->players[0], 'sanctum')->postJson('/api/contracts/deliveries', ['deliveries' => [$delivery]])->assertForbidden();
+    }
+
+    public function test_a_call_holds_a_hundred_deliveries_each_with_its_own_id(): void
+    {
+        $delivery = $this->delivery($this->players[0], 1);
+
+        $this->send(...array_map(fn () => $this->delivery($this->players[0], 1), range(1, 101)))->assertUnprocessable();
+        $this->send($delivery, [...$delivery, 'id' => strtoupper($delivery['id'])])->assertUnprocessable();
+        $this->send($delivery)->assertOk();
+        $this->send([...$delivery, 'id' => strtoupper($delivery['id'])])->assertOk()->assertJsonPath('results.0.replayed', true);
+    }
+
+    public function test_the_public_json_shape_is_the_documented_one(): void
+    {
+        $this->bring($this->players[0], 3);
+        $open = $this->getJson('/api/contracts/current')->assertOk()->json();
+        $this->assertSame([
+            'contract' => [
+                'id' => $this->live()->id, 'key' => 'crew_bread', 'status' => 'open', 'item' => 'minecraft:bread', 'crate_size' => 16,
+                'name' => $this->live()->name, 'brief' => $this->live()->brief,
+                'goal' => 15, 'delivered' => 3, 'lifted' => 0, 'hold' => 3, 'goal_covered' => false, 'players' => 1,
+                'opened_at' => '2026-12-14T17:00:00Z', 'completed_at' => null, 'next_lift_at' => '2026-12-14T19:00:00Z', 'lift_max' => 5,
+                'share_max' => 5, 'share_until' => '2026-12-17T19:00:00Z',
+                'reward' => ['contents' => [['type' => 'currency', 'amount' => 150], ['type' => 'item', 'item' => 'minecraft:orange_glazed_terracotta', 'count' => 32]], 'path_xp' => 100],
+            ],
+            'next_opening_at' => '2026-12-21T17:00:00Z',
+        ], $open);
+
+        $this->travelToParis('2026-12-17 20:00');
+        $this->getJson('/api/contracts/current')->assertJsonPath('contract.share_max', null)->assertJsonPath('contract.next_lift_at', '2026-12-18T19:00:00Z');
+
+        $this->live()->update(['status' => 'completed', 'delivered' => 17, 'lifted' => 17, 'completed_at' => now()]);
+        $this->getJson('/api/contracts/current')->assertJsonPath('contract.next_lift_at', null)->assertJsonPath('contract.lifted', 15)
+            ->assertJsonPath('contract.goal_covered', true)->assertJsonPath('contract.completed_at', '2026-12-17T19:00:00Z');
+
+        app(ContractEngine::class)->closeNow();
+        $this->getJson('/api/contracts/current')->assertExactJson(['contract' => null, 'next_opening_at' => '2026-12-21T17:00:00Z']);
+    }
+
     public function test_the_public_state_holds_counts_and_no_player(): void
     {
         $this->bring($this->players[0], 3);
@@ -226,7 +304,7 @@ class ContractDeliveryTest extends ContractTestCase
     {
         return [
             'no crate' => [['crates' => 0]],
-            'more than an inventory' => [['crates' => 65]],
+            'more than an inventory' => [['crates' => 257]],
             'an id that is not a uuid' => [['id' => 'abc']],
             'a dashed player uuid' => [['player_uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5']],
             'a time in seconds' => [['occurred_at' => 1797000000]],
