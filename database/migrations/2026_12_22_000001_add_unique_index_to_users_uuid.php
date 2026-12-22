@@ -10,17 +10,14 @@ return new class extends Migration
     public function up(): void
     {
         // Compared without dashes and case: the index alone would let the same UUID in twice, written two ways.
-        $duplicated = DB::table('users')
-            ->selectRaw("lower(replace(uuid, '-', '')) as player")
-            ->groupBy('player')
-            ->havingRaw('count(*) > 1')
-            ->get()
-            ->count();
-        if ($duplicated > 0) {
+        $player = "lower(replace(uuid, '-', ''))";
+        $duplicated = DB::table('users')->selectRaw($player)->groupByRaw($player)->havingRaw('count(*) > 1')->get()->count();
+        $misspelled = DB::table('users')->whereRaw("length({$player}) = 32 and uuid <> {$player}")->count();
+        if ($duplicated > 0 || $misspelled > 0) {
             throw new RuntimeException(
-                "{$duplicated} player UUID(s) have more than one account, so users.uuid cannot be made unique. "
-                .'This migration changed nothing. List the accounts with `php artisan users:list-duplicates`, '
-                .'decide which one each player keeps, then run the migrations again.'
+                "users.uuid cannot be made unique: {$duplicated} player UUID(s) have more than one account and "
+                ."{$misspelled} account(s) store their UUID with dashes or capitals. This migration changed nothing. "
+                .'List the accounts with `php artisan users:list-duplicates`, settle them, then run the migrations again.'
             );
         }
 

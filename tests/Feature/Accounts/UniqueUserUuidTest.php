@@ -4,6 +4,7 @@ namespace Tests\Feature\Accounts;
 
 use App\Models\MoneyLedgerEntry;
 use App\Models\Progression;
+use App\Models\ServiceAccount;
 use App\Models\Stage;
 use App\Models\User;
 use App\Repositories\UserRepository;
@@ -77,6 +78,21 @@ class UniqueUserUuidTest extends TestCase
         $this->assertEquals($before, DB::table('users')->orderBy('id')->get()->toArray());
     }
 
+    public function test_the_migration_stops_when_a_lone_account_stores_its_uuid_in_another_format(): void
+    {
+        $this->migration()->down();
+        User::factory()->create(['uuid' => self::DASHED_UPPERCASE_UUID]);
+
+        try {
+            $this->migration()->up();
+            $this->fail('The migration ran.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('1 account(s) store their UUID with dashes or capitals', $e->getMessage());
+        }
+
+        $this->assertFalse(Schema::hasIndex('users', ['uuid'], 'unique'));
+    }
+
     public function test_the_migration_adds_the_index_when_every_uuid_has_one_account(): void
     {
         $this->migration()->down();
@@ -102,6 +118,26 @@ class UniqueUserUuidTest extends TestCase
         $this->assertStringNotContainsStringIgnoringCase('notch', $output);
         $this->assertStringNotContainsStringIgnoringCase(self::UUID, $output);
         $this->assertStringNotContainsString($other->uuid, $output);
+    }
+
+    public function test_the_command_lists_accounts_that_store_their_uuid_in_another_format(): void
+    {
+        $account = User::factory()->create(['uuid' => self::DASHED_UPPERCASE_UUID]);
+
+        $this->artisan('users:list-duplicates')->expectsOutputToContain("user ids: {$account->id}.")->assertFailed();
+    }
+
+    public function test_a_server_join_that_loses_the_creation_answers_that_the_player_exists(): void
+    {
+        $existing = app(UserRepository::class)->createUser('Notch', self::UUID);
+        $token = ServiceAccount::factory()->create(['roles' => 'user_editor'])->createToken('test')->plainTextToken;
+        // The first lookup runs before the parallel request has committed its account.
+        $this->partialMock(UserRepository::class)->shouldReceive('getUserByUuid')->twice()->andReturn(null, $existing->fresh());
+
+        $response = $this->withToken($token)->postJson('/api/player/ensure-exists', ['uuid' => self::UUID, 'username' => 'Notch']);
+
+        $response->assertOk()->assertExactJson(['status' => 'exists']);
+        $this->assertSame(1, User::count());
     }
 
     public function test_the_command_succeeds_when_there_is_no_duplicate(): void

@@ -37,7 +37,7 @@ class UserRepository
      */
     public function getUserByUuid($uuid)
     {
-        // Until users.uuid is unique on an instance, the oldest account answers every time.
+        // Login must find the same account every time, also on a database that does not have the unique index yet.
         return User::where('uuid', $uuid)->orderBy('id')->first();
     }
 
