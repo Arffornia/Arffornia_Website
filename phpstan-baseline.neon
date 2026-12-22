@@ -469,12 +469,6 @@ parameters:
 			path: app/Services/UserService.php
 
 		-
-			message: '#^Parameter \#1 \$uuid of method App\\Repositories\\UserRepository\:\:getUserByUuid\(\) expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UserService.php
-
-		-
 			message: '#^Call to method verify\(\) on an unknown class App\\Services\\VoteVerifierInterface\.$#'
 			identifier: class.notFound
 			count: 1

@@ -378,7 +378,10 @@ class UserController extends Controller
         }
 
         try {
-            $this->userService->createUser($username, $cleanUuid);
+            $user = $this->userService->createUser($username, $cleanUuid);
+            if (! $user->wasRecentlyCreated) {
+                return response()->json(['status' => 'exists']);
+            }
             Log::info('User created on first join: '.$username);
 
             return response()->json(['status' => 'created'], Response::HTTP_CREATED);
