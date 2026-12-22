@@ -22,7 +22,7 @@ interface PageConfig {
   iconBase: string;
   stateUrl: string;
   locale: Locale;
-  messages: Record<'no_model' | 'no_session' | 'target_set' | 'target_clear' | 'target_tour' | 'target_done' | 'target_locked' | 'target_pending' | 'target_refused', string>;
+  messages: Record<'no_model' | 'no_session' | 'target_set' | 'target_clear' | 'target_tour' | 'target_done' | 'target_locked' | 'target_pending' | 'target_pending_next' | 'target_set_next' | 'target_refused', string>;
 }
 
 interface Session {
@@ -103,6 +103,7 @@ async function main() {
   let target: string | null = null;
   let pending: string | null = null;
   let refusedKey: string | null = null;
+  let acceptedKey: string | null = null;
   let highlight: string | null = null;
   let tour: Tour | null = null;
   let revealed: string | null = null;
@@ -157,16 +158,18 @@ async function main() {
       button.textContent = m.target_locked;
       button.disabled = true;
     }
-    if (refusedKey === key) {
-      const wrap = document.createElement('div');
-      const note = document.createElement('p');
-      note.className = 'embed-target__refused';
-      note.setAttribute('role', 'alert');
-      note.textContent = m.target_refused;
-      wrap.append(button, note);
-      return wrap;
-    }
-    return button;
+    const refused = refusedKey === key;
+    const next = pending === key ? m.target_pending_next
+      : refused ? m.target_refused
+        : acceptedKey === key && key === target && !tour ? m.target_set_next : null;
+    if (!next) return button;
+    const wrap = document.createElement('div');
+    const note = document.createElement('p');
+    note.className = refused ? 'embed-target__refused' : 'embed-target__next';
+    note.setAttribute('role', refused ? 'alert' : 'status');
+    note.textContent = next;
+    wrap.append(button, note);
+    return wrap;
   }
 
   function mount() {
@@ -257,9 +260,11 @@ async function main() {
     if (!query || pending) return;
     pending = key;
     refusedKey = null;
+    acceptedKey = null;
     mount();
     try {
       await ask(query, { type: 'target', milestone });
+      acceptedKey = milestone;
     } catch (error) {
       refusedKey = key;
       console.error(String(error));

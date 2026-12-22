@@ -26,7 +26,9 @@ return [
         'target_tour' => 'Goal set. Press Esc to go back',
         'target_done' => 'Already done',
         'target_locked' => 'Not available yet',
-        'target_pending' => 'Sending…',
-        'target_refused' => 'The server refused the target. Try again.',
+        'target_pending' => 'Sending to the server…',
+        'target_pending_next' => 'Wait a few seconds. Once the goal is targeted, press Esc to go back to the game.',
+        'target_set_next' => 'This is your target. Press Esc to go back to the game.',
+        'target_refused' => 'That did not work. Click the button again. If it fails again, press Esc, then open the graph again.',
     ],
 ];

@@ -7,7 +7,7 @@ test('a crafting-locked unlock opens with its milestone, not with the stage', ()
   assert.doesNotMatch(translator('en').t('gate_crafting'), /stage/);
 });
 
-test('in French, a crafting-locked unlock opens with its jalon, not with the palier', () => {
+test('in French, a crafting-locked unlock opens with its jalon, not with the étape', () => {
   assert.match(translator('fr').t('gate_crafting'), /jalon/);
-  assert.doesNotMatch(translator('fr').t('gate_crafting'), /palier/);
+  assert.doesNotMatch(translator('fr').t('gate_crafting'), /étape/);
 });
