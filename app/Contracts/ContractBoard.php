@@ -6,7 +6,10 @@ use App\Models\OrbitalContract;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
-/** What anyone may read of the live contract: counts only, never who brought what. */
+/**
+ * The live contract as anyone may read it: its terms and the shared totals. No field names a player, but the totals
+ * move with every delivery, so while `players` is 1, `delivered` is what that one player brought.
+ */
 class ContractBoard
 {
     public function __construct(private readonly ContractEngine $engine) {}

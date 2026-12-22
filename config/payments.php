@@ -4,7 +4,7 @@
 // Stripe keys are set (from Vault, never in the repo). Staging uses test-mode keys; live keys only on production after
 // the legal items of spec 027 are done.
 return [
-    'enabled' => (bool) env('PAYMENTS_ENABLED', false),
+    'enabled' => filter_var(env('PAYMENTS_ENABLED', false), FILTER_VALIDATE_BOOL),
 
     'currency' => 'eur',
 

@@ -3,7 +3,7 @@
 // Orbital contract (spec 033, section 2): one shared delivery goal a week. Off until the owner accepts the spec: while
 // it is off the API and the pages answer 404 and the scheduler opens nothing.
 return [
-    'enabled' => (bool) env('ORBITAL_CONTRACT_ENABLED', false),
+    'enabled' => filter_var(env('ORBITAL_CONTRACT_ENABLED', false), FILTER_VALIDATE_BOOL),
 
     // Contracts open on Monday and the hold is lifted every evening, in this zone's wall time.
     'timezone' => 'Europe/Paris',

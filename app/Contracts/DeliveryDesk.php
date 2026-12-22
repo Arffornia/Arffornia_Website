@@ -48,7 +48,8 @@ class DeliveryDesk
         $contracts = OrbitalContract::whereIn('id', array_column($deliveries, 'contract_id'))
             ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
         $known = DB::table('orbital_contract_deliveries')->whereIn('delivery_id', array_column($deliveries, 'id'))->get()->keyBy('delivery_id');
-        $users = User::whereIn('uuid', array_column($deliveries, 'player_uuid'))->pluck('id', 'uuid');
+        // The last row wins in pluck: the oldest account, as at login, should a UUID have two.
+        $users = User::whereIn('uuid', array_column($deliveries, 'player_uuid'))->orderByDesc('id')->pluck('id', 'uuid');
         $crates = $this->playerCrates($contracts->keys()->all());
         $now = CarbonImmutable::now();
 

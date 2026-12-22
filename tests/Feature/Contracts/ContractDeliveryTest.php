@@ -6,7 +6,9 @@ use App\Contracts\ContractEngine;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Paths\PathProgress;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class ContractDeliveryTest extends ContractTestCase
@@ -153,6 +155,23 @@ class ContractDeliveryTest extends ContractTestCase
         $this->assertSame(0, $this->live()->delivered);
     }
 
+    public function test_a_delivery_goes_to_the_oldest_account_of_the_player(): void
+    {
+        if (Schema::hasIndex('users', ['uuid'], 'unique')) {
+            Schema::table('users', fn (Blueprint $table) => $table->dropUnique(['uuid']));
+        }
+        $oldest = $this->players[0];
+        $newest = $this->player(['uuid' => $oldest->uuid]);
+        // On Postgres an updated row moves to the end of the table, so an unordered read returns it last.
+        $oldest->touch();
+        $newest->touch();
+
+        $this->bring($oldest, 2)->assertJsonPath('results.0.accepted', 2);
+
+        $this->assertDatabaseHas('orbital_contract_players', ['user_id' => $oldest->id, 'crates' => 2]);
+        $this->assertDatabaseMissing('orbital_contract_players', ['user_id' => $newest->id]);
+    }
+
     public function test_a_delivery_never_touches_a_progression_even_with_a_milestones_own_item(): void
     {
         $tables = ['progressions', 'progression_milestones', 'progression_deliveries', 'progression_events', 'milestone_user'];
@@ -274,6 +293,17 @@ class ContractDeliveryTest extends ContractTestCase
 
         $this->assertStringNotContainsString($this->players[0]->uuid, $response->getContent());
         $this->assertStringNotContainsString(json_encode($this->players[0]->name), $response->getContent());
+    }
+
+    public function test_the_public_state_adds_up_what_several_players_brought(): void
+    {
+        $this->bring($this->players[0], 3);
+        $this->bring($this->players[1], 2);
+
+        $contract = $this->getJson('/api/contracts/current')->assertOk()->json('contract');
+
+        $this->assertSame([5, 2], [$contract['delivered'], $contract['players']]);
+        $this->assertEmpty(array_intersect(['user_id', 'player_uuid', 'deliveries', 'player_crates'], array_keys($contract)));
     }
 
     #[DataProvider('callers')]
