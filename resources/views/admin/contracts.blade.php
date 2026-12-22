@@ -8,7 +8,7 @@
 ])
 
 @section('content')
-    <div class="ui-wrap ui-page ui-admin-page">
+    <div class="ui-wrap ui-page ui-admin-page ui-admin-contracts">
         <x-admin.head :title="__('contract_admin.title')" :lead="__('contract_admin.lead')">
             <x-slot:actions><x-ui.button :href="route('contract')" variant="ghost" size="sm">{{ __('contract_admin.open_page') }} →</x-ui.button></x-slot:actions>
         </x-admin.head>
@@ -60,6 +60,7 @@
             @csrf
             <h2 class="ui-h3">{{ __('contract_admin.custom_title') }}</h2>
             <p>{{ __('contract_admin.custom_hint') }}</p>
+            <div class="ui-admin-pairs">
             @foreach ($fields as [$name, $type, $hint])
                 <div class="ui-field">
                     <label for="contract-{{ $name }}">{{ __('contract_admin.' . $name) }}</label>
@@ -68,6 +69,7 @@
                     @error($name)<p class="ui-field__error">{{ $message }}</p>@enderror
                 </div>
             @endforeach
+            </div>
             <div class="ui-admin-form__actions"><x-ui.button type="submit">{{ __('contract_admin.custom_save') }}</x-ui.button></div>
         </x-ui.panel>
     </div>
