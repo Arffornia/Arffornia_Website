@@ -438,8 +438,8 @@
         "fr": "Baron du rail"
       },
       "description": {
-        "en": "Travel more than 5,000 blocks by train, then leave your seat.",
-        "fr": "Voyage sur plus de 5 000 blocs en train, puis quitte ton siège."
+        "en": "Take a train and leave your seat more than 5,000 blocks away from where you sat down.",
+        "fr": "Prends un train et quitte ton siège à plus de 5 000 blocs de l’endroit où tu t’es assis."
       },
       "xp": 400,
       "arffs": 150,
