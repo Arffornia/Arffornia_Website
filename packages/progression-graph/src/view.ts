@@ -539,7 +539,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const label = svg('text', { class: `arf-pg__col-label${current ? ' is-current' : ''}`, y: STAGE_BAND / 2 + 5, 'text-anchor': 'middle' }, band);
       const s = snapshot.stages.find((st) => st.number === c.stage);
       label.textContent = tr.t('stage', { n: c.stage }).toUpperCase();
-      if (s) svg('title', {}, label).textContent = stageHeading(tr.t('stage', { n: s.number }), s.number, s.name, tr.text(s.name));
+      if (s) svg('title', {}, label).textContent = stageHeading(tr.t('stage', { n: s.number }), s.number, tr.text(s.name));
       bandLabelsByStage.set(c.stage, label);
     }
     placeStageBand();
@@ -677,7 +677,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const pct = Math.round(progress.stage.threshold * 100);
     const w1 = html('section', 'arf-pg__widget', parent);
     const h1 = html('h2', '', w1);
-    html('span', '', h1, stageHeading(tr.t('stage', { n: progress.stage.number }), progress.stage.number, progress.stage.name, tr.text(progress.stage.name)));
+    html('span', '', h1, stageHeading(tr.t('stage', { n: progress.stage.number }), progress.stage.number, tr.text(progress.stage.name)));
     html('strong', '', h1, tr.t('milestones', { done: progress.done, total: progress.total }));
     const bar = html('div', 'arf-pg__bar', w1);
     html('i', '', bar).style.width = `${progress.total ? (100 * progress.done) / progress.total : 0}%`;
@@ -1136,7 +1136,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     entries.push({ kind: 'graph', label: tr.graph(g), meta: tr.t('graph_only'), graph: g.key, icon: graphIcon(g) });
   }
   for (const st of snapshot.stages) {
-    entries.push({ kind: 'stage', label: stageHeading(tr.t('stage', { n: st.number }), st.number, st.name, tr.text(st.name)), meta: '', stage: st.number, icon: null });
+    entries.push({ kind: 'stage', label: stageHeading(tr.t('stage', { n: st.number }), st.number, tr.text(st.name)), meta: '', stage: st.number, icon: null });
   }
 
   const palette = html('div', 'arf-pg__palette', root);

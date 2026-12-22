@@ -104,6 +104,7 @@ async function main() {
   let target: string | null = null;
   let pending: TargetRequest | null = null;
   let answered: (TargetRequest & { accepted: boolean }) | null = null;
+  let answeredUnseen = false;
   let highlight: string | null = null;
   let tour: Tour | null = null;
   let revealed: string | null = null;
@@ -263,11 +264,13 @@ async function main() {
     try {
       await ask(query, { type: 'target', milestone });
       answered = { ...request, accepted: true };
+      if (!tour) target = milestone;
     } catch (error) {
       answered = { ...request, accepted: false };
       console.error(String(error));
     }
     pending = null;
+    answeredUnseen = !document.hasFocus();
     await refresh();
   }
 
@@ -285,7 +288,9 @@ async function main() {
   }
 
   window.addEventListener('arffornia:shown', () => {
-    answered = null;
+    // The game takes the focus from a closed graph: an answer that came then still has to be read.
+    if (!answeredUnseen) answered = null;
+    answeredUnseen = false;
     if (!icon) void retryIcons();
     if (!itemNames) void retryItemNames();
     void refresh();

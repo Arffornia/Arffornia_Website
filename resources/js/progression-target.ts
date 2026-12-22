@@ -24,6 +24,7 @@ export function targetNote(key: string, { pending, answered, target, inTour, ena
   if (pending?.key === key) return pending.milestone === null ? null : 'target_pending_next';
   if (answered?.key !== key) return null;
   const landed = answered.milestone === null ? target !== key : target === key;
+  if (!enabled) return null;
   if (landed) return answered.milestone === null || inTour ? null : 'target_set_next';
-  return !answered.accepted && enabled ? 'target_refused' : null;
+  return !answered.accepted ? 'target_refused' : null;
 }

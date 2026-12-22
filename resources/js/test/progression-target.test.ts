@@ -30,6 +30,10 @@ test('a refusal never asks to click a button that does not answer', () => {
   assert.equal(targetNote('first', { ...idle, answered: { ...set, accepted: false }, enabled: false }), null);
 });
 
+test('a goal the team finished meanwhile is no longer announced as the target', () => {
+  assert.equal(targetNote('first', { ...idle, answered: { ...set, accepted: true }, target: 'first', enabled: false }), null);
+});
+
 test('another milestone shows no note', () => {
   assert.equal(targetNote('second', { ...idle, answered: { ...set, accepted: false } }), null);
 });

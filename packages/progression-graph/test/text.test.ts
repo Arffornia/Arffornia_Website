@@ -20,11 +20,11 @@ test('a description without item ids stays as written', () => {
 });
 
 test('a stage whose name only repeats its number is named once, in the player’s language', () => {
-  assert.equal(stageHeading('Étape 1', 1, { en: 'Stage 1' }, 'Stage 1'), 'Étape 1');
+  assert.equal(stageHeading('Étape 1', 1, 'Stage 1'), 'Étape 1');
 });
 
 test('a stage with its own name shows it', () => {
-  assert.equal(stageHeading('Étape 2', 2, { en: 'Steam', fr: 'Vapeur' }, 'Vapeur'), 'Étape 2 · Vapeur');
+  assert.equal(stageHeading('Étape 2', 2, 'Vapeur'), 'Étape 2 · Vapeur');
 });
 
 test('the French graph says étape and ascenseur spatial, as the game does', () => {

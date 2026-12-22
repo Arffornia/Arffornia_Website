@@ -20,7 +20,7 @@ function apiState(target: string | null) {
   };
 }
 
-async function stubGame(page: Page, initialTarget: string | null = null) {
+async function stubGame(page: Page, initialTarget: string | null = null, refuses = false) {
   let target: string | null = initialTarget;
   const bearers: (string | undefined)[] = [];
   await page.route('**/api/embed/progression/state', async (route) => {
@@ -30,19 +30,20 @@ async function stubGame(page: Page, initialTarget: string | null = null) {
   await page.exposeFunction('__arfTarget', (milestone: string | null) => {
     target = milestone;
   });
-  await page.addInitScript(() => {
+  await page.addInitScript((refuses) => {
     const w = window as unknown as Record<string, unknown>;
     w.__arfRequests = [];
     w.arfforniaQuery = (q: { request: string; onSuccess: (r: string) => void; onFailure: (c: number, m: string) => void }) => {
       const request = JSON.parse(q.request) as { type: string; milestone?: string | null };
       (w.__arfRequests as unknown[]).push(request);
       if (request.type === 'session') q.onSuccess(JSON.stringify({ token: 'pe1.test.token', expires_at: Date.now() / 1000 + 900 }));
+      else if (request.type === 'target' && refuses) q.onFailure(409, 'refused');
       else if (request.type === 'target') {
         void (w.__arfTarget as (m: string | null) => Promise<void>)(request.milestone ?? null).then(() => q.onSuccess('{"ok":true}'));
       } else q.onFailure(400, 'unknown request');
       return 1;
     };
-  });
+  }, refuses);
   return { bearers };
 }
 
@@ -77,8 +78,37 @@ test('the page reads the state with the token from the game and targets an avail
 
   await expect(page.locator(`.arf-pg__node[data-key="${available}"]`)).toHaveClass(/is-mark-target/);
   await expect(page.locator('.embed-target')).toHaveText('Targeted: click to clear');
+  await expect(page.locator('.embed-target__next')).toHaveText('This is your target. Press Esc to go back to the game.');
   expect(await page.evaluate(() => (window as unknown as { __arfRequests: unknown[] }).__arfRequests)).toContainEqual({ type: 'target', milestone: available });
   await testInfo.attach('targeted', { body: await page.screenshot(), contentType: 'image/png' });
+});
+
+test('a goal the game refuses says what to do', async ({ page }) => {
+  await stubGame(page, null, true);
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  await openMilestone(page, (await page.locator('.arf-pg__node.is-available').first().getAttribute('data-key'))!);
+  await page.locator('.embed-target').click();
+
+  await expect(page.locator('.embed-target__refused')).toHaveText('That did not work. Click the button again. If it fails again, press Esc, then open the graph again.');
+  await expect(page.locator('.embed-target')).toBeEnabled();
+});
+
+test('a description shows no raw item id', async ({ page }) => {
+  await stubGame(page);
+  await page.route('**/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = (await response.json()) as { milestones: { description: { en: string } }[] };
+    for (const milestone of model.milestones) milestone.description = { en: 'Power from water. Unlocks create:water_wheel, create:cogwheel.' };
+    await route.fulfill({ response, json: model });
+  });
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  await openMilestone(page, (await page.locator('.arf-pg__node.is-available').first().getAttribute('data-key'))!);
+
+  await expect(page.locator('.arf-pg__desc')).toHaveText('Power from water.');
 });
 
 test('a locked or done milestone cannot be targeted', async ({ page }) => {
