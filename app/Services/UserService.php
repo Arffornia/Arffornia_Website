@@ -21,13 +21,13 @@ class UserService
     }
 
     /**
-     * Format the player uuid
+     * Format the player uuid as stored in `users.uuid`: 32 lowercase hex digits, no dashes
      *
      * @return string
      */
     public function getCleanPlayerUuid(string $uuid)
     {
-        return str_replace('-', '', $uuid);
+        return strtolower(str_replace('-', '', $uuid));
     }
 
     /**
@@ -81,7 +81,7 @@ class UserService
     }
 
     /**
-     * Create a new user, and return it
+     * Create a new user, and return it (or the account a parallel request has just created)
      *
      * @return User
      */

@@ -15,7 +15,10 @@ paths:
 
 # Content snapshots: icons, item names, news, mods list, profile
 
-- Mojang's `/user/profiles/{uuid}/names` endpoint no longer exists; the `checkNewPlayer` route that used it was removed (no consumer). Players are created at Microsoft login.
+- Mojang's `/user/profiles/{uuid}/names` endpoint no longer exists; the `checkNewPlayer` route that used it was removed (no consumer). Players are created at Microsoft login or on
+  their first server join, by `UserRepository::createUser` only. `users.uuid` is unique (32 lowercase hex digits, no
+  dashes; service accounts have their own table), so the second of two parallel creations gets the existing account.
+  `php artisan users:list-duplicates` (read-only) finds what would stop the migration that adds the index.
 - Item icons by registry id are not in this repo: `/icons/{size}/{ns}/{path}.png` and `/icons/manifest.json` come from
   the `item-icons` Garage bucket (contract and refresh in `scripts/icons/README.md`). `public/images/item_textures/`
   (display-name files, `sync_textures.sh`) is the old export still read through milestone `image_path`; drop it once
