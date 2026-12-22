@@ -1,0 +1,29 @@
+{
+  "about": "a boolean argument the mod ignores",
+  "quests": [
+    {
+      "key": "arffornia:workshop/case",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Case",
+        "fr": "Cas"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 150,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "milestone_delivered",
+        "all": false
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "argument_shape"
+}

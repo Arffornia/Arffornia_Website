@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "version": 7,
+  "status": "published",
+  "milestones": [
+    {
+      "key": "create/late",
+      "stage": 4,
+      "unlocks": [
+        {
+          "item": "create:water_wheel"
+        }
+      ],
+      "validation": {
+        "type": "deliver",
+        "items": [
+          {
+            "item": "minecraft:diamond",
+            "count": 8
+          }
+        ]
+      }
+    },
+    {
+      "key": "create/water_power",
+      "stage": 1,
+      "unlocks": [
+        {
+          "item": "create:water_wheel"
+        }
+      ],
+      "validation": {
+        "type": "deliver",
+        "items": [
+          {
+            "item": "minecraft:diamond",
+            "count": 4
+          }
+        ]
+      }
+    }
+  ]
+}

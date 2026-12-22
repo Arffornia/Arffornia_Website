@@ -1,0 +1,21 @@
+{
+  "about": "a workshop kit holds an item of a mod outside the path",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit workshop_1",
+        "fr": "Kit workshop_1"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "mekanism:jetpack",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "path_scope"
+}

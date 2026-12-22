@@ -1,0 +1,21 @@
+{
+  "about": "a kit that does part of a milestone",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit",
+        "fr": "Kit"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "create:shaft",
+          "count": 4
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "kit_delivery"
+}

@@ -1,0 +1,29 @@
+{
+  "about": "an ungated item that needs a later stage",
+  "quests": [
+    {
+      "key": "arffornia:workshop/hand",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "hand",
+        "fr": "hand"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 150,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:brass_hand"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "quest_reach"
+}

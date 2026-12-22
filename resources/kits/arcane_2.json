@@ -7,18 +7,8 @@
   "contents": [
     {
       "type": "item",
-      "item": "occultism:chalk_white_impure",
-      "count": 1
-    },
-    {
-      "type": "item",
-      "item": "occultism:datura_seeds",
-      "count": 8
-    },
-    {
-      "type": "item",
-      "item": "ars_nouveau:dowsing_rod",
-      "count": 1
+      "item": "ars_nouveau:magebloom_crop",
+      "count": 4
     },
     {
       "type": "item",

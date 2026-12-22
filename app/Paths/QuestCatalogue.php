@@ -27,6 +27,8 @@ class QuestCatalogue
             'quests.*.band' => ['required', Rule::in(['early', 'mid', 'late'])],
             'quests.*.name.en' => ['required', 'string', 'max:80'],
             'quests.*.name.fr' => ['required', 'string', 'max:80'],
+            'quests.*.description.en' => ['required', 'string', 'max:200'],
+            'quests.*.description.fr' => ['required', 'string', 'max:200'],
             'quests.*.xp' => ['required', 'integer', 'min:'.(int) config('paths.quest_xp.min'), 'max:'.(int) config('paths.quest_xp.max')],
             'quests.*.arffs' => ['required', 'integer', 'min:'.(int) config('paths.quest_arffs.min'), 'max:'.(int) config('paths.quest_arffs.max')],
             'quests.*.criteria' => ['required', 'array'],
@@ -51,7 +53,7 @@ class QuestCatalogue
                     'band' => $quest['band'],
                     'xp' => $quest['xp'],
                     'arffs' => $quest['arffs'],
-                    'document' => ['name' => $quest['name'], 'criteria' => $quest['criteria'], 'target' => $quest['target']],
+                    'document' => ['name' => $quest['name'], 'description' => $quest['description'], 'criteria' => $quest['criteria'], 'target' => $quest['target']],
                     'version' => $quest['version'],
                     'status' => $quest['status'],
                 ])->save();

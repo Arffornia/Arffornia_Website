@@ -1,0 +1,21 @@
+{
+  "about": "a kit holds the Space Elevator",
+  "kits": {
+    "workshop_1": {
+      "id": "workshop_1",
+      "label": {
+        "en": "Kit workshop_1",
+        "fr": "Kit workshop_1"
+      },
+      "contents": [
+        {
+          "type": "item",
+          "item": "arffornia:space_elevator",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "severity": "error",
+  "expect": "space_elevator"
+}

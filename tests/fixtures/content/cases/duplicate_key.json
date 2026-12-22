@@ -1,0 +1,63 @@
+{
+  "about": "the same key twice",
+  "quests": [
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:water_wheel",
+        "conditions": [
+          {
+            "type": "team_has",
+            "milestone": "create/water_power"
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published",
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      }
+    },
+    {
+      "key": "arffornia:workshop/turning_wheels",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Turning wheels",
+        "fr": "Roues qui tournent"
+      },
+      "xp": 150,
+      "arffs": 80,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:water_wheel",
+        "conditions": [
+          {
+            "type": "team_has",
+            "milestone": "create/water_power"
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published",
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      }
+    }
+  ],
+  "severity": "error",
+  "expect": "duplicate_key"
+}

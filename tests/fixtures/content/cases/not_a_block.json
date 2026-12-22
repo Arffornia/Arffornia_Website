@@ -1,0 +1,29 @@
+{
+  "about": "placing an item that is not a block",
+  "quests": [
+    {
+      "key": "arffornia:workshop/case",
+      "path": "workshop",
+      "band": "mid",
+      "name": {
+        "en": "Case",
+        "fr": "Cas"
+      },
+      "description": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "xp": 150,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "place_block",
+        "block": "create:wrench"
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    }
+  ],
+  "severity": "error",
+  "expect": "not_a_block"
+}
