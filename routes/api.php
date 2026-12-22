@@ -108,7 +108,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Orbital contract (spec 033, docs/api/contracts.md): public counts; only the game server delivers
 Route::get('contracts/current', [ContractApiController::class, 'current'])->middleware('feature:contracts');
-Route::post('contracts/deliveries', [ContractApiController::class, 'deliveries'])->middleware(['feature:contracts', 'auth:sanctum', 'anyRole:reward_service']);
+Route::post('contracts/deliveries', [ContractApiController::class, 'deliveries'])->middleware(['feature:contracts', 'auth:sanctum']);
 
 // "While you were away" (spec 033, docs/api/recap.md): the owner, an admin or the game server
 Route::get('players/{playerUuid}/recap', [RecapController::class, 'show'])->where('playerUuid', WalletController::UUID_PATTERN)->middleware(['feature:recap', 'auth:sanctum']);
