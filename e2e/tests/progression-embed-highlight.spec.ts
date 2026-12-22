@@ -31,7 +31,7 @@ async function stubGame(page: Page, highlight: Answer) {
       else if (request.type === 'highlight') {
         if (initial === 'failure') q.onFailure(404, 'unknown request');
         else q.onSuccess(JSON.stringify(initial));
-      }
+      } else q.onFailure(400, 'unknown request');
       return 1;
     };
   }, highlight);

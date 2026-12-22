@@ -2,11 +2,13 @@ import { mountProgressionGraph } from '../../packages/progression-graph/src/inde
 import type { GraphLayout, Locale, NodeState, PlayerState, Snapshot, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
 import { fromApi, getJson, HttpError, withLayout, type ApiState } from './progression-data.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { tourState, withTourGoals, type Tour } from './progression-tour.ts';
 
 /**
  * The progression viewer in the game's embedded browser (spec 018 D2 a). The mod answers
  * `window.arfforniaQuery` (a CEF message router): `session` gives the player's read-only token,
- * `target` asks the game server to target a milestone, which checks it before the website does, and
+ * `target` asks the game server to target a milestone, which checks it before the website does, `tour` says
+ * whether the player is in a tutorial plot, whose own progression and quantities are then shown, and
  * `highlight` says which milestone a tutorial step points at (spec 023): the page asks when it opens and listens to
  * `arffornia:highlight` (`detail.milestone`) while it is open. That card pulses and the others dim.
  * The token never appears in a URL and is never logged.
@@ -19,7 +21,7 @@ interface PageConfig {
   iconBase: string;
   stateUrl: string;
   locale: Locale;
-  messages: Record<'no_model' | 'no_session' | 'target_set' | 'target_clear' | 'target_done' | 'target_locked' | 'target_pending' | 'target_refused', string>;
+  messages: Record<'no_model' | 'no_session' | 'target_set' | 'target_clear' | 'target_tour' | 'target_done' | 'target_locked' | 'target_pending' | 'target_refused', string>;
 }
 
 interface Session {
@@ -99,6 +101,7 @@ async function main() {
   let pending: string | null = null;
   let refusedKey: string | null = null;
   let highlight: string | null = null;
+  let tour: Tour | null = null;
   let revealed: string | null = null;
   let loads = 0;
 
@@ -137,6 +140,9 @@ async function main() {
     } else if (nodeState === 'done') {
       button.textContent = m.target_done;
       button.disabled = true;
+    } else if (key === target && tour) {
+      button.textContent = m.target_tour;
+      button.disabled = true;
     } else if (key === target) {
       button.textContent = m.target_clear;
       button.classList.add('is-on');
@@ -164,7 +170,7 @@ async function main() {
     if (handle) view = handle.getView();
     handle?.destroy();
     handle = mountProgressionGraph(root!, {
-      snapshot,
+      snapshot: tour ? withTourGoals(snapshot, tour) : snapshot,
       state,
       locale: config!.locale,
       theme,
@@ -204,13 +210,37 @@ async function main() {
     }
   }
 
+  async function askTour(): Promise<Tour | null> {
+    if (!query) return null;
+    try {
+      return (await ask<{ tour?: Tour | null } | null>(query, { type: 'tour' }))?.tour ?? null;
+    } catch {
+      // A mod from before this request: it refuses unknown ones, and the team's progress is shown as it was then.
+      return null;
+    }
+  }
+
   async function refresh() {
     const load = ++loads;
     try {
-      const raw = await fetchState();
+      const played = await askTour();
       if (load !== loads) return;
-      state = raw ? fromApi(raw) : null;
-      target = raw?.target ?? null;
+      if (played) {
+        tour = played;
+        state = tourState(played, snapshot);
+        target = played.target;
+      } else {
+        // Before the read: when it fails, the plot's progress must not stay on screen as the team's.
+        if (tour) {
+          tour = null;
+          state = null;
+          target = null;
+        }
+        const raw = await fetchState();
+        if (load !== loads) return;
+        state = raw ? fromApi(raw) : null;
+        target = raw?.target ?? null;
+      }
     } catch (error) {
       console.error(String(error));
     }

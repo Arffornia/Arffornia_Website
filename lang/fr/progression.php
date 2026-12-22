@@ -23,6 +23,7 @@ return [
         'no_session' => 'Ouvre cette page depuis le jeu pour voir ta progression.',
         'target_set' => 'Cibler ce jalon',
         'target_clear' => 'Ciblé : clique pour retirer',
+        'target_tour' => 'Objectif ciblé. Échap pour revenir',
         'target_done' => 'Déjà fait',
         'target_locked' => 'Pas encore disponible',
         'target_pending' => 'Envoi…',

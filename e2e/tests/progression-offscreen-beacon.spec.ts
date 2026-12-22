@@ -24,10 +24,11 @@ function apiState(target: string | null) {
 async function stubGame(page: Page, highlight: string | null, target: string | null = null) {
   await page.route('**/api/embed/progression/state', (route) => route.fulfill({ json: apiState(target) }));
   await page.addInitScript((milestone) => {
-    (window as unknown as Record<string, unknown>).arfforniaQuery = (q: { request: string; onSuccess: (r: string) => void }) => {
+    (window as unknown as Record<string, unknown>).arfforniaQuery = (q: { request: string; onSuccess: (r: string) => void; onFailure: (c: number, m: string) => void }) => {
       const request = JSON.parse(q.request) as { type: string };
       if (request.type === 'session') q.onSuccess(JSON.stringify({ token: 'pe1.test.token', expires_at: Date.now() / 1000 + 900 }));
       else if (request.type === 'highlight') q.onSuccess(JSON.stringify({ milestone }));
+      else q.onFailure(400, 'unknown request');
       return 1;
     };
   }, highlight);

@@ -32,10 +32,11 @@ export function nodeStates(snapshot: Snapshot, state: PlayerState | null): Map<s
     return states;
   }
   const done = new Set(state.done);
+  const only = state.only && new Set(state.only);
   const known = new Set(snapshot.milestones.map((m) => m.key));
   for (const m of snapshot.milestones) {
     if (done.has(m.key)) states.set(m.key, 'done');
-    else if (m.stage <= state.open_stage && m.requires.every((k) => !known.has(k) || done.has(k))) states.set(m.key, 'available');
+    else if (m.stage <= state.open_stage && (!only || only.has(m.key)) && m.requires.every((k) => !known.has(k) || done.has(k))) states.set(m.key, 'available');
     else states.set(m.key, 'locked');
   }
   return states;

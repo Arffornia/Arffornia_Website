@@ -61,6 +61,7 @@ class ProgressionEmbedController extends Controller
                     'no_session' => __('progression.embed.no_session'),
                     'target_set' => __('progression.embed.target_set'),
                     'target_clear' => __('progression.embed.target_clear'),
+                    'target_tour' => __('progression.embed.target_tour'),
                     'target_done' => __('progression.embed.target_done'),
                     'target_locked' => __('progression.embed.target_locked'),
                     'target_pending' => __('progression.embed.target_pending'),
