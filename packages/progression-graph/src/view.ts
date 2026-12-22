@@ -13,6 +13,8 @@ export interface ViewOptions {
   theme?: 'dark' | 'light';
   /** URL of the 3D inventory render of an item, or null when there is none. */
   icon?: (item: string) => string | null;
+  /** Display name of an item in the page's language, or null when it is not known: the id is then made readable. */
+  itemName?: (item: string) => string | null;
   title?: string;
   /** Called when the viewer's own sun/moon button is used; the host page applies the theme. */
   onThemeChange?: (theme: 'dark' | 'light') => void;
@@ -180,6 +182,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   const state = options.state ?? null;
   const tr: Translator = translator(options.locale ?? 'en');
   const iconOf = options.icon ?? (() => null);
+  const nameOf = (item: string) => options.itemName?.(item) ?? humanItem(item);
   const N = layout.node;
   const tileX = (N.width - N.tile) / 2;
   const markerPrefix = `arf-pg-${++instances}-arrow`;
@@ -703,14 +706,14 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const list = html('div', 'arf-pg__deliveries', w2);
     for (const d of mod) {
       const row = html('div', `arf-pg__delivery${d.have >= d.need ? ' is-full' : ''}`, list);
-      row.title = humanItem(d.item);
+      row.title = nameOf(d.item);
       const src = iconOf(d.item);
       if (src) {
         const img = html('img', '', row);
         img.src = src;
-        img.alt = humanItem(d.item);
-        onMissing(img, () => html('span', 'arf-pg__delivery-fallback', undefined, humanItem(d.item).slice(0, 2)));
-      } else html('span', 'arf-pg__delivery-fallback', row, humanItem(d.item).slice(0, 2));
+        img.alt = nameOf(d.item);
+        onMissing(img, () => html('span', 'arf-pg__delivery-fallback', undefined, nameOf(d.item).slice(0, 2)));
+      } else html('span', 'arf-pg__delivery-fallback', row, nameOf(d.item).slice(0, 2));
       html('span', 'arf-pg__count', row, `${tr.number(d.have)} / ${tr.number(d.need)}`);
       html('i', '', html('div', 'arf-pg__bar', row)).style.width = `${(100 * d.have) / d.need}%`;
     }
@@ -725,9 +728,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const img = html('img', '', row);
       img.src = src;
       img.alt = '';
-      onMissing(img, () => html('span', 'arf-pg__item-fallback', undefined, humanItem(item).slice(0, 2)));
-    } else html('span', 'arf-pg__item-fallback', row, humanItem(item).slice(0, 2));
-    const label = html('span', '', row, humanItem(item));
+      onMissing(img, () => html('span', 'arf-pg__item-fallback', undefined, nameOf(item).slice(0, 2)));
+    } else html('span', 'arf-pg__item-fallback', row, nameOf(item).slice(0, 2));
+    const label = html('span', '', row, nameOf(item));
     label.title = item;
     if (extra) html('small', '', row, extra);
   }
@@ -1125,7 +1128,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     }
   }
   for (const [item, m] of itemHome) {
-    entries.push({ kind: 'item', label: humanItem(item), meta: tr.t('item_in', { title: tr.text(m.title) }), key: m.key, icon: iconOf(item) });
+    entries.push({ kind: 'item', label: nameOf(item), meta: tr.t('item_in', { title: tr.text(m.title) }), key: m.key, icon: iconOf(item) });
   }
   for (const g of snapshot.graphs) {
     if (!layout.graphs[g.key]?.height) continue;

@@ -1,6 +1,6 @@
 import { mountProgressionGraph } from '../../packages/progression-graph/src/index.ts';
 import type { GraphLayout, Locale, NodeState, PlayerState, Snapshot, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
-import { fromApi, getJson, HttpError, withLayout, type ApiState } from './progression-data.ts';
+import { fromApi, getJson, HttpError, loadItemNames, withLayout, type ApiState } from './progression-data.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
 import { tourState, withTourGoals, type Tour } from './progression-tour.ts';
 
@@ -18,6 +18,7 @@ interface PageConfig {
   mode: 'fixture' | 'api';
   modelUrl: string;
   iconsUrl: string;
+  itemNamesUrl?: string;
   iconBase: string;
   stateUrl: string;
   locale: Locale;
@@ -67,6 +68,7 @@ async function main() {
   const query = bridge();
   let snapshot: Snapshot & { layout: GraphLayout };
   let icon: ((item: string) => string | null) | null = null;
+  let itemNames: Record<string, string> | null = null;
 
   async function loadIcons() {
     try {
@@ -77,7 +79,8 @@ async function main() {
   }
 
   try {
-    const [model] = await Promise.all([getJson<Snapshot>(config.modelUrl), loadIcons()]);
+    const [model, names] = await Promise.all([getJson<Snapshot>(config.modelUrl), loadItemNames(config.itemNamesUrl), loadIcons()]);
+    itemNames = names;
     snapshot = await withLayout(model);
   } catch (error) {
     // The game keeps this page alive between openings, so opening the graph again is the player's retry.
@@ -175,6 +178,7 @@ async function main() {
       locale: config!.locale,
       theme,
       icon: icon ?? (() => null),
+      itemName: (item) => tour?.names?.[item] ?? itemNames?.[item] ?? null,
       deepLink: false,
       notice: query ? null : { text: config!.messages.no_session },
       target,
@@ -270,8 +274,16 @@ async function main() {
     if (icon && handle) mount();
   }
 
+  async function retryItemNames() {
+    const names = await loadItemNames(config!.itemNamesUrl);
+    if (!names) return;
+    itemNames = names;
+    if (handle) mount();
+  }
+
   window.addEventListener('arffornia:shown', () => {
     if (!icon) void retryIcons();
+    if (!itemNames) void retryItemNames();
     void refresh();
   });
   window.addEventListener('arffornia:highlight', (event) => {

@@ -25,3 +25,7 @@ test('a match at a word start ranks above one inside a word', () => {
 
   assert.equal(ranked[0].entry, 'Ore processing');
 });
+
+test('a French name with a ligature is found with plain letters', () => {
+  assert.notEqual(fuzzyScore('coeur', 'Cœur de calorimètre'), null);
+});

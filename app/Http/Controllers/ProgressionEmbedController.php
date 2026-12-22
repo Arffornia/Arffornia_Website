@@ -53,6 +53,7 @@ class ProgressionEmbedController extends Controller
                 'mode' => $mode,
                 'modelUrl' => $mode === 'api' ? url('/api/progression/model') : "{$fixture}/model.json",
                 'iconsUrl' => $mode === 'api' ? url('/icons/manifest.json') : "{$fixture}/icons.json",
+                'itemNamesUrl' => url('/api/progression/item-names')."?locale={$locale}",
                 'iconBase' => $mode === 'api' ? url('/icons/128').'/' : "{$fixture}/icons/",
                 'stateUrl' => url('/api/embed/progression/state'),
                 'locale' => $locale,

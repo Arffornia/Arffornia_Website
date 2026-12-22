@@ -23,6 +23,17 @@ export async function getJson<T>(url: string, headers: Record<string, string> = 
   return response.json() as Promise<T>;
 }
 
+/** Item names of the model in the page's language. The graph works without them, so a failure answers null. */
+export async function loadItemNames(url: string | undefined): Promise<Record<string, string> | null> {
+  if (!url) return {};
+  try {
+    return await getJson<Record<string, string>>(url);
+  } catch (error) {
+    console.error(String(error));
+    return null;
+  }
+}
+
 export function fromApi(state: ApiState): PlayerState {
   const open = state.stages.find((s) => s.number === state.open_stage);
   return {

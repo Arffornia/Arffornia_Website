@@ -45,6 +45,7 @@ class ProgressionViewController extends Controller
                     $mode === 'api' => url("/api/players/{$player->uuid}/progression/state"),
                     default => "{$fixture}/state-demo.json",
                 },
+                'itemNamesUrl' => url('/api/progression/item-names').'?locale='.(app()->getLocale() === 'fr' ? 'fr' : 'en'),
                 'iconBase' => $mode === 'api' ? url('/icons/128').'/' : "{$fixture}/icons/",
                 'locale' => app()->getLocale() === 'fr' ? 'fr' : 'en',
                 'title' => $player?->name,
