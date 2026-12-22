@@ -22,6 +22,7 @@ use App\Http\Controllers\ProgressionItemNamesController;
 use App\Http\Controllers\ProgressionModelController;
 use App\Http\Controllers\ProgressionStateController;
 use App\Http\Controllers\ProgressionStatsController;
+use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RecipeDatapackController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\ShopItemsController;
@@ -108,6 +109,9 @@ Route::middleware('auth:sanctum')->group(function () {
 // Orbital contract (spec 033, docs/api/contracts.md): public counts; only the game server delivers
 Route::get('contracts/current', [ContractApiController::class, 'current'])->middleware('feature:contracts');
 Route::post('contracts/deliveries', [ContractApiController::class, 'deliveries'])->middleware(['feature:contracts', 'auth:sanctum', 'anyRole:reward_service']);
+
+// "While you were away" (spec 033, docs/api/recap.md): the owner, an admin or the game server
+Route::get('players/{playerUuid}/recap', [RecapController::class, 'show'])->where('playerUuid', WalletController::UUID_PATTERN)->middleware(['feature:recap', 'auth:sanctum']);
 
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
 

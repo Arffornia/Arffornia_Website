@@ -35,5 +35,7 @@ paths:
   playtime report of the game server (every 5 minutes while on) updates; online means seen in the last 7 minutes.
   `users.show_online` false ("show when I'm online", `PUT /profile/online`) hides both from everyone but the
   player and admins. Heatmap, next milestones and recent events follow the progression's public/private switch.
+  The login recap (`App\Recap\Recap`, spec 033, off unless `LOGIN_RECAP_ENABLED`) reads the same switches: `show_online` for a
+  teammate's name, `show_in_rankings` and the private progression for other teams.
   `GET /api/profile/{name}/overview` (`ProfileService::overview`) is the same page as JSON for the launcher's profile,
   filtered for the Sanctum bearer or a guest; change both together.
