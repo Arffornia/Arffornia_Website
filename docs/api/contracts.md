@@ -86,10 +86,10 @@ At most 100 deliveries a call, applied in order.
 
 | Field | Rule |
 |---|---|
-| `id` | A UUID made when the items leave the inventory. The same one on every retry |
+| `id` | A UUID made when the items leave the inventory. The same one on every retry, and only once per call |
 | `contract_id` | The contract shown at the dock at that moment |
 | `player_uuid` | 32 lowercase hex characters, no dashes |
-| `crates` | 1 to 64 |
+| `crates` | 1 to 256 |
 | `occurred_at` | Epoch **milliseconds** of the delivery, not of the call. A time in the future is read as now |
 
 Answer `200`, one result per delivery in the same order, then the same body as `GET /api/contracts/current`:
@@ -112,7 +112,7 @@ total in that contract.
 | `null` | Everything counts |
 | `share_limit` | The player reached `share_max` |
 | `goal_covered` | Enough crates are in |
-| `contract_closed` | The next contract had opened. A first crate brought before that still counts and is paid |
+| `contract_closed` | The next contract had opened. A first crate brought before that still counts and is paid, if it arrives within 14 days |
 | `unknown_player` | The website has no such player: call `player/ensure-exists`, then send a **new** delivery |
 | `unknown_contract` | Refresh the current contract |
 
@@ -135,7 +135,8 @@ A retry is always safe: the first answer is stored under the `id` and comes back
 gets the first answer too, whatever the new content, so never reuse one.
 
 With the website down, players keep delivering from the copy. Crates sent late go up with a later lift. The website
-applies evenings it missed when it is back, one lift each.
+applies evenings it missed when it is back, one lift each. Crates brought before Monday 18:00 and sent up to 48 hours
+later still count for that Monday. If the goal shrank meanwhile, those above the new goal come back as `goal_covered`.
 
 ## Reward
 

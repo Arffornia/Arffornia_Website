@@ -73,7 +73,7 @@ class AdminContractController extends Controller
     {
         $data = $request->validate(['players' => ['nullable', 'integer', 'min:1', 'max:'.(int) config('contracts.max_players')]]);
 
-        $this->engine->openNextNow(isset($data['players']) ? (int) $data['players'] : null);
+        $this->engine->openNow(players: isset($data['players']) ? (int) $data['players'] : null);
 
         return $this->back('opened');
     }

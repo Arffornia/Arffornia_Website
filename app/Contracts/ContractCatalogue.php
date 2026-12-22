@@ -17,12 +17,6 @@ class ContractCatalogue
             ->keyBy('key')->all();
     }
 
-    /** @return array<string, mixed>|null */
-    public function find(string $key): ?array
-    {
-        return $this->entries()[$key] ?? null;
-    }
-
     /** The entry after the last one used, back to the first at the end of the list. */
     public function after(?string $lastKey): string
     {
