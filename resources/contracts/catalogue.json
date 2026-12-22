@@ -1,0 +1,70 @@
+{
+  "contracts": [
+    {
+      "key": "crew_bread",
+      "item": "minecraft:bread",
+      "crate_size": 16,
+      "decor": "minecraft:orange_glazed_terracotta",
+      "name": { "en": "Bread for the orbital crew", "fr": "Du pain pour l'équipage" },
+      "brief": {
+        "en": "The crew of the orbital station has eaten its last ration. Send up something that smells like home.",
+        "fr": "L'équipage de la station orbitale a fini ses rations. Envoyez-lui de quoi se rappeler la maison."
+      }
+    },
+    {
+      "key": "station_windows",
+      "item": "minecraft:glass",
+      "crate_size": 64,
+      "decor": "minecraft:light_blue_stained_glass",
+      "name": { "en": "Windows on the planet", "fr": "Des fenêtres sur la planète" },
+      "brief": {
+        "en": "A new deck is ready, and it has no windows yet. The crew would like to see where the crates come from.",
+        "fr": "Un nouveau pont est prêt, mais il n'a pas encore de fenêtres. L'équipage aimerait voir d'où viennent les caisses."
+      }
+    },
+    {
+      "key": "hull_alloy",
+      "item": "create:andesite_alloy",
+      "crate_size": 32,
+      "decor": "minecraft:polished_andesite",
+      "name": { "en": "Alloy for the hull", "fr": "De l'alliage pour la coque" },
+      "brief": {
+        "en": "Micrometeorites have marked the hull. Andesite alloy patches it, and the crew has the hammers.",
+        "fr": "Des micrométéorites ont marqué la coque. L'alliage d'andésite la répare, et l'équipage a les marteaux."
+      }
+    },
+    {
+      "key": "furnace_bricks",
+      "item": "minecraft:brick",
+      "crate_size": 48,
+      "decor": "minecraft:chiseled_tuff_bricks",
+      "name": { "en": "Bricks for the furnaces", "fr": "Des briques pour les fours" },
+      "brief": {
+        "en": "The orbital furnaces need a new lining before they run again.",
+        "fr": "Les fours orbitaux ont besoin d'un nouveau revêtement avant de redémarrer."
+      }
+    },
+    {
+      "key": "logbook_paper",
+      "item": "minecraft:paper",
+      "crate_size": 48,
+      "decor": "minecraft:white_glazed_terracotta",
+      "name": { "en": "Paper for the logbooks", "fr": "Du papier pour les journaux de bord" },
+      "brief": {
+        "en": "The crew writes everything down by hand, in case the screens go dark. The last notebook is almost full.",
+        "fr": "L'équipage note tout à la main, au cas où les écrans s'éteindraient. Le dernier carnet est presque plein."
+      }
+    },
+    {
+      "key": "filter_charcoal",
+      "item": "minecraft:charcoal",
+      "crate_size": 48,
+      "decor": "minecraft:gray_glazed_terracotta",
+      "name": { "en": "Charcoal for the air filters", "fr": "Du charbon pour les filtres à air" },
+      "brief": {
+        "en": "Charcoal keeps the air clean up there. The filters are due for a change.",
+        "fr": "Là-haut, le charbon de bois garde l'air propre. Il est temps de changer les filtres."
+      }
+    }
+  ]
+}

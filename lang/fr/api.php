@@ -4,6 +4,7 @@
 
 return [
     'not_found' => 'Introuvable.',
+    'feature_off' => 'Cette fonctionnalité est désactivée sur ce site.',
     'forbidden' => 'Accès refusé',
     'internal_error' => 'Une erreur interne est survenue.',
     'auth' => [

@@ -25,6 +25,8 @@ class PathProgress
 
     public const SOURCE_ADMIN = 'admin';
 
+    public const SOURCE_CONTRACT = 'contract';
+
     public function __construct(
         private readonly PathCatalogue $catalogue,
         private readonly Wallet $wallet,

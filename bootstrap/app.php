@@ -5,6 +5,7 @@ use App\Http\Middleware\CheckAllRole;
 use App\Http\Middleware\CheckAnyRole;
 use App\Http\Middleware\MetricsListenerOnly;
 use App\Http\Middleware\RecordHttpMetrics;
+use App\Http\Middleware\RequireFeature;
 use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -50,6 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(aliases: [
             'anyRole' => CheckAnyRole::class,
             'allRole' => CheckAllRole::class,
+            'feature' => RequireFeature::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

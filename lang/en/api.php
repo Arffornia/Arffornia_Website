@@ -8,6 +8,7 @@
 return [
     'forbidden' => 'Forbidden',
     'not_found' => 'Not found.',
+    'feature_off' => 'This feature is off on this site.',
     'internal_error' => 'An internal error occurred.',
     'auth' => [
         'not_authenticated' => 'Not authenticated',

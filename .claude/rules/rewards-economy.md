@@ -6,6 +6,9 @@ paths:
   - "app/Cosmetics/**"
   - "app/Paths/**"
   - "app/Payments/**"
+  - "app/Contracts/**"
+  - "config/contracts.php"
+  - "resources/contracts/**"
   - "app/Models/**"
   - "config/achievements.php"
   - "config/paths.php"
@@ -80,3 +83,9 @@ paths:
   so a session opened late on the last day and paid after midnight leaves the next month's cap untouched.
   Tests fake Stripe at the SDK HTTP client (`tests/Support/FakeStripeHttpClient.php`), never the network. Local runs:
   `stripe listen --forward-to <host>/api/payments/stripe/webhook`.
+- Orbital contract (spec 033 section 2, `app/Contracts`): off unless `ORBITAL_CONTRACT_ENABLED=true` (`feature:contracts` answers 404).
+  The website owns the state: `ContractEngine::advance` (scheduler every minute, and before each delivery) applies the
+  20:00 lifts and the Monday 18:00 opening in Paris wall time, late runs catch up. `DeliveryDesk` stores one final
+  answer per delivery id, so a retry never counts twice. Payouts are one `pending_rewards` row (`grant_key
+  contract:<id>:<user>`) plus path XP. It never writes a progression table. The mod's contract is `docs/api/contracts.md`:
+  change both together.
