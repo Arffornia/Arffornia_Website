@@ -62,7 +62,8 @@ paths:
   `App\Paths\PathProgress` only: `path_xp_events` (unique key, a quest counts once per player) and `player_paths.xp` as
   its cache; a level's kit and cosmetics are queued once per player, path and level ever (`path_level_grants`). Quest
   XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
-  `GET /api/players/{uuid}/paths` is public (no privacy switch yet); it leaves out the banked tour XP.
+  `GET /api/players/{uuid}/paths` is public for players with `show_in_rankings`; the others get the 404 of an unknown
+  player, except for the game server, the player and admins (send the token). It leaves out the banked tour XP.
   The staging admin reset (`POST /api/progression/reset`, `scope` `all` or `paths`, `PathProgress::reset`) is the one
   exception to "once ever": it deletes the player's path rows, XP ledger and level grants, frees the grant keys of the
   level and tour kits (undelivered ones are dropped) so a replay delivers them again, and keeps the Arffs ledger, so a

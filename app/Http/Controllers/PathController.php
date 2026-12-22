@@ -69,11 +69,14 @@ class PathController extends Controller
         ]);
     }
 
-    /** Public: active path, XP and level per path (the level name shows beside the player's name in game anyway). */
-    public function show(string $playerUuid): JsonResponse
+    /**
+     * Active path, XP and level per path. Public for players who appear in rankings; the others are answered as unknown,
+     * except to the game server, themselves and admins, who send their token.
+     */
+    public function show(Request $request, string $playerUuid): JsonResponse
     {
         $player = User::where('uuid', $playerUuid)->first();
-        if ($player === null) {
+        if ($player === null || (! $player->show_in_rankings && ! PlayerAccess::canRead($request->user('sanctum'), $player))) {
             return response()->json(['message' => __('api.player.not_found')], Response::HTTP_NOT_FOUND);
         }
 

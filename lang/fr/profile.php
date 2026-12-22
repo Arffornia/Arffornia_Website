@@ -111,5 +111,5 @@ return [
     ],
     'privacy_title' => 'Confidentialité',
     'rankings_label' => 'Apparaître dans les classements',
-    'rankings_hint' => 'Affiche ton nom sur les podiums de l’accueil, le tableau des séries et le classement des votes.',
+    'rankings_hint' => 'Affiche ton nom sur les podiums de l’accueil, le tableau des séries et le classement des votes, et rend publique ta progression dans les voies.',
 ];

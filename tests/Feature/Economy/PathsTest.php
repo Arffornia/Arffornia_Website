@@ -7,6 +7,7 @@ use App\Models\PathQuest;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Paths\PathCatalogue;
+use App\Paths\PathProgress;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -193,6 +194,34 @@ class PathsTest extends ApiTestCase
             ->assertJsonPath('paths.0.next_level_xp', 200)
             ->assertJsonPath('paths.1.started', false)
             ->assertJsonMissingPath('banked_xp');
+    }
+
+    public function test_path_state_of_a_player_hidden_from_rankings_reads_as_an_unknown_player(): void
+    {
+        $hidden = $this->player(['show_in_rankings' => false]);
+        $other = $this->player();
+        $unknown = $this->getJson('/api/players/'.str_repeat('0', 32).'/paths')->assertNotFound()->json();
+
+        $this->assertSame($unknown, $this->getJson("/api/players/{$hidden->uuid}/paths")->assertNotFound()->json());
+        $this->withToken($other->createToken('test')->plainTextToken)
+            ->getJson("/api/players/{$hidden->uuid}/paths")->assertNotFound();
+        $this->asService('progression_editor')->getJson("/api/players/{$hidden->uuid}/paths")->assertNotFound();
+    }
+
+    public function test_path_state_of_a_player_hidden_from_rankings_is_read_by_the_game_the_player_and_admins(): void
+    {
+        $hidden = $this->player(['show_in_rankings' => false]);
+        // Not through the API: an auth:sanctum request would leave sanctum as the default guard and hide a wrong guard here.
+        app(PathProgress::class)->choose($hidden, 'workshop');
+        $admin = $this->player(['role' => 'user,admin']);
+
+        $this->asService('reward_service')->getJson("/api/players/{$hidden->uuid}/paths")
+            ->assertOk()->assertJsonPath('active_path', 'workshop')->assertJsonMissingPath('banked_xp');
+        foreach ([$hidden, $admin] as $reader) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($reader->createToken('test')->plainTextToken)
+                ->getJson("/api/players/{$hidden->uuid}/paths")->assertOk()->assertJsonPath('active_path', 'workshop');
+        }
     }
 
     public function test_an_admin_xp_grant_needs_a_reason_and_counts_once(): void
