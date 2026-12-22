@@ -139,6 +139,7 @@ Configuration is environment-driven (see `.env.example`). Main variables (no val
 | `PAYMENTS_MONTHLY_CAP_CENTS`, `STRIPE_TAX_CODE`, `STRIPE_PRICE_ARFFS_SMALL`, `_MEDIUM`, `_LARGE`, `STRIPE_PRICE_SUPPORTER` | Monthly cap per account (5000 = 50 €), the product tax code for inline prices, optional Stripe Price ids (without them the Session carries an inline price, VAT included) |
 | `ECONOMY_LOGIN_ARFFS`, `ECONOMY_MARKET_DAILY_CAP` | Arffs for the daily login (50) and the market bin's daily cap (300), spec 027; other amounts in `config/economy.php` |
 | `ORBITAL_CONTRACT_ENABLED` (default `false`) | Weekly server contract (spec 033): API, scheduler. See `docs/api/contracts.md` |
+| `LOGIN_RECAP_ENABLED` (default `false`) | "While you were away" at login (spec 033). See `docs/api/recap.md` |
 | `REWARDS_STREAK_TIMEZONE` | Time zone in which a "day" of the login streak starts (`Europe/Paris` by default) |
 | `VOTE_SMC_SERVER_ID` | serveurs-minecraft.org vote verification |
 | `SANCTUM_STATEFUL_DOMAINS`, `SESSION_*` | Session and Sanctum SPA auth. `SESSION_SERIALIZATION` is `json` (default since the Laravel 13 upgrade) or `php`; changing it logs every user out once |
