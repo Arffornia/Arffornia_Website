@@ -127,10 +127,12 @@ class ContractEngine
             && $this->broughtBefore($live, $opening) >= $live->goal);
     }
 
+    /** Counts in full the crates returned because later ones, sent sooner, had already filled the goal. */
     private function broughtBefore(OrbitalContract $contract, CarbonImmutable $instant): int
     {
         return (int) DB::table('orbital_contract_deliveries')->where('contract_id', $contract->id)
-            ->where('occurred_at', '<=', $instant)->sum('accepted');
+            ->where('occurred_at', '<=', $instant)
+            ->sum(DB::raw("CASE WHEN reason = 'goal_covered' THEN crates ELSE accepted END"));
     }
 
     /** One lift per evening since the last one, including evenings missed while the site was down. */

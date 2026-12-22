@@ -152,6 +152,23 @@ class ContractWeekTest extends ContractTestCase
         $this->assertSame(['opened', 'opened'], DB::table('orbital_contract_weeks')->pluck('outcome')->all());
     }
 
+    public function test_crates_sent_sooner_but_brought_later_do_not_cost_the_week(): void
+    {
+        [$first, $second, $late] = $this->activePlayers(3);
+        $this->runAt('2026-12-14 18:00');
+        $this->travelToParis('2026-12-21 12:00');
+        array_map(fn ($player) => $this->play($player, 1800), [$first, $second, $late]);
+        $this->bring($first, 5);
+        $this->bring($second, 5);
+        $inTime = $this->delivery($late, 5);
+        $this->runAt('2026-12-21 18:00');
+        $this->travelToParis('2026-12-21 18:01');
+        $this->bring($this->player(), 5);
+
+        $this->travelToParis('2026-12-21 18:04');
+        $this->send($inTime)->assertJsonPath('results.0.reason', 'goal_covered')->assertJsonPath('contract.key', 'station_windows');
+    }
+
     public function test_crates_brought_after_monday_wait_for_the_next_one(): void
     {
         $players = $this->activePlayers(3);
