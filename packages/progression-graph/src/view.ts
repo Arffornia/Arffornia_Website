@@ -539,7 +539,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const label = svg('text', { class: `arf-pg__col-label${current ? ' is-current' : ''}`, y: STAGE_BAND / 2 + 5, 'text-anchor': 'middle' }, band);
       const s = snapshot.stages.find((st) => st.number === c.stage);
       label.textContent = tr.t('stage', { n: c.stage }).toUpperCase();
-      if (s) svg('title', {}, label).textContent = tr.text(s.name);
+      if (s) svg('title', {}, label).textContent = stageHeading(tr.t('stage', { n: s.number }), s.number, s.name, tr.text(s.name));
       bandLabelsByStage.set(c.stage, label);
     }
     placeStageBand();
