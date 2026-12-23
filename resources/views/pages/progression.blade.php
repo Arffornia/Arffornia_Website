@@ -28,10 +28,10 @@
                 @if ($statsUrl)
                     <a class="progression-stats-link" href="{{ $statsUrl }}" data-stats-link>{{ __('progression.stats_link') }}</a>
                 @endif
-                <div data-next hidden>
-                    <h2>{{ __('progression.next_title') }}</h2>
+                <details data-next open hidden>
+                    <summary><h2>{{ __('progression.next_title') }}</h2></summary>
                     <ol></ol>
-                </div>
+                </details>
             </aside>
         @endif
     </div>

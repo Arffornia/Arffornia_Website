@@ -50,7 +50,7 @@ async function loadState(config: PageConfig): Promise<{ state: PlayerState | nul
 
 /** Spec 019 player view: what the player can do now, the available milestones sorted by stage. */
 function showNext(snapshot: Snapshot, state: PlayerState, config: PageConfig, handle: ViewHandle) {
-  const box = document.querySelector<HTMLElement>('[data-progression-side] [data-next]');
+  const box = document.querySelector<HTMLDetailsElement>('[data-progression-side] [data-next]');
   const list = box?.querySelector('ol');
   if (!box || !list) return;
   const states = nodeStates(snapshot, state);
@@ -78,6 +78,8 @@ function showNext(snapshot: Snapshot, state: PlayerState, config: PageConfig, ha
     item.append(button);
     list.append(item);
   }
+  // On a phone the open list would cover the graph.
+  if (matchMedia('(max-width: 900px)').matches) box.open = false;
   box.removeAttribute('hidden');
 }
 

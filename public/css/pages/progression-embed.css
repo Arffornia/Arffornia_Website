@@ -1,4 +1,8 @@
 /* In-game page (/embed/progression): the viewer fills the browser, no site header or footer. */
+@font-face { font-family: "Chakra Petch"; font-weight: 500; src: url("../../fonts/ChakraPetch-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 700; src: url("../../fonts/ChakraPetch-Bold.ttf") format("truetype"); }
+@font-face { font-family: Montserrat; font-weight: 100 900; src: url("../../fonts/Montserrat-latin.woff2") format("woff2"); }
+
 html,
 body {
     height: 100%;

@@ -5,8 +5,9 @@ import { proof } from './proof';
 // Screenshots are attached to the report for a visual review; the assertions check behaviour only.
 
 async function onlyMekanism(page: Page) {
-  await page.locator('.arf-pg__chip', { hasText: /^(All|Tout)$/ }).click();
-  await page.locator('.arf-pg__chip[data-graph="mekanism"]').click();
+  await page.locator('.arf-pg__mods').click();
+  await page.locator('.arf-pg__menu .arf-pg__chip[data-graph="mekanism"]').click();
+  await page.keyboard.press('Escape');
 }
 
 test.beforeEach(async ({ page }) => {
@@ -27,8 +28,7 @@ test('clicking a milestone opens its detail panel and colours its links', async 
   await page.goto('/progression/E2E_Gold');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
 
-  await page.locator('.arf-pg__chip', { hasText: /^(All|Tout)$/ }).click();
-  await page.locator('.arf-pg__chip[data-graph="mekanism"]').click();
+  await onlyMekanism(page);
   await page.locator('.arf-pg__node[data-key="mekanism/mekanism_advanced_tank"]').click();
 
   const panel = page.locator('.arf-pg__panel');
@@ -39,13 +39,208 @@ test('clicking a milestone opens its detail panel and colours its links', async 
   await testInfo.attach('selected', { body: await page.screenshot(), contentType: 'image/png' });
 });
 
-test('a graph chip hides that graph', async ({ page }) => {
+test('the first mod picked shows only that mod, a second adds its rows, and none left shows every mod', async ({ page }) => {
   await page.goto('/progression');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const mod = (key: string) => page.locator(`.arf-pg__menu .arf-pg__chip[data-graph="${key}"]`);
+  const others = page.locator('.arf-pg__node:not([data-key^="mekanism/"])');
+  const second = await page.locator('.arf-pg__menu .arf-pg__chip:not([data-graph="mekanism"])').first().getAttribute('data-graph');
+  await page.locator('.arf-pg__mods').click();
+  await expect(page.locator('.arf-pg__menu .arf-pg__chip.is-on')).toHaveCount(0);
 
-  await page.locator('.arf-pg__chip[data-graph="mekanism"]').click();
+  await mod('mekanism').click();
+  await expect(others).toHaveCount(0);
+  await expect(mod('mekanism')).toHaveAttribute('aria-pressed', 'true');
 
-  await expect(page.locator('.arf-pg__node[data-key^="mekanism/"]')).toHaveCount(0);
+  await mod(second!).click();
+  await expect(page.locator(`.arf-pg__node[data-key^="${second}/"]`)).not.toHaveCount(0);
+  await expect(page.locator('.arf-pg__menu .arf-pg__chip.is-on')).toHaveCount(2);
+
+  await mod('mekanism').click();
+  await mod(second!).click();
+  await expect(page.locator('.arf-pg__node')).toHaveCount(194);
+});
+
+test('a chosen filter reads at a glance from one that is not', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await onlyMekanism(page);
+  const background = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundImage);
+
+  expect(await background('.arf-pg__mods')).toContain('gradient');
+  expect(await background('.arf-pg__tagbar .arf-pg__chip:first-child')).toBe('none');
+});
+
+for (const [width, height, share] of [[1280, 720, 0.14], [400, 800, 0.2], [390, 800, 0.2], [360, 800, 0.2]]) {
+  test(`the bars above the graph stay under ${Math.round(share * 100)} % of a ${width} x ${height} window`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/progression/E2E_Gold');
+    await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+    const graph = (await page.locator('.arf-pg').boundingBox())!;
+    const map = (await page.locator('.arf-pg__stage').boundingBox())!;
+
+    expect((map.y - graph.y) / height).toBeLessThan(share);
+  });
+}
+
+// The fixture tree has no tag: give its mods enough of them to overflow a phone.
+async function withTags(page: Page) {
+  await page.route('**/progression-fixture/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = (await response.json()) as { graphs: { tags?: string[] }[] };
+    const tags = ['tech', 'magic', 'farming', 'storage', 'power', 'automation'];
+    model.graphs.forEach((g, i) => (g.tags = [tags[i % tags.length]]));
+    await route.fulfill({ response, json: model });
+  });
+}
+
+// The demo player at another stage, optionally with other deliveries to make.
+async function playerAt(page: Page, stage: number, module?: { item: string; count: number }[]) {
+  await page.route('**/progression-fixture/state-demo.json', async (route) => {
+    const response = await route.fetch();
+    const deliveries = [{ item: 'minecraft:iron_ingot', delivered: 274_950 }, { item: 'minecraft:redstone', delivered: 118_400 }, { item: 'minecraft:copper_ingot', delivered: 9_950 }];
+    await route.fulfill({ response, json: { ...(await response.json()), open_stage: stage, deliveries } });
+  });
+  if (!module) return;
+  await page.route('**/progression-fixture/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = (await response.json()) as { stages: { number: number; module: unknown }[] };
+    for (const s of model.stages) if (s.number === stage) s.module = module;
+    await route.fulfill({ response, json: model });
+  });
+}
+
+for (const width of [360, 390, 400]) {
+  test(`the three deliveries share one row, uncut, on a ${width} px phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await playerAt(page, 10, [{ item: 'minecraft:iron_ingot', count: 275_000 }, { item: 'minecraft:redstone', count: 132_000 }, { item: 'minecraft:copper_ingot', count: 188_000 }]);
+    await page.goto('/progression/E2E_Gold');
+    await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+    const rows = await page.locator('.arf-pg__delivery').evaluateAll((els) => els.map((el) => {
+      const count = el.querySelector('.arf-pg__count')!;
+      return { top: el.getBoundingClientRect().top, right: el.getBoundingClientRect().right, cut: count.scrollWidth > count.clientWidth };
+    }));
+
+    expect(rows).toHaveLength(3);
+    expect(new Set(rows.map((r) => r.top)).size).toBe(1);
+    expect(Math.max(...rows.map((r) => r.right))).toBeLessThanOrEqual(width);
+    expect(rows.filter((r) => r.cut)).toEqual([]);
+  });
+}
+
+test('the last stage keeps its delivery counters without announcing a next stage', async ({ page }) => {
+  await playerAt(page, 11);
+  await page.goto('/progression/E2E_Gold');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  await expect(page.locator('.arf-pg__delivery')).toHaveCount(3);
+  await expect(page.locator('.arf-pg__widget--module h2')).toHaveText('Module');
+  expect(await page.locator('.arf-pg__top').evaluate((el) => el.outerHTML)).not.toMatch(/stage 12/i);
+});
+
+for (const width of [1440, 1280, 800, 360]) {
+  test(`a visible label says what the counters are at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/progression/E2E_Gold');
+    await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+    await expect(page.locator('.arf-pg__widget--module h2').getByText('Module', { exact: true })).toBeVisible();
+  });
+}
+
+for (const locale of ['en', 'fr']) {
+  for (const width of [1001, 1032, 1240]) {
+    for (const single of [false, true]) {
+      test(`the ${locale} hint stays clear of ${single ? 'one long-named delivery' : 'three deliveries'} at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await playerAt(page, 2, single ? [{ item: 'mekanism:ultimate_control_circuit_with_a_very_long_name', count: 250_000 }] : undefined);
+        await page.goto(`/progression/E2E_Gold?locale=${locale}`);
+        await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+        const right = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().right);
+        const module = (await page.locator('.arf-pg__widget--module').boundingBox())!;
+
+        expect(await right('.arf-pg__widget--stage .arf-pg__hint')).toBeLessThanOrEqual(module.x);
+        expect((await page.locator('.arf-pg__widget--stage .arf-pg__hint').boundingBox())!.width).toBeGreaterThan(60);
+      });
+    }
+  }
+}
+
+test('the wheel moves the tag line sideways but leaves a zoom and a sideways swipe to the browser', async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 800 });
+  await withTags(page);
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  // True when the browser is left to handle the turn.
+  const turn = (init: WheelEventInit) => page.locator('.arf-pg__tagbar').evaluate((el, i) => el.dispatchEvent(new WheelEvent('wheel', { ...i, bubbles: true, cancelable: true })), init);
+
+  expect(await turn({ deltaY: 60, ctrlKey: true })).toBe(true);
+  expect(await turn({ deltaX: 60, deltaY: 10 })).toBe(true);
+  expect(await turn({ deltaX: 5, deltaY: 60 })).toBe(false);
+});
+
+test('the mods list closes when the focus leaves it', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.arf-pg__mods').click();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.arf-pg__menu .arf-pg__chip').first()).toBeFocused();
+  await expect(page.locator('.arf-pg__menu')).toBeVisible();
+
+  await page.locator('.arf-pg__menu .arf-pg__chip').last().focus();
+  await page.keyboard.press('Tab');
+
+  await expect(page.locator('.arf-pg__menu')).toBeHidden();
+});
+
+test('the mods button says what it does and gives the whole name of the mod shown', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const button = page.locator('.arf-pg__mods');
+  await expect(button).toHaveAttribute('aria-label', /^Filter by mod, Mods \d+$/);
+
+  await onlyMekanism(page);
+
+  await expect(button).toHaveAttribute('aria-label', /^Filter by mod, Mekanism 1 \/ \d+$/);
+  await expect(button).toHaveAttribute('title', 'Mekanism');
+});
+
+test('picking every mod one by one is the same as no filter, even with a mod that has no milestone', async ({ page }) => {
+  await page.route('**/progression-fixture/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = (await response.json()) as { graphs: { key: string }[]; milestones: { graph: string }[] };
+    const keep = ['mekanism', 'create'];
+    model.graphs = [...model.graphs.filter((g) => keep.includes(g.key)), { ...model.graphs[0], key: 'empty_mod' }];
+    model.milestones = model.milestones.filter((m) => keep.includes(m.graph));
+    await route.fulfill({ response, json: model });
+  });
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.arf-pg__mods').click();
+  await expect(page.locator('.arf-pg__menu .arf-pg__chip')).toHaveCount(2);
+
+  for (const chip of await page.locator('.arf-pg__menu .arf-pg__chip').all()) await chip.click();
+
+  await expect(page.locator('.arf-pg__tagbar .arf-pg__chip').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.arf-pg__mods')).not.toHaveClass(/is-on/);
+});
+
+test('arrow keys in the mods list leave the graph alone', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await onlyMekanism(page);
+  await page.locator('.arf-pg__node[data-key="mekanism/mekanism_advanced_tank"]').click();
+  await expect(page.locator('.arf-pg__panel h3')).toHaveText('Mekanism: Advanced Tank');
+  await page.locator('.arf-pg__mods').click();
+  await page.keyboard.press('Tab');
+
+  await page.keyboard.press('ArrowLeft');
+
+  await expect(page.locator('.arf-pg__panel h3')).toHaveText('Mekanism: Advanced Tank');
+  await expect(page.locator('.arf-pg__menu')).toBeVisible();
 });
 
 test('Ctrl+K opens the search palette and Enter opens the best milestone', async ({ page }) => {

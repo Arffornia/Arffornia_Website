@@ -1,7 +1,8 @@
 import { mountProgressionGraph } from '../../packages/progression-graph/src/index.ts';
-import type { GraphLayout, Locale, NodeState, PlayerState, Snapshot, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
+import type { GraphFilter, GraphLayout, Locale, NodeState, PlayerState, Snapshot, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
 import { fromApi, getJson, HttpError, loadItemNames, withLayout, type ApiState } from './progression-data.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { keepPageSize } from './progression-page-size.ts';
 import { targetNote, type TargetRequest } from './progression-target.ts';
 import { tourState, withTourGoals, type Tour } from './progression-tour.ts';
 
@@ -98,6 +99,7 @@ async function main() {
   let session: Session | null = null;
   let handle: ViewHandle | null = null;
   let view: ViewTransform | null = null;
+  let filter: GraphFilter | null = null;
   let selected: string | null = null;
   let theme: 'dark' | 'light' = 'dark';
   let state: PlayerState | null = null;
@@ -172,7 +174,10 @@ async function main() {
   }
 
   function mount() {
-    if (handle) view = handle.getView();
+    if (handle) {
+      view = handle.getView();
+      filter = handle.getFilter();
+    }
     handle?.destroy();
     handle = mountProgressionGraph(root!, {
       snapshot: tour ? withTourGoals(snapshot, tour) : snapshot,
@@ -194,6 +199,7 @@ async function main() {
         handle?.setTheme(next);
       },
     });
+    if (filter) handle.setFilter(filter);
     if (view) handle.setView(view);
     if (selected) handle.select(selected);
     if (highlight && highlight !== revealed) handle.reveal(highlight);
@@ -303,4 +309,5 @@ async function main() {
   await refresh();
 }
 
+keepPageSize(window);
 main();
