@@ -13,6 +13,7 @@ const STRINGS = {
     ready_deliver: 'Threshold reached: deliver the module',
     stage_last: 'Last stage',
     stage_all_done: 'Every milestone is done',
+    module: 'Module',
     module_for: 'Module for stage :next',
     module_later: 'Coming later',
     mods: 'Mods',
@@ -20,6 +21,7 @@ const STRINGS = {
     mods_hint: 'Pick one or more mods to show only them.',
     module_empty: 'No module defined for this stage yet',
     module_hint: 'Delivered to the Space Elevator with the stage threshold reached, it opens stage :next',
+    module_hint_last: 'To deliver to the Space Elevator',
     catalog: 'All milestones, without a player',
     all: 'All',
     tags_label: 'Filter mods by tag',
@@ -80,6 +82,7 @@ const STRINGS = {
     ready_deliver: 'Seuil atteint : livre le module',
     stage_last: 'Dernière étape',
     stage_all_done: 'Tous les jalons sont faits',
+    module: 'Module',
     module_for: 'Module pour l’étape :next',
     module_later: 'Bientôt',
     mods: 'Mods',
@@ -87,6 +90,7 @@ const STRINGS = {
     mods_hint: 'Choisis un ou plusieurs mods pour ne voir qu’eux.',
     module_empty: 'Pas encore de module pour cette étape',
     module_hint: 'Livré à l’ascenseur spatial une fois le seuil atteint, il ouvre l’étape :next',
+    module_hint_last: 'À livrer à l’ascenseur spatial',
     catalog: 'Tous les jalons, sans joueur',
     all: 'Tout',
     tags_label: 'Filtrer les mods par thème',
@@ -174,6 +178,12 @@ export function translator(locale: Locale) {
       return names[tag] ?? tag.charAt(0).toUpperCase() + tag.slice(1).replace(/_/g, ' ');
     },
     number: (n: number) => fmt.format(n),
+    /** 24 950 -> "24.9k": cut, never rounded up, so an unfinished delivery does not read as complete. */
+    shortNumber(n: number): string {
+      if (n < 1000) return fmt.format(n);
+      const [unit, suffix] = n < 1_000_000 ? [1000, 'k'] : [1_000_000, 'M'];
+      return fmt.format(n < 100 * unit ? Math.floor((n * 10) / unit) / 10 : Math.floor(n / unit)) + suffix;
+    },
   };
 }
 

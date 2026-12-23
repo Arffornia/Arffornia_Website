@@ -277,3 +277,43 @@ test('a wheel turn with Ctrl never zooms the page and still scrolls the detail p
   expect(await turn('.arf-pg__panel h3')).toBe(false);
   expect(await page.locator('.arf-pg__panel').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 });
+
+test('the page size is kept even when the milestones failed to load', async ({ page }) => {
+  await stubGame(page);
+  await page.route('**/progression-fixture/*.json*', (route) => route.abort());
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'error');
+
+  const leftToTheBrowser = await page.locator('#progression-root').evaluate((el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: 60, ctrlKey: true, bubbles: true, cancelable: true })));
+
+  expect(leftToTheBrowser).toBe(false);
+});
+
+test('opening the graph again keeps the mods the player picked, then the tag', async ({ page }) => {
+  await stubGame(page);
+  await page.route('**/progression-fixture/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = (await response.json()) as { graphs: { key: string; tags?: string[] }[] };
+    for (const graph of model.graphs) if (graph.key === 'create') graph.tags = ['tech'];
+    await route.fulfill({ response, json: model });
+  });
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const reopen = async () => {
+    await page.locator('.arf-pg').evaluate((el) => el.setAttribute('data-before', ''));
+    await page.evaluate(() => window.dispatchEvent(new Event('arffornia:shown')));
+    await expect(page.locator('.arf-pg:not([data-before])')).toHaveCount(1);
+  };
+  await page.locator('.arf-pg__mods').click();
+  await page.locator('.arf-pg__menu .arf-pg__chip[data-graph="mekanism"]').click();
+  await page.keyboard.press('Escape');
+
+  await reopen();
+  await expect(page.locator('.arf-pg__node:not([data-key^="mekanism/"])')).toHaveCount(0);
+  await expect(page.locator('.arf-pg__mods')).toHaveClass(/is-on/);
+
+  const tag = page.locator('.arf-pg__chip--tag').first();
+  await tag.click();
+  await reopen();
+  await expect(tag).toHaveAttribute('aria-pressed', 'true');
+});

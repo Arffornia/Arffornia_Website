@@ -57,6 +57,12 @@ export interface ViewTransform {
   k: number;
 }
 
+/** The rows on screen: the tag they come from, if any, and the graphs picked, or null for every graph. */
+export interface GraphFilter {
+  tag: string | null;
+  graphs: string[] | null;
+}
+
 export interface ViewHandle {
   select(key: string | null): void;
   focus(key: string): void;
@@ -70,6 +76,8 @@ export interface ViewHandle {
   setView(view: ViewTransform): void;
   /** Shows only these graphs, or every graph with null. */
   showGraphs(keys: string[] | null): void;
+  getFilter(): GraphFilter;
+  setFilter(filter: GraphFilter): void;
   destroy(): void;
 }
 
@@ -375,12 +383,14 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     hidden.clear();
     if (keys) snapshot.graphs.forEach((g) => !keys.includes(g.key) && hidden.add(g.key));
   }
+  // A graph without a row is never on screen: hiding it filters nothing.
+  const isFiltered = () => shownGraphs.some((g) => hidden.has(g.key));
   function applyFilter() {
     syncChips();
     draw();
     fit();
     // Rows that span every stage fit too small to read: start like the page does.
-    if (hidden.size > 0 && view.k < MIN_READABLE_ZOOM) home();
+    if (isFiltered() && view.k < MIN_READABLE_ZOOM) home();
   }
   const allChip = html('button', 'arf-pg__chip', tagbar, tr.t('all'));
   allChip.type = 'button';
@@ -407,7 +417,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     html('span', '', chip, tr.graph(g));
     chip.append(iconSvg(ICONS.check));
     chip.addEventListener('click', () => {
-      if (hidden.size === 0 || activeTag) showOnly([g.key]);
+      if (!isFiltered() || activeTag) showOnly([g.key]);
       else if (hidden.has(g.key)) hidden.delete(g.key);
       else hidden.add(g.key);
       if (shownGraphs.every((other) => hidden.has(other.key))) showOnly(null);
@@ -430,19 +440,24 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     chipByTag.set(tag, chip);
   }
   function syncChips() {
-    const filtered = hidden.size > 0;
+    const filtered = isFiltered();
     const press = (chip: HTMLElement, on: boolean) => {
       chip.classList.toggle('is-on', on);
       chip.setAttribute('aria-pressed', String(on));
     };
-    press(allChip, !filtered);
+    press(allChip, !filtered && !activeTag);
     for (const [tag, chip] of chipByTag) press(chip, tag === activeTag);
     for (const [key, chip] of chipByGraph) press(chip, filtered && !hidden.has(key));
     const picked = shownGraphs.filter((g) => !hidden.has(g.key));
     modsButton.classList.toggle('is-on', filtered && !activeTag);
     modsButton.replaceChildren();
-    html('span', '', modsButton, filtered && !activeTag && picked.length === 1 ? tr.graph(picked[0]) : tr.t('mods'));
-    html('small', '', modsButton, filtered ? `${picked.length} / ${shownGraphs.length}` : String(shownGraphs.length));
+    const only = filtered && !activeTag && picked.length === 1 ? tr.graph(picked[0]) : null;
+    const name = only ?? tr.t('mods');
+    const count = filtered ? `${picked.length} / ${shownGraphs.length}` : String(shownGraphs.length);
+    html('span', '', modsButton, name);
+    html('small', '', modsButton, count);
+    modsButton.title = only ?? '';
+    modsButton.setAttribute('aria-label', `${tr.t('mods_label')}, ${name} ${count}`);
     modsButton.append(iconSvg(ICONS.chevron));
   }
   function toggleMenu(open: boolean) {
@@ -455,9 +470,16 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     if (!menu.hidden && !menu.contains(target) && !modsButton.contains(target)) toggleMenu(false);
   };
   document.addEventListener('pointerdown', onOutside);
-  // The tag line is wider than a small window: the wheel moves it sideways.
+  // No relatedTarget: the window lost the focus, or a click landed on plain text of the list.
+  const onFocusOut = (e: FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !menu.contains(next) && !modsButton.contains(next)) toggleMenu(false);
+  };
+  menu.addEventListener('focusout', onFocusOut);
+  modsButton.addEventListener('focusout', onFocusOut);
+  // The tag line is wider than a small window: the wheel moves it sideways. A zoom and a sideways swipe stay the browser's.
   tagbar.addEventListener('wheel', (e) => {
-    if (!e.deltaY || tagbar.scrollWidth <= tagbar.clientWidth) return;
+    if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || tagbar.scrollWidth <= tagbar.clientWidth) return;
     e.preventDefault();
     tagbar.scrollLeft += e.deltaY;
   }, { passive: false });
@@ -711,7 +733,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const last = snapshot.stages.every((s) => s.number <= progress.stage.number);
     const next = progress.stage.number + 1;
     const pct = Math.round(progress.stage.threshold * 100);
-    const mod = last ? [] : moduleProgress(progress.stage, state);
+    const mod = moduleProgress(progress.stage, state);
     const allDone = progress.done === progress.total;
 
     const w1 = html('section', `arf-pg__widget arf-pg__widget--stage${progress.thresholdMet ? ' is-ready' : ''}`, parent);
@@ -734,18 +756,21 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       w1.title = progress.thresholdMet ? tr.t('threshold_met', { pct, next }) : tr.t('threshold_left', { left, pct, next });
     }
     html('p', 'arf-pg__hint', w1, hint);
-    if (last) return;
+    if (last && mod.length === 0) return;
 
     const w2 = html('section', `arf-pg__widget arf-pg__widget--module${mod.length === 1 ? ' is-single' : ''}`, parent);
-    w2.title = mod.length ? tr.t('module_hint', { next }) : tr.t('module_empty');
-    html('h2', '', w2, tr.t('module_for', { next }));
+    if (last) w2.title = tr.t('module_hint_last');
+    else w2.title = mod.length ? tr.t('module_hint', { next }) : tr.t('module_empty');
+    const label = html('h2', '', w2);
+    if (!last) html('span', 'arf-pg__wide', label, tr.t('module_for', { next }));
+    html('span', last ? '' : 'arf-pg__narrow', label, tr.t('module'));
     if (mod.length === 0) {
       html('p', 'arf-pg__hint', w2, tr.t('module_later'));
       return;
     }
     for (const d of mod) {
       const row = html('div', `arf-pg__delivery${d.have >= d.need ? ' is-full' : ''}`, w2);
-      row.title = nameOf(d.item);
+      row.title = `${nameOf(d.item)} · ${tr.number(d.have)} / ${tr.number(d.need)}`;
       const src = iconOf(d.item);
       if (src) {
         const img = html('img', '', row);
@@ -754,7 +779,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
         onMissing(img, () => html('span', 'arf-pg__delivery-fallback', undefined, nameOf(d.item).slice(0, 2)));
       } else html('span', 'arf-pg__delivery-fallback', row, nameOf(d.item).slice(0, 2));
       html('span', 'arf-pg__delivery-name', row, nameOf(d.item));
-      html('span', 'arf-pg__count', row, `${tr.number(d.have)} / ${tr.number(d.need)}`);
+      const count = html('span', 'arf-pg__count', row);
+      html('span', 'arf-pg__count-full', count, `${tr.number(d.have)} / ${tr.number(d.need)}`);
+      html('span', 'arf-pg__count-short', count, `${tr.shortNumber(d.have)}/${tr.shortNumber(d.need)}`);
       html('i', '', html('div', 'arf-pg__bar', row)).style.width = `${(100 * d.have) / d.need}%`;
     }
   }
@@ -1117,6 +1144,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   const onKey = (e: KeyboardEvent) => {
     const target = e.target as Element;
     if (target.closest?.('.arf-pg__palette')) return;
+    if (e.key.startsWith('Arrow') && menu.contains(target)) return;
     if (e.key === 'Escape' && !menu.hidden) {
       toggleMenu(false);
       modsButton.focus();
@@ -1356,6 +1384,12 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     showGraphs(keys: string[] | null) {
       activeTag = null;
       showOnly(keys);
+      applyFilter();
+    },
+    getFilter: () => ({ tag: activeTag, graphs: isFiltered() ? shownGraphs.filter((g) => !hidden.has(g.key)).map((g) => g.key) : null }),
+    setFilter(filter: GraphFilter) {
+      activeTag = filter.tag;
+      showOnly(filter.graphs);
       applyFilter();
     },
     destroy() {
