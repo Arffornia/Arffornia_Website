@@ -38,9 +38,12 @@ handle.focus('mekanism/mekanism_advanced_tank');
 - Requirements pointing to a later stage are data errors: a red `!` badge on the milestone, with
   the reason in its tooltip and in the panel; the link is drawn (orthogonal, dashed red) only while
   the milestone is hovered or selected.
-- Header: progress of the open stage against its threshold, and the Space Elevator module deliveries.
-- Tag chips (`graphs[].tags`: tech, magic, farming...) above the graph chips: one shows only the graphs
-  with that tag, again to show all. Graph filter chips, pan, wheel zoom, fit, sun/moon theme switch bottom right, Escape to close.
+- Header, one line on a desktop: progress of the open stage against its threshold (the tick), what is left to do,
+  and the module deliveries that open the next stage. The full sentences are in the tooltips.
+- Filters, one line: "Mods" opens the list of graphs (the first pick shows only that one, the next ones add, none
+  left shows all) and tag chips (`graphs[].tags`: tech, magic, farming...) show the graphs with that tag, again to
+  show all. A filled orange chip is on; with no filter only "All" is. Pan, wheel zoom, fit, sun/moon theme switch
+  bottom right, Escape to close.
 - `target` (the milestone the player targets): orange ring, and a map tool (key T) that flies to it and
   opens it. No tool without a target, or when the snapshot no longer has that milestone.
 - Off-screen beacon: when the targeted milestone or a `tutorial` mark is out of view, a button pinned to the map

@@ -185,7 +185,6 @@ async function main() {
       icon: icon ?? (() => null),
       itemName: (item) => tour?.names?.[item] ?? itemNames?.[item] ?? null,
       deepLink: false,
-      brand: false,
       notice: query ? null : { text: config!.messages.no_session },
       target,
       marks: highlight ? { [highlight]: 'tutorial' } : undefined,

@@ -72,8 +72,8 @@
 .arf-pg__brand b { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 17px/1.2 var(--pg-display); letter-spacing: .03em; color: var(--pg-orange); }
 .arf-pg__brand span { font: 600 12px var(--pg-body); color: var(--pg-muted); }
 .arf-pg__widget { min-width: 0; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
-.arf-pg__widget--stage { flex: 3 1 0; }
-.arf-pg__widget--module { flex: 2 1 0; justify-content: flex-end; }
+.arf-pg__widget--stage { flex: 1 1 0; }
+.arf-pg__widget--module { flex: none; max-width: 60%; justify-content: flex-end; }
 .arf-pg__widget h2 { flex: none; margin: 0; font: 700 15px/1.2 var(--pg-display); letter-spacing: .03em; color: var(--pg-text); }
 .arf-pg__widget h2 small { margin-left: 5px; font: 600 12px var(--pg-body); letter-spacing: 0; color: var(--pg-muted); }
 .arf-pg__widget--module h2 { font: 600 12px var(--pg-body); letter-spacing: 0; color: var(--pg-muted); }
@@ -276,9 +276,14 @@
   .arf-pg__node.is-mark-tutorial .arf-pg__glow { animation: none; }
 }
 
+@media (max-width: 1450px) {
+  .arf-pg__widget--module:not(.is-single) h2 { display: none; }
+}
+
 @media (max-width: 1000px) {
   .arf-pg__top { flex-wrap: wrap; }
-  .arf-pg__widget--stage, .arf-pg__widget--module { flex: 1 1 100%; }
+  .arf-pg:not(.arf-pg--catalog) .arf-pg__brand { display: none; }
+  .arf-pg__widget--stage, .arf-pg__widget--module { flex: 1 1 100%; max-width: none; }
   .arf-pg__widget--module { justify-content: flex-start; }
 }
 
@@ -291,7 +296,7 @@
   .arf-pg__widget--stage .arf-pg__hint { grid-area: 3 / 1 / auto / -1; }
   .arf-pg__widget--module:not(.is-single) { flex-wrap: wrap; }
   .arf-pg__widget--module:not(.is-single) { gap: 6px 10px; }
-  .arf-pg__widget--module:not(.is-single) h2, .arf-pg:not(.arf-pg--catalog) .arf-pg__brand { display: none; }
+  .arf-pg__widget--module:not(.is-single) h2 { display: none; }
   .arf-pg__widget--module:not(.is-single) .arf-pg__delivery { grid-template-columns: 22px auto; gap: 3px 5px; }
   .arf-pg__widget--module:not(.is-single) .arf-pg__delivery img { width: 22px; height: 22px; }
   .arf-pg__widget--module:not(.is-single) .arf-pg__count { font-size: 11px; }

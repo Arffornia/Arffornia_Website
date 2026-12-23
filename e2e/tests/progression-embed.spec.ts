@@ -172,7 +172,7 @@ test('the in-game viewer names the player whose token opened it', async ({ page 
   await page.goto('/embed/progression?locale=en');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
 
-  await expect(page.locator('.arf-pg__brand span')).toHaveText('Alex');
+  await expect(page.locator('.arf-pg__brand')).toHaveText('Alex');
 });
 
 // The mod zooms the page by half the GUI scale but always leaves it at least 1280x720 CSS px.
