@@ -525,9 +525,32 @@
       "status": "published"
     },
     {
-      "key": "arffornia:arcane/a_jar_for_later",
+      "key": "arffornia:arcane/archwood_stock",
       "path": "arcane",
       "band": "early",
+      "name": {
+        "en": "Good timber",
+        "fr": "Du bon bois"
+      },
+      "description": {
+        "en": "Craft 32 Archwood Planks. The Imbuement Chamber and the Source Jar are built from them.",
+        "fr": "Fabrique 32 planches Archwood. La chambre d’imprégnation et le pot source sont construits avec."
+      },
+      "xp": 50,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "ars_nouveau:archwood_planks",
+        "count": true
+      },
+      "target": 32,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/a_jar_for_later",
+      "path": "arcane",
+      "band": "mid",
       "name": {
         "en": "A jar for later",
         "fr": "Un pot pour plus tard"
@@ -536,14 +559,20 @@
         "en": "Place a Source Jar. It will hold the Source your rituals and magic machines need.",
         "fr": "Pose un pot source. Il gardera la Source dont tes rituels et tes machines magiques ont besoin."
       },
-      "xp": 50,
-      "arffs": 30,
+      "xp": 100,
+      "arffs": 60,
       "criteria": {
         "trigger": "place_block",
-        "block": "ars_nouveau:source_jar"
+        "block": "ars_nouveau:source_jar",
+        "conditions": [
+          {
+            "type": "team_has",
+            "milestone": "ars_nouveau/imbuement_chamber"
+          }
+        ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
