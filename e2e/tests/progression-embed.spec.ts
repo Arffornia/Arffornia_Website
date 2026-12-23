@@ -49,7 +49,9 @@ async function stubGame(page: Page, initialTarget: string | null = null, refuses
 
 async function openMilestone(page: Page, key: string) {
   await page.locator('.arf-pg__chip', { hasText: /^(All|Tout)$/ }).click();
-  await page.locator(`.arf-pg__chip[data-graph="${key.split('/')[0]}"]`).click();
+  await page.locator('.arf-pg__mods').click();
+  await page.locator(`.arf-pg__menu .arf-pg__chip[data-graph="${key.split('/')[0]}"]`).click();
+  await page.keyboard.press('Escape');
   await page.locator(`.arf-pg__node[data-key="${key}"]`).click();
 }
 
@@ -258,3 +260,20 @@ for (const gesture of ['fit', 'wheel', 'drag'] as const) {
     expect(after).toBe(chosen);
   });
 }
+
+test('a wheel turn with Ctrl never zooms the page and still scrolls the detail panel', async ({ page }) => {
+  await stubGame(page);
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await page.goto('/embed/progression?locale=en');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.arf-pg__node.is-available').first().dispatchEvent('pointerdown', { button: 0, pointerId: 1 });
+  await page.locator('.arf-pg__node.is-available').first().dispatchEvent('pointerup', { button: 0, pointerId: 1 });
+  await expect(page.locator('.arf-pg__panel')).toBeVisible();
+  // True when the browser is left to zoom the page.
+  const turn = (selector: string) => page.locator(selector).evaluate((el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: 60, ctrlKey: true, bubbles: true, cancelable: true })));
+
+  expect(await turn('.arf-pg__top')).toBe(false);
+  expect(await turn('.arf-pg__toolbar')).toBe(false);
+  expect(await turn('.arf-pg__panel h3')).toBe(false);
+  expect(await page.locator('.arf-pg__panel').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});

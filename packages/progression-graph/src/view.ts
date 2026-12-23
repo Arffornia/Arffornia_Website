@@ -82,6 +82,7 @@ const ROW_BAND = 26;
 const LABEL_GAP = 12;
 const MIN_ZOOM = 0.08;
 const MAX_ZOOM = 2.5;
+const MIN_READABLE_ZOOM = 0.45;
 let instances = 0;
 
 type Attrs = Record<string, string | number>;
@@ -214,8 +215,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   const top = html('header', 'arf-pg__top', root);
   if (options.brand !== false) {
     const brand = html('div', 'arf-pg__brand', top);
-    html('b', '', brand, tr.t('title'));
-    html('span', '', brand, options.title ?? (state?.player?.name ?? tr.t('catalog')));
+    const name = options.title ?? state?.player?.name;
+    html('b', '', brand, name ?? tr.t('title')).title = name ?? '';
+    if (!state) html('span', '', brand, tr.t('catalog'));
   }
   renderHeader(top);
   if (!top.childElementCount) top.remove();
@@ -376,9 +378,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   function applyFilter() {
     syncChips();
     draw();
-    // A fit across every stage would be too small to read: a tag starts like the page does.
-    if (activeTag) home();
-    else fit();
+    fit();
+    // Rows that span every stage fit too small to read: start like the page does.
+    if (hidden.size > 0 && view.k < MIN_READABLE_ZOOM) home();
   }
   const allChip = html('button', 'arf-pg__chip', tagbar, tr.t('all'));
   allChip.type = 'button';

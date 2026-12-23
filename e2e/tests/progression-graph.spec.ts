@@ -5,8 +5,9 @@ import { proof } from './proof';
 // Screenshots are attached to the report for a visual review; the assertions check behaviour only.
 
 async function onlyMekanism(page: Page) {
-  await page.locator('.arf-pg__chip', { hasText: /^(All|Tout)$/ }).click();
-  await page.locator('.arf-pg__chip[data-graph="mekanism"]').click();
+  await page.locator('.arf-pg__mods').click();
+  await page.locator('.arf-pg__menu .arf-pg__chip[data-graph="mekanism"]').click();
+  await page.keyboard.press('Escape');
 }
 
 test.beforeEach(async ({ page }) => {
@@ -27,8 +28,7 @@ test('clicking a milestone opens its detail panel and colours its links', async 
   await page.goto('/progression/E2E_Gold');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
 
-  await page.locator('.arf-pg__chip', { hasText: /^(All|Tout)$/ }).click();
-  await page.locator('.arf-pg__chip[data-graph="mekanism"]').click();
+  await onlyMekanism(page);
   await page.locator('.arf-pg__node[data-key="mekanism/mekanism_advanced_tank"]').click();
 
   const panel = page.locator('.arf-pg__panel');
@@ -39,14 +39,50 @@ test('clicking a milestone opens its detail panel and colours its links', async 
   await testInfo.attach('selected', { body: await page.screenshot(), contentType: 'image/png' });
 });
 
-test('a graph chip hides that graph', async ({ page }) => {
+test('the first mod picked shows only that mod, a second adds its rows, and none left shows every mod', async ({ page }) => {
   await page.goto('/progression');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const mod = (key: string) => page.locator(`.arf-pg__menu .arf-pg__chip[data-graph="${key}"]`);
+  const others = page.locator('.arf-pg__node:not([data-key^="mekanism/"])');
+  const second = await page.locator('.arf-pg__menu .arf-pg__chip:not([data-graph="mekanism"])').first().getAttribute('data-graph');
+  await page.locator('.arf-pg__mods').click();
+  await expect(page.locator('.arf-pg__menu .arf-pg__chip.is-on')).toHaveCount(0);
 
-  await page.locator('.arf-pg__chip[data-graph="mekanism"]').click();
+  await mod('mekanism').click();
+  await expect(others).toHaveCount(0);
+  await expect(mod('mekanism')).toHaveAttribute('aria-pressed', 'true');
 
-  await expect(page.locator('.arf-pg__node[data-key^="mekanism/"]')).toHaveCount(0);
+  await mod(second!).click();
+  await expect(page.locator(`.arf-pg__node[data-key^="${second}/"]`)).not.toHaveCount(0);
+  await expect(page.locator('.arf-pg__menu .arf-pg__chip.is-on')).toHaveCount(2);
+
+  await mod('mekanism').click();
+  await mod(second!).click();
+  await expect(page.locator('.arf-pg__node')).toHaveCount(194);
 });
+
+test('a chosen filter reads at a glance from one that is not', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await onlyMekanism(page);
+  const background = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundImage);
+
+  expect(await background('.arf-pg__mods')).toContain('gradient');
+  expect(await background('.arf-pg__tagbar .arf-pg__chip:first-child')).toBe('none');
+});
+
+for (const [width, height, share] of [[1280, 720, 0.14], [400, 800, 0.2]]) {
+  test(`the bars above the graph stay under ${share * 100} % of a ${width} x ${height} window`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/progression/E2E_Gold');
+    await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+    const graph = (await page.locator('.arf-pg').boundingBox())!;
+    const map = (await page.locator('.arf-pg__stage').boundingBox())!;
+
+    expect((map.y - graph.y) / height).toBeLessThan(share);
+  });
+}
 
 test('Ctrl+K opens the search palette and Enter opens the best milestone', async ({ page }) => {
   await page.goto('/progression');
