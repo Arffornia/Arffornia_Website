@@ -298,8 +298,8 @@
   .arf-pg__widget--stage .arf-pg__hint { grid-area: 3 / 1 / auto / -1; }
   .arf-pg__widget--module:not(.is-single) { gap: 6px; }
   .arf-pg__widget--module:not(.is-single) h2 { font-size: 11px; }
-  .arf-pg__widget--module:not(.is-single) .arf-pg__delivery { flex: 1 1 0; grid-template-columns: 20px minmax(0, 1fr); gap: 3px 4px; }
-  .arf-pg__widget--module:not(.is-single) :is(.arf-pg__delivery img, .arf-pg__delivery-fallback) { width: 20px; height: 20px; }
+  .arf-pg__widget--module:not(.is-single) .arf-pg__delivery { flex: 1 1 0; grid-template-columns: 18px minmax(0, 1fr); gap: 3px 4px; }
+  .arf-pg__widget--module:not(.is-single) :is(.arf-pg__delivery img, .arf-pg__delivery-fallback) { width: 18px; height: 18px; }
   .arf-pg__widget--module:not(.is-single) .arf-pg__count { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
   .arf-pg__widget--module:not(.is-single) .arf-pg__count-full { display: none; }
   .arf-pg__widget--module:not(.is-single) .arf-pg__count-short { display: inline; }

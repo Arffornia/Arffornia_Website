@@ -40,7 +40,7 @@ handle.focus('mekanism/mekanism_advanced_tank');
   the milestone is hovered or selected.
 - Header, one line on a desktop: progress of the open stage against its threshold (the tick), what is left to do,
   and the module deliveries that open the next stage. The full sentences are in the tooltips.
-  The last stage keeps its deliveries. On a phone three deliveries share one row, with counts cut to `18.2k/25k`.
+  The last stage keeps its deliveries. On a phone three deliveries share one row, with counts cut to `18k/25k`.
 - Filters, one line: "Mods" opens the list of graphs (the first pick shows only that one, the next ones add, none
   left shows all) and tag chips (`graphs[].tags`: tech, magic, farming...) show the graphs with that tag, again to
   show all. A filled orange chip is on; with no filter only "All" is. Pan, wheel zoom, fit, sun/moon theme switch

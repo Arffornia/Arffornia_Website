@@ -178,11 +178,11 @@ export function translator(locale: Locale) {
       return names[tag] ?? tag.charAt(0).toUpperCase() + tag.slice(1).replace(/_/g, ' ');
     },
     number: (n: number) => fmt.format(n),
-    /** 24 950 -> "24.9k": cut, never rounded up, so an unfinished delivery does not read as complete. */
+    /** 24 950 -> "24k": cut, never rounded up, so an unfinished delivery does not read as complete. */
     shortNumber(n: number): string {
       if (n < 1000) return fmt.format(n);
       const [unit, suffix] = n < 1_000_000 ? [1000, 'k'] : [1_000_000, 'M'];
-      return fmt.format(n < 100 * unit ? Math.floor((n * 10) / unit) / 10 : Math.floor(n / unit)) + suffix;
+      return fmt.format(n < 10 * unit ? Math.floor((n * 10) / unit) / 10 : Math.floor(n / unit)) + suffix;
     },
   };
 }

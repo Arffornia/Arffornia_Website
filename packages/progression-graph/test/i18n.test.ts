@@ -15,9 +15,9 @@ test('in French, a crafting-locked unlock opens with its jalon, not with the ét
 test('a big count is shortened without ever rounding an unfinished delivery up', () => {
   const en = translator('en');
 
-  assert.deepEqual([999, 8000, 24_999, 274_999, 1_250_000].map(en.shortNumber), ['999', '8k', '24.9k', '274k', '1.2M']);
+  assert.deepEqual([999, 8000, 9_999, 24_999, 274_999, 1_250_000].map(en.shortNumber), ['999', '8k', '9.9k', '24k', '274k', '1.2M']);
 });
 
 test('in French, a shortened count uses the decimal comma', () => {
-  assert.equal(translator('fr').shortNumber(18_250), '18,2k');
+  assert.equal(translator('fr').shortNumber(8_250), '8,2k');
 });

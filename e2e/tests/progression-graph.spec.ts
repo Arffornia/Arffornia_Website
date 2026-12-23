@@ -99,7 +99,7 @@ async function withTags(page: Page) {
 async function playerAt(page: Page, stage: number, module?: { item: string; count: number }[]) {
   await page.route('**/progression-fixture/state-demo.json', async (route) => {
     const response = await route.fetch();
-    const deliveries = [{ item: 'minecraft:iron_ingot', delivered: 274_950 }, { item: 'minecraft:redstone', delivered: 118_400 }, { item: 'minecraft:copper_ingot', delivered: 87_999 }];
+    const deliveries = [{ item: 'minecraft:iron_ingot', delivered: 274_950 }, { item: 'minecraft:redstone', delivered: 118_400 }, { item: 'minecraft:copper_ingot', delivered: 9_950 }];
     await route.fulfill({ response, json: { ...(await response.json()), open_stage: stage, deliveries } });
   });
   if (!module) return;
