@@ -2,6 +2,7 @@ import { mountProgressionGraph } from '../../packages/progression-graph/src/inde
 import type { GraphLayout, Locale, NodeState, PlayerState, Snapshot, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
 import { fromApi, getJson, HttpError, loadItemNames, withLayout, type ApiState } from './progression-data.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { keepPageSize } from './progression-page-size.ts';
 import { targetNote, type TargetRequest } from './progression-target.ts';
 import { tourState, withTourGoals, type Tour } from './progression-tour.ts';
 
@@ -95,6 +96,8 @@ async function main() {
     return;
   }
 
+  keepPageSize(window);
+
   let session: Session | null = null;
   let handle: ViewHandle | null = null;
   let view: ViewTransform | null = null;
@@ -182,6 +185,7 @@ async function main() {
       icon: icon ?? (() => null),
       itemName: (item) => tour?.names?.[item] ?? itemNames?.[item] ?? null,
       deepLink: false,
+      brand: false,
       notice: query ? null : { text: config!.messages.no_session },
       target,
       marks: highlight ? { [highlight]: 'tutorial' } : undefined,

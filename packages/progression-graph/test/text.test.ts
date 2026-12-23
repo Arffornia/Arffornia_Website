@@ -31,7 +31,7 @@ test('the French graph says étape and ascenseur spatial, as the game does', () 
   const fr = translator('fr');
 
   assert.equal(fr.t('stage', { n: 1 }), 'Étape 1');
-  assert.equal(fr.t('elevator'), 'Ascenseur spatial');
+  assert.match(fr.t('module_hint', { next: 2 }), /ascenseur spatial/);
 });
 
 test('the French name of the tutorial graph is French even when the model only has the English one', () => {
