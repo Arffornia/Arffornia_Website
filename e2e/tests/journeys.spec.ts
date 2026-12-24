@@ -120,7 +120,7 @@ test('a news card opens its post in the visitor language', async ({ page, baseUR
   await signIn(page, baseURL!, 'guest', 'fr');
   await page.goto('/news');
 
-  await page.getByText('Le retour des caisses de série').first().click();
+  await page.getByText('Le retour des coffres de série').first().click();
 
   await expect(page).toHaveURL(/\/news\/\d+$/);
   await expect(page.getByText('Passe chaque jour pour gagner une clé.')).toBeVisible();

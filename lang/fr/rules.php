@@ -80,7 +80,7 @@ return [
             'items' => [
                 'La demande de modification de certaines interconnexions ou items requis pour un jalon est la bienvenue si cela permet d\'améliorer le système / l\'équilibrage.',
                 'Les joueurs ont le droit d\'utiliser les items générés naturellement même si ceux-ci ne sont pas débloqués par le joueur.',
-                'Les prix de vente / location d\'item à un joueur ne l\'ayant pas débloqué doivent être ajustés pour garder un équilibre entre le palier du joueur et le palier de déblocage de l\'item.',
+                'Les prix de vente / location d\'item à un joueur ne l\'ayant pas débloqué doivent être ajustés pour garder un équilibre entre l’étape du joueur et l’étape de déblocage de l\'item.',
             ],
         ],
         [

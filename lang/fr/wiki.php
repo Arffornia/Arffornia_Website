@@ -25,7 +25,7 @@ return [
         'shapeless' => 'Sans motif',
         'ingredients' => 'Ingrédients',
     ],
-    'stage' => 'Palier :number',
+    'stage' => 'Étape :number',
     'unlocked_by' => 'Débloqué par :title',
     'to_deliver' => ':items à livrer',
     'see_in_tree' => 'Voir dans l’arbre',

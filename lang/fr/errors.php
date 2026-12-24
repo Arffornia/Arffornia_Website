@@ -4,7 +4,7 @@
 return [
     'eyebrow' => 'Erreur :code',
     'home' => "Retour à l'accueil",
-    'wiki' => 'Ouvrir le wiki',
+    'wiki' => 'Ouvrir le guide',
     'not_found' => [
         'title' => 'Perdu dans les grottes',
         'text' => 'Nous avons fouillé tous les chunks sans trouver cette page. Elle a peut-être déménagé, ou le lien contient une faute de frappe.',

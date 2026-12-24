@@ -67,6 +67,6 @@ class ProfileStreakCalendarTest extends TestCase
             ->assertOk()
             ->assertSee('Cette semaine')
             ->assertSee('jour d’affilée')
-            ->assertSee('1 lucky box');
+            ->assertSee('1 boîte surprise');
     }
 }

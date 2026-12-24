@@ -14,7 +14,7 @@ return [
     ],
     'show_profile' => 'Voir le profil',
     'points' => ':count points',
-    'votes' => ':count votes',
+    'votes' => '{1} :count vote|[0,*] :count votes',
     'none' => 'Aucune',
     'cancel' => 'Annuler',
     'save' => 'Enregistrer',

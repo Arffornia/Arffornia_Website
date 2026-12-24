@@ -20,7 +20,7 @@ return [
         'team_editor' => 'Éditeur d’équipes',
         'user_editor' => 'Éditeur de joueurs',
     ],
-    'stage_tag' => 'Palier :number',
+    'stage_tag' => 'Étape :number',
     'facts' => [
         'team' => 'Équipe',
         'no_team' => 'Joue en solo',
@@ -46,9 +46,9 @@ return [
         'streak_unit' => '{0} aucun jour|{1} jour d’affilée|[2,*] jours d’affilée',
         'best_streak' => 'Meilleure série',
         'best_unit' => '{0} jour|{1} jour|[2,*] jours',
-        'stage' => 'Palier',
+        'stage' => 'Étape',
         'stage_unit' => 'sur :total',
-        'keys' => 'Clés de caisse',
+        'keys' => 'Clés de coffre',
         'keys_unit' => 'qui attendent en jeu',
     ],
     'week' => [
@@ -60,7 +60,7 @@ return [
         'claimed_today' => 'La récompense du jour est récupérée. À demain !',
         'keys' => '{1} :count clé|[2,*] :count clés',
         'bonus_key' => '+ :crate',
-        'boxes' => '{1} :count lucky box|[2,*] :count lucky box',
+        'boxes' => '{1} :count boîte surprise|[2,*] :count boîtes surprises',
     ],
     'heatmap' => [
         'label' => 'Jours joués ces 6 derniers mois',
@@ -73,9 +73,9 @@ return [
         'title' => 'Prochains jalons',
         'open_tree' => 'Ouvrir l’arbre',
         'targeted' => 'Ciblé',
-        'stage' => 'Palier :number',
-        'module' => 'Ascenseur spatial, palier :number',
-        'module_hint' => 'À livrer pour ouvrir le palier suivant',
+        'stage' => 'Étape :number',
+        'module' => 'Ascenseur spatial, étape :number',
+        'module_hint' => 'À livrer pour ouvrir l’étape suivante',
         'delivered' => ':done / :total livrés',
         'none' => 'Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les jalons sont faits.',
         'hidden' => 'Cette progression est privée.',
@@ -91,7 +91,7 @@ return [
         'title' => 'Récemment',
         'delivered' => 'A livré <b>:count :item</b>',
         'completed' => 'A terminé <b>:title</b>',
-        'stage_opened' => 'A ouvert le <b>palier :number</b>',
+        'stage_opened' => 'A ouvert l’<b>étape :number</b>',
         'none' => 'Rien pour l’instant. Les livraisons et les jalons apparaîtront ici.',
     ],
     'minecraft' => [
@@ -104,7 +104,7 @@ return [
     'streak' => [
         'contents' => [
             'key' => ':count × clé (:crate)',
-            'lucky_box' => ':count × lucky box',
+            'lucky_box' => ':count × boîte surprise',
             'item' => ':count × :item',
             'perk' => 'Un avantage',
         ],

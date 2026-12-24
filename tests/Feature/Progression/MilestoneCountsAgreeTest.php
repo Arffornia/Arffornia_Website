@@ -160,7 +160,7 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
 
         $html = $this->withUnencryptedCookie('locale', 'fr')->get('/progression/Ghost/stats')->assertOk()->getContent();
 
-        $this->assertStringContainsString('Palier 1', $html);
+        $this->assertStringContainsString('Étape 1', $html);
         $this->assertStringNotContainsString('Stage 1', $html);
     }
 

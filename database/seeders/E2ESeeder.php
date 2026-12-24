@@ -132,8 +132,8 @@ class E2ESeeder extends Seeder
         ])->save();
 
         foreach ([
-            ['A calmer start for new players', 'Un début plus calme pour les nouveaux', '<p>The first stage now asks for fewer parts.</p>', '<p>Le premier palier demande moins de pièces.</p>', 'images/screenshots1920x1080/caveBg1920x1080.jpg', '2026-11-18 18:00:00'],
-            ['Streak crates are back', 'Le retour des caisses de série', '<p>Drop by every day for a key.</p>', '<p>Passe chaque jour pour gagner une clé.</p>', 'images/screenshots1920x1080/old_spawn.png', '2026-11-15 18:00:00'],
+            ['A calmer start for new players', 'Un début plus calme pour les nouveaux', '<p>The first stage now asks for fewer parts.</p>', '<p>La première étape demande moins de pièces.</p>', 'images/screenshots1920x1080/caveBg1920x1080.jpg', '2026-11-18 18:00:00'],
+            ['Streak crates are back', 'Le retour des coffres de série', '<p>Drop by every day for a key.</p>', '<p>Passe chaque jour pour gagner une clé.</p>', 'images/screenshots1920x1080/old_spawn.png', '2026-11-15 18:00:00'],
         ] as [$title, $titleFr, $content, $contentFr, $image, $date]) {
             (new News)->forceFill(['title' => $title, 'title_fr' => $titleFr, 'content' => $content, 'content_fr' => $contentFr, 'imgUrl' => $image, 'created_at' => $date, 'updated_at' => $date])->save();
         }
