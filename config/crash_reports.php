@@ -5,5 +5,5 @@ return [
     'retention_days' => (int) env('CRASH_REPORT_RETENTION_DAYS', 90),
 
     // Rows stored before the retention rule existed are only deleted once this is on: it cannot be undone.
-    'prune_older_rows' => (bool) env('CRASH_REPORT_PRUNE_OLDER_ROWS', false),
+    'prune_older_rows' => filter_var(env('CRASH_REPORT_PRUNE_OLDER_ROWS', false), FILTER_VALIDATE_BOOL),
 ];

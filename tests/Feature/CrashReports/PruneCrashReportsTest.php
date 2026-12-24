@@ -7,6 +7,7 @@ use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -41,6 +42,15 @@ class PruneCrashReportsTest extends TestCase
         $this->artisan('crash-reports:prune')->assertSuccessful();
 
         $this->assertModelExists($older);
+    }
+
+    public function test_a_row_stored_without_the_mark_is_kept(): void
+    {
+        DB::table('crash_reports')->insert(['environment' => 'staging', 'latest_log' => 'boom', 'created_at' => now()->subDays(400)]);
+
+        $this->artisan('crash-reports:prune')->assertSuccessful();
+
+        $this->assertDatabaseCount('crash_reports', 1);
     }
 
     public function test_it_deletes_the_rows_stored_before_the_rule_once_told_to(): void
