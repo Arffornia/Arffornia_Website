@@ -45,7 +45,7 @@ everyone (`machine_output` fires for every online teammate, `item_obtained` for 
 ## Authentication and limits
 
 `POST` needs `Authorization: Bearer <token>` of a service account with `reward_service`, which the Minecraft account
-holds. The limit is the service one: 1200 requests a minute (`RATE_LIMIT_API_SERVICE`). `GET` is public; send the token
+holds. The limit is the service one: 1200 reads and 1200 writes a minute (`RATE_LIMIT_API_SERVICE`). `GET` is public; send the token
 anyway, or the server shares the 60 a minute of its IP.
 
 ## `GET /api/contracts/current`

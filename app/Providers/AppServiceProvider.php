@@ -61,10 +61,17 @@ class AppServiceProvider extends ServiceProvider
             $caller = $request->user() ?? $request->user('sanctum');
 
             return match (true) {
-                $caller instanceof ServiceAccount => Limit::perMinute(config('ratelimit.api_service'))->by('api|service|'.$caller->id),
+                $caller instanceof ServiceAccount => $this->gameServerLimits($request, $caller),
                 $caller !== null => Limit::perMinute(config('ratelimit.api'))->by('api|user|'.$caller->getAuthIdentifier()),
-                default => Limit::perMinute(config('ratelimit.api'))->by('api|ip|'.$request->ip()),
+                default => $this->anonymousLimits($request),
             };
+        });
+
+        RateLimiter::for('target-change', function (Request $request) {
+            $player = $request->input('player_uuid');
+
+            return Limit::perMinute(config('ratelimit.target_change'))
+                ->by('target-change|'.(is_string($player) ? $this->withoutDashes($player) : $request->ip()));
         });
 
         RateLimiter::for('auth-token', function (Request $request) {
@@ -98,5 +105,62 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('recipe-datapack', function (Request $request) {
             return Limit::perMinute(config('ratelimit.recipe_datapack'))->by('recipe-datapack|'.$request->ip());
         });
+    }
+
+    /**
+     * Reads never use up what deliveries, quests and rewards need, nor reads about one player what the others need.
+     *
+     * @return list<Limit>
+     */
+    private function gameServerLimits(Request $request, ServiceAccount $gameServer): array
+    {
+        $key = 'api|service|'.$gameServer->id;
+        $all = Limit::perMinute(config('ratelimit.api_service'));
+        if (! $request->isMethodSafe()) {
+            return [$all->by($key.'|write')];
+        }
+        $subject = $this->readSubject($request);
+
+        return [
+            ...($subject === null ? [] : [Limit::perMinute(config('ratelimit.api_service_subject'))->by($key.'|'.$subject)]),
+            $all->by($key.'|read'),
+        ];
+    }
+
+    /**
+     * Several players can share one IP: each player, progression or milestone read has its own count, under a common ceiling.
+     *
+     * @return list<Limit>
+     */
+    private function anonymousLimits(Request $request): array
+    {
+        $key = 'api|ip|'.$request->ip();
+        $subject = $request->isMethodSafe() ? $this->readSubject($request) : null;
+        if ($subject === null) {
+            return [Limit::perMinute(config('ratelimit.api'))->by($key)];
+        }
+
+        return [
+            Limit::perMinute(config('ratelimit.api'))->by($key.'|'.$subject),
+            Limit::perMinute(config('ratelimit.api_subject_reads'))->by($key.'|subjects'),
+        ];
+    }
+
+    /** The one player, progression or milestone the route is about. */
+    private function readSubject(Request $request): ?string
+    {
+        foreach (['playerUuid', 'uuid', 'progression', 'milestone'] as $parameter) {
+            $value = $request->route($parameter);
+            if (is_string($value)) {
+                return $parameter.'|'.$this->withoutDashes($value);
+            }
+        }
+
+        return null;
+    }
+
+    private function withoutDashes(string $uuid): string
+    {
+        return strtolower(str_replace('-', '', $uuid));
     }
 }

@@ -178,7 +178,7 @@ Route::middleware(['auth:sanctum', 'anyRole:admin,progression_editor'])->group(f
     Route::post('/progression/reset', [ProgressionController::class, 'resetProgression']);
     Route::post('/progression/list', [ProgressionController::class, 'listMilestones']);
 
-    Route::post('/progression/set-target', [ProgressionController::class, 'setTargetMilestone']);
+    Route::post('/progression/set-target', [ProgressionController::class, 'setTargetMilestone'])->middleware('throttle:target-change');
     Route::post('progression/embed-tokens', [ProgressionEmbedController::class, 'issue']);
 
     Route::post('milestones/{milestone}/add-unlock-from-game', [GameMilestoneEditController::class, 'storeUnlock']);

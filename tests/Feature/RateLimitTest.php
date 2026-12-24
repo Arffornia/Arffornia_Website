@@ -17,6 +17,10 @@ class RateLimitTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PLAYER = '069a79f444e94726a5befca90e38aaf5';
+
+    private const OTHER_PLAYER = '853c80ef3c3749fdaa49938b674adae6';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -142,6 +146,77 @@ class RateLimitTest extends TestCase
         $this->assertLimitedAfter(4, fn () => $this->withToken($token)->getJson('/api/shop/newest/1'));
     }
 
+    public function test_game_server_reads_leave_the_budget_of_its_writes_untouched(): void
+    {
+        config(['ratelimit.api_service' => 2]);
+        Sanctum::actingAs($this->gameServer());
+
+        $this->assertLimitedAfter(2, fn () => $this->getJson('/api/me/purchases'));
+
+        $this->assertNotSame(429, $this->postJson('/api/progression/list')->getStatusCode());
+    }
+
+    public function test_game_server_reads_about_one_player_leave_the_others_served(): void
+    {
+        config(['ratelimit.api_service_subject' => 2]);
+        Sanctum::actingAs($this->gameServer());
+
+        $this->assertLimitedAfter(2, fn () => $this->getJson('/api/stages/player/get/'.self::PLAYER));
+
+        $this->assertNotSame(429, $this->getJson('/api/stages/player/get/'.self::OTHER_PLAYER)->getStatusCode());
+    }
+
+    #[TestWith(['/api/profile/uuid/'.self::PLAYER, '/api/profile/uuid/'.self::OTHER_PLAYER])]
+    #[TestWith(['/api/milestone/get/1', '/api/milestone/get/2'])]
+    public function test_anonymous_reads_about_one_subject_leave_the_others_served(string $busy, string $other): void
+    {
+        config(['ratelimit.api' => 2]);
+
+        $this->assertLimitedAfter(2, fn () => $this->getJson($busy));
+
+        $this->assertNotSame(429, $this->getJson($other)->getStatusCode());
+        $this->getJson('/api/shop/newest/1')->assertOk();
+    }
+
+    public function test_dashes_and_case_do_not_make_another_player(): void
+    {
+        config(['ratelimit.api' => 2]);
+        $this->getJson('/api/profile/uuid/'.self::PLAYER);
+        $this->getJson('/api/profile/uuid/'.strtoupper(self::PLAYER));
+
+        $this->getJson('/api/profile/uuid/069a79f4-44e9-4726-a5be-fca90e38aaf5')->assertStatus(429);
+    }
+
+    public function test_anonymous_reads_by_subject_keep_a_limit_per_ip(): void
+    {
+        config(['ratelimit.api' => 5, 'ratelimit.api_subject_reads' => 2]);
+        $id = 0;
+
+        $this->assertLimitedAfter(2, function () use (&$id) {
+            $id++;
+
+            return $this->getJson('/api/milestone/get/'.$id);
+        });
+    }
+
+    public function test_target_changes_are_limited_per_player(): void
+    {
+        config(['ratelimit.target_change' => 2]);
+        Sanctum::actingAs(ServiceAccount::factory()->create(['roles' => 'progression_editor']));
+        $change = fn (string $player) => $this->postJson('/api/progression/set-target', ['player_uuid' => $player, 'milestone_id' => null]);
+
+        $this->assertLimitedAfter(2, fn () => $change(self::PLAYER));
+
+        $this->assertNotSame(429, $change(self::OTHER_PLAYER)->getStatusCode());
+    }
+
+    public function test_target_change_with_an_unreadable_player_is_refused_and_not_an_error(): void
+    {
+        Sanctum::actingAs(ServiceAccount::factory()->create(['roles' => 'progression_editor']));
+
+        $this->postJson('/api/progression/set-target', ['player_uuid' => ['x']])->assertUnprocessable();
+    }
+
     public function test_unknown_token_on_a_public_route_keeps_the_anonymous_limit(): void
     {
         config(['ratelimit.api' => 2, 'ratelimit.api_service' => 4]);
@@ -202,7 +277,7 @@ class RateLimitTest extends TestCase
     {
         $config = require base_path('config/ratelimit.php');
 
-        foreach (['api', 'api_service', 'auth_token', 'session_token', 'shop_buy', 'vote_verify'] as $key) {
+        foreach (['api', 'api_subject_reads', 'api_service', 'api_service_subject', 'target_change', 'auth_token', 'session_token', 'shop_buy', 'vote_verify'] as $key) {
             $this->assertIsInt($config[$key]);
             $this->assertGreaterThan(0, $config[$key]);
         }
