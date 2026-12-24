@@ -76,6 +76,11 @@ paths:
   `content:points` prints the points each path can really give per stage, in the demo and in the full pack; an
   `advancement_earned` quest needs an entry in `resources/content/advancement-proofs.json` (`PathPointsTest`).
   See `resources/content/README.md`.
+- `php artisan players:reset` (`App\Services\PlayersResetService`) brings every player back to a first join: a dry run that
+  only counts, unless `--write` is given, then one transaction. What was won by playing goes; accounts, `grade`, `role`,
+  payments, shop purchases and staff gifts stay, and Arffs paid in euros come back on top of the starting balance. The
+  ledger keeps its rows: quest keys are renamed so quests pay again, and one `admin` row per account sets the balance.
+  A new table fails `PlayersResetTest` until someone decides what a reset does with it.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
   rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly; `POST
