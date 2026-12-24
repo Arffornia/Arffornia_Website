@@ -1,0 +1,101 @@
+<?php
+
+namespace Tests\Feature\CrashReports;
+
+use App\Models\CrashReport;
+use App\Models\Stage;
+use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class PruneCrashReportsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function reportDaysAgo(int $days, bool $underRetention = true): CrashReport
+    {
+        $report = CrashReport::create(['environment' => 'staging', 'latest_log' => 'boom', 'under_retention' => $underRetention]);
+        $report->forceFill(['created_at' => now()->subDays($days)])->save();
+
+        return $report;
+    }
+
+    public function test_it_deletes_reports_older_than_90_days_and_keeps_the_others(): void
+    {
+        $this->freezeTime();
+        $old = $this->reportDaysAgo(91);
+        $recent = $this->reportDaysAgo(89);
+
+        $this->artisan('crash-reports:prune')->assertSuccessful();
+
+        $this->assertModelMissing($old);
+        $this->assertModelExists($recent);
+    }
+
+    public function test_it_keeps_the_rows_stored_before_the_rule_by_default(): void
+    {
+        $older = $this->reportDaysAgo(400, underRetention: false);
+
+        $this->artisan('crash-reports:prune')->assertSuccessful();
+
+        $this->assertModelExists($older);
+    }
+
+    public function test_it_deletes_the_rows_stored_before_the_rule_once_told_to(): void
+    {
+        config(['crash_reports.prune_older_rows' => true]);
+        $older = $this->reportDaysAgo(91, underRetention: false);
+        $recent = $this->reportDaysAgo(89, underRetention: false);
+
+        $this->artisan('crash-reports:prune')->assertSuccessful();
+
+        $this->assertModelMissing($older);
+        $this->assertModelExists($recent);
+    }
+
+    public function test_a_report_received_now_falls_under_the_rule(): void
+    {
+        Stage::factory()->create();
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson('/api/crash-reports', ['environment' => 'staging', 'latest_log' => 'boom'])->assertCreated();
+
+        $this->assertTrue(CrashReport::sole()->under_retention);
+    }
+
+    public function test_it_refuses_a_retention_below_one_day_instead_of_deleting_everything(): void
+    {
+        config(['crash_reports.retention_days' => 0]);
+        $report = $this->reportDaysAgo(1);
+
+        $this->artisan('crash-reports:prune')->assertFailed();
+
+        $this->assertModelExists($report);
+    }
+
+    public function test_it_is_scheduled_daily(): void
+    {
+        $event = collect(app(Schedule::class)->events())
+            ->first(fn ($e) => str_contains((string) $e->command, 'crash-reports:prune'));
+
+        $this->assertSame('0 0 * * *', $event?->expression);
+    }
+
+    public function test_the_privacy_policy_states_the_retention_and_the_older_reports_kept(): void
+    {
+        foreach (['en' => 'still kept', 'fr' => 'encore conservés'] as $locale => $older) {
+            $this->withUnencryptedCookie('locale', $locale)->get('/privacy')
+                ->assertSee($older)
+                ->assertDontSee(':older_crash_reports');
+        }
+
+        config(['crash_reports.prune_older_rows' => true]);
+
+        $this->withUnencryptedCookie('locale', 'en')->get('/privacy')
+            ->assertSee('Crash reports you choose to send')
+            ->assertDontSee('still kept')
+            ->assertDontSee(':older_crash_reports');
+    }
+}
