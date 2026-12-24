@@ -18,6 +18,7 @@ use App\Progression\ModelService;
 use App\Progression\ProgressionStateService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -77,6 +78,12 @@ class E2ESeeder extends Seeder
                 ]);
             }
         }
+
+        // A path on one profile. Written directly: picking it through PathProgress would also queue its kits.
+        Artisan::call('paths:seed-quests');
+        $gold = User::where('name', 'E2E_Gold')->sole();
+        $gold->forceFill(['active_path' => 'workshop'])->save();
+        DB::table('player_paths')->insert(['user_id' => $gold->id, 'path' => 'workshop', 'xp' => 250, 'level' => 2, 'created_at' => now(), 'updated_at' => now()]);
 
         // Admin for the editor journeys; logs in through the testing-only route (routes/web.php, E2E_LOGIN).
         $adminProgression = Progression::create(['max_stage_id' => $stage->id, 'completed_milestones' => []]);

@@ -188,6 +188,10 @@
             </div>
 
             <div class="profile-col">
+                @if ($profile['path_visible'])
+                    @include('pages.users.partials.path-card', ['path' => $profile['path']])
+                @endif
+
                 @include('pages.users.partials.badge-summary')
 
                 @if ($privacy || $rankings || $online || $badgesSwitch)
