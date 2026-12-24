@@ -1,4 +1,5 @@
 import type { GraphLayout, PlayerState, Snapshot } from '../../packages/progression-graph/src/index.ts';
+import type { IconIndex } from './progression-icons.ts';
 
 /** `GET /api/players/{uuid}/progression/state` (spec 017), the part the viewer reads. */
 export interface ApiState {
@@ -31,6 +32,16 @@ export async function loadItemNames(url: string | undefined): Promise<Record<str
   } catch (error) {
     console.error(String(error));
     return null;
+  }
+}
+
+/** The icon manifest lives in a bucket apart from the site. Without it the viewer draws its own fallback tiles. */
+export async function loadIconIndex(url: string): Promise<IconIndex> {
+  try {
+    return await getJson<IconIndex>(url);
+  } catch (error) {
+    console.error(String(error));
+    return { format: 1, items: {} };
   }
 }
 

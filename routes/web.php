@@ -35,7 +35,7 @@ Route::get('/', [HomeController::class, 'homeView']);
 Route::get('/mods', [HomeController::class, 'modsView'])->name('mods');
 
 // Profile
-Route::get('/profile', [UserController::class, 'profileView']);
+Route::get('/profile', [UserController::class, 'ownProfileView'])->middleware('auth');
 Route::get('/profile/{playerName}', [UserController::class, 'profileViewByName']);
 Route::get('/profile/uuid/{playerUuid}', [UserController::class, 'profileViewByUuid']);
 

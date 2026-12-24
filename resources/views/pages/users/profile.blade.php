@@ -146,6 +146,23 @@
                         @endif
                     </header>
                     <div class="profile-rows" data-profile-next>
+                        @foreach ($profile['next'] as $milestone)
+                            <div class="profile-mil" data-milestone="{{ $milestone['key'] }}">
+                                <x-ui.hex as="span" size="lg">
+                                    @if ($milestone['item'])<img src="{{ $iconUrl($milestone['item']) }}" alt="" width="32" height="32" loading="lazy">@else<x-ui.px-icon name="star" />@endif
+                                </x-ui.hex>
+                                <div class="profile-mil__body">
+                                    <b>{{ $milestone['title'] }}</b>
+                                    @if ($milestone['targeted'])<span class="profile-mil__tgt">{{ __('profile.next.targeted') }}</span>@endif
+                                    <small>
+                                        @if ($milestone['items'] !== [])
+                                            {{ collect($milestone['items'])->map(fn ($item) => $item['count'] . ' × ' . \App\Services\ProfileService::itemName($item['item']))->implode(', ') }} ·
+                                        @endif
+                                        {{ __('profile.next.stage', ['number' => $milestone['stage']]) }}
+                                    </small>
+                                </div>
+                            </div>
+                        @endforeach
                         @if ($profile['module'])
                             @php($module = $profile['module'])
                             <div class="profile-mil">
@@ -163,23 +180,6 @@
                                 </div>
                             </div>
                         @endif
-                        @foreach ($profile['next'] as $milestone)
-                            <div class="profile-mil" data-milestone="{{ $milestone['key'] }}">
-                                <x-ui.hex as="span" size="lg">
-                                    @if ($milestone['item'])<img src="{{ $iconUrl($milestone['item']) }}" alt="" width="32" height="32" loading="lazy">@else<x-ui.px-icon name="star" />@endif
-                                </x-ui.hex>
-                                <div class="profile-mil__body">
-                                    <b>{{ $milestone['title'] }}</b>
-                                    @if ($milestone['targeted'])<span class="profile-mil__tgt">{{ __('profile.next.targeted') }}</span>@endif
-                                    <small>
-                                        @if ($milestone['items'] !== [])
-                                            {{ collect($milestone['items'])->map(fn ($item) => $item['count'] . ' ' . \App\Services\ProfileService::itemName($item['item']))->implode(', ') }} ·
-                                        @endif
-                                        {{ __('profile.next.stage', ['number' => $milestone['stage']]) }}
-                                    </small>
-                                </div>
-                            </div>
-                        @endforeach
                         @if (! $profile['module'] && $profile['next'] === [])
                             <p class="profile-empty">{{ $profile['progress_visible'] ? __('profile.next.none') : __('profile.next.hidden') }}</p>
                         @endif
