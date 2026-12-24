@@ -49,7 +49,7 @@ Players and admins are refused: the caller names the player, so only the game se
 
 ## What is kept
 
-- The website removes tokens, network addresses, emails and home folder names from `message`, `machine_state` and `error_lines` before
+- The website removes tokens, server names, network addresses, emails and home folder names from `message`, `machine_state` and `error_lines` before
   storage. The mod does it first on the player's computer; this is the second pass.
 - The screenshot is in the database, never under `public/`. Only `/admin/problem-reports/{id}/screenshot` serves it.
 - `problem-reports:prune` deletes reports after 90 days. The privacy policy gives the same number: change both together.
