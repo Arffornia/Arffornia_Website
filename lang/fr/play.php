@@ -23,9 +23,9 @@ return [
         'title' => 'Windows',
         'why' => 'Windows affiche un avertissement, car le launcher n’est pas encore signé. C’est attendu. Voici quoi faire :',
         'steps' => [
-            'Si ton navigateur bloque le fichier, ouvre la liste des téléchargements et choisis « Conserver ».',
+            'Si ton navigateur bloque le fichier, ouvre la liste des téléchargements et choisis « Conserver ».',
             'Ouvre le fichier téléchargé.',
-            'Si une fenêtre dit « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis sur « Exécuter quand même ».',
+            'Si une fenêtre dit « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis sur « Exécuter quand même ».',
         ],
     ],
     'linux' => [
