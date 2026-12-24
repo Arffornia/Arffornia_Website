@@ -9,6 +9,7 @@ use App\Paths\PathProgress;
 use App\Paths\PathRefused;
 use App\Rewards\RewardGrants;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Moves the orbital contract through its week (spec 033, section 2): lifts the hold every evening, opens the next
  * contract on Monday and pays the players. Run every minute by the scheduler and before each delivery; late runs
- * catch up in order. It never reads or writes a progression (ADR-0017).
+ * catch up in order. It reads the stage players have opened and never writes a progression (ADR-0017).
  */
 class ContractEngine
 {
@@ -62,37 +63,45 @@ class ContractEngine
     public function openNow(string $key, ?int $players = null, ?User $admin = null): OrbitalContract
     {
         return DB::transaction(function () use ($key, $players, $admin) {
-            $this->close($this->lockLive());
+            $this->close($this->lockLive(), ContractCalendar::localDate(now()));
 
-            return $this->open(new OrbitalContract([...$this->catalogue->columns($key), 'created_by' => $admin?->id]), $players ?? $this->activePlayers(), ContractCalendar::shareUntil(now()));
+            return $this->open(new OrbitalContract([...$this->catalogue->columns($key), 'created_by' => $admin?->id]), $players ?? $this->activePlayers());
         }, 3);
     }
 
     public function closeNow(): void
     {
-        DB::transaction(fn () => $this->close($this->lockLive()), 3);
+        DB::transaction(fn () => $this->close($this->lockLive(), ContractCalendar::localDate(now())), 3);
     }
 
     /** Players with enough playtime over the last days, today included. Playtime days are UTC days. */
     public function activePlayers(): int
     {
-        $from = CarbonImmutable::today('UTC')->subDays((int) config('contracts.active_days') - 1);
-
-        $active = DB::table('player_playtime')->where('day', '>=', $from->toDateString())
-            ->groupBy('user_id')->havingRaw('SUM(seconds) >= ?', [(int) config('contracts.active_seconds')])
-            ->select('user_id');
-
-        return DB::query()->fromSub($active, 'active')->count();
+        return DB::query()->fromSub($this->activeIds(), 'active')->count();
     }
 
     /**
-     * Pays every player with a crate in a completed or closed contract. One transaction per player, so one failure
-     * delays one player only; the next run tries again.
+     * The name of the contract Monday would open today: the one an admin planned, or the next of the catalogue.
+     *
+     * @return array{en: string, fr: string}
+     */
+    public function nextName(): array
+    {
+        $planned = OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->first();
+
+        return $planned !== null ? $planned->name : $this->catalogue->entries()[$this->nextKey()]['name'];
+    }
+
+    /**
+     * Pays every player with a crate in a completed or closed contract, or in one that did not end by its first Monday:
+     * a missing friend never holds back a reward. One transaction per player, so one failure delays one player only;
+     * the next run tries again.
      */
     public function payOutstanding(): int
     {
         $due = DB::table('orbital_contract_players as p')->join('orbital_contracts as c', 'c.id', '=', 'p.contract_id')
-            ->whereIn('c.status', [OrbitalContract::STATUS_COMPLETED, OrbitalContract::STATUS_CLOSED])
+            ->where(fn ($query) => $query->whereIn('c.status', [OrbitalContract::STATUS_COMPLETED, OrbitalContract::STATUS_CLOSED])
+                ->orWhere(fn ($open) => $open->where('c.status', OrbitalContract::STATUS_OPEN)->where('c.opened_at', '<', ContractCalendar::opening(now()))))
             ->whereNull('p.rewarded_at')->orderBy('p.id')->pluck('p.id');
 
         $paid = 0;
@@ -173,12 +182,15 @@ class ContractEngine
         // A contract opened by hand after this Monday's opening is this week's contract.
         $isThisWeeks = $live !== null && $live->opened_at->gte($opening);
         if ($live !== null && ! $isThisWeeks && $live->status === OrbitalContract::STATUS_OPEN && $active > 0) {
-            $live->goal = min($live->goal, ContractRules::goal($active));
+            // Never down to what one player brought alone: a second one always has something to add.
+            $most = (int) DB::table('orbital_contract_players')->where('contract_id', $live->id)->max('crates');
+            $live->goal = min($live->goal, max(ContractRules::goal($active), $most + 1));
             $live->save();
         }
 
+        $hasHadTwoWeeks = $live !== null && $live->opened_at->lt(ContractCalendar::opening($opening->subDay()));
         $outcome = match (true) {
-            $isThisWeeks, $live !== null && ! $live->isCovered() => self::OUTCOME_KEPT,
+            $isThisWeeks, $live !== null && ! $live->isCovered() && ! $hasHadTwoWeeks => self::OUTCOME_KEPT,
             $active === 0 => 'empty',
             default => self::OUTCOME_OPENED,
         };
@@ -193,17 +205,14 @@ class ContractEngine
             return;
         }
 
-        if ($live !== null && $live->status === OrbitalContract::STATUS_OPEN) {
-            $this->liftCrates($live, $week, $live->hold());
-        }
-        $this->close($live);
+        $this->close($live, $week);
 
         $next = OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->lockForUpdate()->first()
-            ?? new OrbitalContract($this->catalogue->columns($this->catalogue->after($this->lastKey())));
-        $this->open($next, $active, ContractCalendar::shareUntil($opening));
+            ?? new OrbitalContract($this->catalogue->columns($this->nextKey()));
+        $this->open($next, $active);
     }
 
-    private function open(OrbitalContract $contract, int $players, CarbonImmutable $shareUntil): OrbitalContract
+    private function open(OrbitalContract $contract, int $players): OrbitalContract
     {
         $contract->fill([
             'status' => OrbitalContract::STATUS_OPEN,
@@ -213,15 +222,45 @@ class ContractEngine
             'delivered' => 0,
             'lifted' => 0,
             'opened_at' => now(),
-            'share_until' => $shareUntil,
         ])->save();
 
         return $contract;
     }
 
-    private function close(?OrbitalContract $contract): void
+    /** What waits in the hold of a filled contract goes up first, on $date, so it counts as filled. */
+    private function close(?OrbitalContract $contract, string $date): void
     {
-        $contract?->fill(['status' => OrbitalContract::STATUS_CLOSED, 'live' => null, 'closed_at' => now()])->save();
+        if ($contract === null) {
+            return;
+        }
+        if ($contract->status === OrbitalContract::STATUS_OPEN && $contract->isCovered()) {
+            $this->liftCrates($contract, $date, $contract->hold());
+        }
+        $contract->fill(['status' => OrbitalContract::STATUS_CLOSED, 'live' => null, 'closed_at' => now()])->save();
+    }
+
+    private function nextKey(): string
+    {
+        return $this->catalogue->after($this->lastKey(), $this->activeStage());
+    }
+
+    /** The stage every active player has opened, so the next contract leaves nobody out. */
+    private function activeStage(): int
+    {
+        return (int) (DB::query()->fromSub($this->activeIds(), 'active')
+            ->join('users as u', 'u.id', '=', 'active.user_id')
+            ->leftJoin('progressions as p', 'p.id', '=', 'u.active_progression_id')
+            ->leftJoin('stages as s', 's.id', '=', 'p.max_stage_id')
+            ->min(DB::raw('COALESCE(p.open_stage, s.number, 1)')) ?? 1);
+    }
+
+    private function activeIds(): Builder
+    {
+        $from = CarbonImmutable::today('UTC')->subDays((int) config('contracts.active_days') - 1);
+
+        return DB::table('player_playtime')->where('day', '>=', $from->toDateString())
+            ->groupBy('user_id')->havingRaw('SUM(seconds) >= ?', [(int) config('contracts.active_seconds')])
+            ->select('user_id');
     }
 
     /** The last catalogue entry opened. */

@@ -33,6 +33,9 @@ class ContentLintTest extends TestCase
             $kept = array_filter($document['quests']['quests'], fn (array $quest) => ! in_array($quest['key'], $changed, true));
             $document['quests']['quests'] = [...array_values($kept), ...$case['quests']];
         }
+        if (isset($case['contracts'])) {
+            $document['contracts'] = ['version' => 1, 'contracts' => $case['contracts']];
+        }
         if (isset($case['cosmetics'])) {
             $document['cosmetics'] = $case['cosmetics'];
         }

@@ -18,7 +18,13 @@ final class ContentLint
 {
     public const SPACE_ELEVATOR = 'arffornia:space_elevator';
 
-    private const SCHEMAS = ['paths', 'path-quests', 'kit'];
+    private const SCHEMAS = ['paths', 'path-quests', 'kit', 'contracts'];
+
+    /**
+     * Triggers a shared contract may count. The others would let one player fill it: a machine fires for every online
+     * teammate, and an item can be dropped and picked up, or a block placed and taken back, for ever.
+     */
+    private const CONTRACT_TRIGGERS = ['item_crafted', 'entity_killed'];
 
     /** @var array<string, mixed> */
     private array $registry;
@@ -51,6 +57,9 @@ final class ContentLint
         foreach ($set->kits as $id => $kit) {
             $findings = [...$findings, ...$this->schema('kit', $kit, "kit:{$id}")];
         }
+        if ($set->contracts !== null) {
+            $findings = [...$findings, ...$this->schema('contracts', $set->contracts, 'contracts/catalogue.json')];
+        }
         if ($findings !== []) {
             return $findings;
         }
@@ -66,6 +75,7 @@ final class ContentLint
             ...$this->paths($set),
             ...$this->kits($set, $facts),
             ...$this->quests($set, $facts),
+            ...$this->contracts($set->contracts['contracts'] ?? [], $facts),
             ...$this->firstEvening($set, $facts),
             ...$this->pacing($set),
             ...$this->staleDenylist($facts),
@@ -253,10 +263,6 @@ final class ContentLint
     private function questRules(array $quest, ContentSet $set, ContentFacts $facts): array
     {
         $out = [];
-        $criteria = $quest['criteria'];
-        $triggerName = $criteria['trigger'];
-        $trigger = $this->registry['triggers'][$triggerName] ?? null;
-
         [$min, $max] = config("paths.band_xp.{$quest['band']}");
         if ($quest['xp'] < $min || $quest['xp'] > $max) {
             $out[] = ['band_xp', "a {$quest['band']} quest gives {$min} to {$max} XP, not {$quest['xp']}", null];
@@ -265,6 +271,65 @@ final class ContentLint
         if ($quest['arffs'] < $minArffs || $quest['arffs'] > $maxArffs) {
             $out[] = ['arffs', "a quest gives {$minArffs} to {$maxArffs} Arffs, not {$quest['arffs']}", null];
         }
+
+        return [...$out, ...$this->criteriaRules($quest['criteria'], $quest['target'], $facts, $set->allowedNamespaces($quest['path']),
+            "a mod of the {$quest['path']} path (paths.json mods)", $quest['band'] === 'early')];
+    }
+
+    /**
+     * The weekly contracts: the quest grammar, plus what keeps a shared goal fair.
+     *
+     * @param  list<array<string, mixed>>  $contracts
+     * @return list<Finding>
+     */
+    private function contracts(array $contracts, ContentFacts $facts): array
+    {
+        $findings = [];
+        $seen = [];
+        foreach ($contracts as $contract) {
+            $subject = "contract:{$contract['key']}";
+            $criteria = $contract['criteria'];
+            if (isset($seen[$contract['key']])) {
+                $findings[] = new Finding('error', 'duplicate_key', $subject, 'the key is used twice');
+            }
+            $seen[$contract['key']] = true;
+            if (! in_array($criteria['trigger'], self::CONTRACT_TRIGGERS, true)) {
+                $findings[] = new Finding('error', 'contract_trigger', $subject, 'a contract counts only '.implode(' or ', self::CONTRACT_TRIGGERS).", not {$criteria['trigger']}: one player could fill it for everyone");
+            }
+            if (! isset($criteria['item']) && ! isset($criteria['entity'])) {
+                $findings[] = new Finding('error', 'contract_target', $subject, 'the criteria name no item and no entity, so anything counts');
+            }
+            foreach ($this->criteriaRules($criteria, $contract['target'], $facts, $facts->coreMods, 'a core mod (paths.json core_mods)') as [$code, $message, $severity]) {
+                $findings[] = new Finding($severity ?? 'error', $code, $subject, $message);
+            }
+            foreach (['icon', 'decor'] as $field) {
+                if (! $facts->isEmpty() && ! $facts->hasItem($contract[$field])) {
+                    $findings[] = new Finding('error', 'item_unknown', $subject, "{$field} {$contract[$field]} is not an item of the pack");
+                }
+            }
+            if (isset($facts->unlocks[$contract['decor']]) || isset($facts->deliveries[$contract['decor']]) || $this->isDenied($contract['decor'])) {
+                $findings[] = new Finding('error', 'contract_reward', $subject, "{$contract['decor']} moves a progression forward; a contract gives decoration only");
+            }
+        }
+        if ($contracts !== [] && array_filter($contracts, fn (array $contract) => ($contract['criteria']['conditions'] ?? []) === []) === []) {
+            $findings[] = new Finding('error', 'contract_stage_one', 'contracts', 'no contract is open to a group at stage 1');
+        }
+
+        return $findings;
+    }
+
+    /**
+     * What quests and contracts share: the mod must see the action, and the player must be able to do it.
+     *
+     * @param  array<string, mixed>  $criteria
+     * @param  list<string>  $namespaces  mods the targets may come from, named by $scope in the message
+     * @return list<array{0: string, 1: string, 2: string|null}>
+     */
+    private function criteriaRules(array $criteria, int $target, ContentFacts $facts, array $namespaces, string $scope, bool $isEarly = false): array
+    {
+        $out = [];
+        $triggerName = $criteria['trigger'];
+        $trigger = $this->registry['triggers'][$triggerName] ?? null;
 
         if ($trigger === null) {
             $out[] = ['trigger_unknown', "the mod has no trigger {$triggerName}", null];
@@ -313,8 +378,8 @@ final class ContentLint
                 } elseif (! $facts->isEmpty() && $kind === 'block' && ! $facts->isBlock($value)) {
                     $out[] = ['not_a_block', "{$value} is an item, and {$argument} is a block", null];
                 }
-                if (! in_array(self::namespace($value), $set->allowedNamespaces($quest['path']), true)) {
-                    $out[] = ['path_scope', "{$value} is not from a mod of the {$quest['path']} path (paths.json mods)", null];
+                if (! in_array(self::namespace($value), $namespaces, true)) {
+                    $out[] = ['path_scope', "{$value} is not from {$scope}", null];
                 }
             }
         }
@@ -322,12 +387,12 @@ final class ContentLint
         foreach (array_diff($trigger['required'] ?? [], array_keys($criteria)) as $missing) {
             $out[] = ['argument_missing', "trigger {$triggerName} never fires without {$missing}", null];
         }
-        if ($quest['target'] > 1 && in_array($triggerName, Triggers::LOOPABLE, true) && ($criteria['distinct_positions'] ?? false) !== true) {
+        if ($target > 1 && in_array($triggerName, Triggers::LOOPABLE, true) && ($criteria['distinct_positions'] ?? false) !== true) {
             $out[] = ['loopable_counter', "a counter on {$triggerName} needs distinct_positions: true, or one block used again and again finishes it", null];
         }
 
-        if ($triggerName === 'biomes_explored' && ! $facts->isEmpty() && $quest['target'] > $facts->biomes) {
-            $out[] = ['target_out_of_reach', "the game counts {$facts->biomes} biomes, not {$quest['target']}", null];
+        if ($triggerName === 'biomes_explored' && ! $facts->isEmpty() && $target > $facts->biomes) {
+            $out[] = ['target_out_of_reach', "the game counts {$facts->biomes} biomes, not {$target}", null];
         }
 
         $count = $criteria['count'] ?? null;
@@ -335,8 +400,8 @@ final class ContentLint
             $out[] = ['count_field', "count sums field {$count}, which trigger {$triggerName} does not have as a number", null];
         }
         $counts = $count === true || is_string($count) || ($trigger['progress'] ?? null) === 'value';
-        if ($quest['target'] > 1 && ! $counts) {
-            $out[] = ['target_without_count', "target {$quest['target']} needs count (each firing counts) or a trigger with a value", null];
+        if ($target > 1 && ! $counts) {
+            $out[] = ['target_without_count', "target {$target} needs count (each firing counts) or a trigger with a value", null];
         }
 
         $conditions = $criteria['conditions'] ?? [];
@@ -347,12 +412,12 @@ final class ContentLint
         }
 
         if (! $facts->isEmpty()) {
-            foreach ($targets as $target) {
-                foreach ($this->gateRules($target, $conditions, $facts) as $rule) {
+            foreach ($targets as $id) {
+                foreach ($this->gateRules($id, $conditions, $facts) as $rule) {
                     $out[] = $rule;
                 }
-                if ($facts->hasItem($target)) {
-                    $out = [...$out, ...$this->targetRules($triggerName, $target, $quest, $facts)];
+                if ($facts->hasItem($id)) {
+                    $out = [...$out, ...$this->targetRules($triggerName, $id, $conditions, $isEarly, $facts)];
                 }
             }
         }
@@ -375,7 +440,7 @@ final class ContentLint
      *
      * @return list<array{0: string, 1: string, 2: string|null}>
      */
-    private function targetRules(string $trigger, string $target, array $quest, ContentFacts $facts): array
+    private function targetRules(string $trigger, string $target, array $conditions, bool $isEarly, ContentFacts $facts): array
     {
         $out = [];
         if ($trigger === 'item_crafted' && ! $facts->isCraftedAtTable($target)) {
@@ -389,14 +454,14 @@ final class ContentLint
             // The world may hold it already (a waystone in a village), so making it is not the question.
             return $out;
         }
-        $stage = $this->requiredStage($quest['criteria']['conditions'] ?? [], $facts);
+        $stage = $this->requiredStage($conditions, $facts);
         $reach = $facts->reach($target);
         if ($reach === null) {
             $out[] = ['quest_reach', "no recipe or drop gives {$target}", null];
         } elseif ($reach > $stage && ! isset($facts->unlocks[$target])) {
             $out[] = ['quest_reach', "{$target} cannot be made before stage {$reach}: add stage_at_least {$reach}", null];
         }
-        if ($quest['band'] === 'early') {
+        if ($isEarly) {
             if (! in_array(self::namespace($target), $facts->coreMods, true)) {
                 $out[] = ['core_mods', "{$target} is not from a core mod (paths.json core_mods); early quests use core mods only", null];
             } elseif ($facts->coreReach($target) === null || $facts->coreReach($target) > max(1, $stage)) {

@@ -48,15 +48,15 @@ class ContractDeliveryTest extends ContractTestCase
 
     public function test_a_retried_request_counts_once_and_gets_the_same_answer(): void
     {
-        $delivery = $this->delivery($this->players[0], 8);
+        $delivery = $this->delivery($this->players[0], 11);
         $first = $this->send($delivery)->assertOk()->json('results.0');
 
         $this->travelToParis('2026-12-18 12:00');
         $again = $this->send($delivery)->assertOk()->json('results.0');
 
-        $this->assertSame([5, 3, 'share_limit'], [$first['accepted'], $first['returned'], $first['reason']]);
+        $this->assertSame([8, 3, 'share_limit'], [$first['accepted'], $first['returned'], $first['reason']]);
         $this->assertSame([...$first, 'replayed' => true], $again);
-        $this->assertSame(5, $this->live()->delivered);
+        $this->assertSame(8, $this->live()->delivered);
     }
 
     public function test_a_retry_that_mixes_old_and_new_deliveries_counts_only_the_new_one(): void
@@ -71,28 +71,27 @@ class ContractDeliveryTest extends ContractTestCase
         $this->assertSame(3, $this->live()->delivered);
     }
 
-    public function test_one_player_alone_can_finish_after_thursdays_lift(): void
+    public function test_one_player_alone_never_finishes_whatever_the_day(): void
     {
         [$player] = $this->players;
-        $this->bring($player, 15)->assertJsonPath('results.0.accepted', 5);
+        $this->bring($player, 15)->assertJsonPath('results.0.accepted', 8);
 
-        $this->runAt('2026-12-17 19:59');
-        $this->bring($player, 10)->assertJsonPath('results.0.accepted', 0);
-        $this->runAt('2026-12-17 20:00');
-        $this->bring($player, 10)->assertJsonPath('results.0.accepted', 10);
+        $this->runAt('2026-12-20 21:00');
+        $this->bring($player, 7)->assertJsonPath('results.0.accepted', 0)->assertJsonPath('results.0.reason', 'share_limit');
+
+        $this->assertSame(['open', 8], [$this->live()->status, $this->live()->lifted]);
     }
 
-    public function test_the_share_limit_reads_when_the_crate_was_brought_not_when_it_was_sent(): void
+    public function test_two_players_are_enough_when_the_others_are_away(): void
     {
-        $brought = now()->getTimestampMs();
-        $this->travelToParis('2026-12-18 12:00');
+        [$first, $second] = $this->players;
 
-        $this->bring($this->players[0], 15, ['occurred_at' => $brought])->assertJsonPath('results.0.accepted', 5);
-    }
+        $this->bring($first, 8)->assertJsonPath('results.0.accepted', 8);
+        $this->bring($second, 7)->assertJsonPath('contract.goal_covered', true);
+        $this->runAt('2026-12-16 20:00');
 
-    public function test_a_game_clock_ahead_of_the_site_does_not_lift_the_share_limit(): void
-    {
-        $this->bring($this->players[0], 15, ['occurred_at' => now()->addWeek()->getTimestampMs()])->assertJsonPath('results.0.accepted', 5);
+        $this->assertSame('completed', $this->live()->status);
+        $this->assertSame([1, 1], [$this->rewards($first), $this->rewards($second)]);
     }
 
     public function test_one_crate_earns_the_whole_reward_once(): void
@@ -104,8 +103,9 @@ class ContractDeliveryTest extends ContractTestCase
         $this->bring($player, 1);
         $this->bring($second, 5);
         $this->bring($third, 5);
-        $this->travelToParis('2026-12-17 20:00');
-        $this->bring($second, 4);
+        $this->travelToParis('2026-12-17 21:00');
+        $this->bring($second, 3);
+        $this->bring($third, 1);
         $this->assertSame(0, $this->rewards($player));
 
         $this->runAt('2026-12-18 20:00');
@@ -136,7 +136,7 @@ class ContractDeliveryTest extends ContractTestCase
         $late = $this->player();
         $inTime = $this->delivery($late, 2);
         $this->complete();
-        app(ContractEngine::class)->openNow('hull_alloy', 3);
+        app(ContractEngine::class)->openNow('spare_gears', 3);
         $this->travelToParis('2026-12-22 12:00');
 
         $this->send($inTime)->assertOk()->assertJsonPath('results.0.accepted', 1);
@@ -259,21 +259,23 @@ class ContractDeliveryTest extends ContractTestCase
         $open = $this->getJson('/api/contracts/current')->assertOk()->json();
         $this->assertSame([
             'contract' => [
-                'id' => $this->live()->id, 'key' => 'crew_bread', 'status' => 'open', 'item' => 'minecraft:bread', 'crate_size' => 16,
+                'id' => $this->live()->id, 'key' => 'crew_bread', 'status' => 'open',
+                'criteria' => ['trigger' => 'item_crafted', 'item' => 'minecraft:bread', 'count' => true], 'target' => 16,
+                'icon' => 'minecraft:bread', 'task' => $this->live()->task,
                 'name' => $this->live()->name, 'brief' => $this->live()->brief,
                 'goal' => 15, 'delivered' => 3, 'lifted' => 0, 'hold' => 3, 'goal_covered' => false, 'players' => 1,
                 'opened_at' => '2026-12-14T17:00:00Z', 'completed_at' => null, 'next_lift_at' => '2026-12-14T19:00:00Z', 'lift_max' => 5,
-                'share_max' => 5, 'share_until' => '2026-12-17T19:00:00Z',
+                'share_max' => 8,
                 'reward' => ['contents' => [['type' => 'currency', 'amount' => 150], ['type' => 'item', 'item' => 'minecraft:orange_glazed_terracotta', 'count' => 32]], 'path_xp' => 100],
             ],
             'next_opening_at' => '2026-12-21T17:00:00Z',
         ], $open);
 
         $this->travelToParis('2026-12-17 20:00');
-        $this->getJson('/api/contracts/current')->assertJsonPath('contract.share_max', null)->assertJsonPath('contract.next_lift_at', '2026-12-18T19:00:00Z');
+        $this->getJson('/api/contracts/current')->assertJsonPath('contract.share_max', 8)->assertJsonPath('contract.next_lift_at', '2026-12-18T19:00:00Z');
 
         $this->live()->update(['status' => 'completed', 'delivered' => 17, 'lifted' => 17, 'completed_at' => now()]);
-        $this->getJson('/api/contracts/current')->assertJsonPath('contract.next_lift_at', null)->assertJsonPath('contract.lifted', 15)
+        $this->getJson('/api/contracts/current')->assertJsonPath('contract.next_lift_at', null)->assertJsonPath('contract.share_max', null)->assertJsonPath('contract.lifted', 15)
             ->assertJsonPath('contract.goal_covered', true)->assertJsonPath('contract.completed_at', '2026-12-17T19:00:00Z');
 
         app(ContractEngine::class)->closeNow();
@@ -285,9 +287,9 @@ class ContractDeliveryTest extends ContractTestCase
         $this->bring($this->players[0], 3);
 
         $response = $this->getJson('/api/contracts/current')->assertOk()
-            ->assertJsonPath('contract.item', 'minecraft:bread')
+            ->assertJsonPath('contract.criteria.item', 'minecraft:bread')
             ->assertJsonPath('contract.hold', 3)
-            ->assertJsonPath('contract.share_max', 5)
+            ->assertJsonPath('contract.share_max', 8)
             ->assertJsonPath('contract.next_lift_at', '2026-12-14T19:00:00Z')
             ->assertJsonPath('next_opening_at', '2026-12-21T17:00:00Z');
 

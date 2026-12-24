@@ -1,0 +1,37 @@
+{
+  "about": "every contract waits for a later stage",
+  "contracts": [
+    {
+      "key": "gears",
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:mechanical_crafter",
+        "count": true,
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "n": 3
+          }
+        ]
+      },
+      "target": 8,
+      "icon": "create:wrench",
+      "decor": "minecraft:stone",
+      "name": {
+        "en": "Gears",
+        "fr": "Rouages"
+      },
+      "task": {
+        "en": "Craft 8",
+        "fr": "Fabriquer 8"
+      },
+      "brief": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "evidence": "A fixture, counted nowhere."
+    }
+  ],
+  "severity": "error",
+  "expect": "contract_stage_one"
+}

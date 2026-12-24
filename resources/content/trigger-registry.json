@@ -34,7 +34,7 @@
     "market_delivered": {"fields": {"item": "item"}, "status": "planned", "spec": "027"}
   },
   "values": {
-    "entity": ["twilightforest:lich", "twilightforest:naga"],
+    "entity": ["minecraft:blaze", "minecraft:zombie", "twilightforest:lich", "twilightforest:naga"],
     "dimension": ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end", "twilightforest:twilight_forest"],
     "tutorial_status": ["not_started", "in_progress", "paused", "completed", "skipped"],
     "machine": ["arffornia:smelter", "arffornia:alloy_furnace", "arffornia:assembler"]

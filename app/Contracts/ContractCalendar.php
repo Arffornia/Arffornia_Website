@@ -30,7 +30,12 @@ final class ContractCalendar
     /** The Monday (local date) an opening instant belongs to. */
     public static function week(CarbonInterface $opening): string
     {
-        return self::local($opening)->toDateString();
+        return self::localDate($opening);
+    }
+
+    public static function localDate(CarbonInterface $instant): string
+    {
+        return self::local($instant)->toDateString();
     }
 
     /** The lift of a local date. */
@@ -65,26 +70,12 @@ final class ContractCalendar
         return ($lift->gt($now) ? $lift : self::at($today->addDay(), 'lifts_at'))->utc();
     }
 
-    /**
-     * When the share limit ends: Thursday's lift. A contract opened by hand late in the week keeps the limit for at
-     * least two days, so a full warehouse does not finish it on the spot.
-     */
-    public static function shareUntil(CarbonInterface $openedAt): CarbonImmutable
-    {
-        $day = self::local($openedAt)->startOfDay();
-        while (! $day->isThursday() || self::at($day, 'lifts_at')->lt($openedAt->copy()->addHours(48))) {
-            $day = $day->addDay();
-        }
-
-        return self::at($day, 'lifts_at')->utc();
-    }
-
     private static function at(CarbonImmutable $day, string $setting): CarbonImmutable
     {
         return $day->setTimeFromTimeString((string) config("contracts.{$setting}"));
     }
 
-    private static function local(CarbonInterface $instant): CarbonImmutable
+    public static function local(CarbonInterface $instant): CarbonImmutable
     {
         return CarbonImmutable::instance($instant)->setTimezone(self::zone());
     }

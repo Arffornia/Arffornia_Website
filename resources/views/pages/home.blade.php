@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="{{ asset('css/pages/home.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pages/home-motion.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pages/badges.css') }}">
+    @if ($contract)<link rel="stylesheet" href="{{ asset('css/pages/contract-block.css') }}">@endif
     {{-- Before the first paint, so the CSS load entrance never shows the page drawn and then hidden. --}}
     <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ok');</script>
     {{-- The hero still of the theme the head script picked (x-themeScript runs first): only that one is fetched. --}}
@@ -90,6 +91,10 @@
             <x-ui.stat-tile iso="season" :label="__('home.stats.season')" :value="$stats['season']" :unit="__('home.stats.season_unit')" />
         </section>
     </div>
+
+    @if ($contract)
+        <x-contract-block :board="$contract" />
+    @endif
 
     <section class="ui-sec ui-band">
         <div class="ui-wrap home-why">

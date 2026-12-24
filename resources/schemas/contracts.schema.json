@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arffornia.com/schemas/contracts.schema.json",
+  "title": "Arffornia weekly contracts (spec 033)",
+  "description": "The shape of resources/contracts/catalogue.json. content:check also reads criteria with the quest grammar.",
+  "type": "object",
+  "required": [
+    "version",
+    "contracts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/contract"
+      }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "type": "object",
+      "required": [
+        "key",
+        "criteria",
+        "target",
+        "icon",
+        "decor",
+        "name",
+        "task",
+        "brief",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "maxLength": 64
+        },
+        "criteria": {
+          "type": "object",
+          "required": [
+            "trigger",
+            "count"
+          ],
+          "properties": {
+            "trigger": {
+              "type": "string",
+              "pattern": "^[a-z_]+$"
+            },
+            "count": {
+              "const": true
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "n"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "stage_at_least"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "target": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "decor": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "name": {
+          "type": "object",
+          "required": [
+            "en",
+            "fr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "fr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        "task": {
+          "type": "object",
+          "required": [
+            "en",
+            "fr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "fr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        "brief": {
+          "type": "object",
+          "required": [
+            "en",
+            "fr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "fr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    }
+  }
+}

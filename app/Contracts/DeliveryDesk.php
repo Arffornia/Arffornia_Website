@@ -115,7 +115,7 @@ class DeliveryDesk
             return ['accepted' => 1, 'reason' => $crates > 1 ? self::REASON_CLOSED : null];
         }
 
-        return ContractRules::accept($contract->goal, $contract->delivered, $playerCrates, $crates, $at->lt($contract->share_until));
+        return ContractRules::accept($contract->goal, $contract->delivered, $playerCrates, $crates);
     }
 
     private function count(OrbitalContract $contract, int $userId, int $accepted): void

@@ -13,12 +13,14 @@ final class ContentSet
      * @param  array<string, mixed>  $quests  the quests.json document
      * @param  array<string, array<string, mixed>>  $kits  kit id (file name) => kit document
      * @param  list<string>  $cosmetics  cosmetic keys of the catalogue
+     * @param  array<string, mixed>|null  $contracts  the weekly contracts document, null in fixtures without any
      */
     public function __construct(
         public readonly array $paths,
         public readonly array $quests,
         public readonly array $kits,
         public readonly array $cosmetics,
+        public readonly ?array $contracts = null,
     ) {}
 
     public static function fromResources(): self
@@ -30,13 +32,14 @@ final class ContentSet
         ksort($kits);
         $cosmetics = array_column(self::read(resource_path('cosmetics/catalogue.json'))['cosmetics'], 'key');
 
-        return new self(self::read(resource_path('paths/paths.json')), self::read(resource_path('paths/quests.json')), $kits, $cosmetics);
+        return new self(self::read(resource_path('paths/paths.json')), self::read(resource_path('paths/quests.json')), $kits, $cosmetics,
+            self::read(resource_path('contracts/catalogue.json')));
     }
 
-    /** @param array{paths: array<string, mixed>, quests: array<string, mixed>, kits: array<string, array<string, mixed>>, cosmetics?: list<string>} $document */
+    /** @param array{paths: array<string, mixed>, quests: array<string, mixed>, kits: array<string, array<string, mixed>>, cosmetics?: list<string>, contracts?: array<string, mixed>} $document */
     public static function fromDocument(array $document): self
     {
-        return new self($document['paths'], $document['quests'], $document['kits'], $document['cosmetics'] ?? []);
+        return new self($document['paths'], $document['quests'], $document['kits'], $document['cosmetics'] ?? [], $document['contracts'] ?? null);
     }
 
     /** @return array<string, array<string, mixed>> path key => path */

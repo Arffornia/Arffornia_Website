@@ -1,0 +1,50 @@
+/* The weekly contract on the home page (spec 033). */
+.contract__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
+.contract__goal, .contract__reward { padding: 24px 26px; }
+.contract__task { display: flex; align-items: center; gap: 18px; }
+.contract__task b { display: block; font: 600 26px/1.2 var(--ui-display); }
+.contract__label { color: var(--ui-muted); font-size: 14px; }
+
+.contract__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 84px;
+    height: 84px;
+    --ui-cut: 10px;
+    clip-path: var(--ui-chamfer);
+    background: var(--ui-well);
+}
+
+.contract__icon img, .contract__reward img { image-rendering: pixelated; }
+.contract__how { margin: 16px 0 24px; font-size: 16px; }
+.contract .ui-meter__cap { font-size: 15px; }
+.contract .ui-meter__cap b { font-size: 20px; }
+.contract__state { margin: 14px 0 0; color: var(--ui-muted); }
+.contract__state b { color: var(--ui-ok); font-weight: 600; }
+.contract__state svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+.contract__mine { display: flex; gap: 12px; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--ui-b1); }
+
+.contract__reward > p { margin: 6px 0 16px; color: var(--ui-muted); }
+.contract__reward ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.contract__reward li { display: flex; align-items: center; gap: 14px; }
+.contract__reward li svg, .contract__reward li img { flex: none; width: 36px; height: 36px; }
+.contract__reward b, .contract__rules dt { display: block; font: 600 17px/1.3 var(--ui-display); }
+.contract__reward small { display: block; color: var(--ui-muted); font-size: 14px; line-height: 1.4; }
+
+.contract__rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 24px 0 0; }
+.contract__rules dd { margin: 4px 0 0; color: var(--ui-muted); }
+.contract__next { margin: 24px 0 0; color: var(--ui-muted); }
+.contract__empty { padding: 28px 30px; }
+.contract__empty p { margin: 10px 0 0; color: var(--ui-muted); }
+
+@media (max-width: 860px) {
+    .contract__grid, .contract__rules { grid-template-columns: minmax(0, 1fr); }
+    .contract__rules { gap: 16px; }
+}
+
+@media (max-width: 480px) {
+    .contract__goal, .contract__reward { padding: 20px 18px; }
+    .contract__icon { width: 68px; height: 68px; }
+    .contract__task b { font-size: 21px; }
+}
