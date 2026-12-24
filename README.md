@@ -39,11 +39,11 @@ docker compose -f docker-compose-dev.yaml up --build -d
 
 | Command | What it does |
 |---|---|
-| `make check` | What CI runs: `composer validate`, frontend build, PHPUnit |
+| `make check` | What CI runs: `composer validate`, i18n lint, frontend build, JS typecheck and tests, PHPUnit |
 | `make test` | PHPUnit |
 | `make build` | Frontend build (`npm run build`) |
 | `make lint` | `composer validate` + i18n lint (hardcoded text in Blade) |
-| `make fmt` / `make pint-test` | Pint fix / check (not gating yet) |
+| `make fmt` / `make pint-test` | Pint fix / check (CI checks the whole repository) |
 | `make phpstan` | Larastan level 5 (not part of `check` yet: existing errors) |
 
 ## API
@@ -86,7 +86,7 @@ curl -X POST http://localhost:8000/api/auth/token/svc \
 
 Shop purchases, votes and the daily login streak queue rows in `pending_rewards`. Each row carries typed
 `contents`, never commands: `item` (`item`, `count`), `permission` (LuckPerms `node`, `value`), `rank` (LuckPerms
-`group`), `lucky_box` (`box`, `count`; a loot table the game server owns). The types are listed in
+`group`), `lucky_box` (`box`, `count`; a loot table the game server owns), `key` (`crate`, `count`), `currency` (`amount`), `cosmetic` (`key`). The types are listed in
 `App\Rewards\RewardCatalog`; a new type (pets, cosmetics) is one class there plus its handler in the mod.
 
 The game server lists a player's rewards, then claims each one with a random `Idempotency-Key` before delivering

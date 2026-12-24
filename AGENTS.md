@@ -34,11 +34,11 @@ progression, teams, shop, votes). Consumers: the NeoForge mod (`Arffornia_Mods`)
 ## Commands
 
 ```bash
-make check     # composer validate + npm run build + phpunit (what CI runs)
+make check     # composer validate + i18n lint + npm run build + JS typecheck and tests + phpunit
 make test      # vendor/bin/phpunit (sqlite :memory:)
 make build     # npm run build
 make lint      # composer validate + i18n lint (scripts/lint-i18n.php)
-make fmt       # pint (pint-test: CI checks the files a PR changes)
+make fmt       # pint (CI runs pint --test on the whole repository)
 make phpstan   # larastan level 5 (gating in CI, errors baselined in phpstan-baseline.neon)
 make tokens    # refresh public/css/tokens.css from Arffornia_Assets
 php artisan serve
@@ -65,7 +65,7 @@ php artisan route:list --path=api
 - Never put exploit details for unfixed weaknesses in public issues or PRs.
 - Do not change the JSON shape of API responses used by the mod, proxy or launcher without a ticket.
 - Money and Arffs change only through `App\Economy\Wallet`; never write `users.money` directly.
-- phpstan is gated against `phpstan-baseline.neon` (never add errors); Pint is gated on changed files.
+- phpstan is gated against `phpstan-baseline.neon` (never add errors); Pint is gated on the whole repository.
 
 ## Testing strategy
 
