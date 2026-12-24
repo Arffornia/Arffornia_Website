@@ -58,11 +58,11 @@ class PostCrashReportToDiscord
         $fields = [
             ['name' => 'Environment', 'value' => $environment, 'inline' => true],
             ['name' => 'Player', 'value' => $report->user->name ?? '?', 'inline' => true],
-            ['name' => 'Launcher', 'value' => $report->launcher_version ?: '?', 'inline' => true],
+            ['name' => 'Launcher', 'value' => $report->launcher_version ? $this->code($report->launcher_version) : '?', 'inline' => true],
             ['name' => 'Exception', 'value' => $this->code($report->first_exception ?? 'none found')],
         ];
         if ($report->comment) {
-            $fields[] = ['name' => 'Comment', 'value' => Str::limit($report->comment, 1000)];
+            $fields[] = ['name' => 'Comment', 'value' => $this->codeBlock($report->comment)];
         }
 
         return [
@@ -80,6 +80,16 @@ class PostCrashReportToDiscord
 
     private function code(string $text): string
     {
-        return '`'.Str::limit(str_replace('`', "'", $text), 1000).'`';
+        return '`'.$this->withoutBackticks((string) preg_replace('/\s+/u', ' ', $text)).'`';
+    }
+
+    private function codeBlock(string $text): string
+    {
+        return "```\n".$this->withoutBackticks($text)."\n```";
+    }
+
+    private function withoutBackticks(string $text): string
+    {
+        return Str::limit(str_replace('`', "'", $text), 1000);
     }
 }

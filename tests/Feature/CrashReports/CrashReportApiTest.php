@@ -91,12 +91,40 @@ class CrashReportApiTest extends TestCase
                 && count($request['embeds']) === 1
                 && $embed['url'] === route('admin.crash-reports.show', $id)
                 && $fields['Player'] === 'Steve'
-                && $fields['Launcher'] === '5.2.0-beta.7'
+                && $fields['Launcher'] === '`5.2.0-beta.7`'
                 && $fields['Environment'] === 'testing / staging'
                 && $fields['Exception'] === '`java.lang.Throwable: Manually triggered debug crash`'
-                && $fields['Comment'] === '@everyone help';
+                && $fields['Comment'] === "```\n@everyone help\n```";
         });
         $this->assertNotNull(CrashReport::findOrFail($id)->notified_at);
+    }
+
+    public function test_player_text_reaches_discord_as_plain_text(): void
+    {
+        Http::fake([self::WEBHOOK => Http::response(null, 204)]);
+        Sanctum::actingAs($this->player, ['user']);
+
+        $this->postJson('/api/crash-reports', $this->body([
+            'launcher_version' => "5.2`\n[a](https://b.test)",
+            'comment' => "first ``` line\n\n[text](https://example.test) **bold**",
+        ]))->assertCreated();
+
+        Http::assertSent(function (HttpRequest $request) {
+            $fields = collect($request['embeds'][0]['fields'])->pluck('value', 'name');
+
+            return $fields['Launcher'] === "`5.2' [a](https://b.test)`"
+                && $fields['Comment'] === "```\nfirst ''' line\n\n[text](https://example.test) **bold**\n```";
+        });
+    }
+
+    public function test_the_longest_comment_fits_a_discord_field(): void
+    {
+        Http::fake([self::WEBHOOK => Http::response(null, 204)]);
+        Sanctum::actingAs($this->player, ['user']);
+
+        $this->postJson('/api/crash-reports', $this->body(['comment' => str_repeat('a', 2000)]))->assertCreated();
+
+        Http::assertSent(fn (HttpRequest $request) => mb_strlen(collect($request['embeds'][0]['fields'])->pluck('value', 'name')['Comment']) <= 1024);
     }
 
     public function test_report_is_stored_without_discord_call_when_the_webhook_is_not_configured(): void
