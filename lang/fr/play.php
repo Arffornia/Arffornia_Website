@@ -50,9 +50,9 @@ return [
         'title' => 'Jouer avec un ami',
         'text' => 'L’équipe se forme en jeu, pas sur le site. Vous devez être connectés tous les deux. Une équipe partage une seule progression.',
         'steps' => [
-            'Celui qui rejoint tape /tutorial, clique sur « Rejoindre un ami » et choisit son ami dans la liste.',
-            'Son ami reçoit une demande à l’écran et clique sur « Accepter ».',
-            'Déjà dans une autre équipe ? Quitte-la d’abord avec /ftbteams party leave.',
+            'Celui qui rejoint tape /tutorial, clique sur « Rejoindre un ami » et choisit son ami dans la liste.',
+            'Son ami reçoit une demande à l’écran et clique sur « Accepter ».',
+            'Déjà dans une autre équipe ? Quitte-la d’abord avec /ftbteams party leave.',
         ],
     ],
     'site' => [
