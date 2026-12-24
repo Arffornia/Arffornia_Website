@@ -9,13 +9,15 @@
 
 @section('content')
     <div class="ui-wrap ui-page vote-wrapper">
-        <x-ui.page-head :eyebrow="__('vote.eyebrow')" :title="__('vote.title')" :lead="__('vote.lead')" />
+        <x-ui.page-head :eyebrow="__('vote.eyebrow')" :title="__('vote.title')" :lead="$isClosed ? null : __('vote.lead')" />
 
         <div class="vote-container">
             <x-ui.panel as="section" lines class="vote-sites-column">
                 <h2 class="ui-h3">{{ __('vote.sites') }}</h2>
                 <div class="content">
-                    @auth
+                    @if ($isClosed)
+                        <p class="vote-empty">{{ __('vote.closed') }}</p>
+                    @elseif (auth()->check())
                         <ol class="vote-steps">
                             <li><x-ui.hex as="span" size="sm">1</x-ui.hex>{{ __('vote.step_open') }}</li>
                             <li><x-ui.hex as="span" size="sm">2</x-ui.hex>{{ __('vote.step_check') }}</li>
@@ -38,7 +40,7 @@
                     @else
                         <p class="vote-empty">{{ __('vote.login_required') }}</p>
                         <x-ui.button :href="route('login')" size="sm">{{ __('nav.login') }}</x-ui.button>
-                    @endauth
+                    @endif
                 </div>
             </x-ui.panel>
 

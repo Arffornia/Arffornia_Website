@@ -146,6 +146,7 @@ Configuration is environment-driven (see `.env.example`). Main variables (no val
 | `ORBITAL_CONTRACT_ENABLED` (default `false`) | Weekly server contract (spec 033): API, scheduler, home page block. See `docs/api/contracts.md` |
 | `REWARDS_STREAK_TIMEZONE` | Time zone in which a "day" of the login streak starts (`Europe/Paris` by default) |
 | `VOTE_SMC_SERVER_ID` | serveurs-minecraft.org vote verification |
+| `SITE_PRIVATE_BETA` | `true` until the public opening: `/play` asks for an invitation and the vote is closed |
 | `SANCTUM_STATEFUL_DOMAINS`, `SESSION_*` | Session and Sanctum SPA auth. `SESSION_SERIALIZATION` is `json` (default since the Laravel 13 upgrade) or `php`; changing it logs every user out once |
 | `APP_WEB_DEFAULT_LOCALE` | Website language when the visitor has no cookie or matching `Accept-Language` (`fr` by default) |
 | `APP_API_DEFAULT_LOCALE` | API language when the request has no `?locale=`, cookie or matching `Accept-Language` (`en` by default) |

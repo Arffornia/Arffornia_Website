@@ -23,11 +23,11 @@ return [
             ],
             'steps' => [
                 'Vérifie ta puce : menu Pomme > À propos de ce Mac. « Puce : Apple M… » = Apple Silicon ; « Processeur : Intel » = Intel.',
-                'Télécharge le fichier correspondant dans les versions du launcher (https://github.com/Arffornia/Arffornia_Launcher_V.5.2/releases) : le .dmg « arm64 » pour Apple Silicon, le .dmg « x64 » pour Intel.',
+                'Télécharge le fichier correspondant dans les versions du launcher (https://github.com/Arffornia/Arffornia_Launcher_V.5.2/releases) : le .dmg « arm64 » pour Apple Silicon, l’autre .dmg pour Intel.',
                 'Ouvre le .dmg et glisse Arffornia dans Applications.',
                 'Premier lancement : ouvre Arffornia. macOS indique qu\'il ne peut pas vérifier l\'app, car Arffornia est gratuit et n\'est pas notarié par Apple. Clique sur Terminé.',
                 'Ouvre Réglages Système > Confidentialité et sécurité, descends jusqu\'à « Arffornia a été bloqué », clique sur Ouvrir quand même et confirme avec ton mot de passe. À faire une seule fois par version du launcher.',
-                'Connecte-toi avec Microsoft et clique sur Jouer. Le premier démarrage télécharge Java 21 pour ton Mac et environ 330 mods : il prend un moment.',
+                'Connecte-toi avec Microsoft et clique sur Jouer. Le premier démarrage télécharge Java 21 pour ton Mac et les mods : il prend un moment.',
             ],
             'notes' => [
                 'Mémoire : le jeu utilise jusqu\'à 8 Go. Un Mac avec 16 Go de mémoire ou plus est recommandé ; avec 8 Go, ferme les autres applications.',

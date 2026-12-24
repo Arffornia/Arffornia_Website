@@ -6,6 +6,9 @@ return [
 
     'discord_url' => env('SITE_DISCORD_URL', 'https://discord.gg/CWH6w67'),
     'launcher_url' => env('SITE_LAUNCHER_URL', 'https://github.com/Arffornia/Arffornia_Launcher_V.5.2/releases/latest'),
+    'launcher_release_api' => 'https://api.github.com/repos/Arffornia/Arffornia_Launcher_V.5.2/releases/latest',
+    // Only invited players can join: the play page says so and the vote stays closed. Turn it off at the public opening.
+    'private_beta' => (bool) env('SITE_PRIVATE_BETA', true),
     'map_url' => env('SITE_MAP_URL', 'https://map.arffornia.com/'),
 
     // Server List Ping target for the online count (host:port, usually the Velocity proxy). Empty: no count.

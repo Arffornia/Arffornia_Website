@@ -68,7 +68,7 @@
             <h1 class="ui-h1">{{ __('home.hero.title') }} <em>{{ __('home.hero.title_accent') }}</em></h1>
             <p>{{ __('home.hero.lead', ['mods' => $stats['mods']]) }}</p>
             <div class="home-hero__ctas">
-                <x-ui.button :href="config('site.launcher_url')">{{ __('home.hero.download') }}</x-ui.button>
+                <x-ui.button :href="route('play')">{{ __('home.hero.download') }}</x-ui.button>
                 <x-ui.button :href="config('site.discord_url')" variant="ghost">{{ __('home.hero.discord') }}</x-ui.button>
             </div>
             @if ($stats['online'] !== null)

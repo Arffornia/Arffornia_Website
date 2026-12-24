@@ -10,6 +10,7 @@ use App\Http\Controllers\CrashReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PlayController;
 use App\Http\Controllers\PlayerGraphController;
 use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProgressionEditorController;
@@ -48,6 +49,9 @@ Route::get('/reglement', function () {
 Route::view('/legal', 'pages.legal', ['page' => 'notice', 'updated' => '2026-10-31'])->name('legal.notice');
 Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-12-24'])->name('legal.privacy');
 Route::view('/terms', 'pages.legal', ['page' => 'terms', 'updated' => '2026-10-31'])->name('legal.terms');
+
+// First visit: invitation, launcher, first start (text in lang/{en,fr}/play.php)
+Route::get('/play', [PlayController::class, 'show'])->name('play');
 
 // Player FAQ (text in lang/{en,fr}/faq.php)
 Route::view('/faq', 'pages.faq')->name('faq');

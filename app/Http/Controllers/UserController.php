@@ -231,7 +231,7 @@ class UserController extends Controller
 
         Toast::success(__('messages.auth.welcome', ['name' => $user->name]));
 
-        return redirect('/');
+        return redirect()->intended($user->last_connexion === null ? route('play') : '/');
     }
 
     /**

@@ -26,7 +26,8 @@ class VoteController extends Controller
     public function showVotePage(): View
     {
         return view('pages.vote', [
-            'votingSites' => config('voting.sites'),
+            'votingSites' => config('site.private_beta') ? [] : config('voting.sites'),
+            'isClosed' => (bool) config('site.private_beta'),
             'monthlyTop' => $this->voteService->getCurrentMonthTopVoters(10),
             'allTimeTop' => $this->voteService->getAllTimeTopVoters(10),
         ]);

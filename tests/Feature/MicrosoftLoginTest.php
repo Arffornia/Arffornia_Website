@@ -88,10 +88,20 @@ class MicrosoftLoginTest extends TestCase
         $response = $this->withSession([self::STATE_KEY => 'expected-state'])
             ->get('/login/connect?code=the-code&state=expected-state');
 
-        $response->assertRedirect('/')->assertSessionHas('toasts', [['type' => 'success', 'message' => 'Welcome Notch!']]);
+        $response->assertRedirect('/play')->assertSessionHas('toasts', [['type' => 'success', 'message' => 'Welcome Notch!']]);
         $this->assertAuthenticated();
         $this->assertSame('Notch', User::where('uuid', '069a79f444e94726a5befca90e38aaf5')->sole()->name);
         $this->assertNull(session(self::STATE_KEY), 'state must be single use');
+    }
+
+    public function test_a_player_already_seen_in_game_goes_back_to_the_home_page(): void
+    {
+        User::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5', 'last_connexion' => now()]);
+        $this->fakeOauth()->shouldReceive('fetchProfileWithOAuthUI')->andReturn($this->profile());
+
+        $this->withSession([self::STATE_KEY => 'expected-state'])
+            ->get('/login/connect?code=the-code&state=expected-state')
+            ->assertRedirect('/');
     }
 
     public function test_callback_with_wrong_state_is_rejected(): void
