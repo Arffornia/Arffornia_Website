@@ -16,6 +16,7 @@ class VoteCooldownTest extends TestCase
 
     public function test_vote_during_cooldown_is_refused_with_the_time_left_without_ago_or_from_now(): void
     {
+        config(['site.private_beta' => false]);
         $this->travelTo(now()->startOfHour());
         Stage::factory()->create();
         $user = User::factory()->create();
