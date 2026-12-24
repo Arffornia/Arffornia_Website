@@ -4,6 +4,7 @@ namespace Tests\Feature\Tutorials;
 
 use App\Models\TutorialEvent;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Api\ApiTestCase;
 
 class TutorialEventApiTest extends ApiTestCase
@@ -59,6 +60,23 @@ class TutorialEventApiTest extends ApiTestCase
 
         $response->assertUnprocessable();
         $this->assertSame(0, TutorialEvent::count());
+    }
+
+    #[DataProvider('entriesOfTheGame')]
+    public function test_every_way_the_game_starts_a_tutorial_is_recorded(string $entry): void
+    {
+        $event = $this->event(['event' => 'tutorial_started', 'outcome' => null, 'entry' => $entry, 'party_size' => 1]);
+
+        $this->send([$event])->assertOk();
+
+        $this->assertDatabaseHas('tutorial_events', ['event_id' => $event['id'], 'entry' => $entry]);
+    }
+
+    public static function entriesOfTheGame(): array
+    {
+        $entries = ['card', 'gate', 'command', 'menu', 'resume', 'queue', 'tour', 'lesson', 'plot', 'login', 'admin', 'bot'];
+
+        return array_combine($entries, array_map(fn (string $entry) => [$entry], $entries));
     }
 
     public function test_free_text_fields_are_not_accepted_or_stored(): void

@@ -31,7 +31,7 @@ class TutorialEvent extends Model
 
     public const EVENTS = ['welcome_choice', 'tutorial_started', 'tutorial_step_done', 'tutorial_left', 'tutorial_completed', 'tip_shown', 'tip_category_changed'];
 
-    public const ENTRIES = ['card', 'gate', 'chip', 'command', 'guide'];
+    public const ENTRIES = ['card', 'gate', 'chip', 'command', 'guide', 'menu', 'resume', 'queue', 'tour', 'lesson', 'plot', 'login', 'admin', 'bot'];
 
     public const REASONS = ['leave', 'disconnect', 'skip_tutorial'];
 
