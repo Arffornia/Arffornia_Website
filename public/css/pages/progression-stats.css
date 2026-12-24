@@ -867,7 +867,7 @@
 
 .ps-stack__part,
 .ps-legend__swatch {
-    background: color-mix(in srgb, var(--arf-color-brand-orange) var(--ps-mix), var(--arf-color-plum-950));
+    background: color-mix(in srgb, var(--ui-bar-hot) var(--ps-mix), var(--arf-color-plum-950));
 }
 
 .ps-stack__part {

@@ -5,6 +5,7 @@ type Found = { text: string; element: string; colors: number[][]; opacity: numbe
 
 const HIDE_TEXT = `*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important;
   text-shadow: none !important; transition: none !important; caret-color: transparent !important; }
+  ::placeholder { color: transparent !important; }
   text, tspan { fill: transparent !important; }
   [data-contrast-clip] { background-image: none !important; }`;
 
@@ -12,8 +13,8 @@ const HIDE_TEXT = `*, *::before, *::after { color: transparent !important; -webk
  * WCAG contrast of every visible text of the page against the pixels really painted behind it (pictures, gradients
  * and scenes included): the text is read from the DOM, then hidden, and the page is photographed.
  */
-export async function measureContrast(page: Page): Promise<TextRun[]> {
-  const found = await page.evaluate(collectTexts);
+export async function measureContrast(page: Page, within = 'body'): Promise<TextRun[]> {
+  const found = await page.evaluate(collectTexts, within);
   const style = await page.addStyleTag({ content: HIDE_TEXT });
   const photo = await page.screenshot({ fullPage: true, animations: 'disabled' });
   await style.evaluate((element) => (element as Element).remove());
@@ -26,7 +27,7 @@ export async function measureContrast(page: Page): Promise<TextRun[]> {
   }
 }
 
-function collectTexts(): Found[] {
+function collectTexts(within: string): Found[] {
   const channels = (color: string): number[] => {
     const parts = (color.match(/[\d.]+/g) ?? []).map(Number);
     const scale = color.startsWith('color(srgb') ? 255 : 1;
@@ -47,6 +48,7 @@ function collectTexts(): Found[] {
     const element = node.parentElement;
     const text = (node.textContent ?? '').trim().replace(/\s+/g, ' ');
     if (!text || !element || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test(element.tagName)) continue;
+    if (!element.closest(within)) continue;
     if (element.closest('[disabled], [aria-disabled="true"], [inert]')) continue;
     if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
 
@@ -86,6 +88,24 @@ function collectTexts(): Found[] {
       opacity,
       need: isLarge ? 3 : 4.5,
       rects: boxes.map(([x, y, width, height]) => [x + scrollX, y + scrollY, width, height]),
+    });
+  }
+
+  // What is typed in a field, or its placeholder, is no text node of the page.
+  for (const field of document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+    if (/^(checkbox|radio|file|hidden|range|color|image)$/.test(field.type) || field.disabled || field.closest('[inert]')) continue;
+    const text = field.value || field.placeholder;
+    const box = field.getBoundingClientRect();
+    if (!text || !field.closest(within) || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (box.width < 8 || box.height < 8 || isCutOff(field, [box.x, box.y, box.width, box.height])) continue;
+    const style = getComputedStyle(field, field.value ? null : '::placeholder');
+    found.push({
+      text: text.slice(0, 40),
+      element: `field ${field.name || field.className || field.tagName.toLowerCase()}`,
+      colors: [channels(style.color)],
+      opacity: Number(style.opacity),
+      need: 4.5,
+      rects: [[box.x + scrollX + 3, box.y + scrollY + 3, box.width - 6, box.height - 6]],
     });
   }
   return found;

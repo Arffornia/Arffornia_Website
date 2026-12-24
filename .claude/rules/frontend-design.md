@@ -22,7 +22,8 @@ paths:
   `--ui-accent-big` for 24px and more. Cards take their corners and shadow from `--ui-panel-clip`, `--ui-bevel` and
   `--ui-panel-shadow` (a clip would cut the shadow off). `.ui-scene` marks text over a scene and follows the theme,
   `.ui-dark` marks text over a photo and stays light on dark. `e2e/tests/contrast.spec.ts` measures every page in both
-  themes: add new pages to its list. After a change, run `tools/sync-site-theme.sh` in Arffornia_Launcher. The day loops
+  themes: add new pages to its list. The progression graph is a package of its own, also used by the launcher and the
+  game: its light colours are in `packages/progression-graph/src/style.css` and repeat the values of `theme.css`. After a change, run `tools/sync-site-theme.sh` in Arffornia_Launcher. The day loops
   of the hero end on `--ui-bg` (`PAGE` in the Assets `build.sh`, `THEMES.day` in `factory.js`): change them together.
 - Site design (direction 6): `public/css/ui.css` holds the base, navbar,
   footer and the shared pieces; `resources/views/components/ui/*` are their Blade components (`x-ui.button`,

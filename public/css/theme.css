@@ -26,6 +26,8 @@
     --ui-dim: #8f7d8a;
     --ui-accent: #ff9a3c;
     --ui-accent-big: #ff9a3c; /* the same orange in titles of 24px and more, which stay readable with less contrast */
+    --ui-link-strong: #ff7300;
+    --ui-bar-hot: #ff7300; /* carries white figures */
     --ui-rank: #ffcf7a;
     --ui-danger: #ff6b6b;
     --ui-ok: #4fd68a;
@@ -168,6 +170,8 @@
     --ui-dim: #6a5340;
     --ui-accent: #a13d08;
     --ui-accent-big: #c94c00;
+    --ui-link-strong: #a13d08;
+    --ui-bar-hot: #b84400;
     --ui-rank: #a13d08;
     --ui-danger: #a82020;
     --ui-ok: #17663a;
@@ -176,7 +180,7 @@
 
     --ui-shade: 92 52 18;
     --ui-shade-k: 0.7;
-    --ui-glow: rgba(255, 150, 50, 0.2);
+    --ui-glow: rgba(255, 150, 50, 0.1);
     --ui-grid-line: rgba(120, 78, 38, 0.05);
     --ui-sheen: rgba(255, 170, 90, 0.08);
     --ui-sheen-strong: rgba(255, 170, 90, 0.12);

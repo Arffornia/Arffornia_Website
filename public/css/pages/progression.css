@@ -120,7 +120,7 @@ body > footer {
 .progression-stats-link {
     display: inline-block;
     margin-bottom: 10px;
-    color: var(--arf-color-brand-orange);
+    color: var(--ui-link-strong);
     font-weight: 600;
 }
 
