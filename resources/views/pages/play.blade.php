@@ -61,6 +61,16 @@
                 </ol>
             </x-ui.panel>
 
+            <x-ui.panel as="section" class="ui-prose text-page__card" id="team">
+                <h2>{{ __('play.team.title') }}</h2>
+                <p>{{ __('play.team.text') }}</p>
+                <ol>
+                    @foreach (__('play.team.steps') as $step)
+                        <li><p>{{ $step }}</p></li>
+                    @endforeach
+                </ol>
+            </x-ui.panel>
+
             <x-ui.panel as="section" class="ui-prose text-page__card" id="site">
                 <h2>{{ __('play.site.title') }}</h2>
                 @auth

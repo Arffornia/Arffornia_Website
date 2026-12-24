@@ -50,7 +50,7 @@
                 <dl class="profile-facts" data-profile-facts>
                     <div>
                         <dt>{{ __('profile.facts.team') }}</dt>
-                        <dd>@if ($user->team)<x-ui.px-icon name="users" />{{ $user->team->name }}@else{{ __('profile.facts.no_team') }}@endif</dd>
+                        <dd>@if ($user->team)<x-ui.px-icon name="users" />{{ $user->team->name }}@else{{ __('profile.facts.no_team') }}@if ($profile['is_owner'])<a class="profile-facts__link" href="{{ route('play') }}#team">{{ __('profile.facts.find_team') }}</a>@endif @endif</dd>
                     </div>
                     <div>
                         <dt>{{ __('profile.facts.working_on') }}</dt>

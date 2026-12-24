@@ -24,6 +24,7 @@ return [
     'facts' => [
         'team' => 'Team',
         'no_team' => 'Plays solo',
+        'find_team' => 'Play with a friend',
         'working_on' => 'Working on',
         'nothing_targeted' => 'No milestone picked',
         'joined' => 'Joined',

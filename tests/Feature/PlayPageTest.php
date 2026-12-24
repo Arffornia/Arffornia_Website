@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Progression;
 use App\Models\Stage;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PlayPageTest extends TestCase
@@ -69,5 +72,33 @@ class PlayPageTest extends TestCase
             ->assertSee('Voting opens with the public server')
             ->assertDontSee('vote crate key')
             ->assertDontSee('vote.php?id=', false);
+    }
+
+    public function test_the_page_says_how_to_team_up_in_each_language(): void
+    {
+        Http::fake(['api.github.com/*' => Http::response([], 500)]);
+
+        $this->withUnencryptedCookie('locale', 'en')->get('/play')->assertSee('id="team"', false)->assertSeeInOrder(['Play with a friend', '/tutorial', 'Join a friend']);
+        $this->withUnencryptedCookie('locale', 'fr')->get('/play')->assertSeeInOrder(['Jouer avec un ami', '/tutorial', 'Rejoindre un ami']);
+    }
+
+    private function team(): Team
+    {
+        $progression = Progression::create(['max_stage_id' => Stage::firstOrFail()->id, 'completed_milestones' => []]);
+
+        return Team::create(['id' => (string) Str::uuid(), 'name' => 'Crew', 'progression_id' => $progression->id]);
+    }
+
+    public function test_only_a_solo_player_is_pointed_to_it_from_their_own_profile(): void
+    {
+        Stage::factory()->create();
+        $solo = User::factory()->create();
+        $member = User::factory()->create(['team_id' => $this->team()->id]);
+        $link = route('play').'#team';
+
+        $this->actingAs($solo)->get('/profile')->assertSee($link, false);
+        $this->actingAs($solo)->get("/profile/{$member->name}")->assertDontSee($link, false);
+        $this->actingAs($member)->get('/profile')->assertDontSee($link, false);
+        $this->actingAs($member)->get("/profile/{$solo->name}")->assertDontSee($link, false);
     }
 }
