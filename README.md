@@ -6,7 +6,7 @@ REST API used by the NeoForge mod, the Velocity proxy and the launcher. It is th
 players, progression, teams, shop and votes. Players sign in with Microsoft / Xbox Live; API callers use
 Laravel Sanctum bearer tokens. Production runs on Kubernetes (Helm chart in `charts/arffornia-website`).
 
-Architecture docs (coming soon): https://arffornia.github.io/docs/
+Architecture docs: https://arffornia.github.io/docs/components/website/
 
 ## Requirements
 
@@ -62,9 +62,9 @@ All routes are prefixed with `/api`. The source of truth is `routes/api.php` (`p
 | POST | `auth/token/ms` | Microsoft access token | none known |
 | POST | `vote/nuvotifier` | role `nuvotifier_service` | proxy |
 | GET | `paths`, `players/{playerUuid}/paths` | public | mod |
-| GET | `paths/quests` | role `reward_service` | none yet |
+| GET | `paths/quests` | role `reward_service` | mod |
 | POST | `players/{playerUuid}/paths/active` | the player or the game server | mod |
-| POST | `players/{playerUuid}/paths/xp`, `players/{playerUuid}/paths/tutorial` | the game server | none yet |
+| POST | `players/{playerUuid}/paths/xp`, `players/{playerUuid}/paths/tutorial` | the game server | mod |
 | POST | [`problem-reports`](docs/api/problem-reports.md) | role `reward_service` | mod |
 | POST | `player/ensure-exists` | role `admin` or `user_editor` | mod |
 | GET | `rewards/pending?player_uuid=` | role `admin` or `reward_service` | mod |
