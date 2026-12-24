@@ -6,51 +6,117 @@ use App\Content\ContentSet;
 use Tests\TestCase;
 
 /**
- * The early content of the private demo against its progression (docs `slice-2026-12.json`), which is not the
+ * The content of the private demo against its pack and its progression (docs `slice-2026-12.json`), which is not the
  * published model `content:check` reads. The fixture comes from scripts/content/demo_slice_facts.py.
  */
 class DemoSliceContentTest extends TestCase
 {
-    /** A new player gets the kits of levels 1 and 2 and the early quests during stage 1. */
-    public function test_early_kits_and_quests_ask_for_nothing_beyond_stage_one(): void
+    /** Not a path kit: the owner decides what the paid pack holds, and payments are off in the demo. */
+    private const MISSING_FROM_THE_PAID_PACK = [
+        'supporter: statues:player_statue',
+        'supporter: handcrafted:fancy_painting',
+    ];
+
+    public function test_every_kit_holds_only_items_of_the_demo_pack(): void
     {
-        $content = ContentSet::fromResources();
+        $mods = $this->slice()['mods'];
+        $missing = $this->kitEntries(fn (array $entry) => ! in_array(explode(':', $entry['item'])[0], $mods, true));
+
+        $this->assertSame(self::MISSING_FROM_THE_PAID_PACK, $missing);
+    }
+
+    public function test_no_kit_holds_an_item_a_milestone_unlocks(): void
+    {
+        $locked = $this->slice()['locked'];
+
+        $this->assertSame([], $this->kitEntries(fn (array $entry) => isset($locked[$entry['item']])));
+    }
+
+    public function test_no_kit_holds_an_item_a_player_cannot_make_during_stage_one(): void
+    {
+        $mods = $this->slice()['mods'];
+
+        $this->assertSame([], $this->kitEntries(fn (array $entry) => in_array(explode(':', $entry['item'])[0], $mods, true)
+            && $this->isBeyondStageOne($entry['item'])));
+    }
+
+    public function test_no_kit_does_a_real_share_of_a_delivery(): void
+    {
+        $delivered = $this->slice()['delivered'];
+        $share = (float) config('paths.kit_delivery_share');
+
+        $this->assertSame([], $this->kitEntries(fn (array $entry) => isset($delivered[$entry['item']])
+            && $entry['count'] > $delivered[$entry['item']] * $share));
+    }
+
+    public function test_early_quests_ask_for_nothing_beyond_stage_one(): void
+    {
         $late = [];
-        foreach ($content->pathsByKey() as $path) {
-            foreach (array_filter($path['levels'], fn (array $level) => $level['level'] <= 2) as $level) {
-                foreach ($content->kits[$level['kit']]['contents'] as $entry) {
-                    $late += $this->beyondStageOne("kit {$level['kit']}", $entry['item']);
-                }
-            }
-        }
-        foreach ($content->questList() as $quest) {
-            $target = $quest['criteria']['item'] ?? $quest['criteria']['block'] ?? null;
-            if ($quest['band'] === 'early' && $quest['status'] !== 'retired' && $target !== null) {
-                $late += $this->beyondStageOne("quest {$quest['key']}", $target);
+        foreach ($this->livingQuests() as $key => $quest) {
+            $target = $this->target($quest);
+            if ($quest['band'] === 'early' && $target !== null && $this->isBeyondStageOne($target)) {
+                $late[] = "{$key}: {$target}";
             }
         }
 
         $this->assertSame([], $late);
     }
 
-    public function test_no_kit_holds_an_item_a_milestone_unlocks(): void
+    public function test_no_quest_opens_before_the_milestone_that_unlocks_its_target(): void
     {
         $locked = $this->slice()['locked'];
-        $held = [];
+        $early = [];
+        foreach ($this->livingQuests() as $key => $quest) {
+            $gate = $locked[$this->target($quest) ?? ''] ?? null;
+            if ($gate === null) {
+                continue;
+            }
+            $waits = array_filter($quest['criteria']['conditions'] ?? [], fn (array $condition) => match ($condition['type']) {
+                'team_has' => ($condition['milestone'] ?? null) === $gate['milestone'],
+                'stage_at_least' => $condition['n'] >= $gate['stage'],
+                default => false,
+            });
+            if ($waits === []) {
+                $early[] = "{$key} opens before {$gate['milestone']}";
+            }
+        }
+
+        $this->assertSame([], $early);
+    }
+
+    /**
+     * @param  callable(array<string, mixed>): bool  $matches
+     * @return list<string> the matching item entries of every kit, as `kit: item`
+     */
+    private function kitEntries(callable $matches): array
+    {
+        $found = [];
         foreach (ContentSet::fromResources()->kits as $id => $kit) {
-            foreach (array_column($kit['contents'], 'item') as $item) {
-                if (isset($locked[$item])) {
-                    $held[] = "{$id}: {$item}";
+            foreach ($kit['contents'] as $entry) {
+                if ($entry['type'] === 'item' && $matches($entry)) {
+                    $found[] = "{$id}: {$entry['item']}";
                 }
             }
         }
 
-        // Known: what replaces the jar in this kit is not decided yet (website#309).
-        $this->assertSame(['arcane_4: ars_nouveau:source_jar'], $held);
+        return $found;
     }
 
-    /** @return array<string, string> empty when the item is there at stage 1 */
-    private function beyondStageOne(string $where, string $item): array
+    /** @return array<string, array<string, mixed>> */
+    private function livingQuests(): array
+    {
+        $quests = array_filter(ContentSet::fromResources()->questList(), fn (array $quest) => $quest['status'] !== 'retired');
+
+        return array_column($quests, null, 'key');
+    }
+
+    /** @param array<string, mixed> $quest */
+    private function target(array $quest): ?string
+    {
+        return $quest['criteria']['item'] ?? $quest['criteria']['block'] ?? null;
+    }
+
+    private function isBeyondStageOne(string $item): bool
     {
         $sources = json_decode(file_get_contents(resource_path('content/world-sources.json')), true)['items'];
         $slice = $this->slice();
@@ -61,12 +127,14 @@ class DemoSliceContentTest extends TestCase
             }
         }
         $stage = $sources[$item]['stage'] ?? $reach;
-        $stage = $stage === 'never' ? 'never' : max((int) $stage, $slice['locked'][$item] ?? 0);
 
-        return $stage === 'never' || $stage > 1 ? ["{$where}: {$item}" => "stage {$stage}"] : [];
+        return $stage === 'never' || max((int) $stage, $slice['locked'][$item]['stage'] ?? 0) > 1;
     }
 
-    /** @return array{locked: array<string, int>, reach: array<string, list<string>>} */
+    /**
+     * @return array{mods: list<string>, locked: array<string, array{stage: int, milestone: string}>,
+     *     delivered: array<string, int>, reach: array<string, list<string>>}
+     */
     private function slice(): array
     {
         return json_decode(file_get_contents(base_path('tests/fixtures/content/demo-slice.json')), true, flags: JSON_THROW_ON_ERROR);

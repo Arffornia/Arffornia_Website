@@ -22,14 +22,18 @@ Needs a recipe dump (`/arffornia dump recipes` on a server with the pack) and a 
 
 ```bash
 php artisan content:facts --dump=<dump dir> --model=<model.json> [--lock=<modList.lock.json>]
-python3 -I scripts/content/world_facts.py --docs <Arffornia/docs checkout> --dump <dump dir> --model <model.json> \
-    --mods <pack mods folder> --minecraft <1.21.1 client jar>
+python3 -I scripts/content/world_facts.py --docs <Arffornia/docs checkout> --dump <dump dir> \
+    --core-dump <demo pack dump> --model <model.json> --mods <pack mods folder> --minecraft <1.21.1 client jar>
 php artisan content:check
 ```
 
-The committed facts come from the 2026-12-16 dump, the published staging model (version 6) and
-`recipe_graph.py` of docs#194 (3e6b772), which no longer treats craftable seeds as free. Use the same model for both
-commands: `content:check` refuses facts from two models.
+The committed facts come from the 2026-12-16 dump, the published staging model (version 6), and for the core mods the
+2026-12-22 dump of the demo pack, which holds those mods and their libraries. The checker is `recipe_graph.py` of
+docs@bbbc55b: an item no recipe makes counts as found only with a proof, in the docs' `world-sources.json` or in ours.
+Use the same model for both commands: `content:check` refuses facts from two models.
+
+`tests/fixtures/content/demo-slice.json` is the same for the progression of the private demo, which is another model:
+`scripts/content/demo_slice_facts.py` writes it and `DemoSliceContentTest` reads it. A kit holds only items of both packs.
 
 ## Write content
 

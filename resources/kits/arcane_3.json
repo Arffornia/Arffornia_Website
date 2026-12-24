@@ -7,22 +7,22 @@
   "contents": [
     {
       "type": "item",
-      "item": "occultism:divination_rod",
+      "item": "ars_nouveau:sourceberry_sack",
       "count": 1
     },
     {
       "type": "item",
-      "item": "occultism:datura_seeds",
-      "count": 8
+      "item": "ars_nouveau:red_archwood_sapling",
+      "count": 2
     },
     {
       "type": "item",
-      "item": "forbidden_arcanus:arcane_crystal",
-      "count": 4
+      "item": "ars_nouveau:green_archwood_sapling",
+      "count": 2
     },
     {
       "type": "item",
-      "item": "irons_spellbooks:firefly_jar",
+      "item": "ars_nouveau:purple_archwood_sapling",
       "count": 2
     }
   ]

@@ -2,7 +2,8 @@
   "format": "arffornia.content-denylist/1",
   "_about": "Items no kit may hold (spec 027 P3: never a tool that changes the pace of a stage). Patterns are shell globs on the registry id. content:check warns when a pattern matches nothing in the content facts, so a renamed item does not slip through. kit_waivers: items a path kit may give before their stage, each with a reason.",
   "kit_waivers": [
-    {"item": "statues:player_statue", "reason": "decoration: a statue of the player that no recipe uses"}
+    {"item": "create:wrench", "reason": "needs a pressed gold sheet; a tool no recipe uses"},
+    {"item": "create:goggles", "reason": "needs a pressed gold sheet; a tool no recipe uses"}
   ],
   "entries": [
     {"pattern": "minecraft:elytra", "reason": "flight"},
