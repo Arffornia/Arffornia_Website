@@ -176,7 +176,7 @@
 .arf-pg__node.is-available .arf-pg__tile { stroke: var(--pg-orange); }
 .arf-pg__node.is-available .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: .28; }
 .arf-pg__node.is-locked .arf-pg__tile { fill: var(--pg-surface); stroke-dasharray: 4 3; }
-.arf-pg__node.is-locked .arf-pg__caption { fill: var(--pg-locked-ink); }
+.arf-pg__node.is-locked .arf-pg__caption, .arf-pg__node.is-locked .arf-pg__fallback { fill: var(--pg-locked-ink); }
 /* The whole graph stays visible, but only what the player can select stands out: locked milestones recede.
    Some colour stays so items that differ only by colour (the Green Thumb seeds) still read apart. */
 .arf-pg__node.is-locked { opacity: var(--pg-locked-opacity); filter: saturate(.35); }

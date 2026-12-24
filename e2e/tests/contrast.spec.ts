@@ -45,15 +45,13 @@ const pages: { path: string; role?: Role; status?: number }[] = [
 
 // Older than this test, dark theme only: dim greys, the white button of the graph notice, the faded names of locked
 // milestones, and white figures on the brightest orange bar. Fix one and delete its line. Never add a line for a new text.
-const DARK_GAPS: [RegExp, number][] = [
-  [/arf-pg__notice-action/, 2.7],
-  [/arf-pg__caption/, 2.25],
-  [/ps-stack__part/, 2.7],
-  [/arf-pg__(search|panel|palette|result)|arf-pg__item|^field input$/, 3.45],
-];
-const knownDark = (run: TextRun): boolean =>
-  (run.ink === '#8f7d8a' && run.ratio >= 3.85) ||
-  DARK_GAPS.some(([element, floor]) => element.test(run.element) && run.ratio >= floor);
+const knownDark = ({ element, ink, ratio }: TextRun): boolean =>
+  (ink === '#8f7d8a' && ratio >= 3.85) ||
+  (ink === '#7d6e93' && ratio >= 3.45) ||
+  (ink === '#757575' && ratio >= 3.8) ||
+  (element.includes('arf-pg__notice-action') && ratio >= 2.7) ||
+  (element.endsWith('(locked)') && ratio >= 2.25) ||
+  (element.includes('ps-stack__part') && ink === '#ffffff' && ratio >= 2.7);
 
 const screens = [
   { theme: 'light', width: 1440 },

@@ -83,7 +83,7 @@ function collectTexts(within: string): Found[] {
     const name = (target: Element | null): string => (target ? [target.tagName.toLowerCase(), ...target.classList].join('.') : '');
     found.push({
       text: text.slice(0, 40),
-      element: `${name(element.parentElement)} > ${name(element)}`,
+      element: `${name(element.parentElement)} > ${name(element)}${element.closest('.arf-pg__node.is-locked') ? ' (locked)' : ''}`,
       colors,
       opacity,
       need: isLarge ? 3 : 4.5,
@@ -91,19 +91,22 @@ function collectTexts(within: string): Found[] {
     });
   }
 
-  // What is typed in a field, or its placeholder, is no text node of the page.
-  for (const field of document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+  // What a field shows is no text node of the page.
+  for (const field of document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select')) {
     if (/^(checkbox|radio|file|hidden|range|color|image)$/.test(field.type) || field.disabled || field.closest('[inert]')) continue;
-    const text = field.value || field.placeholder;
+    const placeholder = field.value || field instanceof HTMLSelectElement ? '' : field.placeholder;
+    const text = placeholder || (field instanceof HTMLSelectElement ? field.selectedOptions[0]?.text : field.value);
     const box = field.getBoundingClientRect();
     if (!text || !field.closest(within) || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     if (box.width < 8 || box.height < 8 || isCutOff(field, [box.x, box.y, box.width, box.height])) continue;
-    const style = getComputedStyle(field, field.value ? null : '::placeholder');
+    const style = getComputedStyle(field, placeholder ? '::placeholder' : null);
+    let opacity = placeholder ? Number(style.opacity) : 1;
+    for (let parent: Element | null = field; parent; parent = parent.parentElement) opacity *= Number(getComputedStyle(parent).opacity);
     found.push({
       text: text.slice(0, 40),
       element: `field ${field.name || field.className || field.tagName.toLowerCase()}`,
       colors: [channels(style.color)],
-      opacity: Number(style.opacity),
+      opacity,
       need: 4.5,
       rects: [[box.x + scrollX + 3, box.y + scrollY + 3, box.width - 6, box.height - 6]],
     });
