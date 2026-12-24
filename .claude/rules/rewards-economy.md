@@ -79,6 +79,10 @@ paths:
   `content:points` prints the points each path can really give per stage, in the demo and in the full pack; an
   `advancement_earned` quest needs an entry in `resources/content/advancement-proofs.json` (`PathPointsTest`).
   See `resources/content/README.md`.
+- `php artisan opening:check` (`app/Opening/OpeningCheck.php`) says what a site still needs before players join and how
+  to fix it; exit code 1 when something would stop them. `--seed` first runs the three catalogue seeders above and gives
+  players the path cosmetics they missed. A new catalogue, table or setting a first evening needs gets a check there.
+  A path level whose cosmetic is unknown still gives the path and the kit, and logs an error.
 - `php artisan players:reset` (`App\Services\PlayersResetService`) brings every player back to a first join: a dry run that
   only counts, unless `--write` is given, then one transaction. What was won by playing goes; accounts, `grade`, `role`,
   payments, shop purchases and staff gifts stay, and Arffs paid in euros come back on top of the starting balance. The
