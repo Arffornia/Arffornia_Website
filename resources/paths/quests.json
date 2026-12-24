@@ -2,6 +2,28 @@
   "version": 3,
   "quests": [
     {
+      "key": "arffornia:workshop/own_land",
+      "path": "workshop",
+      "band": "early",
+      "name": {
+        "en": "Land of your own",
+        "fr": "Un terrain à toi"
+      },
+      "description": {
+        "en": "Open the map, press C and drag over the squares of your base, then stand in it. Only your team can build there.",
+        "fr": "Ouvre la carte, appuie sur C et glisse sur les cases de ta base, puis va dedans. Seule ton équipe peut y construire."
+      },
+      "xp": 25,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "claim_entered",
+        "own": true
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
       "key": "arffornia:workshop/small_gears",
       "path": "workshop",
       "band": "early",
@@ -724,6 +746,28 @@
       },
       "target": 1,
       "version": 2,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:arcane/own_land",
+      "path": "arcane",
+      "band": "early",
+      "name": {
+        "en": "Land of your own",
+        "fr": "Un terrain à toi"
+      },
+      "description": {
+        "en": "Open the map, press C and drag over the squares of your base, then stand in it. Only your team can build there.",
+        "fr": "Ouvre la carte, appuie sur C et glisse sur les cases de ta base, puis va dedans. Seule ton équipe peut y construire."
+      },
+      "xp": 25,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "claim_entered",
+        "own": true
+      },
+      "target": 1,
+      "version": 1,
       "status": "published"
     },
     {
@@ -1539,6 +1583,28 @@
       "status": "published"
     },
     {
+      "key": "arffornia:grower/own_land",
+      "path": "grower",
+      "band": "early",
+      "name": {
+        "en": "Land of your own",
+        "fr": "Un terrain à toi"
+      },
+      "description": {
+        "en": "Open the map, press C and drag over the squares of your base, then stand in it. Only your team can build there.",
+        "fr": "Ouvre la carte, appuie sur C et glisse sur les cases de ta base, puis va dedans. Seule ton équipe peut y construire."
+      },
+      "xp": 25,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "claim_entered",
+        "own": true
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
       "key": "arffornia:grower/tomato_season",
       "path": "grower",
       "band": "early",
@@ -2106,6 +2172,28 @@
             "n": 2
           }
         ]
+      },
+      "target": 1,
+      "version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:frontier/own_land",
+      "path": "frontier",
+      "band": "early",
+      "name": {
+        "en": "Land of your own",
+        "fr": "Un terrain à toi"
+      },
+      "description": {
+        "en": "Open the map, press C and drag over the squares of your base, then stand in it. Only your team can build there.",
+        "fr": "Ouvre la carte, appuie sur C et glisse sur les cases de ta base, puis va dedans. Seule ton équipe peut y construire."
+      },
+      "xp": 25,
+      "arffs": 30,
+      "criteria": {
+        "trigger": "claim_entered",
+        "own": true
       },
       "target": 1,
       "version": 1,

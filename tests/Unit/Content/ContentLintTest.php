@@ -152,11 +152,11 @@ class ContentLintTest extends TestCase
         $this->assertSame([], array_values($errors));
     }
 
-    public function test_every_shipped_path_opens_with_four_early_quests(): void
+    public function test_every_shipped_path_opens_with_its_land_and_four_early_quests(): void
     {
         $early = array_filter(ContentSet::fromResources()->questList(), fn (array $quest) => $quest['band'] === 'early' && $quest['status'] === 'published');
 
-        $this->assertSame(['workshop' => 4, 'arcane' => 4, 'grower' => 4, 'frontier' => 4], array_count_values(array_column($early, 'path')));
+        $this->assertSame(['workshop' => 5, 'arcane' => 5, 'grower' => 5, 'frontier' => 5], array_count_values(array_column($early, 'path')));
     }
 
     public function test_a_crafted_item_proven_by_the_world_sources_is_not_a_drop(): void

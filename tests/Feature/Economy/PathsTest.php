@@ -206,7 +206,7 @@ class PathsTest extends ApiTestCase
     public function test_the_game_server_reads_the_quest_catalogue_by_version(): void
     {
         $response = $this->asService('reward_service')->getJson('/api/paths/quests')->assertOk()->assertJsonPath('unchanged', false);
-        $this->assertCount(79, $response->json('quests'));
+        $this->assertCount(83, $response->json('quests'));
         $alloy = collect($response->json('quests'))->firstWhere('key', 'arffornia:workshop/alloy_run');
         $this->assertSame(['trigger' => 'item_crafted', 'item' => 'create:andesite_alloy', 'count' => true], $alloy['criteria']);
         $this->assertSame(32, $alloy['target']);
