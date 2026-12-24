@@ -35,6 +35,22 @@ class HomeService
         ];
     }
 
+    /** @return list<array{number: int, milestones: int, first: list<string>}> the published stages in order, each with its first milestones */
+    public function stages(): array
+    {
+        $snapshot = $this->states->snapshot();
+        if ($snapshot === null) {
+            return [];
+        }
+
+        return array_map(function (int $number) use ($snapshot) {
+            $keys = $snapshot->milestonesByStage[$number] ?? [];
+            $title = fn (string $key) => $snapshot->milestones[$key]['title'][app()->getLocale()] ?? $snapshot->milestones[$key]['title']['en'] ?? null;
+
+            return ['number' => $number, 'milestones' => count($keys), 'first' => array_values(array_filter(array_map($title, array_slice($keys, 0, 3))))];
+        }, array_keys($snapshot->stages));
+    }
+
     /** @return list<array{title: string, excerpt: string, date: Carbon, url: string, image: string}> */
     public function news(int $limit): array
     {

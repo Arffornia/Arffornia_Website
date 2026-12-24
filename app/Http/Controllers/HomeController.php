@@ -16,6 +16,7 @@ class HomeController extends Controller
     {
         return view('pages.home', [
             'stats' => $this->homeService->stats(),
+            'stages' => $this->homeService->stages(),
             'featuredMods' => $this->homeService->featuredMods(),
             'news' => $this->homeService->news(3),
             'rankings' => $this->homeService->rankings(),

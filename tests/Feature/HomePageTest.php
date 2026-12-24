@@ -159,4 +159,25 @@ class HomePageTest extends TestCase
             }
         }
     }
+
+    public function test_the_tree_section_lists_the_published_stages_with_their_first_milestones(): void
+    {
+        $milestone = fn (string $key, int $stage, string $en, string $fr) => ['key' => $key, 'graph' => 'test', 'stage' => $stage, 'requires' => [], 'title' => ['en' => $en, 'fr' => $fr]];
+        app(SnapshotStore::class)->publish([
+            'schema_version' => 1,
+            'stages' => [['number' => 2, 'threshold' => 0.8, 'module' => []], ['number' => 1, 'threshold' => 0.8, 'module' => []]],
+            'milestones' => [$milestone('a', 1, 'First power', 'Première énergie'), $milestone('b', 1, 'Water power', 'La force de l’eau'), $milestone('c', 2, 'Copper veins', 'Veines de cuivre')],
+        ], null, null);
+
+        $html = $this->withUnencryptedCookie('locale', 'fr')->get('/')->assertSeeInOrder(['home-tree__stages', 'Étape 1', '2 jalons', 'Première énergie', 'Étape 2', '1 jalon', 'Veines de cuivre'], false)->getContent();
+
+        $this->assertStringNotContainsString('Étape 3', $html);
+    }
+
+    public function test_the_private_beta_line_links_to_how_to_get_an_invitation(): void
+    {
+        config(['site.private_beta' => true]);
+
+        $this->withUnencryptedCookie('locale', 'en')->get('/')->assertSeeInOrder(['you need an invitation', 'href="'.route('play').'"', 'How to get one'], false);
+    }
 }
