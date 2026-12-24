@@ -1,6 +1,6 @@
 {
   "format": "arffornia.trigger-registry/1",
-  "_about": "The quest grammar the mod evaluates (spec 027 quests, the 023/024 trigger format). Copied by hand from Arffornia_Mods f26e5c5b: trigger/TriggerEvents.java and the other TriggerEvent.of calls (triggers and event fields), trigger/Conditions.java REQUIRED (conditions), achievement/Criteria.java RESERVED, trigger/TriggerArgs.java (argument shapes). Refresh it when the mod changes; a mod-generated copy replaces it later. Field kinds: item and block ids are checked against the content facts; string, number and boolean are matched as is. progress value: the target is compared to the event's value field (biomes_explored, stat_reached), not counted. values: the ids a string field may name; an advancement or a milestone is checked against the content facts instead. required: arguments without which the trigger never fires. status planned: named by a spec, not emitted yet.",
+  "_about": "The quest grammar the mod evaluates (spec 027 quests, the 023/024 trigger format). Copied by hand from Arffornia_Mods f26e5c5b: trigger/TriggerEvents.java and the other TriggerEvent.of calls (triggers and event fields), trigger/Conditions.java REQUIRED (conditions), achievement/Criteria.java RESERVED, trigger/TriggerArgs.java (argument shapes). Refresh it when the mod changes; a mod-generated copy replaces it later. Field kinds: item and block ids are checked against the content facts; string, number and boolean are matched as is. progress value: the target is compared to the event's value field (biomes_explored, stat_reached), not counted. values: the ids a string field may name (multiblock: the master of each data/arffornia/multiblock file, the formed block and not its controller); an advancement or a milestone is checked against the content facts instead. required: arguments without which the trigger never fires. status planned: named by a spec, not emitted yet.",
   "source": {
     "repo": "Arffornia_Mods",
     "commit": "f26e5c5b"
@@ -13,7 +13,7 @@
     "item_crafted": {"fields": {"item": "item"}},
     "item_obtained": {"fields": {"item": "item"}},
     "machine_output": {"fields": {"machine": "string"}},
-    "multiblock_formed": {"fields": {"multiblock": "block"}},
+    "multiblock_formed": {"fields": {"multiblock": "string"}},
     "milestone_delivered": {"fields": {"milestone": "string", "all": "boolean"}},
     "milestone_targeted": {"fields": {"milestone": "string"}},
     "stage_opened": {"fields": {"stage": "number", "last": "boolean"}},
@@ -37,7 +37,8 @@
     "entity": ["minecraft:blaze", "minecraft:zombie", "twilightforest:lich", "twilightforest:naga"],
     "dimension": ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end", "twilightforest:twilight_forest"],
     "tutorial_status": ["not_started", "in_progress", "paused", "completed", "skipped"],
-    "machine": ["arffornia:smelter", "arffornia:alloy_furnace", "arffornia:assembler"]
+    "machine": ["arffornia:smelter", "arffornia:alloy_furnace", "arffornia:assembler"],
+    "multiblock": ["arffornia:alloy_furnace", "arffornia:assembler", "arffornia:calorimeter", "arffornia:particle_injector", "arffornia:quantum_trap", "arffornia:settling_tank", "arffornia:smelter", "arffornia:spectrometer", "arffornia:tunnel_kiln", "arffornia:void_analyser"]
   },
   "conditions": {
     "all": ["conditions"],

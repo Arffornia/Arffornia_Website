@@ -139,6 +139,7 @@ return [
         'schema' => 'Schema: :detail',
         'unknown_trigger' => 'Unknown trigger :trigger.',
         'trigger_side' => 'The trigger :trigger is evaluated by the :side side: set source to :side.',
+        'unknown_multiblock' => 'The game never reports :multiblock formed.',
         'unknown_condition' => 'Unknown condition :condition.',
         'text_budget' => 'The :field in :locale is longer than :max characters.',
         'hint_missing' => 'A hidden achievement needs a hint.',

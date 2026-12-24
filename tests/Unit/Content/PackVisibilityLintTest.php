@@ -27,6 +27,8 @@ class PackVisibilityLintTest extends TestCase
             'more goals than the small pack has' => [['criteria' => ['trigger' => 'milestone_delivered', 'count' => true], 'target' => 44], $smallPack],
             'a goal of the full pack' => [['criteria' => ['trigger' => 'milestone_delivered', 'milestone' => 'create/display_boards']], [...$smallPack, ...$smallPack]],
             'a multiblock no pack has' => [['criteria' => ['trigger' => 'multiblock_formed', 'multiblock' => 'arffornia:nothing']], [...$smallPack, ...$smallPack]],
+            'a machine that has no recipe to run' => [['criteria' => ['trigger' => 'multiblock_formed', 'multiblock' => 'arffornia:spectrometer']], [...$smallPack, ...$smallPack]],
+            'a machine of both packs' => [['criteria' => ['trigger' => 'multiblock_formed', 'multiblock' => 'arffornia:smelter']], []],
             'an unproven advancement' => [['criteria' => ['trigger' => 'advancement_earned', 'advancement' => 'minecraft:end/elytra']], [...$smallPack, ...$smallPack]],
             'a mod the small pack lacks, hidden without a line' => [['criteria' => ['trigger' => 'item_crafted', 'item' => 'oritech:motor']], []],
             'every goal but none more' => [['criteria' => ['trigger' => 'milestone_delivered', 'count' => true], 'target' => 43], []],

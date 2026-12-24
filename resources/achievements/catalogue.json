@@ -254,7 +254,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:atom_smasher",
-      "version": 1,
+      "version": 2,
       "category": "factory",
       "source": "game",
       "name": {
@@ -262,8 +262,8 @@
         "fr": "Casseur d'atomes"
       },
       "description": {
-        "en": "Form the Particle Accelerator",
-        "fr": "Forme l'accélérateur de particules"
+        "en": "Form the Injector of a Particle Accelerator",
+        "fr": "Forme l'Injecteur d'un accélérateur de particules"
       },
       "icon": {
         "item": "arffornia:charged_lens"
@@ -272,7 +272,7 @@
       "announce": "server",
       "criteria": {
         "trigger": "multiblock_formed",
-        "multiblock": "arffornia:particle_accelerator"
+        "multiblock": "arffornia:particle_injector"
       },
       "tier": "gold"
     },

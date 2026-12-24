@@ -11,7 +11,7 @@
           "arffornia:halfway_there": "asks for stage 6, the pack has 4",
           "arffornia:goal_getter#2": "asks for 50 goals, the pack has 43",
           "arffornia:goal_getter#3": "asks for 150 goals, the pack has 43",
-          "arffornia:atom_smasher": "the Particle Accelerator is a ring, not a multiblock block of the mod: the game never reports it formed"
+          "arffornia:atom_smasher": "no accelerator recipe exists yet: the machine has nothing to do"
         },
         "cosmetics": {
           "arffornia:pet/orbital_jelly": "no event crate exists"
@@ -39,7 +39,7 @@
       "hidden": {
         "quests": {},
         "achievements": {
-          "arffornia:atom_smasher": "the Particle Accelerator is a ring, not a multiblock block of the mod: the game never reports it formed"
+          "arffornia:atom_smasher": "no accelerator recipe exists yet: the machine has nothing to do"
         },
         "cosmetics": {
           "arffornia:pet/orbital_jelly": "no event crate exists"
