@@ -7,6 +7,7 @@ use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -73,6 +74,16 @@ class PruneCrashReportsTest extends TestCase
         $this->postJson('/api/crash-reports', ['environment' => 'staging', 'latest_log' => 'boom'])->assertCreated();
 
         $this->assertTrue(CrashReport::sole()->under_retention);
+    }
+
+    public function test_off_and_no_leave_the_older_rows_switch_off(): void
+    {
+        foreach (['off', 'no', 'false', '0', ''] as $value) {
+            Env::getRepository()->set('CRASH_REPORT_PRUNE_OLDER_ROWS', $value);
+
+            $this->assertFalse((require config_path('crash_reports.php'))['prune_older_rows'], "value '$value'");
+        }
+        Env::getRepository()->clear('CRASH_REPORT_PRUNE_OLDER_ROWS');
     }
 
     public function test_it_refuses_a_retention_below_one_day_instead_of_deleting_everything(): void
