@@ -14,6 +14,7 @@ return [
         'scenes' => [
             'line' => 'Gear line',
             'beehive' => 'Beehive kiln',
+            'kiln' => 'Smelter line',
         ],
     ],
     'stats' => [

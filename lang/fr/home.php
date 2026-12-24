@@ -14,6 +14,7 @@ return [
         'scenes' => [
             'line' => 'Ligne d’engrenages',
             'beehive' => 'Four en ruche',
+            'kiln' => 'Ligne du Smelter',
         ],
     ],
     'stats' => [

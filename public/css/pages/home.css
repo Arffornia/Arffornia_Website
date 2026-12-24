@@ -555,21 +555,22 @@
 .home-hi p { margin: 8px 0 0; color: var(--ui-muted); max-width: 560px; }
 
 /* Between the phone layout and wide screens, cover would put the assembly line behind the copy. Its whole frame is shown
-   instead (the background is the page colour), sized from the copy width: the platform starts at 42 % of the frame and ends
-   at 95 %, so it stays right of the text and no side shade is needed. The kiln is a full room: it stays behind the copy. */
+   instead, sized from the copy width: the platform starts at 44 % of the frame and ends at 91 %, so it stays right of the
+   text and no side shade is needed. The frame can be shorter than the hero, so its top and foot melt into the page colour.
+   The machines of the other scenes are smaller in their frame: those scenes stay behind the copy. */
 @media (min-width: 861px) and (max-width: 1399px) {
     .home-hero { --hero-copy: 400px; }
+    .home-hero:has([data-hero-img][srcset*="/line/"]) { background: var(--ui-bg); }
     .home-hero:has([data-hero-img][srcset*="/line/"]) :is(.home-hero__img, .home-hero__video) {
-        --hero-art: min(1400px, calc((100% - 44px - var(--hero-copy)) / 0.526));
-        right: auto;
+        --hero-art: min(1440px, calc((100% - 44px - var(--hero-copy)) / 0.466));
+        inset: 50% auto auto calc(100% - 8px - 0.908 * var(--hero-art));
+        translate: 0 -50%;
         width: var(--hero-art);
-        left: calc(100% - 8px - 0.946 * var(--hero-art));
-        object-fit: contain;
-        object-position: 50% 50%;
+        height: auto;
+        aspect-ratio: 12 / 5;
+        mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
     }
     .home-hero:has([data-hero-img][srcset*="/line/"])::before { background: linear-gradient(0deg, var(--ui-bg) 0%, transparent 24%); }
-    [data-theme="light"] .home-hero:has([data-hero-img][srcset*="/line/"]) { background: #f5eef1; }
-    [data-theme="light"] .home-hero:has([data-hero-img][srcset*="/line/"])::before { background: linear-gradient(0deg, #f5eef1 0%, rgba(245, 238, 241, 0) 20%); }
     .home-hero__copy > * { max-width: var(--hero-copy); }
     .home-hero__copy > .home-hero__ctas { max-width: none; }
 }
