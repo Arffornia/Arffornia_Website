@@ -68,9 +68,12 @@
             <h1 class="ui-h1">{{ __('home.hero.title') }} <em>{{ __('home.hero.title_accent') }}</em></h1>
             <p>{{ __('home.hero.lead', ['mods' => $stats['mods']]) }}</p>
             <div class="home-hero__ctas">
-                <x-ui.button :href="config('site.launcher_url')">{{ __('home.hero.download') }}</x-ui.button>
+                <x-ui.button :href="route('play')">{{ __('home.hero.download') }}</x-ui.button>
                 <x-ui.button :href="config('site.discord_url')" variant="ghost">{{ __('home.hero.discord') }}</x-ui.button>
             </div>
+            @if (config('site.private_beta'))
+                <p class="home-hero__beta">{{ __('home.hero.private_beta') }}</p>
+            @endif
             @if ($stats['online'] !== null)
                 <p class="home-hero__live"><i></i>{{ trans_choice('home.hero.online', $stats['online'], ['count' => $stats['online']]) }}</p>
             @endif

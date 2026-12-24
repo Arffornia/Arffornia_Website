@@ -111,6 +111,8 @@
     flex-wrap: wrap;
 }
 
+.home-hero .home-hero__beta { margin: 16px 0 0; font-size: 15px; }
+
 .home-hero .home-hero__live {
     margin: 24px 0 0;
     display: flex;

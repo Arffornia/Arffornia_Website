@@ -8,6 +8,7 @@ return [
         'lead' => 'Arffornia is a calm modded server. :mods mods open up one stage at a time, your machines keep running while you chat, and nobody is in a hurry.',
         'download' => 'Download the launcher',
         'discord' => 'Join the Discord',
+        'private_beta' => 'Private beta: you need an invitation to play.',
         'online' => '{0} Nobody is building right now|{1} :count player building right now|[2,*] :count players building right now',
         'alt' => 'An Arffornia factory at work: a brick Smelter with its fire lit, mechanical arms feeding it and taking the metal out',
         'another' => 'Another factory',
