@@ -155,4 +155,13 @@ class ContentLintTest extends TestCase
 
         $this->assertSame(['workshop' => 4, 'arcane' => 4, 'grower' => 4, 'frontier' => 4], array_count_values(array_column($early, 'path')));
     }
+
+    public function test_a_crafted_item_proven_by_the_world_sources_is_not_a_drop(): void
+    {
+        $facts = ContentFacts::load();
+
+        $this->assertSame(0, $facts->reach('occultism:book_of_binding_bound_djinni'));
+        $this->assertFalse($facts->drops('occultism:book_of_binding_bound_djinni'));
+        $this->assertTrue($facts->drops('occultism:spirit_attuned_gem'));
+    }
 }

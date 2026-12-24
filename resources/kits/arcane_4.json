@@ -7,7 +7,7 @@
   "contents": [
     {
       "type": "item",
-      "item": "ars_nouveau:source_jar",
+      "item": "ars_nouveau:repository",
       "count": 2
     },
     {
@@ -17,8 +17,8 @@
     },
     {
       "type": "item",
-      "item": "irons_spellbooks:arcane_essence",
-      "count": 8
+      "item": "minecraft:bookshelf",
+      "count": 4
     }
   ]
 }

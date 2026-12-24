@@ -2,15 +2,17 @@
 """Writes resources/content-facts/reach.json and world.json, the facts `content:facts` cannot read from a dump alone.
 
 reach.json: the earliest progression stage a player can hold each item at, following every recipe of the pack
-(`Pack.reach` of Arffornia/docs scripts/recipe_graph.py), once with the whole pack and once with the core mods only.
+(`Pack.reach` of Arffornia/docs scripts/recipe_graph.py), once with the whole pack and once with the core mods only,
+from a dump of the demo pack, which holds the core mods and their libraries.
 world.json: from the pack's jars, the advancements, the items a loot table or loot modifier can drop, and the biomes
 the Adventuring Time advancement counts.
 
-    python3 -I scripts/content/world_facts.py --docs ../docs --dump <dump dir> --model <model.json> \
-        --mods <pack mods folder> --minecraft <1.21.1 client jar>
+    python3 -I scripts/content/world_facts.py --docs ../docs --dump <dump dir> --core-dump <demo pack dump> \
+        --model <model.json> --mods <pack mods folder> --minecraft <1.21.1 client jar>
 """
 import argparse
 import collections
+import contextlib
 import hashlib
 import importlib.util
 import io
@@ -18,6 +20,7 @@ import json
 import pathlib
 import re
 import sys
+import tempfile
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -44,8 +47,42 @@ def grouped(ids) -> dict[str, list[str]]:
     return dict(out)
 
 
-def reach(rg, graph: dict, model: dict, wanted: set[str], mods: frozenset[str] | None) -> dict[str, dict[str, list[str]]]:
-    pack = rg.Pack(graph, model, unwrapped_equivalents=False, mod_locks=True, mods=mods)
+def load_graph(rg, docs: pathlib.Path, dump: pathlib.Path) -> dict:
+    """What `recipe_graph.py compact` writes, with the items world-sources.json proves on top of those of the docs:
+    whatever neither lists nor a recipe makes is out of reach."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp, "graph.json")
+        equivalents = docs / "docs/specs/017-progression-model/staged-equivalents.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            rg.main(["compact", str(dump), "-o", str(out), "--equivalents", str(equivalents)])
+        graph = rg.load_graph(out)
+    found = json.loads((ROOT / "resources/content/world-sources.json").read_text())["items"]
+    graph["sources"] += [item for item, source in found.items() if source["stage"] == 0]
+    return graph
+
+
+def on_pack(model: dict, items: set[str]) -> dict:
+    """The model on a pack that lacks some of its mods: `Pack` cannot place an item its dump does not know."""
+    def held(entries):
+        return [e for e in entries or [] if e["item"] in items]
+
+    return {
+        **model,
+        "stages": [{**s, "module": held(s.get("module"))} for s in model.get("stages", [])],
+        "milestones": [{**m, "unlocks": held(m["unlocks"]),
+                        "validation": {**(m.get("validation") or {}), "items": held((m.get("validation") or {}).get("items"))}}
+                       for m in model["milestones"]],
+    }
+
+
+def item_ids(rg, graph: dict) -> set[str]:
+    return {id_ for id_, kind in (e[:2] for e in graph["entries"]) if kind == rg.ITEM}
+
+
+def reach(rg, graph: dict, model: dict, wanted: set[str], listed: set[str]) -> dict[str, dict[str, list[str]]]:
+    held = item_ids(rg, graph)
+    model = on_pack(model, held)
+    pack = rg.Pack(graph, model, unwrapped_equivalents=False, mod_locks=True)
     first: dict[str, int] = {}
     for stage in range(MAX_STAGE + 1):
         done = frozenset(m["key"] for m in model["milestones"] if m["stage"] <= stage)
@@ -54,8 +91,8 @@ def reach(rg, graph: dict, model: dict, wanted: set[str], mods: frozenset[str] |
             if kind == rg.ITEM and available[i]:
                 first.setdefault(id_, stage)
     by_stage = collections.defaultdict(set)
-    for id_, kind in (e[:2] for e in graph["entries"]):
-        if kind == rg.ITEM and id_.split(":")[0] in wanted and first.get(id_) != 0:
+    for id_ in held | listed:
+        if id_.split(":")[0] in wanted and first.get(id_) != 0:
             by_stage[str(first[id_]) if id_ in first else "never"].add(id_)
     return {stage: grouped(by_stage[stage]) for stage in sorted(by_stage, key=lambda s: (s == "never", s.zfill(2)))}
 
@@ -89,7 +126,7 @@ def sha256(path: pathlib.Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ("docs", "dump", "model", "mods", "minecraft"):
+    for name in ("docs", "dump", "core-dump", "model", "mods", "minecraft"):
         parser.add_argument(f"--{name}", type=pathlib.Path, required=True)
     parser.add_argument("--out", type=pathlib.Path, default=ROOT / "resources/content-facts")
     args = parser.parse_args()
@@ -99,16 +136,16 @@ def main() -> None:
     wanted = {*paths["shared_mods"], *(mod for path in paths["paths"] for mod in path["mods"])}
 
     rg = recipe_graph(args.docs)
-    equivalents = args.docs / "docs/specs/017-progression-model/staged-equivalents.json"
-    graph = json.loads(json.dumps(rg.compact(args.dump, equivalents=equivalents)))
+    graph, core_graph = load_graph(rg, args.docs, args.dump), load_graph(rg, args.docs, args.core_dump)
     model = json.loads(args.model.read_text())
     write(args.out / "reach.json", {
         "format": "arffornia.content-reach/1",
         "model_sha256": sha256(args.model),
         "recipes_sha256": sha256(args.dump / "recipes.jsonl"),
+        "core_recipes_sha256": sha256(args.core_dump / "recipes.jsonl"),
         "core_mods": core,
-        "pack": reach(rg, graph, model, wanted, None),
-        "core": reach(rg, graph, model, wanted, frozenset(core) - {"minecraft", "arffornia"}),
+        "pack": reach(rg, graph, model, wanted, set()),
+        "core": reach(rg, core_graph, model, wanted, item_ids(rg, graph)),
     })
 
     advancements, drops, biomes = set(), set(), []

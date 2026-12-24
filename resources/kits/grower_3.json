@@ -12,22 +12,22 @@
     },
     {
       "type": "item",
-      "item": "farmingforblockheads:green_fertilizer",
-      "count": 16
-    },
-    {
-      "type": "item",
-      "item": "sushigocrafting:rice_seeds",
+      "item": "farmersdelight:organic_compost",
       "count": 8
     },
     {
       "type": "item",
-      "item": "sushigocrafting:cucumber_seeds",
+      "item": "minecraft:pumpkin_seeds",
       "count": 8
     },
     {
       "type": "item",
-      "item": "productivetrees:coconut_sapling",
+      "item": "minecraft:melon_seeds",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "minecraft:cherry_sapling",
       "count": 2
     }
   ]

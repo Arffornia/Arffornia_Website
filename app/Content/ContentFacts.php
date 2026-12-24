@@ -63,7 +63,7 @@ final class ContentFacts
             array_replace(self::stages($reach['pack']), $stages),
             array_replace(self::stages($reach['core']), $stages),
             $reach['core_mods'],
-            self::flat($world['drops']) + array_fill_keys(array_keys($sources), true),
+            self::flat($world['drops']) + array_fill_keys(array_keys(array_filter($sources, fn (array $source) => $source['drops'] ?? true)), true),
             self::flat($world['advancements']),
             $world['biomes'],
             $isComplete && $reach['model_sha256'] === ($meta['model']['sha256'] ?? null),

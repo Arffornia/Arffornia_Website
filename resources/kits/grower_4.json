@@ -7,7 +7,7 @@
   "contents": [
     {
       "type": "item",
-      "item": "cookingforblockheads:recipe_book",
+      "item": "farmersdelight:stove",
       "count": 1
     },
     {
@@ -17,13 +17,13 @@
     },
     {
       "type": "item",
-      "item": "farmingforblockheads:feeding_trough",
+      "item": "farmersdelight:oak_cabinet",
       "count": 2
     },
     {
       "type": "item",
-      "item": "sushigocrafting:avocado_sapling",
-      "count": 2
+      "item": "minecraft:cocoa_beans",
+      "count": 8
     }
   ]
 }

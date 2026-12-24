@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Writes tests/fixtures/content/demo-slice.json: what the private demo keeps from a player at the start.
 
-`locked` are the items a milestone of the slice unlocks, `reach` the first stage a recipe of the demo pack gives an
-item at. An item in neither is there from the start. Run it again when the slice or the demo pack changes.
+`mods` are the namespaces of the pack's items. `locked` are the items a milestone of the slice unlocks, `delivered` the
+smallest amount a milestone asks for, `reach` the first stage a recipe of the demo pack gives an item at. An item of
+these mods in neither `locked` nor `reach` is there from the start. Run it again when the slice or the demo pack changes.
 
     python3 -I scripts/content/demo_slice_facts.py --docs ../docs --dump <demo pack dump>
 """
@@ -42,6 +43,8 @@ def main() -> None:
                         "--tutorial", str(model_dir / "stage1-tutorial.json")], check=True, stdout=subprocess.DEVNULL)
         graph, model = json.loads(graph_file.read_text()), json.loads(model_file.read_text())
 
+    found = json.loads((ROOT / "resources/content/world-sources.json").read_text())["items"]
+    graph["sources"] += [item for item, source in found.items() if source["stage"] == 0]
     pack = rg.Pack(graph, model, unwrapped_equivalents=False, mod_locks=True)
     first: dict[str, int] = {}
     for stage in range(max(m["stage"] for m in model["milestones"]) + 1):
@@ -52,15 +55,22 @@ def main() -> None:
                 first.setdefault(entry[0], stage)
 
     slice_ = json.loads((model_dir / "slice-2026-12.json").read_text())
-    locked = {item: m["stage"] for m in slice_["milestones"] for item in m["unlocks"]}
+    locked = {item: {"stage": m["stage"], "milestone": m["key"]} for m in slice_["milestones"] for item in m["unlocks"]}
+    delivered: dict[str, int] = {}
+    for m in model["milestones"]:
+        for asked in (m.get("validation") or {}).get("items") or []:
+            delivered[asked["item"]] = min(asked["count"], delivered.get(asked["item"], asked["count"]))
+    mods = sorted({e[0].split(":")[0] for e in graph["entries"] if e[1] == rg.ITEM and not e[0].startswith("drive:")})
     reach = collections.defaultdict(list)
     for item in sorted(e[0] for e in graph["entries"] if e[1] == rg.ITEM):
         if first.get(item) != 0:
             reach[str(first.get(item, "never"))].append(item)
 
     out = ROOT / "tests/fixtures/content/demo-slice.json"
-    lines = [f"  {json.dumps('locked')}: {{\n" + ",\n".join(f"    {json.dumps(i)}: {s}" for i, s in sorted(locked.items())) + "\n  }",
-             f"  {json.dumps('reach')}: {{\n" + ",\n".join(f"    {json.dumps(s)}: {json.dumps(v, separators=(',', ':'))}" for s, v in sorted(reach.items())) + "\n  }"]
+    lines = [f'  "mods": {json.dumps(mods)}']
+    for name, values in (("locked", locked), ("delivered", delivered), ("reach", reach)):
+        rows = ",\n".join(f"    {json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}" for k, v in sorted(values.items()))
+        lines.append(f"  {json.dumps(name)}: {{\n{rows}\n  }}")
     out.write_text("{\n" + ",\n".join(lines) + "\n}\n")
 
 

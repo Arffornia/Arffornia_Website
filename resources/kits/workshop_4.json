@@ -7,17 +7,17 @@
   "contents": [
     {
       "type": "item",
-      "item": "sophisticatedstorage:barrel",
+      "item": "create:item_hatch",
       "count": 4
     },
     {
       "type": "item",
-      "item": "trashcans:item_trash_can",
-      "count": 1
+      "item": "create:filter",
+      "count": 2
     },
     {
       "type": "item",
-      "item": "functionalstorage:linking_tool",
+      "item": "create:schematic_table",
       "count": 1
     },
     {

@@ -556,8 +556,8 @@
         "fr": "Un pot pour plus tard"
       },
       "description": {
-        "en": "Place a Source Jar. It will hold the Source your rituals and magic machines need.",
-        "fr": "Pose un pot source. Il gardera la Source dont tes rituels et tes machines magiques ont besoin."
+        "en": "Dropped: it opened with the Imbuement Chamber, before the milestone that unlocks the jar.",
+        "fr": "Abandonnée : elle s’ouvrait avec la chambre d’imprégnation, avant le jalon qui débloque le pot."
       },
       "xp": 100,
       "arffs": 60,
@@ -572,7 +572,35 @@
         ]
       },
       "target": 1,
-      "version": 2,
+      "version": 3,
+      "status": "retired"
+    },
+    {
+      "key": "arffornia:arcane/source_block",
+      "path": "arcane",
+      "band": "mid",
+      "name": {
+        "en": "Light in a block",
+        "fr": "De la lumière en bloc"
+      },
+      "description": {
+        "en": "Craft a Source Gem Block from four Source Gems. The Imbuement Chamber makes the gems from lapis or amethyst.",
+        "fr": "Fabrique un bloc de gemme source avec quatre gemmes source. La chambre d’imprégnation crée les gemmes avec du lapis ou de l’améthyste."
+      },
+      "xp": 100,
+      "arffs": 60,
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "ars_nouveau:source_gem_block",
+        "conditions": [
+          {
+            "type": "team_has",
+            "milestone": "ars_nouveau/imbuement_chamber"
+          }
+        ]
+      },
+      "target": 1,
+      "version": 1,
       "status": "published"
     },
     {
@@ -870,10 +898,16 @@
       "arffs": 150,
       "criteria": {
         "trigger": "place_block",
-        "block": "forbidden_arcanus:hephaestus_forge_tier_1"
+        "block": "forbidden_arcanus:hephaestus_forge_tier_1",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "n": 3
+          }
+        ]
       },
       "target": 1,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -920,10 +954,16 @@
       "arffs": 150,
       "criteria": {
         "trigger": "item_crafted",
-        "item": "ars_nouveau:archmage_spell_book"
+        "item": "ars_nouveau:archmage_spell_book",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "n": 4
+          }
+        ]
       },
       "target": 1,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
