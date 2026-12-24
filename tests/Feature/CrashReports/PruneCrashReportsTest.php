@@ -36,8 +36,9 @@ class PruneCrashReportsTest extends TestCase
         $this->assertModelExists($recent);
     }
 
-    public function test_it_keeps_the_rows_stored_before_the_rule_by_default(): void
+    public function test_it_keeps_the_rows_stored_before_the_rule_when_told_to(): void
     {
+        config(['crash_reports.prune_older_rows' => false]);
         $older = $this->reportDaysAgo(400, underRetention: false);
 
         $this->artisan('crash-reports:prune')->assertSuccessful();
@@ -45,8 +46,9 @@ class PruneCrashReportsTest extends TestCase
         $this->assertModelExists($older);
     }
 
-    public function test_a_row_stored_without_the_mark_is_kept(): void
+    public function test_a_row_stored_without_the_mark_counts_as_older(): void
     {
+        config(['crash_reports.prune_older_rows' => false]);
         DB::table('crash_reports')->insert(['environment' => 'staging', 'latest_log' => 'boom', 'created_at' => now()->subDays(400)]);
 
         $this->artisan('crash-reports:prune')->assertSuccessful();
@@ -54,9 +56,8 @@ class PruneCrashReportsTest extends TestCase
         $this->assertDatabaseCount('crash_reports', 1);
     }
 
-    public function test_it_deletes_the_rows_stored_before_the_rule_once_told_to(): void
+    public function test_it_deletes_the_rows_stored_before_the_rule_by_default(): void
     {
-        config(['crash_reports.prune_older_rows' => true]);
         $older = $this->reportDaysAgo(91, underRetention: false);
         $recent = $this->reportDaysAgo(89, underRetention: false);
 
@@ -106,6 +107,7 @@ class PruneCrashReportsTest extends TestCase
 
     public function test_the_privacy_policy_states_the_retention_and_the_older_reports_kept(): void
     {
+        config(['crash_reports.prune_older_rows' => false]);
         foreach (['en' => 'still kept', 'fr' => 'encore conservés'] as $locale => $older) {
             $this->withUnencryptedCookie('locale', $locale)->get('/privacy')
                 ->assertSee($older)
