@@ -24,6 +24,7 @@
                                 <th scope="col">{{ __('admin.crash.launcher') }}</th>
                                 <th scope="col">{{ __('admin.crash.exception') }}</th>
                                 <th scope="col">{{ __('admin.crash.discord') }}</th>
+                                <th scope="col">{{ __('admin.answer.status') }}</th>
                                 <th scope="col" class="is-actions"><span class="ui-visually-hidden">{{ __('admin.content.actions') }}</span></th>
                             </tr>
                         </thead>
@@ -37,6 +38,7 @@
                                     <td class="is-dim">{{ $report->launcher_version ?? '?' }}</td>
                                     <td><code class="ui-crash-exception">{{ $report->first_exception ?? __('admin.crash.none') }}</code></td>
                                     <td class="is-dim">{{ $report->notified_at ? __('admin.crash.posted') : __('admin.crash.not_posted') }}</td>
+                                    <td>{{ $report->status->label() }}</td>
                                     <td class="is-actions">
                                         <x-ui.button :href="route('admin.crash-reports.show', $report)" variant="ghost" size="sm">{{ __('admin.crash.open') }}</x-ui.button>
                                     </td>

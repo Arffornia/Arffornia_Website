@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AnswerReportRequest;
 use App\Models\CrashReport;
 use App\Services\CrashReportService;
+use App\Support\Toast;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -35,7 +38,7 @@ class CrashReportController extends Controller
     public function adminIndex(): View
     {
         $reports = CrashReport::with('user:id,name')
-            ->select(['id', 'user_id', 'environment', 'launcher_version', 'exit_code', 'first_exception', 'comment', 'notified_at', 'created_at'])
+            ->select(['id', 'user_id', 'environment', 'launcher_version', 'exit_code', 'first_exception', 'comment', 'notified_at', 'status', 'created_at'])
             ->orderByDesc('id')
             ->paginate(50);
 
@@ -45,5 +48,13 @@ class CrashReportController extends Controller
     public function adminShow(CrashReport $crashReport): View
     {
         return view('admin.crash_reports_show', ['report' => $crashReport->load('user:id,name,uuid')]);
+    }
+
+    public function answer(AnswerReportRequest $request, CrashReport $crashReport): RedirectResponse
+    {
+        $crashReport->forceFill($request->answer())->save();
+        Toast::success(__('admin.answer.saved', ['id' => $crashReport->id]));
+
+        return redirect()->route('admin.crash-reports.index');
     }
 }

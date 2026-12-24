@@ -245,6 +245,7 @@
                 @if ($profile['is_owner'])
                     <form class="profile-logout" action="/profile/logout" method="POST">
                         @csrf
+                        <x-ui.button :href="route('reports')" variant="ghost" size="sm">{{ __('reports.title') }}</x-ui.button>
                         <x-ui.button type="submit" variant="ghost" size="sm">{{ __('profile.logout') }}</x-ui.button>
                     </form>
                 @endif

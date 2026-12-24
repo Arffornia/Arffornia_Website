@@ -204,7 +204,7 @@
 .profile-empty { margin: 0; padding: 14px 22px; font-size: 14px; color: var(--ui-dim); }
 .profile-feed .profile-empty { padding: 4px 0; }
 
-.profile-logout { display: flex; justify-content: flex-end; }
+.profile-logout { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
 @media (max-width: 1100px) {
     .profile-grid { grid-template-columns: minmax(0, 1fr); }
