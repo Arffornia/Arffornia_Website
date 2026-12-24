@@ -390,6 +390,9 @@ final class ContentLint
         if ($target > 1 && in_array($triggerName, Triggers::LOOPABLE, true) && ($criteria['distinct_positions'] ?? false) !== true) {
             $out[] = ['loopable_counter', "a counter on {$triggerName} needs distinct_positions: true, or one block used again and again finishes it", null];
         }
+        if ($target > 1 && $triggerName === 'item_obtained') {
+            $out[] = ['pickup_counter', 'item_obtained cannot count: a dropper, a broken container or a merged stack hides where an item comes from, so one item picked up again and again finishes it', null];
+        }
 
         if ($triggerName === 'biomes_explored' && ! $facts->isEmpty() && $target > $facts->biomes) {
             $out[] = ['target_out_of_reach', "the game counts {$facts->biomes} biomes, not {$target}", null];
