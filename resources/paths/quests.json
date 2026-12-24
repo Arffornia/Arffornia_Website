@@ -127,8 +127,8 @@
         "fr": "Série d’alliage"
       },
       "description": {
-        "en": "Craft 32 Andesite Alloy. Your first milestone asks for it as well.",
-        "fr": "Fabrique 32 alliages d’andésite. Ton premier jalon en demande aussi."
+        "en": "Craft 32 Andesite Alloy. Your first goal asks for it as well.",
+        "fr": "Fabrique 32 alliages d’andésite. Ton premier objectif en demande aussi."
       },
       "xp": 50,
       "arffs": 30,
@@ -138,7 +138,7 @@
         "count": true
       },
       "target": 32,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -184,13 +184,13 @@
         "item": "mekanism:steel_casing",
         "conditions": [
           {
-            "type": "stage_at_least",
-            "n": 1
+            "type": "team_has",
+            "milestone": "tutorial/ore_doubling"
           }
         ]
       },
       "target": 1,
-      "version": 3,
+      "version": 4,
       "status": "published"
     },
     {
@@ -240,13 +240,13 @@
         "block": "ae2:drive",
         "conditions": [
           {
-            "type": "stage_at_least",
-            "n": 2
+            "type": "team_has",
+            "milestone": "tutorial/first_storage"
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -416,8 +416,8 @@
         "fr": "Esprit d’équipe"
       },
       "description": {
-        "en": "Deliver 3 milestones to the Space Elevator yourself.",
-        "fr": "Livre toi-même 3 jalons à l’ascenseur spatial."
+        "en": "Deliver 3 goals to the Space Elevator yourself.",
+        "fr": "Livre toi-même 3 objectifs à l’ascenseur spatial."
       },
       "xp": 400,
       "arffs": 150,
@@ -426,7 +426,7 @@
         "count": true
       },
       "target": 3,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -476,13 +476,13 @@
         "advancement": "create:cardboard_armor",
         "conditions": [
           {
-            "type": "stage_at_least",
-            "n": 1
+            "type": "team_has",
+            "milestone": "tutorial/first_automation"
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -504,13 +504,13 @@
         "advancement": "create:ejector_maxed",
         "conditions": [
           {
-            "type": "stage_at_least",
-            "n": 1
+            "type": "team_has",
+            "milestone": "tutorial/first_automation"
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -993,13 +993,13 @@
         "block": "ars_nouveau:agronomic_sourcelink",
         "conditions": [
           {
-            "type": "stage_at_least",
-            "n": 2
+            "type": "team_has",
+            "milestone": "ars_nouveau/imbuement_chamber"
           }
         ]
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -1875,14 +1875,14 @@
         "item": "farmersdelight:kelp_roll",
         "conditions": [
           {
-            "type": "stage_at_least",
-            "n": 2
+            "type": "team_has",
+            "milestone": "farmersdelight/cutting_board"
           }
         ],
         "count": true
       },
       "target": 64,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
