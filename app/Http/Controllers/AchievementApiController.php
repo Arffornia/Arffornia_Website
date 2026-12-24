@@ -31,12 +31,12 @@ class AchievementApiController extends Controller
         private readonly ScoreService $scores,
     ) {}
 
-    /** The published and retired entries, with rarity per level; `?since=` the mod's version answers `unchanged`. */
+    /** The published and retired entries the pack can reach, with rarity per level; `?since=` the mod's version answers `unchanged`. */
     public function catalogue(Request $request): JsonResponse
     {
         $since = $request->validate(['since' => ['sometimes', 'integer', 'min:0']])['since'] ?? null;
-        $version = $this->catalogue->version();
-        if ($since !== null && (int) $since >= $version) {
+        $version = $this->catalogue->servedVersion();
+        if ($since !== null && (int) $since === $version) {
             return response()->json(['version' => $version, 'unchanged' => true, 'achievements' => []]);
         }
 
@@ -47,7 +47,7 @@ class AchievementApiController extends Controller
             'achievements' => array_map(fn (AchievementDocument $doc) => [
                 ...$doc->data,
                 'rarity' => array_map(fn (array $level) => ['level' => $level['level'], 'share' => $this->rarity->share($doc->id(), $level['level'])], $doc->levels()),
-            ], $this->catalogue->listed()),
+            ], $this->catalogue->served()),
         ]);
     }
 

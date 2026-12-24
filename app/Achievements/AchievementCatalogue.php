@@ -2,7 +2,9 @@
 
 namespace App\Achievements;
 
+use App\Content\PackVisibility;
 use App\Models\Achievement;
+use App\Models\UserAchievement;
 use App\Progression\Finding;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,7 @@ class AchievementCatalogue
     /** @var array<string, list<AchievementDocument>> */
     private array $memo = [];
 
-    public function __construct(private readonly AchievementLint $lint) {}
+    public function __construct(private readonly AchievementLint $lint, private readonly PackVisibility $visibility) {}
 
     public function version(): int
     {
@@ -36,6 +38,39 @@ class AchievementCatalogue
     {
         return $this->memo['listed'] ??= Achievement::whereIn('status', [Achievement::PUBLISHED, Achievement::RETIRED])->orderBy('id')->get()
             ->map(fn (Achievement $a) => $a->doc())->values()->all();
+    }
+
+    /** The version the mod polls: another one after each publish, and after a change of what the pack hides. */
+    public function servedVersion(): int
+    {
+        return $this->version() * 1000 + $this->visibility->fingerprint();
+    }
+
+    /**
+     * What the game server gets: the listed entries without what the pack cannot reach. One that a player won before
+     * goes out as retired, which the mod shows to its holders only.
+     *
+     * @return list<AchievementDocument>
+     */
+    public function served(): array
+    {
+        $held = $this->heldLevels();
+        $served = [];
+        foreach ($this->listed() as $doc) {
+            $shown = $this->visibility->achievement($doc, $held[$doc->id()] ?? 0);
+            if ($shown !== null) {
+                $served[] = $this->visibility->achievement($doc) === null ? new AchievementDocument([...$shown->data, 'status' => Achievement::RETIRED]) : $shown;
+            }
+        }
+
+        return $served;
+    }
+
+    /** @return array<string, int> achievement id => the highest level a player holds */
+    public function heldLevels(): array
+    {
+        return UserAchievement::active()->groupBy('achievement_id')->selectRaw('achievement_id, MAX(level) as level')
+            ->pluck('level', 'achievement_id')->map(fn ($level) => (int) $level)->all();
     }
 
     public function document(string $id): ?AchievementDocument

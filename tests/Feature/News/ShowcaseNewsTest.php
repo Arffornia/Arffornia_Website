@@ -14,6 +14,7 @@ class ShowcaseNewsTest extends TestCase
 
     public function test_seed_showcase_writes_every_post_in_english_and_french(): void
     {
+        config(['site.pack' => 'launcher']);
         $posts = require resource_path('news/showcase.php');
 
         $this->artisan('news:seed-showcase')->assertSuccessful();
@@ -27,8 +28,23 @@ class ShowcaseNewsTest extends TestCase
         }
     }
 
+    public function test_the_posts_of_the_full_pack_are_neither_written_nor_shown_in_the_small_one(): void
+    {
+        $this->artisan('news:seed-showcase')->assertSuccessful();
+        $written = News::count();
+        $old = News::factory()->create(['slug' => 'season-5-progression', 'title' => 'Written before the beta']);
+        News::factory()->create(['title' => 'Welcome to the beta']);
+
+        $this->assertSame(0, $written);
+        $this->get('/news')->assertSee('Welcome to the beta')->assertDontSee('Written before the beta');
+        $this->get('/')->assertSee('Welcome to the beta')->assertDontSee('Written before the beta');
+        $this->get("/news/{$old->id}")->assertNotFound();
+        $this->getJson('/api/news/latest/5')->assertJsonCount(1);
+    }
+
     public function test_seed_showcase_updates_in_place_when_run_again(): void
     {
+        config(['site.pack' => 'launcher']);
         $this->artisan('news:seed-showcase')->assertSuccessful();
         $news = News::where('slug', 'season-5-progression')->sole();
         $news->forceFill(['title' => 'Edited by hand'])->save();

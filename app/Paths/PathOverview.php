@@ -2,6 +2,7 @@
 
 namespace App\Paths;
 
+use App\Content\PackVisibility;
 use App\Models\PathQuest;
 use App\Models\User;
 use App\Support\LocalizedText;
@@ -15,13 +16,12 @@ class PathOverview
 {
     private const SHOWN = 3;
 
-    private const FULL_PACK = 'launcher';
-
     private const BANDS = ['early' => 0, 'mid' => 1, 'late' => 2];
 
     public function __construct(
         private readonly PathCatalogue $catalogue,
         private readonly PathProgress $progress,
+        private readonly PackVisibility $visibility,
     ) {}
 
     /**
@@ -65,24 +65,9 @@ class PathOverview
         $milestones = array_column($state['completed'], 'key');
 
         return PathQuest::where('path', $path)->where('status', PathQuest::STATUS_PUBLISHED)->whereNotIn('key', $done)->orderBy('id')->get()
-            ->filter(fn (PathQuest $quest) => $this->isInPack($quest) && $this->conditionsMet($quest, (int) $state['open_stage'], $milestones))
+            ->filter(fn (PathQuest $quest) => $this->visibility->showsQuest($quest) && $this->conditionsMet($quest, (int) $state['open_stage'], $milestones))
             ->sortBy(fn (PathQuest $quest) => self::BANDS[$quest->band] ?? count(self::BANDS))
             ->values()->all();
-    }
-
-    private function isInPack(PathQuest $quest): bool
-    {
-        if (config('site.pack') === self::FULL_PACK) {
-            return true;
-        }
-        foreach (['item', 'block', 'entity', 'advancement'] as $field) {
-            $id = $quest->document['criteria'][$field] ?? null;
-            if (is_string($id) && ! in_array(explode(':', $id, 2)[0], $this->catalogue->coreMods(), true)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /**

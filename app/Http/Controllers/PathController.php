@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\PackVisibility;
 use App\Economy\PlayerAccess;
 use App\Models\PathQuest;
 use App\Models\User;
@@ -23,6 +24,7 @@ class PathController extends Controller
         private readonly PathCatalogue $catalogue,
         private readonly PathProgress $progress,
         private readonly QuestCatalogue $quests,
+        private readonly PackVisibility $visibility,
     ) {}
 
     /** Public: the paths, their levels and what each level gives. */
@@ -58,6 +60,7 @@ class PathController extends Controller
             'version' => $version,
             'unchanged' => false,
             'quests' => PathQuest::where('status', PathQuest::STATUS_PUBLISHED)->orderBy('path')->orderBy('id')->get()
+                ->filter(fn (PathQuest $q) => $this->visibility->showsQuest($q))
                 ->map(fn (PathQuest $q) => [
                     'key' => $q->key,
                     'path' => $q->path,

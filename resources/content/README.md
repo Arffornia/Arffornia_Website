@@ -67,9 +67,20 @@ both packs.
 | Contracts: `item_crafted` or `entity_killed` only, on a named item or entity; every rule of the quest grammar; core mods only; the reward block is no part of a progression; one contract at least is open at stage 1 | error |
 | Facts missing `reach.json` or `world.json`, or built from two models | error |
 | Quests: an item of both packs that each locks behind a different goal needs `waits_for`, which names the goal of each pack (`demo-launcher`, `launcher`), null for none. The site sends the one of `SITE_PACK` as a `team_has` condition | error |
+| Nothing impossible is shown in either pack: a published quest, an achievement or one of its levels, a cosmetic or a guide page a player of a pack can never do or get is listed for that pack in `pack-visibility.json`, and leaves the list once it is possible. Contracts and crates fit every pack | error |
 | A condition stricter than the gate, or a stage condition on an ungated target | warning |
 | Published XP plus the tour XP short of the last level | warning |
 | A denylist pattern that matches no item | warning |
+
+## What a pack hides
+
+`pack-visibility.json` lists, for each value of `SITE_PACK`, what its players can never do or get, with the reason. The site
+reads it in one class (`App\Content\PackVisibility`): its pages, the launcher and the mod get the content without these
+entries. Nothing is deleted and what a player already won stays visible. Content of a mod the pack does not have, vote
+achievements while `SITE_PRIVATE_BETA` is on and supporter cosmetics while `PAYMENTS_ENABLED` is off are hidden without a line.
+
+When `content:check` says `pack_impossible`, make the entry possible or add its line. When it says `pack_visibility`, remove the line.
+The posts of `resources/news/showcase.php` are listed by hand: a program cannot tell which pack a text describes.
 
 ## Points per path
 

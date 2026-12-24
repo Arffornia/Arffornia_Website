@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Content\PackVisibility;
 use App\Economy\Wallet;
 use App\Models\PendingReward;
 use App\Models\ShopItem;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class ShopItemsService
 {
-    public function __construct(private readonly ShopItemsRepository $repository, private readonly Wallet $wallet) {}
+    public function __construct(private readonly ShopItemsRepository $repository, private readonly Wallet $wallet, private readonly PackVisibility $visibility) {}
 
     /**
      * Get size best seller
@@ -95,6 +96,9 @@ class ShopItemsService
         try {
             $contents = RewardCatalog::validate($item->contents);
         } catch (ValidationException) {
+            return ['success' => false, 'message' => __('messages.shop.not_deliverable')];
+        }
+        if (! $this->visibility->showsShopItem($item)) {
             return ['success' => false, 'message' => __('messages.shop.not_deliverable')];
         }
         // Arffs are never sold for Arffs (spec 027); a shop row with a currency entry is a configuration mistake.

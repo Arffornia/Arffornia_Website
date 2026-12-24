@@ -14,7 +14,7 @@ class NewsRepository
      */
     public function getNewestNews(int $size)
     {
-        return News::orderBy('created_at', 'desc')->take($size)->get();
+        return News::forPack()->orderBy('created_at', 'desc')->take($size)->get();
     }
 
     /**
@@ -24,7 +24,7 @@ class NewsRepository
      */
     public function getAllNewestNews()
     {
-        return News::orderBy('created_at', 'desc')->orderBy('id', 'desc')->get();
+        return News::forPack()->orderBy('created_at', 'desc')->orderBy('id', 'desc')->get();
     }
 
     /**
@@ -34,16 +34,16 @@ class NewsRepository
      */
     public function getNews(int $id)
     {
-        return News::findOrFail($id);
+        return News::forPack()->findOrFail($id);
     }
 
     /** The news just before and just after this one in the list order (newest first). */
     public function neighbours(News $news): array
     {
-        $newer = News::where(fn ($q) => $q->where('created_at', '>', $news->created_at)
+        $newer = News::forPack()->where(fn ($q) => $q->where('created_at', '>', $news->created_at)
             ->orWhere(fn ($q) => $q->where('created_at', $news->created_at)->where('id', '>', $news->id)))
             ->orderBy('created_at')->orderBy('id')->first();
-        $older = News::where(fn ($q) => $q->where('created_at', '<', $news->created_at)
+        $older = News::forPack()->where(fn ($q) => $q->where('created_at', '<', $news->created_at)
             ->orWhere(fn ($q) => $q->where('created_at', $news->created_at)->where('id', '<', $news->id)))
             ->orderByDesc('created_at')->orderByDesc('id')->first();
 

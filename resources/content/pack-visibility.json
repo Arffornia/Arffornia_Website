@@ -1,0 +1,58 @@
+{
+  "_about": "What a player of each pack (config site.pack) must not be shown because they can never do or get it. App\\Content\\PackVisibility is the one reader: the website, and the launcher and the mod through the API, get the content without these entries. Nothing is deleted, and what a player already won stays visible. mods: the item namespaces of the pack, null for all of them; content of any other mod is hidden without a line here. hidden: kind => key => why; `<achievement>#<level>` hides one level. `php artisan content:check` refuses an impossible entry that is not listed, and a listed one that became possible.",
+  "packs": {
+    "demo-launcher": {
+      "mods": ["ae2", "arffornia", "ars_nouveau", "create", "farmersdelight", "ftblibrary", "guideme", "mekanism", "mekanismgenerators", "minecraft", "mysticalagriculture", "patchouli"],
+      "hidden": {
+        "quests": {
+          "arffornia:workshop/deep_miner": "waits for stage 5, the pack has 4"
+        },
+        "achievements": {
+          "arffornia:halfway_there": "asks for stage 6, the pack has 4",
+          "arffornia:goal_getter#2": "asks for 50 goals, the pack has 43",
+          "arffornia:goal_getter#3": "asks for 150 goals, the pack has 43",
+          "arffornia:atom_smasher": "the Particle Accelerator is a ring, not a multiblock block of the mod: the game never reports it formed"
+        },
+        "cosmetics": {
+          "arffornia:pet/orbital_jelly": "no event crate exists"
+        },
+        "wiki": {
+          "multiblocks/particle_injector": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/spectrometer": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/calorimeter": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/quantum_trap": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/void_analyser": "no accelerator recipe exists yet: the machine has nothing to do"
+        },
+        "news": {
+          "smelter-and-alloy-furnace": "written for the full pack",
+          "season-5-progression": "written for the full pack",
+          "new-title-screen": "written for the full pack",
+          "daily-keys-and-crates": "written for the full pack",
+          "guide-and-wiki": "written for the full pack",
+          "arffornia-components": "written for the full pack",
+          "coming-soon-welcome-tour": "written for the full pack"
+        }
+      }
+    },
+    "launcher": {
+      "mods": null,
+      "hidden": {
+        "quests": {},
+        "achievements": {
+          "arffornia:atom_smasher": "the Particle Accelerator is a ring, not a multiblock block of the mod: the game never reports it formed"
+        },
+        "cosmetics": {
+          "arffornia:pet/orbital_jelly": "no event crate exists"
+        },
+        "wiki": {
+          "multiblocks/particle_injector": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/spectrometer": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/calorimeter": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/quantum_trap": "no accelerator recipe exists yet: the machine has nothing to do",
+          "multiblocks/void_analyser": "no accelerator recipe exists yet: the machine has nothing to do"
+        },
+        "news": {}
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Paths;
 
+use App\Content\PackVisibility;
 use App\Models\PathQuest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -9,11 +10,11 @@ use Illuminate\Validation\Rule;
 
 /**
  * Loads `resources/paths/quests.json`. New quests are created; an existing one changes only on a higher `version`.
- * The catalogue version the mod polls is a hash of the pack and of the published keys and versions.
+ * The catalogue version the mod polls is a hash of the pack, of what it hides and of the published keys and versions.
  */
 class QuestCatalogue
 {
-    public function __construct(private readonly PathCatalogue $paths) {}
+    public function __construct(private readonly PathCatalogue $paths, private readonly PackVisibility $visibility) {}
 
     /** @return array{created: int, updated: int, unchanged: int} */
     public function seed(string $file): array
@@ -71,6 +72,6 @@ class QuestCatalogue
     {
         $published = PathQuest::where('status', PathQuest::STATUS_PUBLISHED)->orderBy('key')->get(['key', 'version']);
 
-        return substr(sha1($published->map(fn (PathQuest $q) => "{$q->key}@{$q->version}")->prepend((string) config('site.pack'))->implode(',')), 0, 16);
+        return substr(sha1($published->map(fn (PathQuest $q) => "{$q->key}@{$q->version}")->prepend(config('site.pack').'#'.$this->visibility->fingerprint())->implode(',')), 0, 16);
     }
 }

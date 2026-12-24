@@ -1,6 +1,6 @@
 {
   "format": "arffornia.advancement-proofs/1",
-  "_about": "Why a player can earn each advancement a published quest names, for the two packs. needs: the items it takes; the points check follows them in the facts of each pack, so a quest must wait for the stage of the latest one. why: what the world or the mod gives, and how the game grants it. An advancement missing here counts for no points.",
+  "_about": "Why a player can earn each advancement a published quest or an achievement names, for the two packs. needs: the items it takes; the points check follows them in the facts of each pack, so a quest must wait for the stage of the latest one. why: what the world or the mod gives, and how the game grants it. An advancement missing here counts for no points.",
   "advancements": {
     "minecraft:adventure/sleep_in_bed": {"needs": ["minecraft:white_bed"], "why": "sleeping in any bed"},
     "minecraft:adventure/trade": {"needs": [], "why": "villages generate in the overworld and villagers trade"},
@@ -45,6 +45,10 @@
     "create:ejector_maxed": {"needs": ["create:weighted_ejector"], "why": "the launched player gets it (EjectorAwardPacket), from about 25 blocks on"},
     "create:crushing_wheel": {"needs": ["create:crushing_wheel"], "why": "two powered wheels side by side"},
     "ae2:main/presses": {"needs": ["ae2:meteorite_compass"], "why": "the mysterious cube at the heart of a meteorite drops the four presses"},
-    "ae2:main/network1": {"needs": ["ae2:drive", "ae2:terminal", "ae2:fluix_glass_cable", "ae2:energy_acceptor"], "why": "eight devices that use a channel, the most a network holds without a controller"}
+    "ae2:main/network1": {"needs": ["ae2:drive", "ae2:terminal", "ae2:fluix_glass_cable", "ae2:energy_acceptor"], "why": "eight devices that use a channel, the most a network holds without a controller"},
+    "minecraft:story/enter_the_end": {"needs": ["minecraft:ender_eye"], "why": "strongholds generate in the overworld; twelve eyes at most light the portal"},
+    "minecraft:end/kill_dragon": {"needs": ["minecraft:ender_eye"], "why": "the dragon waits in the End"},
+    "minecraft:nether/create_full_beacon": {"needs": ["minecraft:beacon", "minecraft:wither_skeleton_skull", "minecraft:iron_block"], "why": "a beacon on four layers of metal blocks"},
+    "minecraft:nether/netherite_armor": {"needs": ["minecraft:netherite_ingot", "minecraft:diamond_chestplate"], "why": "diamond armour upgraded at a smithing table; bastion remnants hold the template (minecraft loot_table/chests/bastion_treasure.json)"}
   }
 }

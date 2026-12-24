@@ -2,11 +2,13 @@
 
 namespace App\Wiki;
 
+use App\Content\PackVisibility;
 use Illuminate\Support\Arr;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Reads the synced guide: pages (default language plus one translation folder), recipes and item names.
+ * Reads the synced guide: pages (default language plus one translation folder), recipes and item names. Pages and
+ * sentences about what the pack cannot reach are left out.
  */
 class WikiRepository
 {
@@ -22,11 +24,11 @@ class WikiRepository
     /** @var array<string, array<string, string|list<array{text: string}>>> */
     private array $packNames = [];
 
-    public function __construct(private readonly string $root, private readonly array $localeFolders, private readonly ?string $itemNamesPath = null) {}
+    public function __construct(private readonly string $root, private readonly array $localeFolders, private readonly ?string $itemNamesPath = null, private readonly ?PackVisibility $visibility = null) {}
 
     public static function fromConfig(): self
     {
-        return new self(config('wiki.path'), config('wiki.locale_folders'), config('wiki.item_names_path'));
+        return new self(config('wiki.path'), config('wiki.locale_folders'), config('wiki.item_names_path'), app(PackVisibility::class));
     }
 
     public function page(string $path, string $locale): ?WikiPage
@@ -46,7 +48,9 @@ class WikiRepository
         $guide = $this->root.'/guide';
         $pages = [];
         foreach ($this->markdownFiles($guide, skipTranslations: true) as $relative) {
-            $pages[$relative] = $this->load($guide, $relative, $locale);
+            if ($this->visibility?->hides('wiki', $relative) !== true) {
+                $pages[$relative] = $this->load($guide, $relative, $locale);
+            }
         }
 
         return $this->pages[$locale] = $pages;
@@ -173,7 +177,7 @@ class WikiRepository
         return new WikiPage(
             path: $relative,
             title: $title,
-            body: $source,
+            body: $this->visibility?->guideText($source) ?? $source,
             meta: $meta,
             parent: is_string($parent) ? preg_replace('/\.md$/', '', $parent) : null,
             position: (int) Arr::get($meta, 'navigation.position', 0),

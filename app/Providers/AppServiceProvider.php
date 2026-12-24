@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Content\PackVisibility;
 use App\Models\ServiceAccount;
 use App\Rewards\CrateCatalog;
 use Arffornia\MinecraftOauth\MinecraftOauth;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
             'timeout' => 10,
         ])));
 
+        $this->app->singleton(PackVisibility::class, fn () => PackVisibility::ofShippedPacks());
         $this->app->singleton(CrateCatalog::class, fn () => new CrateCatalog(resource_path('crates/crates.json')));
     }
 

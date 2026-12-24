@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Content\PackVisibility;
 use App\Models\Concerns\HasFrenchText;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -16,6 +18,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \Illuminate\Database\Eloquent\Builder|News forPack()
  * @method static \Illuminate\Database\Eloquent\Builder|News newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|News newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|News query()
@@ -38,6 +41,12 @@ class News extends Model
 
     /** @var list<string> */
     protected array $frenchText = ['title', 'content'];
+
+    /** @param Builder<News> $query */
+    public function scopeForPack(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->whereNull('slug')->orWhereNotIn('slug', app(PackVisibility::class)->hidden('news')));
+    }
 
     /** Plain text of the current `content` attribute: call it on an {@see inLocale()} copy. */
     public function plainText(): string
