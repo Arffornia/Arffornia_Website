@@ -73,6 +73,8 @@ paths:
   quest grammar (`resources/content/trigger-registry.json`), the pack items and milestone gates
   (`resources/content-facts`, rebuilt with `content:facts` and `scripts/content/world_facts.py`) and the denylist; the kits
   of levels 1 and 2 and the early quests use `core_mods` only; `content:draft <path>` proposes drafts.
+  `content:points` prints the points each path can really give per stage, in the demo and in the full pack; an
+  `advancement_earned` quest needs an entry in `resources/content/advancement-proofs.json` (`PathPointsTest`).
   See `resources/content/README.md`.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
