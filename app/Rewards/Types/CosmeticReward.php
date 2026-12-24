@@ -13,7 +13,7 @@ final class CosmeticReward implements RewardType
 {
     public static function rules(): array
     {
-        return ['key' => ['required', 'string', 'max:128', 'regex:'.Cosmetic::KEY_PATTERN, Rule::exists('cosmetics', 'key')->whereIn('status', [Cosmetic::STATUS_PUBLISHED, Cosmetic::STATUS_RETIRED])]];
+        return ['key' => ['required', 'string', 'max:128', 'regex:'.Cosmetic::KEY_PATTERN, Rule::exists('cosmetics', 'key')->whereIn('status', Cosmetic::GIVABLE)]];
     }
 
     public static function normalize(array $validated): array

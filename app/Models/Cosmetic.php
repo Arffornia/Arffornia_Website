@@ -33,6 +33,9 @@ class Cosmetic extends Model
 
     public const STATUS_RETIRED = 'retired';
 
+    /** Statuses a reward may give; a draft is not given. */
+    public const GIVABLE = [self::STATUS_PUBLISHED, self::STATUS_RETIRED];
+
     /** Player slots (one item each); `capsule_livery` and `banner` are team slots, not in a player's loadout. */
     public const PLAYER_SLOTS = ['title', 'name_colour', 'hat', 'back', 'outfit', 'trail', 'pet', 'emoji_pack', 'emote'];
 
@@ -66,6 +69,17 @@ class Cosmetic extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('status', self::STATUS_PUBLISHED);
+    }
+
+    /**
+     * The keys a player cannot be given: unknown to the catalogue table, or still a draft.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    public static function notGivable(array $keys): array
+    {
+        return array_values(array_diff($keys, self::whereIn('key', $keys)->whereIn('status', self::GIVABLE)->pluck('key')->all()));
     }
 
     /** Sold for Arffs now: published, priced, not event-only, inside its window. */

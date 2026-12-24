@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Economy;
 
+use App\Models\Cosmetic;
+use App\Models\CosmeticEntitlement;
 use App\Models\MoneyLedgerEntry;
 use App\Models\PathQuest;
 use App\Models\PendingReward;
@@ -10,6 +12,7 @@ use App\Paths\PathCatalogue;
 use App\Paths\PathProgress;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Api\ApiTestCase;
@@ -52,6 +55,38 @@ class PathsTest extends ApiTestCase
                 $this->assertNotContains('arffornia:space_elevator', array_column($level['contents'], 'item'));
             }
         }
+    }
+
+    public function test_a_cosmetic_the_site_does_not_know_never_blocks_the_choice_nor_the_kit(): void
+    {
+        // Arrange
+        Cosmetic::whereKey('arffornia:title/tinkerer')->delete();
+        Log::spy();
+        $player = $this->player();
+
+        // Act
+        $response = $this->choose($player, 'workshop');
+
+        // Assert
+        $response->assertOk()->assertJsonPath('active_path', 'workshop');
+        $contents = PendingReward::where('user_id', $player->id)->where('source', 'path_level')->sole()->contents;
+        $this->assertSame(app(PathCatalogue::class)->kit('workshop_1')['contents'], $contents);
+        Log::shouldHaveReceived('error')->once()->withArgs(fn (string $message, array $context) => $context['cosmetics'] === ['arffornia:title/tinkerer']);
+    }
+
+    public function test_only_the_unknown_cosmetic_of_a_level_is_left_out(): void
+    {
+        Cosmetic::whereKey('arffornia:back/gear_drum')->update(['status' => Cosmetic::STATUS_DRAFT]);
+        $player = $this->player();
+        $this->choose($player, 'workshop')->assertOk();
+
+        app(PathProgress::class)->grantXp($player, 'workshop', 600, PathProgress::SOURCE_ADMIN, 'test-grant', 'test', null);
+
+        $this->assertSame([1, 2, 3], $this->grantedLevels($player, 'workshop'));
+        $this->assertSame(
+            ['arffornia:hat/flip_welding_mask', 'arffornia:pet/capsule_pup', 'arffornia:title/tinkerer'],
+            CosmeticEntitlement::where('user_id', $player->id)->orderBy('cosmetic_key')->pluck('cosmetic_key')->all(),
+        );
     }
 
     public function test_the_first_pick_gives_level_1_once_and_starts_no_cooldown(): void
