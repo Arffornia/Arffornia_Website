@@ -12,8 +12,8 @@ return [
     ],
     [
         'slug' => 'season-5-progression',
-        'title' => 'Season 5: one progression tree for 64 mods',
-        'title_fr' => 'Saison 5 : un seul arbre de progression pour 64 mods',
+        'title' => 'Season 5: one progression tree for every mod',
+        'title_fr' => 'Saison 5 : un seul arbre de progression pour tous les mods',
         'image' => 'images/news/season-5-progression.webp',
         'date' => '2026-11-28 18:00',
     ],

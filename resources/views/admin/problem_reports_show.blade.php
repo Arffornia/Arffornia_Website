@@ -25,12 +25,6 @@
         <x-admin.head :title="__('admin.problem.report_title', ['id' => $report->id])" :lead="$report->created_at?->format('d/m/Y H:i:s')">
             <x-slot:actions>
                 <x-ui.button :href="route('admin.problem-reports.index')" variant="ghost">← {{ __('admin.problem.back') }}</x-ui.button>
-                <form method="POST" action="{{ route('admin.problem-reports.handled', $report) }}">
-                    @csrf
-                    @method('PUT')
-                    <input type="hidden" name="handled" value="{{ $report->handled_at ? 0 : 1 }}">
-                    <x-ui.button type="submit">{{ __($report->handled_at ? 'admin.problem.mark_open' : 'admin.problem.mark_handled') }}</x-ui.button>
-                </form>
             </x-slot:actions>
         </x-admin.head>
 
@@ -44,6 +38,8 @@
                 <div class="is-wide"><dt>{{ __('admin.problem.fields.machine_state') }}</dt><dd class="ui-crash-comment">{{ $context['machine_state'] ?? __('admin.problem.none') }}</dd></div>
             </dl>
         </x-ui.panel>
+
+        <x-admin.report-answer :report="$report" :action="route('admin.problem-reports.answer', $report)" />
 
         <section class="ui-crash-text">
             <h2 class="ui-h3">{{ __('admin.problem.screenshot') }}</h2>

@@ -29,11 +29,12 @@ paths:
 - News images (`news.imgUrl`) are paths under `public/images/news/`, shipped in both images, so they survive restarts.
   The showcase posts live in `resources/news/` (`showcase.php` plus `<slug>/{en,fr}.html`); `php artisan news:seed-showcase`
   upserts them by `slug`, so fix the text there and rerun it rather than editing those posts in `/admin/news`.
-- `/mods` and the home featured mods read `resources/mods.json`, a snapshot of Arffornia_Provisioning
-  `config/launcher/modList.json` (the pack, for the count and the untagged list) and Arffornia/docs
-  `docs/specs/017-progression-model/mod-tags.json` (tags). Refresh it with
-  `php artisan mods:refresh <modList.json> <mod-tags.json>`; it keeps the hand-written name, logo
-  (`public/images/mods/`) and EN/FR description of each mod and warns about tagged mods without one.
+- `/mods` and every mod count read `resources/mods.json`, a snapshot of each Arffornia_Provisioning pack
+  (`config/<pack>/modList.json`) and Arffornia/docs `docs/specs/017-progression-model/mod-tags.json` (tags).
+  `config('site.pack')` (`SITE_PACK`) picks the pack shown: keep it equal to the `production` entry of Provisioning
+  `config/packs.json`. Refresh a pack with `php artisan mods:refresh <pack> <modList.json> <mod-tags.json>`; it keeps the
+  hand-written name, logo (`public/images/mods/`) and EN/FR description of each mod and warns about tagged mods without
+  one. Stage and milestone counts come from the published progression; never write any of these numbers in a text.
 - Profile (`App\Services\ProfileService`): "last seen" and "online" come from `users.last_connexion`, which the
   playtime report of the game server (every 5 minutes while on) updates; online means seen in the last 7 minutes.
   `users.show_online` false ("show when I'm online", `PUT /profile/online`) hides both from everyone but the

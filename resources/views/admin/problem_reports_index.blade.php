@@ -6,8 +6,8 @@
     <div class="ui-wrap ui-page ui-admin-page">
         <x-admin.head :title="__('admin.problem.title')" :lead="__('admin.problem.lead', ['days' => config('problem_reports.retention_days')])">
             <x-slot:actions>
-                <x-ui.button :href="route('admin.problem-reports.index')" :variant="$handled ? 'ghost' : 'primary'" size="sm" :aria-current="$handled ? null : 'page'">{{ __('admin.problem.open_tab') }}</x-ui.button>
-                <x-ui.button :href="route('admin.problem-reports.index', ['status' => 'handled'])" :variant="$handled ? 'primary' : 'ghost'" size="sm" :aria-current="$handled ? 'page' : null">{{ __('admin.problem.handled_tab') }}</x-ui.button>
+                <x-ui.button :href="route('admin.problem-reports.index')" :variant="$fixed ? 'ghost' : 'primary'" size="sm" :aria-current="$fixed ? null : 'page'">{{ __('admin.problem.open_tab') }}</x-ui.button>
+                <x-ui.button :href="route('admin.problem-reports.index', ['status' => 'fixed'])" :variant="$fixed ? 'primary' : 'ghost'" size="sm" :aria-current="$fixed ? 'page' : null">{{ __('admin.problem.fixed_tab') }}</x-ui.button>
             </x-slot:actions>
         </x-admin.head>
 
@@ -15,7 +15,7 @@
             @if ($reports->isEmpty())
                 <div class="ui-empty">
                     <x-ui.hex as="span"><x-ui.px-icon name="warn" /></x-ui.hex>
-                    <p>{{ __($handled ? 'admin.problem.empty_handled' : 'admin.problem.empty') }}</p>
+                    <p>{{ __($fixed ? 'admin.problem.empty_fixed' : 'admin.problem.empty') }}</p>
                 </div>
             @else
                 <div class="ui-table-wrap">
@@ -28,6 +28,7 @@
                                 <th scope="col">{{ __('admin.problem.message') }}</th>
                                 <th scope="col">{{ __('admin.problem.target') }}</th>
                                 <th scope="col">{{ __('admin.problem.screenshot') }}</th>
+                                <th scope="col">{{ __('admin.answer.status') }}</th>
                                 <th scope="col" class="is-actions"><span class="ui-visually-hidden">{{ __('admin.content.actions') }}</span></th>
                             </tr>
                         </thead>
@@ -40,6 +41,7 @@
                                     <td>{{ $report->message }}</td>
                                     <td class="is-dim">{{ $report->context['target_block'] ?? __('admin.problem.none') }}</td>
                                     <td class="is-dim">{{ __($report->has_screenshot ? 'admin.problem.yes' : 'admin.problem.no') }}</td>
+                                    <td>{{ $report->status->label() }}</td>
                                     <td class="is-actions">
                                         <x-ui.button :href="route('admin.problem-reports.show', $report)" variant="ghost" size="sm">{{ __('admin.problem.open') }}</x-ui.button>
                                     </td>

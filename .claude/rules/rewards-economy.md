@@ -64,6 +64,9 @@ paths:
   XP and Arffs come from the catalogue, never from the game server; only the active path's quests count.
   `GET /api/players/{uuid}/paths` is public for players with `show_in_rankings`; the others get the 404 of an unknown
   player, except for the game server, the player and admins (send the token). It leaves out the banked tour XP.
+  The profile card (`App\Paths\PathOverview`) follows the same rule and adds the open quests when the progression is
+  visible: published, not done, in the pack (`site.pack`), stage and milestone conditions met. The mod never sends the
+  count inside a quest, so the site shows none.
   The staging admin reset (`POST /api/progression/reset`, `scope` `all` or `paths`, `PathProgress::reset`) is the one
   exception to "once ever": it deletes the player's path rows, XP ledger and level grants, frees the grant keys of the
   level and tour kits (undelivered ones are dropped) so a replay delivers them again, and keeps the Arffs ledger, so a

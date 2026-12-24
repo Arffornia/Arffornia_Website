@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ReportStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $latest_log
  * @property bool $under_retention
  * @property Carbon|null $notified_at
+ * @property ReportStatus $status
+ * @property string|null $staff_reply
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User|null $user
@@ -34,10 +37,13 @@ class CrashReport extends Model
         'first_exception', 'crash_report', 'latest_log', 'under_retention',
     ];
 
+    protected $attributes = ['status' => 'received'];
+
     protected $casts = [
         'exit_code' => 'integer',
         'notified_at' => 'datetime',
         'under_retention' => 'boolean',
+        'status' => ReportStatus::class,
     ];
 
     /**
