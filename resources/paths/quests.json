@@ -522,8 +522,8 @@
         "fr": "Grande inspiration"
       },
       "description": {
-        "en": "Put on a Copper Diving Helmet and a Copper Backtank, then jump into the water.",
-        "fr": "Enfile un casque de plongée et un réservoir dorsal en cuivre, puis saute à l’eau."
+        "en": "Fill a Copper Backtank with air on a turning shaft, put it on with a Copper Diving Helmet and jump into the water.",
+        "fr": "Remplis d’air un réservoir dorsal en cuivre sur un arbre qui tourne, enfile-le avec le casque de plongée et saute à l’eau."
       },
       "xp": 150,
       "arffs": 80,
@@ -2052,8 +2052,8 @@
         "fr": "Fête d’anniversaire"
       },
       "description": {
-        "en": "Bake a cake, hand it to an Allay and play a Note Block. The Allay brings the cake to the music.",
-        "fr": "Prépare un gâteau, confie-le à un Allay et joue d’un bloc musical. L’Allay apporte le gâteau à la musique."
+        "en": "Bake two cakes. Hand one to an Allay, play a Note Block, then drop the other nearby. The Allay carries it to the music.",
+        "fr": "Prépare deux gâteaux. Donne le premier à un Allay, joue d’un bloc musical, puis jette l’autre tout près. L’Allay l’apporte à la musique."
       },
       "xp": 300,
       "arffs": 120,
@@ -2657,7 +2657,7 @@
       },
       "description": {
         "en": "Win a raid on a village, together. Beat at least one raider yourself.",
-        "fr": "Repoussez ensemble le raid d’un village. Bats au moins un pillard toi-même."
+        "fr": "Repoussez ensemble l’invasion d’un village. Bats au moins un envahisseur toi-même."
       },
       "xp": 300,
       "arffs": 120,

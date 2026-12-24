@@ -65,9 +65,10 @@ final class PathPoints
             'interact_block' => $this->pack->hasMod($criteria['block']) ? 1 : null,
             'entity_killed' => $this->pack->hasMod($criteria['entity']) ? 1 : null,
             'advancement_earned' => $this->advancementStage($criteria['advancement']),
-            'biomes_explored', 'machine_output', 'milestone_delivered' => 1,
+            'biomes_explored', 'machine_output' => 1,
+            'milestone_delivered' => isset($criteria['milestone']) ? $this->pack->milestoneStage($criteria['milestone']) : 1,
             // Stage 1 is open from the start: the first one a team opens is stage 2.
-            'stage_opened' => 2,
+            'stage_opened' => $criteria['stage'] ?? 2,
             default => null,
         };
     }

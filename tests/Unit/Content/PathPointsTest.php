@@ -88,6 +88,16 @@ class PathPointsTest extends TestCase
         $this->assertSame(5, $this->full()->firstStage($quest));
     }
 
+    public function test_a_quest_on_one_stage_or_one_milestone_counts_from_that_stage(): void
+    {
+        $stage = ['criteria' => ['trigger' => 'stage_opened', 'stage' => 4]];
+        $milestone = ['criteria' => ['trigger' => 'milestone_delivered', 'milestone' => 'ars_nouveau/ritual_flight']];
+
+        $this->assertSame(4, $this->demo()->firstStage($stage));
+        $this->assertSame(4, $this->demo()->firstStage($milestone));
+        $this->assertNull($this->full()->firstStage($milestone));
+    }
+
     /** @return list<array<string, mixed>> */
     private function advancementQuests(): array
     {
