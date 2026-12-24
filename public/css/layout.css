@@ -7,47 +7,6 @@
 }
 
 /*
-    Site theme. Light keeps the historical look; dark comes from the Arffornia tokens.
-    data-theme on <html> is set before paint by the inline script in layout.blade.php.
-*/
-:root,
-[data-theme="light"] {
-    --site-bg: #ffffff;
-    --site-text: #000000;
-    --site-text-soft: #373737;
-    --site-muted: rgb(110, 110, 110);
-    --site-card: #ededed;
-    --site-line: #000000;
-    --site-line-soft: #c2c2c2d3;
-    --site-hover: rgba(0, 0, 0, 0.06);
-    --site-shadow: rgba(0, 0, 0, 0.2);
-    --site-input-bg: #ffffff;
-    --site-input-text: #000000;
-    --site-canvas: #f2f2f2;
-    --site-canvas-line: rgba(0, 0, 0, 0.05);
-    --site-canvas-line-alt: rgba(0, 0, 0, 0.07);
-    --site-canvas-line-thick: #aaa;
-}
-
-[data-theme="dark"] {
-    --site-bg: #161017;
-    --site-text: var(--arf-text);
-    --site-text-soft: var(--arf-text);
-    --site-muted: var(--arf-text-muted);
-    --site-card: var(--arf-surface);
-    --site-line: var(--arf-text-muted);
-    --site-line-soft: var(--arf-border);
-    --site-hover: rgba(255, 255, 255, 0.08);
-    --site-shadow: rgba(0, 0, 0, 0.55);
-    --site-input-bg: var(--arf-surface);
-    --site-input-text: var(--arf-text);
-    --site-canvas: #1a131c;
-    --site-canvas-line: rgba(255, 255, 255, 0.035);
-    --site-canvas-line-alt: rgba(255, 255, 255, 0.05);
-    --site-canvas-line-thick: var(--arf-border);
-}
-
-/*
     No background on <html>: while it has none, the body background (page images in shop.css,
     vote.css) is painted on the whole canvas. Giving <html> one shrank them to the body box.
 */

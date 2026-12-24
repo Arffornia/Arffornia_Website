@@ -4,7 +4,7 @@
 --}}
 @props(['user', 'eyebrow', 'heading' => null, 'headingStat' => null, 'tags' => []])
 
-<section {{ $attributes->merge(['class' => 'profile-banner profile-banner--compact ui-dark']) }} aria-labelledby="profile-name">
+<section {{ $attributes->merge(['class' => 'profile-banner profile-banner--compact ui-scene']) }} aria-labelledby="profile-name">
     <div class="profile-banner__player">
         <x-ui.mc-player pose="body" :uuid="$user->uuid" :name="$user->name" />
     </div>

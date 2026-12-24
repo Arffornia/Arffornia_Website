@@ -1,0 +1,304 @@
+/*
+    Every colour of the site and the launcher that depends on the theme, and nothing else. Page styles read these names;
+    no other file may hold a [data-theme] colour rule or a raw page colour (tests/Unit/ThemeTokensTest.php).
+    Arffornia_Launcher keeps a copy (tools/sync-site-theme.sh): change it here first.
+
+    Dark: warm plum, lit by lamps. Light: a workshop table by day. Three sheets of warm paper (page, card, inset), ink
+    instead of black, brown shadows cast by a light from the top left, and a burnt orange wherever orange is read.
+*/
+:root,
+[data-theme="dark"] {
+    /* surfaces */
+    --ui-bg: #161017;
+    --ui-void: 22 16 23; /* the page colour as channels, for the shades that melt into it */
+    --ui-s1: #1f1722;
+    --ui-s2: #291f2d;
+    --ui-s3: #352939;
+    --ui-well: #120c13;
+    --ui-b1: rgba(236, 214, 226, 0.08);
+    --ui-b2: rgba(236, 214, 226, 0.16);
+    --ui-band: rgba(44, 31, 46, 0.6);
+    --ui-nav-bg: rgba(22, 16, 23, 0.8);
+
+    /* ink */
+    --ui-text: #f2eaef;
+    --ui-muted: #bcadb9;
+    --ui-dim: #8f7d8a;
+    --ui-accent: #ff9a3c;
+    --ui-accent-big: #ff9a3c; /* the same orange in titles of 24px and more, which stay readable with less contrast */
+    --ui-link-strong: #ff7300;
+    --ui-bar-hot: #ff7300; /* carries white figures */
+    --ui-rank: #ffcf7a;
+    --ui-danger: #ff6b6b;
+    --ui-ok: #4fd68a;
+    --ui-num: linear-gradient(180deg, #fff6ea, #ffcf7a 55%, #ff7300);
+    --ui-num-shadow: drop-shadow(0 0 16px rgba(255, 115, 0, 0.25));
+
+    /* light and shadow: --ui-shade is the shadow colour, --ui-shade-k how strong it is */
+    --ui-shade: 0 0 0;
+    --ui-shade-k: 1;
+    --ui-glow: rgba(255, 115, 0, 0.07);
+    --ui-grid-line: rgba(185, 169, 182, 0.03);
+    --ui-sheen: rgba(255, 140, 60, 0.07);
+    --ui-sheen-strong: rgba(255, 140, 60, 0.08);
+    --ui-sheen-hover: rgba(255, 140, 60, 0.16);
+    --ui-warm: 255 115 0;
+    --ui-warm-k: 1;
+    --ui-line-tint: rgba(255, 255, 255, 0.028);
+    --ui-line-tint-soft: rgba(255, 255, 255, 0.025);
+    --ui-line-tint-strong: rgba(255, 255, 255, 0.03);
+    --ui-ring-track: rgba(236, 214, 226, 0.12);
+    --ui-row-tint: rgba(255, 115, 0, 0.06);
+    --ui-current-tint: rgba(255, 115, 0, 0.22);
+
+    /* cards: the cut corners are a clip, which also cuts any shadow off */
+    --ui-panel-clip: var(--ui-chamfer);
+    --ui-bevel: 0; /* 1 where the corners are cut by corner-shape instead of the clip */
+    --ui-panel-shadow: inset 0 0 0 1px var(--ui-b1);
+    --ui-inset-shadow: none;
+    --ui-btn-shadow: none;
+    --ui-btn-ghost: color-mix(in srgb, var(--ui-s3) 85%, transparent);
+    --ui-btn-ghost-shadow: inset 0 0 0 1px var(--ui-b2);
+    --ui-menu-shadow: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.42));
+
+    /* parts drawn over the scenes and the player banner */
+    --ui-photo-shade: 22 16 23; /* under text written on a photo */
+    --ui-photo-foot: 18 13 20;
+    --ui-photo-top-k: 0;
+    --ui-photo-dim: #9c8a97;
+    --ui-scene-muted: #c7b8c4;
+    --ui-scene-dim: #9c8a97;
+    --ui-scene-em: #ff9a3c;
+    --ui-scene-em-shadow: 0 0 30px rgba(255, 115, 0, 0.35);
+    --ui-scene-btn: rgba(41, 31, 45, 0.88);
+    --ui-scene-side: linear-gradient(90deg, rgba(22, 16, 23, 0.94) 0%, rgba(22, 16, 23, 0.72) 30%, rgba(22, 16, 23, 0) 56%);
+    --ui-scene-foot: linear-gradient(0deg, #161017 0%, transparent 24%);
+    --ui-banner: linear-gradient(90deg, rgba(18, 13, 20, 0.5), rgba(18, 13, 20, 0.9) 42%, rgba(18, 13, 20, 0.95));
+    --ui-banner-tall: linear-gradient(180deg, rgba(18, 13, 20, 0.1), rgba(18, 13, 20, 0.92) 50%);
+    --ui-banner-shadow: none;
+    --ui-banner-ground: radial-gradient(closest-side, rgba(255, 140, 60, 0.45), transparent);
+    --ui-banner-tag: rgba(53, 41, 57, 0.85);
+    --ui-banner-tag-text: #e6d8e2;
+    --ui-banner-text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+
+    /* kinds of content */
+    --ui-tag-tech: #ffb066;
+    --ui-tag-magic: #c9a6ff;
+    --ui-tag-storage: #6fe0d3;
+    --ui-tag-farming: #9be07a;
+    --ui-tag-building: #f2c77a;
+    --ui-tag-combat: #ff8a8a;
+    --ui-tier-bronze: #e0905a;
+    --ui-tier-silver: #c9d0d8;
+    --ui-tier-gold: #f5c75a;
+    --ui-tier-diamond: #62efe0;
+    --ui-band-uncommon: #7ed99a;
+    --ui-band-rare: #6fb6ff;
+    --ui-band-epic: #c79bff;
+    --ui-band-legendary: #ff9a3c;
+    --ui-badge-face: radial-gradient(circle at 50% 35%, #3a2c3e, #1a121c 75%);
+    --ui-badge-locked: linear-gradient(160deg, #6d6370, #3c3440);
+    --ui-badge-question: #a99aa6;
+
+    /* days, podium, messages */
+    --ui-day-done: linear-gradient(180deg, #4a2a18, #2a1d20);
+    --ui-day-today: linear-gradient(180deg, #3b2416, #2a1d20);
+    --ui-day-check: none;
+    --ui-heat-1: #5a2b14;
+    --ui-heat-2: #b04f00;
+    --ui-heat-3: linear-gradient(135deg, #ffcf7a, #ff7300);
+    --ui-beam: rgba(255, 196, 120, 0.11);
+    --ui-pool: rgba(255, 160, 70, 0.22);
+    --ui-beam-first: rgba(255, 196, 120, 0.2);
+    --ui-pool-first: rgba(255, 160, 70, 0.34);
+    --ui-info-tone: #2fd1c1;
+    --ui-info-ink: #2fd1c1;
+    --ui-warning-tone: #ffcf7a;
+    --ui-warning-ink: #ffcf7a;
+    --ui-reward-ink: #ffcf7a;
+    --ui-toast: #291f2d;
+    --ui-toast-tint: 17%;
+    --ui-toast-rim: 32%;
+    --ui-toast-shadow: drop-shadow(0 12px 22px rgba(8, 3, 9, 0.5));
+    --ui-reward-tint: 0.3;
+    --ui-reward-rim: rgba(255, 170, 70, 0.5);
+    --ui-reward-face: radial-gradient(circle at 50% 40%, #4a2a12, #1f1218);
+
+    /* older pages */
+    --site-bg: #161017;
+    --site-text: var(--arf-text);
+    --site-text-soft: var(--arf-text);
+    --site-muted: var(--arf-text-muted);
+    --site-card: var(--arf-surface);
+    --site-line: var(--arf-text-muted);
+    --site-line-soft: var(--arf-border);
+    --site-hover: rgba(255, 255, 255, 0.08);
+    --site-shadow: rgba(0, 0, 0, 0.55);
+    --site-input-bg: var(--arf-surface);
+    --site-input-text: var(--arf-text);
+    --site-canvas: #1a131c;
+    --site-canvas-line: rgba(255, 255, 255, 0.035);
+    --site-canvas-line-alt: rgba(255, 255, 255, 0.05);
+    --site-canvas-line-thick: var(--arf-border);
+}
+
+[data-theme="light"] {
+    --arf-bg: #f0e4d0;
+    --arf-surface: #fffcf6;
+    --arf-surface-raised: #f1e5d2;
+    --arf-border: #a88e70;
+    --arf-text: #2c1e14;
+    --arf-text-muted: #5c4736;
+    --arf-on-accent: #1a0900;
+    --arf-accent-text: #a13d08;
+    --arf-second-text: #0b655e;
+    --arf-focus: #0b655e;
+
+    --ui-bg: #f0e4d0;
+    --ui-void: 240 228 208;
+    --ui-s1: #fffcf6;
+    --ui-s2: #f6ebd9;
+    --ui-s3: #e8d8c0;
+    --ui-well: #e3d2b9;
+    --ui-b1: rgba(96, 60, 28, 0.16);
+    --ui-b2: rgba(96, 60, 28, 0.34);
+    --ui-band: rgba(232, 214, 188, 0.6);
+    --ui-nav-bg: rgba(255, 252, 246, 0.92);
+
+    --ui-text: #2c1e14;
+    --ui-muted: #5c4736;
+    --ui-dim: #6a5340;
+    --ui-accent: #a13d08;
+    --ui-accent-big: #c94c00;
+    --ui-link-strong: #a13d08;
+    --ui-bar-hot: #b84400;
+    --ui-rank: #a13d08;
+    --ui-danger: #a82020;
+    --ui-ok: #17663a;
+    --ui-num: linear-gradient(180deg, #dd5e00, #b84400);
+    --ui-num-shadow: none;
+
+    --ui-shade: 92 52 18;
+    --ui-shade-k: 0.7;
+    --ui-glow: rgba(255, 150, 50, 0.1);
+    --ui-grid-line: rgba(120, 78, 38, 0.05);
+    --ui-sheen: rgba(255, 170, 90, 0.08);
+    --ui-sheen-strong: rgba(255, 170, 90, 0.12);
+    --ui-sheen-hover: rgba(255, 160, 70, 0.22);
+    --ui-warm: 255 150 50;
+    --ui-warm-k: 0.35;
+    --ui-line-tint: rgba(120, 78, 38, 0.04);
+    --ui-line-tint-soft: rgba(120, 78, 38, 0.035);
+    --ui-line-tint-strong: rgba(120, 78, 38, 0.045);
+    --ui-ring-track: rgba(96, 60, 28, 0.2);
+    --ui-row-tint: rgba(255, 140, 40, 0.1);
+    --ui-current-tint: rgba(255, 140, 40, 0.26);
+
+    --ui-panel-shadow: inset 0 0 0 1px var(--ui-b1), inset 0 -2px 0 rgba(96, 60, 28, 0.14);
+    --ui-inset-shadow: inset 0 0 0 1px var(--ui-b1);
+    --ui-btn-ghost: #fff7e9;
+    --ui-menu-shadow: drop-shadow(0 2px 2px rgba(92, 52, 18, 0.16)) drop-shadow(0 18px 28px rgba(92, 52, 18, 0.26));
+
+    --ui-photo-shade: 48 29 14;
+    --ui-photo-foot: 48 29 14;
+    --ui-photo-top-k: 0.5;
+    --ui-photo-dim: #cdb8a0;
+    --ui-scene-muted: #493628;
+    --ui-scene-dim: #654f3c;
+    --ui-scene-em: #c94c00;
+    --ui-scene-em-shadow: none;
+    --ui-scene-btn: #fffcf6;
+    --ui-scene-side: linear-gradient(90deg, rgba(240, 228, 208, 0.96) 0%, rgba(240, 228, 208, 0.9) 32%, rgba(240, 228, 208, 0) 54%);
+    --ui-scene-foot: linear-gradient(0deg, #f0e4d0 0%, rgba(240, 228, 208, 0) 18%);
+    --ui-banner: linear-gradient(100deg, #f7dcb8, #fdf0db 46%, #fffcf6);
+    --ui-banner-tall: linear-gradient(180deg, #f7dcb8, #fdf0db 46%, #fffcf6);
+    --ui-banner-ground: radial-gradient(closest-side, rgba(92, 52, 18, 0.12), transparent);
+    --ui-banner-tag: #ecd5b0;
+    --ui-banner-tag-text: #4a3626;
+    --ui-banner-text-shadow: none;
+
+    --ui-tag-tech: #94390a;
+    --ui-tag-magic: #60369f;
+    --ui-tag-storage: #0b5f58;
+    --ui-tag-farming: #37651a;
+    --ui-tag-building: #734a00;
+    --ui-tag-combat: #a02323;
+    --ui-tier-bronze: #8c4118;
+    --ui-tier-silver: #4d5660;
+    --ui-tier-gold: #735000;
+    --ui-tier-diamond: #0a625b;
+    --ui-band-uncommon: #1b6533;
+    --ui-band-rare: #1a5597;
+    --ui-band-epic: #60369f;
+    --ui-band-legendary: #a13d08;
+    --ui-badge-face: radial-gradient(circle at 50% 35%, #fffaf0, #ecd6b4 80%);
+    --ui-badge-locked: linear-gradient(160deg, #d3c2ab, #a8937a);
+    --ui-badge-question: #6f5843;
+
+    --ui-day-done: linear-gradient(180deg, #ffe9cd, #fbd3a4);
+    --ui-day-today: linear-gradient(180deg, #fff6e8, #ffdfb8);
+    --ui-day-check: brightness(0.55);
+    --ui-heat-1: #f7cf9e;
+    --ui-heat-2: #ec9440;
+    --ui-heat-3: linear-gradient(135deg, #e0670d, #b84a06);
+    --ui-beam: rgba(255, 170, 80, 0.12);
+    --ui-pool: rgba(180, 100, 30, 0.2);
+    --ui-beam-first: rgba(255, 170, 80, 0.22);
+    --ui-pool-first: rgba(200, 110, 30, 0.3);
+    --ui-info-tone: #0f7f77;
+    --ui-info-ink: #0b655e;
+    --ui-warning-tone: #c98300;
+    --ui-warning-ink: #734a00;
+    --ui-reward-ink: #a13d08;
+    --ui-toast: #fffcf6;
+    --ui-toast-tint: 14%;
+    --ui-toast-rim: 50%;
+    --ui-toast-shadow: drop-shadow(0 1px 2px rgba(92, 52, 18, 0.22)) drop-shadow(0 12px 20px rgba(92, 52, 18, 0.28));
+    --ui-reward-tint: 0.24;
+    --ui-reward-rim: rgba(180, 80, 0, 0.55);
+    --ui-reward-face: radial-gradient(circle at 50% 40%, #fff6e2, #ffd69a);
+
+    --site-bg: var(--ui-bg);
+    --site-text: var(--ui-text);
+    --site-text-soft: var(--ui-text);
+    --site-muted: var(--ui-muted);
+    --site-card: var(--ui-s1);
+    --site-line: var(--ui-muted);
+    --site-line-soft: var(--ui-b2);
+    --site-hover: rgba(96, 60, 28, 0.08);
+    --site-shadow: rgba(92, 52, 18, 0.24);
+    --site-input-bg: var(--ui-s1);
+    --site-input-text: var(--ui-text);
+    --site-canvas: var(--ui-s2);
+    --site-canvas-line: rgba(120, 78, 38, 0.06);
+    --site-canvas-line-alt: rgba(120, 78, 38, 0.09);
+    --site-canvas-line-thick: var(--ui-b2);
+}
+
+/* Text over a photo stays light on dark in both themes; the shade under it is part of the photo. */
+.ui-dark {
+    --ui-bg: #161017;
+    --ui-s1: #1f1722;
+    --ui-s2: #291f2d;
+    --ui-s3: #352939;
+    --ui-b1: rgba(236, 214, 226, 0.08);
+    --ui-b2: rgba(236, 214, 226, 0.16);
+    --ui-text: #f2eaef;
+    --ui-muted: #c7b8c4;
+    --ui-dim: #9c8a97;
+    --ui-accent: #ff9a3c;
+    color: var(--ui-text);
+}
+
+/* A clip cuts the shadow off. Where the corner shape itself can be cut, light cards drop the clip and cast a real shadow. */
+@supports (corner-shape: bevel) {
+    [data-theme="light"] {
+        --ui-panel-clip: none;
+        --ui-btn-clip: none;
+        --ui-bevel: 1;
+        --ui-btn-shadow: inset 0 0 0 1px rgba(140, 58, 0, 0.35), 0 1px 1px rgba(92, 52, 18, 0.25), 0 3px 6px -1px rgba(92, 52, 18, 0.32);
+        --ui-btn-ghost-shadow: inset 0 0 0 1px var(--ui-b2), 0 1px 2px rgba(92, 52, 18, 0.18);
+        --ui-banner-shadow: var(--ui-panel-shadow);
+        --ui-panel-shadow: inset 0 0 0 1px var(--ui-b1), 0 1px 2px rgba(92, 52, 18, 0.2), 0 10px 20px -6px rgba(92, 52, 18, 0.3);
+    }
+}

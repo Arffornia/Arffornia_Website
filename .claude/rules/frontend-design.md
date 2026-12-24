@@ -16,7 +16,16 @@ paths:
 # Site design system, notifications, players, navbar, error pages and home
 
 - `public/css/tokens.css` is a copy of `Arffornia_Assets/ui/tokens/dist/tokens.css` (spec 018): never edit it, refresh it with `make tokens`; CI (`make tokens-check`) fails when it drifts from Assets main. Use `var(--arf-*)` for brand colours and fonts.
-- Site design (direction 6): `public/css/ui.css` holds the palette (`--ui-*`, dark and light), base, navbar,
+- Theme colours: `public/css/theme.css` is the only file where a colour depends on the theme; every name has a dark and
+  a light value (`tests/Unit/ThemeTokensTest.php`). The light theme is its own design, not the dark one inverted: three
+  sheets of warm paper (page, card, inset), ink, brown shadows, `--ui-accent` for small orange text and
+  `--ui-accent-big` for 24px and more. Cards take their corners and shadow from `--ui-panel-clip`, `--ui-bevel` and
+  `--ui-panel-shadow` (a clip would cut the shadow off). `.ui-scene` marks text over a scene and follows the theme,
+  `.ui-dark` marks text over a photo and stays light on dark. `e2e/tests/contrast.spec.ts` measures every page in both
+  themes: add new pages to its list. The progression graph is a package of its own, also used by the launcher and the
+  game: its light colours are in `packages/progression-graph/src/style.css` and repeat the values of `theme.css`. After a change, run `tools/sync-site-theme.sh` in Arffornia_Launcher. The day loops
+  of the hero end on `--ui-bg` (`PAGE` in the Assets `build.sh`, `THEMES.day` in `factory.js`): change them together.
+- Site design (direction 6): `public/css/ui.css` holds the base, navbar,
   footer and the shared pieces; `resources/views/components/ui/*` are their Blade components (`x-ui.button`,
   `x-ui.hex`, `x-ui.chip`, `x-ui.tag`, `x-ui.panel`, `x-ui.stat-tile`, `x-ui.eyebrow`, `x-ui.progress`,
   `x-ui.section-head`, `x-ui.px-icon` from `App\View\PixelIcons`, `x-ui.mc-player`). Shapes are hexagonal or chamfered, never

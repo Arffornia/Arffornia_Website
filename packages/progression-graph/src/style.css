@@ -2,6 +2,10 @@
    loads tokens.css; the fallbacks keep the component usable alone (in game, launcher). */
 .arf-pg {
   --pg-orange: var(--arf-color-brand-orange, #ff7300);
+  --pg-orange-ink: var(--pg-orange);
+  --pg-teal-ink: var(--pg-teal);
+  --pg-locked-ink: var(--pg-muted);
+  --pg-locked-opacity: .4;
   --pg-teal: var(--arf-color-brand-teal, #2fd1c1);
   --pg-in: var(--arf-color-tier-3, #7ea6c4);
   --pg-out: var(--arf-color-brand-orange, #ff7300);
@@ -44,32 +48,40 @@
 }
 .arf-pg[data-theme="light"] {
   color-scheme: light;
-  --pg-bg: #ffffff;
-  --pg-canvas: #fbfafd;
-  --pg-chip: #e6dff0;
-  --pg-surface: #f6f3fa;
-  --pg-raised: #ffffff;
-  --pg-line: #b9abcb;
-  --pg-line-soft: #e6dff0;
-  --pg-text: #1a1422;
-  --pg-muted: #4a3d5e;
-  --pg-faint: #6e6084;
-  --pg-edge: #7f7096;
-  --pg-tile-line: #8f80a6;
-  --pg-col: rgba(61, 47, 78, .035);
-  --pg-col-current: rgba(255, 115, 0, .07);
-  --pg-glass: rgba(255, 255, 255, .9);
-  --pg-on-accent: #ffffff;
-  --pg-in: #2f6a96;
-  --pg-out: #d45f00;
+  --pg-bg: #f0e4d0;
+  --pg-canvas: #f7eedf;
+  --pg-chip: #e8d8c0;
+  --pg-surface: #fffcf6;
+  --pg-raised: #fffcf6;
+  --pg-line: #a88e70;
+  --pg-line-soft: #dcc8aa;
+  --pg-text: #2c1e14;
+  --pg-muted: #5c4736;
+  --pg-faint: #6a5340;
+  --pg-edge: #8a6f52;
+  --pg-tile-line: #937859;
+  --pg-col: rgba(120, 78, 38, .05);
+  --pg-col-current: rgba(255, 140, 40, .14);
+  --pg-glass: rgba(255, 252, 246, .94);
+  --pg-on-accent: #1a0900;
+  --pg-on-action: #1a0900;
+  --pg-in: #25597f;
+  --pg-out: #b84400;
   --pg-teal: var(--arf-color-brand-teal-deep, #0f7f77);
-  --pg-shadow: 0 10px 30px rgba(38, 29, 49, .12);
+  --pg-orange-ink: #a13d08;
+  --pg-teal-ink: #0b655e;
+  --pg-locked-ink: var(--pg-text);
+  --pg-locked-opacity: .7;
+  --pg-danger: #a82020;
+  --pg-cross: #60369f;
+  --pg-shade: rgba(92, 52, 18, .3);
+  --pg-shadow: 0 1px 2px rgba(92, 52, 18, .16), 0 12px 28px rgba(92, 52, 18, .2);
 }
 .arf-pg[data-theme="dark"] { --pg-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
 
 .arf-pg__top { flex: none; display: flex; align-items: center; gap: 8px 28px; min-height: 44px; box-sizing: border-box; padding: 6px 16px; background: var(--pg-surface); border-bottom: 1px solid var(--pg-line-soft); }
 .arf-pg__brand { flex: none; display: flex; align-items: baseline; gap: 10px; }
-.arf-pg__brand b { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 17px/1.2 var(--pg-display); letter-spacing: .03em; color: var(--pg-orange); }
+.arf-pg__brand b { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 17px/1.2 var(--pg-display); letter-spacing: .03em; color: var(--pg-orange-ink); }
 .arf-pg__brand span { font: 600 12px var(--pg-body); color: var(--pg-muted); }
 .arf-pg__widget { min-width: 0; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .arf-pg__widget--stage { flex: 1 1 0; }
@@ -86,7 +98,7 @@
 .arf-pg__tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--pg-text); }
 .arf-pg__hint { margin: 0; font-size: 12px; color: var(--pg-muted); }
 .arf-pg__widget--stage .arf-pg__hint { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--pg-out); }
-.arf-pg__widget--stage.is-ready .arf-pg__hint { color: var(--pg-teal); }
+.arf-pg__widget--stage.is-ready .arf-pg__hint { color: var(--pg-teal-ink); }
 .arf-pg__delivery { flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: 28px minmax(0, auto) auto; gap: 3px 8px; align-items: center; }
 .arf-pg__delivery img, .arf-pg__delivery-fallback { grid-row: span 2; width: 28px; height: 28px; }
 .arf-pg__delivery .arf-pg__bar { grid-column: 2 / -1; height: 4px; }
@@ -133,7 +145,7 @@
 .arf-pg__band { pointer-events: none; }
 .arf-pg__band-bg { fill: var(--pg-canvas); stroke: var(--pg-line-soft); }
 .arf-pg__col-label { font: 700 13px var(--pg-display); letter-spacing: .14em; fill: var(--pg-muted); }
-.arf-pg__col-label.is-current { fill: var(--pg-orange); }
+.arf-pg__col-label.is-current { fill: var(--pg-orange-ink); }
 .arf-pg__row-rule { stroke: var(--pg-line-soft); stroke-width: 1; }
 .arf-pg__row-label { font: 700 15px var(--pg-display); letter-spacing: .04em; fill: var(--pg-text); }
 
@@ -164,10 +176,10 @@
 .arf-pg__node.is-available .arf-pg__tile { stroke: var(--pg-orange); }
 .arf-pg__node.is-available .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: .28; }
 .arf-pg__node.is-locked .arf-pg__tile { fill: var(--pg-surface); stroke-dasharray: 4 3; }
-.arf-pg__node.is-locked .arf-pg__caption { fill: var(--pg-muted); }
+.arf-pg__node.is-locked .arf-pg__caption, .arf-pg__node.is-locked .arf-pg__fallback { fill: var(--pg-locked-ink); }
 /* The whole graph stays visible, but only what the player can select stands out: locked milestones recede.
    Some colour stays so items that differ only by colour (the Green Thumb seeds) still read apart. */
-.arf-pg__node.is-locked { opacity: .4; filter: saturate(.35); }
+.arf-pg__node.is-locked { opacity: var(--pg-locked-opacity); filter: saturate(.35); }
 .arf-pg__node.is-locked:hover, .arf-pg__node.is-locked:focus-visible, .arf-pg__node.is-locked.is-active,
 .arf-pg__node.is-locked.is-selected, .arf-pg__node.is-locked.is-upstream, .arf-pg__node.is-locked.is-downstream,
 .arf-pg__node.is-locked.is-mark-target { opacity: 1; filter: none; }
@@ -206,7 +218,7 @@
 
 .arf-pg__notice { position: absolute; right: 12px; bottom: 62px; z-index: 2; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100% - 24px)); padding: 8px 8px 8px 14px; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 12px; box-shadow: var(--pg-shadow); color: var(--pg-muted); font: 13px var(--pg-body); animation: arf-pg-notice-in 240ms ease-out; }
 .arf-pg__notice p { margin: 0; flex: 1; min-width: 0; }
-.arf-pg__notice-action { flex: none; padding: 5px 10px; border-radius: 8px; background: var(--pg-orange); color: #fff; font-weight: 650; text-decoration: none; }
+.arf-pg__notice-action { flex: none; padding: 5px 10px; border-radius: 8px; background: var(--pg-orange); color: var(--pg-on-action, #fff); font-weight: 650; text-decoration: none; }
 .arf-pg__notice-action:focus-visible, .arf-pg__notice-close:focus-visible { outline: 2px solid var(--pg-orange); outline-offset: 2px; }
 .arf-pg__notice-close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--pg-muted); cursor: pointer; }
 .arf-pg__notice-close:hover { background: var(--pg-line-soft); color: var(--pg-text); }
@@ -215,7 +227,7 @@
 .arf-pg__tools { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; padding: 4px; background: var(--pg-glass); border: 1px solid var(--pg-line-soft); border-radius: 12px; backdrop-filter: blur(6px); }
 .arf-pg__tool { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--pg-text); cursor: pointer; }
 .arf-pg__tool:hover { background: var(--pg-line-soft); }
-.arf-pg__tool--target { color: var(--pg-orange); }
+.arf-pg__tool--target { color: var(--pg-orange-ink); }
 .arf-pg__tool--theme { border-left: 1px solid var(--pg-line-soft); border-radius: 0 8px 8px 0; }
 .arf-pg__glyph { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -233,8 +245,8 @@
 .arf-pg__panel h3 { margin: 0; font: 700 18px/1.2 var(--pg-display); color: var(--pg-text); }
 .arf-pg__meta { margin: 2px 0 6px; font-size: 12px; color: var(--pg-muted); }
 .arf-pg__state { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 11px var(--pg-body); letter-spacing: .04em; border: 1px solid; }
-.arf-pg__state.is-done { color: var(--pg-teal); }
-.arf-pg__state.is-available { color: var(--pg-orange); }
+.arf-pg__state.is-done { color: var(--pg-teal-ink); }
+.arf-pg__state.is-available { color: var(--pg-orange-ink); }
 .arf-pg__state.is-locked { color: var(--pg-faint); }
 .arf-pg__desc { margin: 12px 0 0; color: var(--pg-muted); font-size: 13px; }
 .arf-pg__panel h4 { margin: 16px 0 6px; font: 600 11px var(--pg-body); letter-spacing: .12em; text-transform: uppercase; color: var(--pg-faint); }
@@ -253,11 +265,12 @@
 .arf-pg__path-count { font-size: 12.5px; color: var(--pg-muted); padding: 0 2px 2px; }
 
 /* Command palette */
-.arf-pg__palette { position: absolute; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; padding: 72px 16px 16px; background: rgba(9, 7, 10, .38); backdrop-filter: blur(3px); animation: arf-pg-fade 140ms ease-out; }
+.arf-pg__palette { position: absolute; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; padding: 72px 16px 16px; background: var(--pg-shade, rgba(9, 7, 10, .38)); backdrop-filter: blur(3px); animation: arf-pg-fade 140ms ease-out; }
 .arf-pg__palette[hidden] { display: none; }
 .arf-pg__palette-box { width: min(620px, 100%); max-height: calc(100% - 40px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 14px; box-shadow: var(--pg-shadow); overflow: hidden; animation: arf-pg-rise 180ms cubic-bezier(.2, .8, .2, 1); }
 .arf-pg__palette-field { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--pg-line-soft); color: var(--pg-faint); }
 .arf-pg__palette-field input { flex: 1; min-width: 0; height: 52px; border: 0; background: transparent; color: var(--pg-text); font: 16px var(--pg-body); outline: none; }
+.arf-pg[data-theme="light"] .arf-pg__palette-field input::placeholder { color: var(--pg-faint); }
 .arf-pg__results { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
 .arf-pg__result { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
 .arf-pg__result.is-cursor { background: var(--pg-raised); box-shadow: inset 0 0 0 1px var(--pg-line); }
@@ -267,7 +280,7 @@
 .arf-pg__result-text b { font: 600 14px var(--pg-body); color: var(--pg-text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .arf-pg__result-text small { font-size: 12px; color: var(--pg-faint); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .arf-pg__result-kind { font: 600 10.5px var(--pg-body); letter-spacing: .08em; text-transform: uppercase; color: var(--pg-faint); }
-.arf-pg__result.is-cursor .arf-pg__result-kind { color: var(--pg-orange); }
+.arf-pg__result.is-cursor .arf-pg__result-kind { color: var(--pg-orange-ink); }
 .arf-pg__results-empty { padding: 18px; text-align: center; color: var(--pg-faint); }
 .arf-pg__palette-keys { margin: 0; padding: 8px 16px; border-top: 1px solid var(--pg-line-soft); font-size: 11.5px; color: var(--pg-faint); }
 @keyframes arf-pg-fade { from { opacity: 0; } }
@@ -319,11 +332,11 @@
 .arf-pg__beacon-arrow { flex: none; display: grid; place-items: center; width: 30px; height: 30px; background: var(--pg-orange); color: var(--pg-on-accent); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 .arf-pg__beacon-arrow .arf-pg__glyph { width: 20px; height: 20px; stroke-width: 2.6; }
 .arf-pg__beacon-text { display: grid; min-width: 0; line-height: 1.15; }
-.arf-pg__beacon-text small { font: 700 10px var(--pg-display); letter-spacing: .14em; text-transform: uppercase; color: var(--pg-orange); }
+.arf-pg__beacon-text small { font: 700 10px var(--pg-display); letter-spacing: .14em; text-transform: uppercase; color: var(--pg-orange-ink); }
 .arf-pg__beacon-text b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 14px var(--pg-display); letter-spacing: .02em; }
 .arf-pg__beacon--target { box-shadow: inset 0 0 0 1.5px var(--pg-teal); }
 .arf-pg__beacon--target .arf-pg__beacon-arrow { background: var(--pg-teal); }
-.arf-pg__beacon--target .arf-pg__beacon-text small { color: var(--pg-teal); }
+.arf-pg__beacon--target .arf-pg__beacon-text small { color: var(--pg-teal-ink); }
 .arf-pg__beacon--tutorial .arf-pg__beacon-arrow { animation: arf-pg-beacon-pulse 1.3s ease-in-out infinite; }
 @keyframes arf-pg-beacon-in { from { opacity: 0; } }
 @keyframes arf-pg-beacon-pulse { 50% { filter: brightness(1.35); } }

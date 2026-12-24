@@ -7,7 +7,7 @@
 .vote-steps li { display: flex; align-items: center; gap: 10px; }
 .vote-steps .ui-hex { cursor: default; }
 
-.site-card { display: flex; align-items: center; gap: 16px; padding: 14px 16px; background: var(--ui-s2); clip-path: var(--ui-chamfer); --ui-cut: 10px; }
+.site-card { display: flex; align-items: center; gap: 16px; padding: 14px 16px; background: var(--ui-s2); clip-path: var(--ui-panel-clip); border-radius: calc(12px * var(--ui-bevel)); corner-shape: bevel; box-shadow: var(--ui-inset-shadow); }
 .site-card > .ui-hex { cursor: default; }
 .site-card > .ui-hex .ui-px { width: 30px; height: 30px; }
 .site-card .block-text { flex: 1; min-width: 0; }
