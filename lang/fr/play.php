@@ -7,7 +7,7 @@ return [
     'footer' => 'Comment jouer',
     'invite' => [
         'title' => 'Demander une invitation',
-        'text' => 'Le serveur est en bêta privée : seuls les joueurs invités peuvent entrer. Envoie ton pseudo Minecraft exact à la personne qui t’invite, ou sur Discord. Attends sa réponse avant de cliquer sur Jouer, sinon le serveur te refusera l’entrée.',
+        'text' => 'Le serveur est en bêta privée : seuls les joueurs invités peuvent entrer. Si on t’a déjà confirmé ton invitation, passe à la suite. Sinon, envoie ton pseudo Minecraft exact à la personne qui t’invite, ou sur Discord. Attends sa réponse avant de cliquer sur Jouer, sinon le serveur te refusera l’entrée.',
         'discord' => 'Ouvrir le Discord',
     ],
     'download' => [

@@ -71,6 +71,9 @@
                 <x-ui.button :href="route('play')">{{ __('home.hero.download') }}</x-ui.button>
                 <x-ui.button :href="config('site.discord_url')" variant="ghost">{{ __('home.hero.discord') }}</x-ui.button>
             </div>
+            @if (config('site.private_beta'))
+                <p class="home-hero__beta">{{ __('home.hero.private_beta') }}</p>
+            @endif
             @if ($stats['online'] !== null)
                 <p class="home-hero__live"><i></i>{{ trans_choice('home.hero.online', $stats['online'], ['count' => $stats['online']]) }}</p>
             @endif

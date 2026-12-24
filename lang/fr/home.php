@@ -6,6 +6,7 @@ return [
         'title' => 'Construis des usines entre amis,',
         'title_accent' => 'à ton rythme.',
         'lead' => 'Arffornia est un serveur moddé tranquille. :mods mods s’ouvrent palier par palier, tes machines tournent pendant que tu discutes, et personne n’est pressé.',
+        'private_beta' => 'Bêta privée : il faut une invitation pour jouer.',
         'download' => 'Télécharger le launcher',
         'discord' => 'Rejoindre le Discord',
         'online' => '{0} Personne ne construit en ce moment|{1} :count joueur construit en ce moment|[2,*] :count joueurs construisent en ce moment',

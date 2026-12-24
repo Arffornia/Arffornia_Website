@@ -7,7 +7,7 @@ return [
     'footer' => 'How to play',
     'invite' => [
         'title' => 'Ask for an invitation',
-        'text' => 'The server is in private beta: only invited players can join. Send your exact Minecraft name to the person who invites you, or on Discord. Wait for the answer before you press Play, or the server will turn you away.',
+        'text' => 'The server is in private beta: only invited players can join. If your invitation is already confirmed, skip this step. Otherwise, send your exact Minecraft name to the person who invites you, or on Discord. Wait for the answer before you press Play, or the server will turn you away.',
         'discord' => 'Open Discord',
     ],
     'download' => [

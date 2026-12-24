@@ -58,7 +58,7 @@ class PlayPageTest extends TestCase
 
     public function test_the_home_page_download_button_opens_the_play_page(): void
     {
-        $this->get('/')->assertOk()->assertSee('href="'.route('play').'" class="ui-btn ui-btn--primary"', false);
+        $this->get('/')->assertOk()->assertSee('href="'.route('play').'" class="ui-btn ui-btn--primary"', false)->assertSee(__('home.hero.private_beta'));
     }
 
     public function test_the_vote_page_promises_no_key_during_the_private_beta(): void

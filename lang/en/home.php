@@ -6,6 +6,7 @@ return [
         'title' => 'Build factories with friends,',
         'title_accent' => 'at your own pace.',
         'lead' => 'Arffornia is a calm modded server. :mods mods open up one stage at a time, your machines keep running while you chat, and nobody is in a hurry.',
+        'private_beta' => 'Private beta: you need an invitation to play.',
         'download' => 'Download the launcher',
         'discord' => 'Join the Discord',
         'online' => '{0} Nobody is building right now|{1} :count player building right now|[2,*] :count players building right now',
