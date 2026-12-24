@@ -3,8 +3,10 @@
 namespace Tests\Feature\ProblemReports;
 
 use App\Models\ProblemReport;
+use App\Services\ProblemReportService;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class ProblemReportApiTest extends ProblemReportTestCase
 {
@@ -75,6 +77,51 @@ class ProblemReportApiTest extends ProblemReportTestCase
             ->assertOk()->assertExactJson(['number' => $number]);
 
         $this->assertDatabaseCount('problem_reports', 1);
+    }
+
+    /** Two requests with one id, both past the first lookup before either is stored. */
+    #[TestWith([15])]
+    #[TestWith([1])]
+    public function test_a_repeat_that_races_the_first_request_gets_the_same_number(int $hourlyLimit): void
+    {
+        config(['problem_reports.max_per_hour' => $hourlyLimit]);
+        $this->app->instance(ProblemReportService::class, new class extends ProblemReportService
+        {
+            private int $lookups = 0;
+
+            public function findByReportUuid(string $reportUuid): ?ProblemReport
+            {
+                return ++$this->lookups <= 2 ? null : parent::findByReportUuid($reportUuid);
+            }
+        });
+        $body = $this->body();
+        $number = $this->report($body);
+
+        $this->asService('reward_service')->postJson('/api/problem-reports', $body)
+            ->assertOk()->assertExactJson(['number' => $number]);
+
+        $this->assertDatabaseCount('problem_reports', 1);
+    }
+
+    public function test_blank_error_lines_are_skipped(): void
+    {
+        $this->report(['error_lines' => ['boom', '', "\t", 'at x']]);
+
+        $this->assertSame("boom\nat x", ProblemReport::sole()->error_lines);
+    }
+
+    public function test_a_joined_emoji_stays_whole(): void
+    {
+        $this->report(['message' => "ok \u{1F469}\u{200D}\u{1F680}"]);
+
+        $this->assertSame("ok \u{1F469}\u{200D}\u{1F680}", ProblemReport::sole()->message);
+    }
+
+    public function test_secrets_are_removed_from_the_machine_state(): void
+    {
+        $this->report(['context' => ['machine_state' => 'progress=0/200, host=203.0.113.7']]);
+
+        $this->assertSame(['machine_state' => 'progress=0/200, host=[address]'], ProblemReport::sole()->context);
     }
 
     public function test_a_report_id_of_another_player_is_refused_without_its_number(): void

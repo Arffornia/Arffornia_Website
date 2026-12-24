@@ -51,4 +51,15 @@ class PruneProblemReportsTest extends ProblemReportTestCase
             $this->withUnencryptedCookie('locale', $locale)->get('/privacy')->assertSee($text);
         }
     }
+
+    public function test_it_links_a_report_to_an_account_made_later(): void
+    {
+        $uuid = str_repeat('a', 32);
+        $this->report(['player_uuid' => $uuid]);
+        $account = $this->player(['uuid' => $uuid]);
+
+        $this->artisan('problem-reports:prune')->assertSuccessful();
+
+        $this->assertSame($account->id, ProblemReport::sole()->user_id);
+    }
 }

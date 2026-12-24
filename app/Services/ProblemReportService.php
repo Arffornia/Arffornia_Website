@@ -33,20 +33,25 @@ class ProblemReportService
     }
 
     /**
-     * @param  array{id: string, player_uuid: string, message: string, context?: array<string, mixed>, error_lines?: list<string>|null, screenshot?: string|null}  $data
+     * @param  array{id: string, player_uuid: string, message: string, context?: array<string, mixed>, error_lines?: list<string|null>|null, screenshot?: string|null}  $data
      */
     public function store(array $data): ProblemReport
     {
-        $errorLines = $data['error_lines'] ?? [];
+        // Laravel turns blank strings into null.
+        $errorLines = array_filter($data['error_lines'] ?? [], fn (?string $line) => $line !== null);
+        $context = array_map(
+            fn (mixed $value) => is_string($value) ? $this->withoutControlCharacters($value) : $value,
+            array_filter($data['context'] ?? [], fn (mixed $value) => $value !== null),
+        );
+        if (isset($context['machine_state'])) {
+            $context['machine_state'] = mb_substr(LogRedactor::redact($context['machine_state']), 0, 500);
+        }
 
         $report = ProblemReport::createOrFirst(['report_uuid' => $data['id']], [
             'user_id' => User::where('uuid', $data['player_uuid'])->value('id'),
             'player_uuid' => $data['player_uuid'],
             'message' => mb_substr(LogRedactor::redact($this->withoutControlCharacters($data['message'])), 0, 500),
-            'context' => array_map(
-                fn (mixed $value) => is_string($value) ? $this->withoutControlCharacters($value) : $value,
-                array_filter($data['context'] ?? [], fn (mixed $value) => $value !== null),
-            ),
+            'context' => $context,
             'error_lines' => $errorLines === [] ? null
                 : LogRedactor::redact(implode("\n", array_map($this->withoutControlCharacters(...), $errorLines))),
             'screenshot' => $data['screenshot'] ?? null,
@@ -60,9 +65,12 @@ class ProblemReportService
         return $report;
     }
 
-    /** PostgreSQL refuses NUL bytes; the others have no place in one sentence or one log line. */
+    /**
+     * PostgreSQL refuses NUL bytes, and direction overrides can disguise a line. Not all of \p{C}: joined emoji and some
+     * scripts need their invisible joiners.
+     */
     private function withoutControlCharacters(string $text): string
     {
-        return trim((string) preg_replace('/[^\P{C}\n\t]/u', '', $text));
+        return trim((string) preg_replace('/(?![\n\t])[\p{Cc}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $text));
     }
 }

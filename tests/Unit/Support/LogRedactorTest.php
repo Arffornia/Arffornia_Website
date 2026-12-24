@@ -17,6 +17,9 @@ class LogRedactorTest extends TestCase
             'jwt' => ["login {$jwt} failed", $jwt],
             'website token' => ['token 12|abcdefghijklmnopqrstuvwxyz0123 refused', 'abcdefghijklmnopqrstuvwxyz0123'],
             'bearer header' => ['Authorization: Bearer abc.def-123', 'abc.def-123'],
+            'basic header' => ['Authorization: Basic amVhbjpodW50ZXIyMjIy', 'amVhbjpodW50'],
+            'launch argument list' => ['args [--username, Steve, --accessToken, abcdef0123456789abcdef0123456789, --version]', 'abcdef0123456789'],
+            'escaped json' => ['{\\"accessToken\\":\\"abcdefghij0123456789\\"}', 'abcdefghij0123456789'],
             'launch argument' => ['args --accessToken 0123456789abcdef0123 --version 1.21.1', '0123456789abcdef0123'],
             'json secret' => ['{"client_secret": "hunter two"}', 'hunter two'],
             'password assignment' => ['db password=hunter2, retry', 'hunter2'],
@@ -27,6 +30,7 @@ class LogRedactorTest extends TestCase
             'mac home' => ['/Users/jean/Library/x', 'jean'],
             'windows home with a space' => ['C:\\Users\\Jean Dupont\\AppData\\Local\\Arffornia', 'Dupont'],
             'windows home alone' => ['cannot read C:\\Users\\Jean', 'Jean'],
+            'windows home with a space and no path' => ['FileNotFoundException: C:\\Users\\Jean Dupont (Access is denied)', 'Dupont'],
             'long key without a label' => ['key 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822c', '9f86d081884c7d65'],
         ];
     }

@@ -46,7 +46,7 @@ class StoreProblemReportRequest extends FormRequest
             'context.memory_used_mb' => ['nullable', 'integer', 'between:0,1048576'],
             'context.memory_max_mb' => ['nullable', 'integer', 'between:0,1048576'],
             'error_lines' => ['nullable', 'array', 'list', 'max:'.self::MAX_ERROR_LINES],
-            'error_lines.*' => ['string', 'max:300'],
+            'error_lines.*' => ['nullable', 'string', 'max:300'],
             'screenshot' => ['nullable', 'string', new JpegScreenshot],
         ];
     }

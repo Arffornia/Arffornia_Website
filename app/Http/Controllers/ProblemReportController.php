@@ -26,14 +26,17 @@ class ProblemReportController extends Controller
         $report = $this->problemReports->findByReportUuid($data['id']);
         if ($report === null) {
             $retryAfter = $this->problemReports->secondsUntilAllowed($data['player_uuid']);
-            if ($retryAfter !== null) {
+            // Asked again: the first request with this id may have been stored since, and taken the last allowed report.
+            $report = $retryAfter === null
+                ? $this->problemReports->store($data)
+                : $this->problemReports->findByReportUuid($data['id']);
+            if ($report === null) {
                 return response()->json(
                     ['message' => __('api.problem_report.too_many'), 'retry_after' => $retryAfter],
                     Response::HTTP_TOO_MANY_REQUESTS,
                     ['Retry-After' => $retryAfter],
                 );
             }
-            $report = $this->problemReports->store($data);
         }
         if ($report->player_uuid !== $data['player_uuid']) {
             return response()->json(['message' => __('api.problem_report.id_taken')], Response::HTTP_CONFLICT);
