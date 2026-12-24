@@ -1,7 +1,7 @@
 import { mountProgressionGraph, nodeStates } from '../../packages/progression-graph/src/index.ts';
 import type { Locale, PlayerState, Snapshot, ViewHandle } from '../../packages/progression-graph/src/index.ts';
-import { fromApi, getJson, HttpError, loadItemNames, withLayout, type ApiState } from './progression-data.ts';
-import { iconResolver, type IconIndex } from './progression-icons.ts';
+import { fromApi, getJson, HttpError, loadIconIndex, loadItemNames, withLayout, type ApiState } from './progression-data.ts';
+import { iconResolver } from './progression-icons.ts';
 import { bindPrivacySwitches } from './privacy-switch.ts';
 
 interface PageConfig {
@@ -101,7 +101,7 @@ async function main() {
       }
       throw error;
     }
-    const [laidOut, iconIndex, player, itemNames] = await Promise.all([withLayout(snapshot), getJson<IconIndex>(config.iconsUrl), loadState(config), loadItemNames(config.itemNamesUrl)]);
+    const [laidOut, iconIndex, player, itemNames] = await Promise.all([withLayout(snapshot), loadIconIndex(config.iconsUrl), loadState(config), loadItemNames(config.itemNamesUrl)]);
     const icon = iconResolver(iconIndex, config.iconBase);
     const handle = mountProgressionGraph(root, {
       snapshot: laidOut,
@@ -118,7 +118,7 @@ async function main() {
       notice: config.notice,
     });
     if (player.state) showNext(laidOut, player.state, config, handle);
-    const searchButton =document.querySelector<HTMLButtonElement>('[data-progression-search]');
+    const searchButton = document.querySelector<HTMLButtonElement>('[data-progression-search]');
     if (searchButton) {
       const shortcut = searchButton.querySelector('[data-shortcut]');
       if (shortcut) shortcut.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
