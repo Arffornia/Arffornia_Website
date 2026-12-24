@@ -294,13 +294,14 @@
     right: 0;
     bottom: 0;
     padding: 80px 28px 28px;
-    background: linear-gradient(rgba(22, 16, 23, 0), rgba(22, 16, 23, 0.85) 45%, rgba(22, 16, 23, 0.97));
+    background: linear-gradient(rgb(var(--ui-photo-shade) / 0), rgb(var(--ui-photo-shade) / 0.85) 45%, rgb(var(--ui-photo-shade) / 0.97));
     color: #f2eaef;
 }
 
 .home-post--big h3 { font-size: 32px; margin: 8px 0; }
 .home-post--big p { margin: 0; color: #c7b8c4; max-width: 520px; }
-.home-post--big .home-post__meta { color: #9c8a97; }
+.home-post--big .home-post__meta { color: var(--ui-photo-dim); }
+.home-post--big .home-post__meta b, .home-post--big:hover h3 { color: var(--ui-orange2); }
 
 .home-post--small {
     display: grid;
@@ -322,7 +323,7 @@
 
 .home-post__meta { font-size: 12px; color: var(--ui-dim); }
 .home-post__meta b { color: var(--ui-accent); margin-right: 8px; font-weight: 600; }
-.home-post:hover h3 { color: var(--ui-accent); }
+.home-post--small:hover h3 { color: var(--ui-accent); }
 
 /* Hall of builders: the podium carousel and the streak board. */
 .home-halls {

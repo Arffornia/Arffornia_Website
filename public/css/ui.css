@@ -8,21 +8,6 @@
 @font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap; src: url("../fonts/InstrumentSans.woff2") format("woff2"); }
 @font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("../fonts/BarlowCondensed-600.woff2") format("woff2"); }
 
-/* Text over a photo stays light on dark in both themes; the shade under it is part of the photo. */
-.ui-dark {
-    --ui-bg: #161017;
-    --ui-s1: #1f1722;
-    --ui-s2: #291f2d;
-    --ui-s3: #352939;
-    --ui-b1: rgba(236, 214, 226, 0.08);
-    --ui-b2: rgba(236, 214, 226, 0.16);
-    --ui-text: #f2eaef;
-    --ui-muted: #c7b8c4;
-    --ui-dim: #9c8a97;
-    --ui-accent: #ff9a3c;
-    color: var(--ui-text);
-}
-
 /* Text over a scene or the player banner, which follow the theme. */
 .ui-scene {
     --ui-muted: var(--ui-scene-muted);

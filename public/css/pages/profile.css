@@ -97,6 +97,7 @@
     overflow-x: auto;
     font-size: 14px;
     background: var(--ui-s1);
+    box-shadow: var(--ui-inset-shadow);
     clip-path: var(--ui-hexend);
     scrollbar-width: none;
 }
@@ -143,7 +144,7 @@
 
 .profile-day__hex::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--ui-s2); clip-path: inherit; }
 .profile-day__hex .ui-px { width: 44px; height: 44px; }
-.profile-day__hex .profile-day__check { position: absolute; top: 7px; right: 13px; width: 16px; height: 16px; }
+.profile-day__hex .profile-day__check { position: absolute; top: 7px; right: 13px; width: 16px; height: 16px; filter: var(--ui-day-check); }
 
 .profile-day--done { color: var(--ui-accent); }
 .profile-day--done .profile-day__hex { background: rgb(var(--ui-warm) / calc(0.55 * var(--ui-warm-k))); }
