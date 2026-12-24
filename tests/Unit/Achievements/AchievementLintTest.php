@@ -39,6 +39,8 @@ class AchievementLintTest extends TestCase
             'loopable counter' => [['criteria' => ['trigger' => 'place_block', 'count' => true]], 'loopable_counter'],
             'counter of pickups' => [['criteria' => ['trigger' => 'item_obtained', 'item' => 'minecraft:diamond', 'count' => true], 'target' => 8], 'pickup_counter'],
             'counter of picked up amounts' => [['criteria' => ['trigger' => 'item_obtained', 'item' => 'minecraft:diamond', 'count' => 'amount'], 'target' => 8], 'pickup_counter'],
+            'a multiblock named by what the game never reports' => [['criteria' => ['multiblock' => 'arffornia:particle_accelerator']], 'unknown_multiblock'],
+            'a multiblock named by its controller' => [['criteria' => ['multiblock' => 'arffornia:smelter_controller']], 'unknown_multiblock'],
             'unknown condition' => [['criteria' => ['conditions' => [['type' => 'moon_phase']]]], 'unknown_condition'],
             'missing french' => [['name' => ['fr' => null]], 'schema'],
             'key on a seasonal event' => [['category' => 'event', 'available' => ['from' => '2026-12-20T18:00:00+01:00', 'until' => '2027-01-04T23:59:59+01:00'], 'rewards' => [['type' => 'key', 'crate' => 'arffornia:vote', 'count' => 1]]], 'event_key'],
@@ -54,6 +56,11 @@ class AchievementLintTest extends TestCase
         }
 
         $this->assertContains($code, $this->codes($document));
+    }
+
+    public function test_a_multiblock_the_game_reports_is_allowed(): void
+    {
+        $this->assertSame([], $this->codes($this->base(['criteria' => ['multiblock' => 'arffornia:smelter']])));
     }
 
     public function test_a_clean_document_has_no_finding(): void

@@ -4,6 +4,7 @@ namespace App\Achievements;
 
 use App\Progression\Finding;
 use App\Rewards\RewardCatalog;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
@@ -69,6 +70,11 @@ final class AchievementLint
             $findings[] = new Finding('error', 'unknown_trigger', $id, "unknown trigger {$trigger}", ['trigger' => $trigger]);
         } elseif ($side !== $doc->source() && ! ($doc->source() === 'web' && $trigger === 'event_result')) {
             $findings[] = new Finding('error', 'trigger_side', $id, "trigger {$trigger} is evaluated by the {$side} side, not {$doc->source()}", ['trigger' => $trigger, 'side' => $side]);
+        }
+
+        $multiblock = $doc->criteria()['multiblock'] ?? null;
+        if ($trigger === 'multiblock_formed' && $multiblock !== null && ! in_array($multiblock, $this->reportedMultiblocks(), true)) {
+            $findings[] = new Finding('error', 'unknown_multiblock', $id, "the game never reports {$multiblock} formed", ['multiblock' => (string) $multiblock]);
         }
 
         foreach ($this->conditionTypes($doc->criteria()['conditions'] ?? []) as $type) {
@@ -186,6 +192,12 @@ final class AchievementLint
         }
 
         return $keys;
+    }
+
+    /** @return list<string> */
+    private function reportedMultiblocks(): array
+    {
+        return File::json(resource_path('content/trigger-registry.json'), JSON_THROW_ON_ERROR)['values']['multiblock'];
     }
 
     /** @return list<string> */

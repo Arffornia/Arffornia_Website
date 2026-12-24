@@ -139,6 +139,7 @@ return [
         'schema' => 'Schéma : :detail',
         'unknown_trigger' => 'Déclencheur inconnu :trigger.',
         'trigger_side' => 'Le déclencheur :trigger est évalué côté :side : mets source à :side.',
+        'unknown_multiblock' => 'Le jeu ne signale jamais :multiblock comme assemblé.',
         'unknown_condition' => 'Condition inconnue :condition.',
         'text_budget' => 'Le champ :field en :locale dépasse :max caractères.',
         'hint_missing' => 'Un succès caché a besoin d’un indice.',

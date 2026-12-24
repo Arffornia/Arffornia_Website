@@ -19,19 +19,20 @@ final class PackVisibilityLint
     /** The Particle Accelerator: its machines only run recipes of this type. */
     private const ACCELERATOR_RECIPE = 'arffornia:accelerator';
 
+    private const NO_ACCELERATOR_RECIPE = 'no recipe runs in the Particle Accelerator';
+
     private const ACCELERATOR_PAGES = ['multiblocks/particle_injector', 'multiblocks/spectrometer', 'multiblocks/calorimeter', 'multiblocks/quantum_trap', 'multiblocks/void_analyser'];
 
     /**
      * @param  array<string, PackReach>  $packs  value of site.pack => what that pack lets a player hold
      * @param  array<string, array{needs: list<string>, why: string}>  $advancementProofs
-     * @param  list<string>  $machines  formed machines a trigger may name, which have no item
+     * @param  list<string>  $multiblocks  formed blocks the mod reports in multiblock_formed
      */
     public function __construct(
         private readonly PackVisibility $visibility,
         private readonly array $packs,
         private readonly array $advancementProofs,
-        private readonly ContentFacts $facts,
-        private readonly array $machines,
+        private readonly array $multiblocks,
     ) {}
 
     public static function ofShippedPacks(?PackVisibility $visibility = null): self
@@ -40,8 +41,7 @@ final class PackVisibilityLint
             $visibility ?? PackVisibility::ofShippedPacks(),
             PackReach::ofShippedPacks(),
             File::json(resource_path('content/advancement-proofs.json'))['advancements'],
-            ContentFacts::load(),
-            File::json(resource_path('content/trigger-registry.json'))['values']['machine'],
+            File::json(resource_path('content/trigger-registry.json'))['values']['multiblock'],
         );
     }
 
@@ -155,8 +155,11 @@ final class PackVisibilityLint
             }
         }
         $multiblock = $criteria['multiblock'] ?? null;
-        if ($multiblock !== null && ! $this->facts->isBlock($multiblock) && ! in_array($multiblock, $this->machines, true)) {
+        if ($multiblock !== null && ! in_array($multiblock, $this->multiblocks, true)) {
             return "{$multiblock} is no multiblock the game reports";
+        }
+        if ($multiblock !== null && in_array('multiblocks/'.explode(':', $multiblock, 2)[1], self::ACCELERATOR_PAGES, true) && ! $this->hasAcceleratorRecipe()) {
+            return self::NO_ACCELERATOR_RECIPE;
         }
         $advancement = $criteria['advancement'] ?? null;
         if ($advancement !== null && ! isset($this->advancementProofs[$advancement])) {
@@ -200,10 +203,15 @@ final class PackVisibilityLint
                 $impossible[$page->path] = 'none of its items is within reach';
             }
         }
+
+        return $this->hasAcceleratorRecipe() ? $impossible : $impossible + array_fill_keys(self::ACCELERATOR_PAGES, self::NO_ACCELERATOR_RECIPE);
+    }
+
+    private function hasAcceleratorRecipe(): bool
+    {
         $types = array_map(fn (string $file) => File::json($file)['type'], glob(config('wiki.path').'/recipes/*.json') ?: []);
 
-        return in_array(self::ACCELERATOR_RECIPE, $types, true) ? $impossible
-            : $impossible + array_fill_keys(self::ACCELERATOR_PAGES, 'no recipe runs in the Particle Accelerator');
+        return in_array(self::ACCELERATOR_RECIPE, $types, true);
     }
 
     /** @return list<Finding> */
