@@ -12,6 +12,7 @@ Nothing is checked at server boot (decision 2026-12-08).
 | `resources/content/trigger-registry.json` | The quest grammar the mod evaluates: triggers and their event fields, conditions and their required arguments. Copied from Arffornia_Mods (commit in the file); refresh it when the mod changes |
 | `resources/content/denylist.json` | Pace-changers no kit may hold (P3), as globs |
 | `resources/content/world-sources.json` | Items a player gets in a way the recipe checker of the docs does not know, each with its evidence |
+| `resources/content/advancement-proofs.json` | Why a player can earn each advancement a quest names: the items it takes, and what the world or the mod gives. A quest on an advancement without a proof counts for no points |
 | `resources/content-facts/{items,progression,meta}.json` | Pack items (block and crafting-table flags) and tags, milestone unlocks and deliveries, input hashes. Written by `content:facts`, committed |
 | `resources/content-facts/{reach,world}.json` | The first stage each item can be had at (whole pack, and core mods only); advancements, dropped items, counted biomes. Written by `scripts/content/world_facts.py`, committed |
 
@@ -65,6 +66,14 @@ both packs.
 | A condition stricter than the gate, or a stage condition on an ungated target | warning |
 | Published XP plus the tour XP short of the last level | warning |
 | A denylist pattern that matches no item | warning |
+
+## Points per path
+
+`php artisan content:points` prints the points each path can really give, stage by stage, in the demo pack and in the
+full pack: published quests whose target the pack holds and whose conditions its progression can meet, plus the tour.
+`PathPointsTest` keeps three promises: in the demo, every path reaches level 5 by stage 2 (the last one played over the
+five beta evenings) even without its biggest quest; none does with stage 1 alone; every path also gets there in the full pack.
+A new quest on an advancement needs its entry in `advancement-proofs.json`.
 
 Not covered yet: the stage crates and the first-join kit (Mods CI), version bumps against `origin/main`, the time a
 quest takes, and biomes a datapack adds to Adventuring Time (the check uses the smallest list of the pack).
