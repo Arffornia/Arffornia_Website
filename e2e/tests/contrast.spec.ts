@@ -32,6 +32,7 @@ const pages: { path: string; role?: Role; status?: number }[] = [
   { path: '/admin/achievements', role: 'admin' },
   { path: '/admin/tutorials', role: 'admin' },
   { path: '/admin/news/1/edit', role: 'admin' },
+  { path: '/admin/news/1/delete', role: 'admin' },
   { path: '/admin/shop', role: 'admin' },
   { path: '/admin/shop/1/edit', role: 'admin' },
   { path: '/admin/progression', role: 'admin' },
