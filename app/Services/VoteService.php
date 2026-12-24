@@ -32,20 +32,18 @@ class VoteService
      */
     public function verifyAndReward(User $user, string $siteKey, Request $request): array
     {
+        if (config('site.private_beta')) {
+            return ['success' => false, 'message' => __('vote.closed')];
+        }
+
         $siteConfig = config("voting.sites.{$siteKey}");
         if (! $siteConfig) {
             return ['success' => false, 'message' => __('messages.vote.unknown_site')];
         }
 
         // 1. Internal Cooldown Check
-        $lastVote = $this->voteRepository->findLastVote($user, $siteKey);
-        if ($lastVote) {
-            $cooldownEndsAt = $lastVote->created_at->addHours($siteConfig['cooldown_hours']);
-            if (Carbon::now()->isBefore($cooldownEndsAt)) {
-                $timeLeft = Carbon::now()->diffForHumans($cooldownEndsAt, syntax: CarbonInterface::DIFF_ABSOLUTE);
-
-                return ['success' => false, 'message' => __('messages.vote.cooldown', ['time' => $timeLeft])];
-            }
+        if ($refusal = $this->cooldownRefusal($user, $siteKey, $siteConfig['cooldown_hours'])) {
+            return $refusal;
         }
 
         // 2. External API Verification using the site-specific verifier
@@ -62,11 +60,30 @@ class VoteService
             return ['success' => false, 'message' => __('messages.vote.not_confirmed')];
         }
 
-        // 3. Record Vote and Grant Reward
-        $this->voteRepository->recordVote($user, $siteKey, $request->ip());
-        $this->grantReward($user);
+        // 3. Record Vote and Grant Reward. The cooldown is read again under the lock on the player's row, which is
+        // not held during the call to the voting site.
+        return DB::transaction(function () use ($user, $siteKey, $siteConfig, $request): array {
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if ($refusal = $this->cooldownRefusal($user, $siteKey, $siteConfig['cooldown_hours'])) {
+                return $refusal;
+            }
+            $this->voteRepository->recordVote($user, $siteKey, $request->ip());
+            $this->grantReward($user);
 
-        return ['success' => true, 'message' => __('messages.vote.thanks')];
+            return ['success' => true, 'message' => __('messages.vote.thanks')];
+        });
+    }
+
+    /** @return array{success: false, message: string}|null */
+    private function cooldownRefusal(User $user, string $siteKey, int $cooldownHours): ?array
+    {
+        $cooldownEndsAt = $this->voteRepository->findLastVote($user, $siteKey)?->created_at->addHours($cooldownHours);
+        if ($cooldownEndsAt === null || ! Carbon::now()->isBefore($cooldownEndsAt)) {
+            return null;
+        }
+        $timeLeft = Carbon::now()->diffForHumans($cooldownEndsAt, syntax: CarbonInterface::DIFF_ABSOLUTE);
+
+        return ['success' => false, 'message' => __('messages.vote.cooldown', ['time' => $timeLeft])];
     }
 
     /**
