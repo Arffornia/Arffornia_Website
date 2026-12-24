@@ -130,6 +130,15 @@ fixture and `resources/schemas/progression-model.schema.json` when the docs sche
 
 Streak and vote rewards are set in `config/rewards.php` (`REWARDS_STREAK_TIMEZONE`, default `Europe/Paris`).
 
+### Before the first player joins
+
+`php artisan opening:check` walks everything a site needs in its database and settings (tables, the game server's
+account, stage 1, the goals of the configured pack, cosmetics, quests, achievements, kits, an admin, news...), says what
+is missing and how to fix it, and exits with 1 when something would stop a player. It only reads.
+`php artisan opening:check --seed` first loads the cosmetics, quests and achievements shipped with the site, which never
+overwrites an edit, and gives players the path cosmetics they missed. It never publishes goals, writes news or creates
+accounts: those stay a person's choice.
+
 ## Configuration
 
 Configuration is environment-driven (see `.env.example`). Main variables (no values here):

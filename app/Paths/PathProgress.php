@@ -2,13 +2,16 @@
 
 namespace App\Paths;
 
+use App\Cosmetics\Wardrobe;
 use App\Economy\Wallet;
+use App\Models\Cosmetic;
 use App\Models\PathQuest;
 use App\Models\PendingReward;
 use App\Models\User;
 use App\Rewards\RewardGrants;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Player paths (spec 027): pick and switch (24 h rolling cooldown, the first pick is free), XP through a keyed ledger
@@ -31,6 +34,7 @@ class PathProgress
         private readonly PathCatalogue $catalogue,
         private readonly Wallet $wallet,
         private readonly RewardGrants $grants,
+        private readonly Wardrobe $wardrobe,
     ) {}
 
     /** @return array<string, mixed> */
@@ -209,6 +213,48 @@ class PathProgress
         });
     }
 
+    /**
+     * Cosmetics of a level a player reached but never received. A revoked one keeps its row, so it is not listed.
+     *
+     * @return list<array{user_id: int, path: string, level: int, key: string}>
+     */
+    public function missingCosmetics(): array
+    {
+        $missing = [];
+        foreach ($this->catalogue->paths() as $path => $definition) {
+            foreach ($definition['levels'] as $level) {
+                foreach ($level['cosmetics'] as $key) {
+                    $users = DB::table('path_level_grants')->where('path', $path)->where('level', $level['level'])
+                        ->whereNotExists(fn ($q) => $q->from('cosmetic_entitlements')
+                            ->whereColumn('cosmetic_entitlements.user_id', 'path_level_grants.user_id')->where('cosmetic_key', $key))
+                        ->orderBy('user_id')->pluck('user_id');
+                    foreach ($users as $userId) {
+                        $missing[] = ['user_id' => (int) $userId, 'path' => $path, 'level' => $level['level'], 'key' => $key];
+                    }
+                }
+            }
+        }
+
+        return $missing;
+    }
+
+    /** Gives {@see missingCosmetics} that the site knows now; returns how many. */
+    public function restoreCosmetics(): int
+    {
+        $missing = $this->missingCosmetics();
+        $unknown = Cosmetic::notGivable(array_values(array_unique(array_column($missing, 'key'))));
+        $given = 0;
+        foreach ($missing as $entry) {
+            if (in_array($entry['key'], $unknown, true)) {
+                continue;
+            }
+            $this->wardrobe->grant(User::findOrFail($entry['user_id']), $entry['key'], PendingReward::SOURCE_PATH_LEVEL, "path_level:{$entry['path']}:{$entry['level']}");
+            $given++;
+        }
+
+        return $given;
+    }
+
     public function nextSwitchAt(User $user): ?Carbon
     {
         return $this->switchedAt($user)?->copy()->addHours((int) config('paths.switch_cooldown_hours'));
@@ -260,7 +306,7 @@ class PathProgress
             $kit = $this->catalogue->kit($this->catalogue->level($path, $level)['kit']);
             $reward = $this->grants->queue(
                 $user,
-                $this->catalogue->levelContents($path, $level),
+                $this->givableContents($user, $path, $level),
                 PendingReward::SOURCE_PATH_LEVEL,
                 "path_level:{$user->id}:{$path}:{$level}",
                 $kit['label'],
@@ -269,5 +315,25 @@ class PathProgress
                 'user_id' => $user->id, 'path' => $path, 'level' => $level, 'pending_reward_id' => $reward->id, 'created_at' => now(),
             ]);
         }
+    }
+
+    /**
+     * What a level gives, without the cosmetics the site does not know: a player keeps their path and kit even when the
+     * cosmetics catalogue is not loaded. {@see restoreCosmetics} gives the missing ones later.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function givableContents(User $user, string $path, int $level): array
+    {
+        $contents = $this->catalogue->levelContents($path, $level);
+        $unknown = Cosmetic::notGivable($this->catalogue->level($path, $level)['cosmetics']);
+        if ($unknown === []) {
+            return $contents;
+        }
+        Log::error('Path level given without its unknown cosmetics; run php artisan opening:check --seed', [
+            'user_id' => $user->id, 'path' => $path, 'level' => $level, 'cosmetics' => $unknown,
+        ]);
+
+        return array_values(array_filter($contents, fn (array $entry) => $entry['type'] !== 'cosmetic' || ! in_array($entry['key'], $unknown, true)));
     }
 }
