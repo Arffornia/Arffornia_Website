@@ -93,6 +93,7 @@
 }
 
 .home-hero .home-hero__beta { margin: 16px 0 0; font-size: 15px; }
+.home-hero__beta a { color: inherit; text-decoration: underline; }
 
 .home-hero .home-hero__live {
     margin: 24px 0 0;
@@ -187,21 +188,23 @@
 .home-pillar h3 { margin-bottom: 6px; }
 .home-pillar p { margin: 0; font-size: 14px; color: var(--ui-muted); }
 
-/* Progression tree: the image fades into the panel, the counts sit below it, never over it. */
+/* Progression tree: the published stages in order, then the counts. */
 .home-tree { overflow: hidden; }
 
-.home-tree__image { display: block; }
-.home-tree__light, [data-theme="light"] .home-tree__dark { display: none !important; }
-[data-theme="light"] .home-tree__light { display: block !important; }
-
-.home-tree__image img {
-    display: block;
-    width: 100%;
-    height: auto;
-    opacity: 0.92;
-    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
-    mask-image: linear-gradient(180deg, #000 70%, transparent);
+.home-tree__stages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 24px 24px 12px;
+    list-style: none;
 }
+
+.home-tree__stages > li { padding: 16px 18px; background: var(--ui-s2); }
+.home-tree__stages h3 { margin: 0; }
+.home-tree__total { margin: 2px 0 10px; font-size: 13px; color: var(--ui-accent); }
+.home-tree__stages ul { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ui-muted); }
+.home-tree__stages ul li + li { margin-top: 4px; }
 
 .home-tree__counts {
     display: grid;
@@ -594,7 +597,7 @@
     .home-stats .ui-tile__value { font-size: 36px; }
     .home-why__title { font-size: 36px; }
     .home-why__pillars { grid-template-columns: 1fr; }
-    .home-tree__image img { height: 240px; object-fit: cover; object-position: left top; }
+    .home-tree__stages { padding: 14px 14px 8px; gap: 8px; }
     .home-tree__counts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 12px 14px; row-gap: 8px; }
     .home-tree__counts > div:nth-child(3) { border-left: 0; }
     .home-tree__counts b { font-size: 30px; }

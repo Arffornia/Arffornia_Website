@@ -171,14 +171,13 @@ test('"another factory" switches the hero still and loop together', async ({ pag
   expect(video.replace(/\/[^/]+$/, '')).toBe(img.replace(/\/[^/]+$/, ''));
 });
 
-test('the tree counts sit under the tree image, not over it', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('the tree section lists as many stages as its counter says', async ({ page }) => {
   await page.goto('/');
 
-  const image = await page.locator('.home-tree__image img:visible').boundingBox();
-  const counts = await page.locator('.home-tree__counts').boundingBox();
+  const stages = await page.locator('.home-tree__stages > li').count();
 
-  expect(counts!.y).toBeGreaterThanOrEqual(image!.y + image!.height - 1);
+  expect(stages).toBeGreaterThan(0);
+  await expect(page.locator('.home-tree__counts > div').nth(2).locator('b')).toHaveText(String(stages));
 });
 
 test('the pause button stops the podium on touch screens and starts it again', async ({ page }) => {

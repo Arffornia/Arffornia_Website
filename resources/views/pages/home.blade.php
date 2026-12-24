@@ -72,7 +72,7 @@
                 <x-ui.button :href="config('site.discord_url')" variant="ghost">{{ __('home.hero.discord') }}</x-ui.button>
             </div>
             @if (config('site.private_beta'))
-                <p class="home-hero__beta">{{ __('home.hero.private_beta') }}</p>
+                <p class="home-hero__beta">{{ __('home.hero.private_beta') }} <a href="{{ route('play') }}">{{ __('home.hero.private_beta_how') }}</a></p>
             @endif
             @if ($stats['online'] !== null)
                 <p class="home-hero__live"><i></i>{{ trans_choice('home.hero.online', $stats['online'], ['count' => $stats['online']]) }}</p>
@@ -136,11 +136,21 @@
             <x-ui.section-head :eyebrow="__('home.tree.eyebrow')" :title="__('home.tree.title')" :lead="__('home.tree.lead')"
                 :more-href="$treeUrl" :more-label="__('home.tree.open')" />
             <x-ui.panel class="home-tree">
-                <a href="{{ $treeUrl }}" class="home-tree__image">
-                    {{-- Snapshots of the real viewer (/progression), one per site theme. --}}
-                    <img class="home-tree__dark" src="{{ asset('images/ui/progression-tree-dark.webp') }}" alt="{{ __('home.tree.alt') }}" width="1600" height="640" loading="lazy">
-                    <img class="home-tree__light" src="{{ asset('images/ui/progression-tree-light.webp') }}" alt="{{ __('home.tree.alt') }}" width="1600" height="640" loading="lazy">
-                </a>
+                @if ($stages !== [])
+                    <ol class="home-tree__stages">
+                        @foreach ($stages as $stage)
+                            <li>
+                                <h3 class="ui-h3">{{ __('home.tree.stage', ['number' => $stage['number']]) }}</h3>
+                                <p class="home-tree__total">{{ trans_choice('home.tree.stage_milestones', $stage['milestones'], ['count' => $stage['milestones']]) }}</p>
+                                <ul>
+                                    @foreach ($stage['first'] as $title)
+                                        <li>{{ $title }}</li>
+                                    @endforeach
+                                </ul>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
                 <div class="home-tree__counts">
                     <div><b>{{ $stats['graphs'] }}</b><span>{{ trans_choice('home.tree.graphs', $stats['graphs']) }}</span></div>
                     <div><b>{{ $stats['milestones'] }}</b><span>{{ trans_choice('home.tree.milestones', $stats['milestones']) }}</span></div>
