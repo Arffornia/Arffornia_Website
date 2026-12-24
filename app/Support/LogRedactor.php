@@ -13,6 +13,8 @@ final class LogRedactor
         '/([\w.-]*(?:token|secret|password|passwd|session|api[_-]?key)[\w.-]*(?:\\\\*["\'])?(?:\s*[=:]\s*|\s*,\s*(?=[^\s,]*\d)(?=[^\s,]{16})|\s+(?=\S{16})))(?:\\\\*"[^"]*"|\'[^\']*\'|[^\s,;]+)/i' => '$1[hidden]',
         '/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/' => '[email]',
         '/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\.?\d)/' => '[address]',
+        // Java prints a server as name/address:port, and the name may have no dot.
+        '~(?<![\w.-])[\w.-]*\w\.?(?=/(?:\[address\]|\[[0-9a-f:.%\w]+\]|<unresolved>):\d)~i' => '[address]',
         '/((?:Can\'t ping|Unknown host|UnknownHostException:)\s+["\']?)[\w.-]+/i' => '$1[address]',
         // A name with a port, or in front of a resolved address; "LevelRenderer.java:1042" is a line of code.
         '~(?<![\w.-])(?:[\w-]+\.)+(?!(?:java|kt|scala|groovy|js|json|jar|class)\b)[a-z]{2,24}\.?(?=:\d{2,5}\b|/\[address\])~i' => '[address]',
