@@ -28,7 +28,10 @@ paths:
   by `scripts/item-names.sh`; French falls back to English, then to the id.
 - News images (`news.imgUrl`) are paths under `public/images/news/`, shipped in both images, so they survive restarts.
   The showcase posts live in `resources/news/` (`showcase.php` plus `<slug>/{en,fr}.html`); `php artisan news:seed-showcase`
-  upserts them by `slug`, so fix the text there and rerun it rather than editing those posts in `/admin/news`.
+  upserts them by `slug`, so fix the text there and rerun it rather than editing those posts in `/admin/news`. Posts written
+  for another pack than `site.pack` are listed in `resources/content/pack-visibility.json`: not written, not shown.
+- What a pack makes impossible (quests, achievements, cosmetics, guide pages) is hidden by `App\Content\PackVisibility`
+  alone; every new list of content shown to players goes through it. See `resources/content/README.md`.
 - `/mods` and every mod count read `resources/mods.json`, a snapshot of each Arffornia_Provisioning pack
   (`config/<pack>/modList.json`) and Arffornia/docs `docs/specs/017-progression-model/mod-tags.json` (tags).
   `config('site.pack')` (`SITE_PACK`) picks the pack shown: keep it equal to the `production` entry of Provisioning

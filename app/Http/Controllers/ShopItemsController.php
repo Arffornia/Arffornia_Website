@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\PackVisibility;
 use App\Models\ShopItem;
 use App\Services\ShopItemsService;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,7 +13,7 @@ class ShopItemsController extends Controller
 {
     private ShopItemsService $shopItemsService;
 
-    public function __construct(ShopItemsService $shopItemsService)
+    public function __construct(ShopItemsService $shopItemsService, private readonly PackVisibility $visibility)
     {
         $this->shopItemsService = $shopItemsService;
     }
@@ -92,6 +93,7 @@ class ShopItemsController extends Controller
      */
     public function itemDetailsJson(ShopItem $item): JsonResponse
     {
+        abort_unless($this->visibility->showsShopItem($item), 404);
         $item = $item->inLocale();
         $item->img_url = url($item->img_url);
 

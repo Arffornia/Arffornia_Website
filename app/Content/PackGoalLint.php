@@ -19,12 +19,7 @@ final class PackGoalLint
 
     public static function ofShippedPacks(): self
     {
-        $sources = File::json(resource_path('content/world-sources.json'))['items'];
-
-        return new self([
-            'demo-launcher' => PackReach::ofDemo(File::json(base_path('tests/fixtures/content/demo-slice.json')), $sources),
-            'launcher' => PackReach::ofFullPack(ContentFacts::load()),
-        ], File::json(resource_path('content/advancement-proofs.json'))['advancements']);
+        return new self(PackReach::ofShippedPacks(), File::json(resource_path('content/advancement-proofs.json'))['advancements']);
     }
 
     /** @return list<Finding> */

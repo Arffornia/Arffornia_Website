@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\PackVisibility;
 use App\Models\ShopItem;
 use App\Rewards\CrateCatalog;
 use App\Services\ShopItemsService;
@@ -11,7 +12,7 @@ class ShopController extends Controller
 {
     private ShopItemsService $shopItemsService;
 
-    public function __construct(ShopItemsService $shopItemsService, private readonly CrateCatalog $crates)
+    public function __construct(ShopItemsService $shopItemsService, private readonly CrateCatalog $crates, private readonly PackVisibility $visibility)
     {
         $this->shopItemsService = $shopItemsService;
     }
@@ -29,6 +30,8 @@ class ShopController extends Controller
      */
     public function shopItemView(ShopItem $item): View
     {
+        abort_unless($this->visibility->showsShopItem($item), 404);
+
         return $this->loadShop($item->id);
     }
 

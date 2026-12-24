@@ -3,6 +3,7 @@
 namespace App\Content;
 
 use Closure;
+use Illuminate\Support\Facades\File;
 
 /** What one pack lets a player hold, and from which stage of its progression. */
 final class PackReach
@@ -14,12 +15,23 @@ final class PackReach
      * @param  array<string, array{stage: int, milestone: string}>  $locked  item => the milestone that unlocks it
      */
     private function __construct(
-        private readonly array $mods,
+        public readonly array $mods,
         private readonly array $milestones,
         public readonly int $lastStage,
         private readonly Closure $stageOf,
         private readonly array $locked,
     ) {}
+
+    /** @return array<string, self> value of site.pack => what that pack lets a player hold */
+    public static function ofShippedPacks(): array
+    {
+        $sources = File::json(resource_path('content/world-sources.json'))['items'];
+
+        return [
+            'demo-launcher' => self::ofDemo(File::json(base_path('tests/fixtures/content/demo-slice.json')), $sources),
+            'launcher' => self::ofFullPack(ContentFacts::load()),
+        ];
+    }
 
     public static function ofFullPack(ContentFacts $facts): self
     {
@@ -76,6 +88,11 @@ final class PackReach
         $last = $gates === [] ? 0 : max(array_column($gates, 'stage'));
 
         return array_values(array_unique(array_column(array_filter($gates, fn (array $gate) => $gate['stage'] === $last), 'milestone')));
+    }
+
+    public function goalCount(): int
+    {
+        return count($this->milestones);
     }
 
     public function milestoneStage(string $milestone): ?int

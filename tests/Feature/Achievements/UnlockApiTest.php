@@ -148,7 +148,7 @@ class UnlockApiTest extends AchievementTestCase
         $full = $this->asService(self::GAME)->getJson('/api/achievements/catalogue')->assertOk();
         $version = $full->json('version');
 
-        $this->assertCount(46, $full->json('achievements'));
+        $this->assertCount(42, $full->json('achievements'));
         $this->asService(self::GAME)->getJson('/api/achievements/catalogue?since='.$version)->assertJsonPath('unchanged', true);
     }
 

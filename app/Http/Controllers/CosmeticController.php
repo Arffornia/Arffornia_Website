@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\PackVisibility;
 use App\Cosmetics\CosmeticRefused;
 use App\Cosmetics\Wardrobe;
 use App\Economy\PlayerAccess;
@@ -18,28 +19,35 @@ class CosmeticController extends Controller
 {
     public const KEY_PATTERN = 'arffornia:[a-z_]+/[a-z0-9_]{1,64}';
 
-    public function __construct(private readonly Wardrobe $wardrobe, private readonly Wallet $wallet) {}
+    public function __construct(private readonly Wardrobe $wardrobe, private readonly Wallet $wallet, private readonly PackVisibility $visibility) {}
 
-    /** Public: every published cosmetic with its price and how to earn it, before sign-in (Usage Guidelines). */
+    /**
+     * Public: every published cosmetic with its price and how to earn it, before sign-in (Usage Guidelines). One that
+     * cannot be had for now is listed only when a player already owns it.
+     */
     public function catalogue(): JsonResponse
     {
+        $owned = CosmeticEntitlement::whereNull('revoked_at')->distinct()->pluck('cosmetic_key')->all();
+
         return response()->json([
-            'cosmetics' => Cosmetic::published()->orderBy('slot')->orderBy('key')->get()->map(fn (Cosmetic $c) => [
-                'key' => $c->key,
-                'slot' => $c->slot,
-                'name' => $c->name,
-                'description' => $c->description,
-                'earn' => $c->earn,
-                'rarity' => $c->rarity,
-                'price' => $c->price,
-                'for_sale' => $c->isForSale(),
-                'species' => $c->species,
-                'supporter_style' => $c->supporter_style,
-                'event_only' => $c->event_only,
-                'available_from' => $c->available_from?->toIso8601String(),
-                'available_until' => $c->available_until?->toIso8601String(),
-                'asset_version' => $c->asset_version,
-            ])->values(),
+            'cosmetics' => Cosmetic::published()->orderBy('slot')->orderBy('key')->get()
+                ->filter(fn (Cosmetic $c) => $this->visibility->showsCosmetic($c) || in_array($c->key, $owned, true))
+                ->map(fn (Cosmetic $c) => [
+                    'key' => $c->key,
+                    'slot' => $c->slot,
+                    'name' => $c->name,
+                    'description' => $c->description,
+                    'earn' => $c->earn,
+                    'rarity' => $c->rarity,
+                    'price' => $c->price,
+                    'for_sale' => $c->isForSale(),
+                    'species' => $c->species,
+                    'supporter_style' => $c->supporter_style,
+                    'event_only' => $c->event_only,
+                    'available_from' => $c->available_from?->toIso8601String(),
+                    'available_until' => $c->available_until?->toIso8601String(),
+                    'asset_version' => $c->asset_version,
+                ])->values(),
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Content\PackVisibility;
 use App\Models\News;
 use App\Models\ShopItem;
 use Illuminate\Console\Command;
@@ -39,7 +40,7 @@ class GenerateSitemap extends Command
         $sitemap->add(Url::create('/shop')->setPriority(0.8)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         $sitemap->add(Url::create('/news')->setPriority(0.8)->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
 
-        News::all()->each(function (News $news) use ($sitemap) {
+        News::forPack()->get()->each(function (News $news) use ($sitemap) {
             $sitemap->add(
                 Url::create("/news/{$news->id}")
                     ->setLastModificationDate($news->updated_at)
@@ -48,7 +49,7 @@ class GenerateSitemap extends Command
             );
         });
 
-        ShopItem::all()->each(function (ShopItem $item) use ($sitemap) {
+        ShopItem::all()->filter(app(PackVisibility::class)->showsShopItem(...))->each(function (ShopItem $item) use ($sitemap) {
             $sitemap->add(
                 Url::create("/shop/{$item->id}")
                     ->setLastModificationDate($item->updated_at)

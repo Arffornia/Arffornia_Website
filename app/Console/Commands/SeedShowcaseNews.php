@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Content\PackVisibility;
 use App\Models\News;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -9,7 +10,7 @@ use RuntimeException;
 
 /**
  * Writes the news posts of resources/news/showcase.php, keyed by slug: a rerun updates them in place,
- * so the text can be fixed in the repo and pushed again.
+ * so the text can be fixed in the repo and pushed again. Those written for another pack than `site.pack` are left out.
  */
 class SeedShowcaseNews extends Command
 {
@@ -17,9 +18,14 @@ class SeedShowcaseNews extends Command
 
     protected $description = 'Create or update the showcase news posts from resources/news';
 
-    public function handle(): int
+    public function handle(PackVisibility $visibility): int
     {
         foreach (require resource_path('news/showcase.php') as $post) {
+            if ($visibility->hides('news', $post['slug'])) {
+                $this->line("skipped {$post['slug']}: not for the pack ".config('site.pack'));
+
+                continue;
+            }
             $news = News::firstOrNew(['slug' => $post['slug']]);
             $created = ! $news->exists;
             $news->forceFill([

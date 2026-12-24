@@ -37,7 +37,7 @@ class HomeRepository
     /** @return Collection<int, News> */
     public function latestNews(int $limit): Collection
     {
-        return News::orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get();
+        return News::forPack()->orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get();
     }
 
     /** @return Collection<int, array{user: User, value: int}> */

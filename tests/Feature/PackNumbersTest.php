@@ -6,7 +6,6 @@ use App\Achievements\BadgeService;
 use App\Models\Stage;
 use App\Models\User;
 use App\Mods\ModCatalog;
-use App\Progression\SnapshotStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -46,15 +45,11 @@ class PackNumbersTest extends TestCase
         $this->get('/')->assertSee('#mod-ae2', false)->assertDontSee('#mod-oritech', false);
     }
 
-    #[DataProvider('stageCounts')]
-    public function test_a_badge_for_a_stage_is_shown_only_when_that_stage_exists(int $stageCount, bool $isShown): void
+    #[DataProvider('packsWithTheStage')]
+    public function test_a_badge_for_a_stage_is_shown_only_in_a_pack_that_has_it(string $pack, bool $isShown): void
     {
+        config(['site.pack' => $pack]);
         $this->artisan('achievements:seed-catalogue')->assertSuccessful();
-        app(SnapshotStore::class)->publish([
-            'schema_version' => 1,
-            'stages' => array_map(fn (int $number) => ['number' => $number, 'threshold' => 0.8, 'module' => []], range(1, $stageCount)),
-            'milestones' => [['key' => 'a', 'graph' => 'test', 'stage' => 1, 'requires' => []]],
-        ], null, null);
         Stage::factory()->create();
         $player = User::factory()->create(['show_badges' => true]);
 
@@ -65,9 +60,9 @@ class PackNumbersTest extends TestCase
         $this->assertContains('arffornia:core_business', $wall);
     }
 
-    public static function stageCounts(): array
+    public static function packsWithTheStage(): array
     {
-        return ['four stages' => [4, false], 'eleven stages' => [11, true]];
+        return ['four stages' => ['demo-launcher', false], 'eleven stages' => ['launcher', true]];
     }
 
     public function test_an_unknown_pack_name_fails_loudly(): void

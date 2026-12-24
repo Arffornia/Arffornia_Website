@@ -2,11 +2,14 @@
 
 namespace App\Repositories;
 
+use App\Content\PackVisibility;
 use App\Models\ShopItem;
 use Illuminate\Database\Eloquent\Collection;
 
 class ShopItemsRepository
 {
+    public function __construct(private readonly PackVisibility $visibility) {}
+
     /**
      * Get best seller
      *
@@ -16,8 +19,10 @@ class ShopItemsRepository
     {
         return ShopItem::withCount('userSales')
             ->orderByDesc('user_sales_count')
-            ->limit($size)
-            ->get();
+            ->get()
+            ->filter($this->visibility->showsShopItem(...))
+            ->take($size)
+            ->values();
     }
 
     /**
@@ -28,8 +33,10 @@ class ShopItemsRepository
     public function getNewest(int $size)
     {
         return ShopItem::latest()
-            ->limit($size)
-            ->get();
+            ->get()
+            ->filter($this->visibility->showsShopItem(...))
+            ->take($size)
+            ->values();
     }
 
     /**
@@ -42,8 +49,10 @@ class ShopItemsRepository
         return ShopItem::where('promo_price', '>', 0)
             ->whereColumn('promo_price', '<', 'real_price')
             ->orderByRaw('(real_price - promo_price) / real_price DESC')
-            ->limit($size)
-            ->get();
+            ->get()
+            ->filter($this->visibility->showsShopItem(...))
+            ->take($size)
+            ->values();
     }
 
     /**
