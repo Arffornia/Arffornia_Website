@@ -15,15 +15,27 @@ class PathCatalogue
     /** @var array<string, array<string, mixed>>|null */
     private ?array $paths = null;
 
+    /** @var list<string> */
+    private array $coreMods = [];
+
     /** @return array<string, array<string, mixed>> path key => definition */
     public function paths(): array
     {
         if ($this->paths === null) {
             $document = json_decode((string) file_get_contents(resource_path('paths/paths.json')), true, flags: JSON_THROW_ON_ERROR);
+            $this->coreMods = $document['core_mods'];
             $this->paths = collect($document['paths'])->keyBy('key')->all();
         }
 
         return $this->paths;
+    }
+
+    /** @return list<string> the mods every pack has, the small one included */
+    public function coreMods(): array
+    {
+        $this->paths();
+
+        return $this->coreMods;
     }
 
     /** @return list<string> */
