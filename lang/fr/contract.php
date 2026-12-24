@@ -28,6 +28,7 @@ return [
     'mine_some' => '{1} :count part faite, la récompense est à toi.|[2,*] :count parts faites, la récompense est à toi.',
     'mine_when' => 'Elle arrive au plus tard :monday.',
     'mine_paid' => 'Ta récompense est arrivée en jeu. Pas encore prise ? Tape',
+    'claim_command' => '/arffornia shop claim_reward',
     'rules' => [
         'share' => ['title' => 'L’objectif se fait à plusieurs', 'text' => 'Un joueur compte pour :share parts au plus. À deux, c’est toujours possible.'],
         'evening' => ['title' => 'Une étape chaque soir', 'text' => 'Chaque jour à :time (heure de Paris), un tiers de l’objectif au plus est validé. Un contrat dure au moins trois soirs.'],

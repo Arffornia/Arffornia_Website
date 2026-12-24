@@ -256,6 +256,22 @@ class ContractWeekTest extends ContractTestCase
         $this->send($inTime)->assertJsonPath('results.0.reason', 'goal_covered')->assertJsonPath('contract.key', 'quiet_nights');
     }
 
+    public function test_one_players_returned_crates_never_end_the_week_alone(): void
+    {
+        [$first, $second, $third] = $this->activePlayers(3);
+        $this->runAt('2026-12-14 18:00');
+        $this->travelToParis('2026-12-21 12:00');
+        array_map(fn ($player) => $this->play($player, 1800), [$first, $second, $third]);
+        $this->bring($first, 8);
+        $inTime = $this->delivery($first, 7);
+        $this->runAt('2026-12-21 18:00');
+        $this->travelToParis('2026-12-21 18:30');
+        $this->bring($second, 7);
+
+        $this->travelToParis('2026-12-21 18:35');
+        $this->send($inTime)->assertJsonPath('results.0.reason', 'goal_covered')->assertJsonPath('contract.key', 'crew_bread');
+    }
+
     public function test_crates_brought_after_monday_wait_for_the_next_one(): void
     {
         $players = $this->activePlayers(3);

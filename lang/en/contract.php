@@ -28,6 +28,7 @@ return [
     'mine_some' => '{1} :count share done, the reward is yours.|[2,*] :count shares done, the reward is yours.',
     'mine_when' => 'It arrives on :monday at the latest.',
     'mine_paid' => 'Your reward has arrived in game. Not taken yet? Type',
+    'claim_command' => '/arffornia shop claim_reward',
     'rules' => [
         'share' => ['title' => 'The goal is a group effort', 'text' => 'One player counts for :share shares at most. Two are always enough.'],
         'evening' => ['title' => 'A step every evening', 'text' => 'Each day at :time (Paris time), up to a third of the goal is locked in. A contract lasts three evenings at least.'],

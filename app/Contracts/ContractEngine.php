@@ -136,12 +136,18 @@ class ContractEngine
             && $this->broughtBefore($live, $opening) >= $live->goal);
     }
 
-    /** Counts in full the crates returned because later ones, sent sooner, had already filled the goal. */
+    /**
+     * Counts too the crates returned because later ones, sent sooner, had already filled the goal, but never more than
+     * one player's share.
+     */
     private function broughtBefore(OrbitalContract $contract, CarbonImmutable $instant): int
     {
+        $share = ContractRules::share($contract->goal);
+
         return (int) DB::table('orbital_contract_deliveries')->where('contract_id', $contract->id)
-            ->where('occurred_at', '<=', $instant)
-            ->sum(DB::raw("CASE WHEN reason = 'goal_covered' THEN crates ELSE accepted END"));
+            ->where('occurred_at', '<=', $instant)->groupBy('user_id')
+            ->selectRaw("SUM(accepted) as accepted, SUM(CASE WHEN reason = 'goal_covered' THEN crates ELSE accepted END) as brought")
+            ->get()->sum(fn (object $player) => max((int) $player->accepted, min($share, (int) $player->brought)));
     }
 
     /** One lift per evening since the last one, including evenings missed while the site was down. */

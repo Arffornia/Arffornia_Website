@@ -89,7 +89,8 @@ class ContractBlockTest extends ContractTestCase
         $this->play($this->players[0], 1800);
         $this->runAt('2026-12-21 18:00');
 
-        $this->home('fr')->assertSee('fin lundi 28 décembre à 18 h')->assertDontSee('Une semaine de plus');
+        $this->home('fr')->assertSee('fin lundi 28 décembre à 18 h')->assertDontSee('Une semaine de plus')
+            ->assertSee('Prochain contrat')->assertDontSee('si celui-ci est rempli');
     }
 
     public function test_a_completed_contract_tells_a_paid_player_where_the_reward_is(): void

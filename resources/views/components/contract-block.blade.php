@@ -45,7 +45,7 @@
                         <p class="contract__mine" data-contract-mine="{{ $board['viewerCrates'] }}"><b>{{ __('contract.mine') }}</b>
                             <span>
                                 @if ($board['viewerCrates'] === 0) {{ __('contract.mine_none') }}
-                                @elseif ($board['viewerPaid']) {{ __('contract.mine_paid') }} <code>/arffornia shop claim_reward</code>
+                                @elseif ($board['viewerPaid']) {{ __('contract.mine_paid') }} <code>{{ __('contract.claim_command') }}</code>
                                 @else {{ trans_choice('contract.mine_some', $board['viewerCrates']) }} @if (! $contract->isCovered()) {{ __('contract.mine_when', ['monday' => $day($board['nextOpening'])]) }} @endif
                                 @endif
                             </span></p>
@@ -75,7 +75,7 @@
                     @endforeach
                 </dl>
             @endif
-            <p class="contract__next">{{ __($contract->isCovered() ? 'contract.next_sure' : 'contract.next', $next) }}
+            <p class="contract__next">{{ __($contract->isCovered() || $board['isExtraWeek'] ? 'contract.next_sure' : 'contract.next', $next) }}
                 @if ($board['filled'] > 0) {{ trans_choice('contract.filled', $board['filled']) }} @endif</p>
         @endif
     </div>
