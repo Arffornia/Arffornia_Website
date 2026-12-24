@@ -62,6 +62,7 @@
     /* parts drawn over the scenes and the player banner */
     --ui-photo-shade: 22 16 23; /* under text written on a photo */
     --ui-photo-foot: 18 13 20;
+    --ui-photo-top-k: 0;
     --ui-photo-dim: #9c8a97;
     --ui-scene-muted: #c7b8c4;
     --ui-scene-dim: #9c8a97;
@@ -196,17 +197,18 @@
 
     --ui-photo-shade: 48 29 14;
     --ui-photo-foot: 48 29 14;
+    --ui-photo-top-k: 0.5;
     --ui-photo-dim: #cdb8a0;
-    --ui-scene-muted: #523e2e;
+    --ui-scene-muted: #493628;
     --ui-scene-dim: #654f3c;
     --ui-scene-em: #c94c00;
     --ui-scene-em-shadow: none;
     --ui-scene-btn: #fffcf6;
-    --ui-scene-side: linear-gradient(90deg, rgba(240, 228, 208, 0.96) 0%, rgba(240, 228, 208, 0.86) 30%, rgba(240, 228, 208, 0) 52%);
+    --ui-scene-side: linear-gradient(90deg, rgba(240, 228, 208, 0.96) 0%, rgba(240, 228, 208, 0.9) 32%, rgba(240, 228, 208, 0) 54%);
     --ui-scene-foot: linear-gradient(0deg, #f0e4d0 0%, rgba(240, 228, 208, 0) 18%);
     --ui-banner: linear-gradient(100deg, #f7dcb8, #fdf0db 46%, #fffcf6);
     --ui-banner-tall: linear-gradient(180deg, #f7dcb8, #fdf0db 46%, #fffcf6);
-    --ui-banner-ground: radial-gradient(closest-side, rgba(92, 52, 18, 0.3), transparent);
+    --ui-banner-ground: radial-gradient(closest-side, rgba(92, 52, 18, 0.12), transparent);
     --ui-banner-tag: #ecd5b0;
     --ui-banner-tag-text: #4a3626;
     --ui-banner-text-shadow: none;
