@@ -11,12 +11,14 @@ final class PackReach
      * @param  list<string>  $mods  namespaces of the pack's items
      * @param  array<string, int>  $milestones  milestone key => stage
      * @param  Closure(string): ?int  $stageOf  the first stage a player holds an item at, null for never
+     * @param  array<string, array{stage: int, milestone: string}>  $locked  item => the milestone that unlocks it
      */
     private function __construct(
         private readonly array $mods,
         private readonly array $milestones,
         public readonly int $lastStage,
         private readonly Closure $stageOf,
+        private readonly array $locked,
     ) {}
 
     public static function ofFullPack(ContentFacts $facts): self
@@ -27,7 +29,7 @@ final class PackReach
             $reach = $facts->hasItem($item) ? $facts->reach($item) : null;
 
             return $reach === null ? null : max($reach, $facts->unlocks[$item]['stage'] ?? 0);
-        });
+        }, $facts->unlocks);
     }
 
     /**
@@ -49,7 +51,7 @@ final class PackReach
             $reach = array_key_exists($item, $first) ? $first[$item] : 0;
 
             return $reach === null ? null : max($reach, $slice['locked'][$item]['stage'] ?? 0);
-        });
+        }, $slice['locked']);
     }
 
     public function hasMod(string $id): bool
@@ -60,6 +62,20 @@ final class PackReach
     public function itemStage(string $item): ?int
     {
         return $this->hasMod($item) ? ($this->stageOf)($item) : null;
+    }
+
+    /**
+     * The milestones a player finishes last to hold all these items: those of the latest stage that locks one.
+     *
+     * @param  list<string>  $items
+     * @return list<string>
+     */
+    public function lastGoals(array $items): array
+    {
+        $gates = array_values(array_intersect_key($this->locked, array_flip($items)));
+        $last = $gates === [] ? 0 : max(array_column($gates, 'stage'));
+
+        return array_values(array_unique(array_column(array_filter($gates, fn (array $gate) => $gate['stage'] === $last), 'milestone')));
     }
 
     public function milestoneStage(string $milestone): ?int

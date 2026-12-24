@@ -51,6 +51,16 @@
             "conditions": {"type": "array", "items": {"type": "object", "required": ["type"]}}
           }
         },
+        "waits_for": {
+          "description": "The goal the quest waits for in each pack (values of SITE_PACK), when it is not the same. Null: none in that pack.",
+          "type": "object",
+          "required": ["demo-launcher", "launcher"],
+          "additionalProperties": false,
+          "properties": {
+            "demo-launcher": {"type": ["string", "null"]},
+            "launcher": {"type": ["string", "null"]}
+          }
+        },
         "target": {"type": "integer", "minimum": 1},
         "version": {"type": "integer", "minimum": 1},
         "status": {"enum": ["draft", "published", "retired"]}

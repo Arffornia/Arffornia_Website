@@ -65,7 +65,7 @@ class PathController extends Controller
                     'xp' => $q->xp,
                     'arffs' => $q->arffs,
                     'version' => $q->version,
-                ] + $q->document)->values(),
+                ] + $q->forPack())->values(),
         ]);
     }
 

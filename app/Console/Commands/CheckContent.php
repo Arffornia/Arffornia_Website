@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Content\ContentFacts;
 use App\Content\ContentLint;
 use App\Content\ContentSet;
+use App\Content\PackGoalLint;
 use App\Progression\Finding;
 use Illuminate\Console\Command;
 
@@ -16,7 +17,8 @@ class CheckContent extends Command
 
     public function handle(): int
     {
-        $findings = (new ContentLint)->lint(ContentSet::fromResources(), ContentFacts::load());
+        $set = ContentSet::fromResources();
+        $findings = [...(new ContentLint)->lint($set, ContentFacts::load()), ...PackGoalLint::ofShippedPacks()->lint($set)];
         $errors = count(array_filter($findings, fn (Finding $f) => $f->isError()));
 
         if ($this->option('json')) {

@@ -11,6 +11,7 @@ use App\Paths\PathProgress;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Api\ApiTestCase;
 
 class PathsTest extends ApiTestCase
@@ -179,6 +180,39 @@ class PathsTest extends ApiTestCase
 
         $this->asService('reward_service')->getJson('/api/paths/quests?since='.$response->json('version'))
             ->assertOk()->assertJsonPath('unchanged', true)->assertJsonCount(0, 'quests');
+    }
+
+    /** @return array<string, array{string, list<array<string, mixed>>}> */
+    public static function goalsOfThePacks(): array
+    {
+        return [
+            'small pack' => ['demo-launcher', [['type' => 'stage_at_least', 'n' => 3], ['type' => 'team_has', 'milestone' => 'create/deployer']]],
+            'full pack' => ['launcher', [['type' => 'stage_at_least', 'n' => 3], ['type' => 'team_has', 'milestone' => 'create/display_board']]],
+            'unknown pack' => ['typo', [['type' => 'stage_at_least', 'n' => 3]]],
+        ];
+    }
+
+    /** @param list<array<string, mixed>> $conditions */
+    #[DataProvider('goalsOfThePacks')]
+    public function test_a_quest_waits_for_the_goal_of_the_pack_the_site_is_configured_for(string $pack, array $conditions): void
+    {
+        config(['site.pack' => $pack]);
+
+        $quests = $this->asService('reward_service')->getJson('/api/paths/quests')->assertOk()->json('quests');
+
+        $quest = collect($quests)->firstWhere('key', 'arffornia:workshop/mechanical_hands');
+        $this->assertSame($conditions, $quest['criteria']['conditions']);
+        $this->assertArrayNotHasKey('waits_for', $quest);
+    }
+
+    public function test_the_game_server_reads_the_quests_again_after_a_change_of_pack(): void
+    {
+        config(['site.pack' => 'demo-launcher']);
+        $version = $this->asService('reward_service')->getJson('/api/paths/quests')->json('version');
+
+        config(['site.pack' => 'launcher']);
+
+        $this->asService('reward_service')->getJson("/api/paths/quests?since={$version}")->assertOk()->assertJsonPath('unchanged', false);
     }
 
     public function test_path_state_is_public(): void
