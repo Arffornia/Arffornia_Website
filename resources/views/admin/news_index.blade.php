@@ -36,7 +36,10 @@
                                     <td>@include('admin.partials.text-cell', ['value' => $news->title])</td>
                                     <td>@include('admin.partials.text-cell', ['value' => $news->title_fr])</td>
                                     <td class="is-dim">{{ $news->created_at?->format('d/m/Y') }}</td>
-                                    <td class="is-actions">@include('admin.partials.edit-link', ['href' => route('admin.news.edit', $news)])</td>
+                                    <td class="is-actions">
+                                        @include('admin.partials.edit-link', ['href' => route('admin.news.edit', $news)])
+                                        <x-ui.button :href="route('admin.news.delete', $news)" variant="ghost" size="sm">{{ __('admin.content.delete') }}</x-ui.button>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

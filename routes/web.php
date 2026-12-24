@@ -124,6 +124,8 @@ Route::middleware(['auth', 'anyRole:admin'])->group(callback: function () {
     Route::post('/admin/news', [AdminContentController::class, 'newsStore'])->name('admin.news.store');
     Route::get('/admin/news/{news}/edit', [AdminContentController::class, 'newsEdit'])->name('admin.news.edit');
     Route::put('/admin/news/{news}', [AdminContentController::class, 'newsUpdate'])->name('admin.news.update');
+    Route::get('/admin/news/{news}/delete', [AdminContentController::class, 'newsConfirmDelete'])->name('admin.news.delete');
+    Route::delete('/admin/news/{news}', [AdminContentController::class, 'newsDestroy'])->name('admin.news.destroy');
     Route::get('/admin/shop', [AdminContentController::class, 'shopIndex'])->name('admin.shop.index');
     Route::get('/admin/shop/{item}/edit', [AdminContentController::class, 'shopEdit'])->name('admin.shop.edit');
     Route::put('/admin/shop/{item}', [AdminContentController::class, 'shopUpdate'])->name('admin.shop.update');

@@ -10,6 +10,7 @@ use App\Support\Toast;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 /** Admin forms for editorial content: each text has an English and a French field side by side (#100). */
 class AdminContentController extends Controller
@@ -47,6 +48,20 @@ class AdminContentController extends Controller
         Toast::success(__('admin.saved'));
 
         return redirect()->route('admin.news.edit', $news);
+    }
+
+    public function newsConfirmDelete(News $news): View
+    {
+        return view('admin.news_delete', ['news' => $news]);
+    }
+
+    public function newsDestroy(Request $request, News $news): RedirectResponse
+    {
+        $news->delete();
+        Log::info('news.deleted', ['id' => $news->id, 'admin_id' => $request->user()?->getAuthIdentifier()]);
+        Toast::success(__('admin.content.news_deleted'));
+
+        return redirect()->route('admin.news.index');
     }
 
     public function shopIndex(): View
