@@ -1,0 +1,31 @@
+{
+  "about": "a contract gives an item a milestone asks for",
+  "contracts": [
+    {
+      "key": "gears",
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:wrench",
+        "count": true
+      },
+      "target": 8,
+      "icon": "create:wrench",
+      "decor": "create:shaft",
+      "name": {
+        "en": "Gears",
+        "fr": "Rouages"
+      },
+      "task": {
+        "en": "Craft 8",
+        "fr": "Fabriquer 8"
+      },
+      "brief": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "evidence": "A fixture, counted nowhere."
+    }
+  ],
+  "severity": "error",
+  "expect": "contract_reward"
+}

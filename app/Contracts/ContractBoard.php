@@ -3,6 +3,7 @@
 namespace App\Contracts;
 
 use App\Models\OrbitalContract;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -25,18 +26,57 @@ class ContractBoard
         ];
     }
 
+    /**
+     * What the home page shows. A signed-in player also reads their own share; nobody else's.
+     *
+     * @return array<string, mixed>
+     */
+    public function block(?User $viewer): array
+    {
+        $contract = $this->engine->live();
+        $players = DB::table('orbital_contract_players')->where('contract_id', $contract?->id);
+        $mine = $viewer === null ? null : (clone $players)->where('user_id', $viewer->id)->first();
+
+        return [
+            'contract' => $contract,
+            'players' => $players->count(),
+            'viewerCrates' => $viewer === null ? null : (int) ($mine->crates ?? 0),
+            'viewerPaid' => ($mine->rewarded_at ?? null) !== null,
+            'finishesAt' => $contract === null ? null : $this->finishesAt($contract),
+            'isExtraWeek' => $contract !== null && $contract->opened_at->lt(ContractCalendar::opening(CarbonImmutable::now())),
+            'nextOpening' => ContractCalendar::local(ContractCalendar::nextOpening(CarbonImmutable::now())),
+            'nextName' => $this->engine->nextName(),
+            'filled' => OrbitalContract::whereNotNull('completed_at')->count(),
+        ];
+    }
+
+    /** When a covered contract ends, in Paris time: its last evening, or the Monday opening if that comes first. */
+    private function finishesAt(OrbitalContract $contract): ?CarbonImmutable
+    {
+        if ($contract->status !== OrbitalContract::STATUS_OPEN || ! $contract->isCovered()) {
+            return null;
+        }
+        $evenings = (int) ceil(($contract->goal - $contract->lifted) / ContractRules::liftCap($contract->goal));
+
+        $now = CarbonImmutable::now();
+        $lastLift = ContractCalendar::local(ContractCalendar::nextLift($now))->addDays($evenings - 1);
+
+        return $lastLift->min(ContractCalendar::local(ContractCalendar::nextOpening($now)));
+    }
+
     /** @return array<string, mixed> */
     private function describe(OrbitalContract $contract): array
     {
         $isOpen = $contract->status === OrbitalContract::STATUS_OPEN;
-        $shareApplies = $isOpen && now()->lt($contract->share_until);
 
         return [
             'id' => $contract->id,
             'key' => $contract->key,
             'status' => $contract->status,
-            'item' => $contract->item,
-            'crate_size' => $contract->crate_size,
+            'criteria' => $contract->criteria,
+            'target' => $contract->target,
+            'icon' => $contract->icon,
+            'task' => $contract->task,
             'name' => $contract->name,
             'brief' => $contract->brief,
             'goal' => $contract->goal,
@@ -49,8 +89,7 @@ class ContractBoard
             'completed_at' => $contract->completed_at?->toIso8601ZuluString(),
             'next_lift_at' => $isOpen ? ContractCalendar::nextLift(CarbonImmutable::now())->toIso8601ZuluString() : null,
             'lift_max' => ContractRules::liftCap($contract->goal),
-            'share_max' => $shareApplies ? ContractRules::share($contract->goal) : null,
-            'share_until' => $contract->share_until->toIso8601ZuluString(),
+            'share_max' => $isOpen ? ContractRules::share($contract->goal) : null,
             'reward' => ['contents' => $contract->reward, 'path_xp' => $contract->path_xp],
         ];
     }

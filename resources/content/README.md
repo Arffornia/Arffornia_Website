@@ -8,7 +8,8 @@ Nothing is checked at server boot (decision 2026-12-08).
 | `resources/paths/paths.json` | Paths, levels, kit ids, cosmetics; `mods` per path and `shared_mods` (P9 path scope) |
 | `resources/paths/quests.json` | The quest catalogue (`paths:seed-quests` loads it) |
 | `resources/kits/*.json` | Kits, RewardCatalog format |
-| `resources/schemas/{paths,path-quests,kit}.schema.json` | Shapes |
+| `resources/contracts/catalogue.json` | Weekly contracts (spec 033), in the order the weeks take them. Same grammar as the quests, `target` events for one share |
+| `resources/schemas/{paths,path-quests,kit,contracts}.schema.json` | Shapes |
 | `resources/content/trigger-registry.json` | The quest grammar the mod evaluates: triggers and their event fields, conditions and their required arguments. Copied from Arffornia_Mods (commit in the file); refresh it when the mod changes |
 | `resources/content/denylist.json` | Pace-changers no kit may hold (P3), as globs |
 | `resources/content/world-sources.json` | Items a player gets in a way the recipe checker of the docs does not know, each with its evidence |
@@ -62,6 +63,7 @@ both packs.
 | Quests: a gated target needs `team_has` of its milestone or `stage_at_least` its stage; an ungated one that needs a later stage, `stage_at_least` that stage | error (published), warning (draft) |
 | Quests: a counter on placed, broken or used blocks needs `distinct_positions`; block arguments name blocks; no `false` argument, which the mod ignores; `stat_reached` names its `stat` | error (published), warning (draft) |
 | Quests: a target above 1 needs `count` or a value trigger; no more biomes than the game counts; XP within the band; Arffs within bounds; unique keys under the path | error (published), warning (draft) |
+| Contracts: `item_crafted` or `entity_killed` only, on a named item or entity; every rule of the quest grammar; core mods only; the reward block is no part of a progression; one contract at least is open at stage 1 | error |
 | Facts missing `reach.json` or `world.json`, or built from two models | error |
 | A condition stricter than the gate, or a stage condition on an ungated target | warning |
 | Published XP plus the tour XP short of the last level | warning |
@@ -75,5 +77,6 @@ full pack: published quests whose target the pack holds and whose conditions its
 five beta evenings) even without its biggest quest; none does with stage 1 alone; every path also gets there in the full pack.
 A new quest on an advancement needs its entry in `advancement-proofs.json`.
 
-Not covered yet: the stage crates and the first-join kit (Mods CI), version bumps against `origin/main`, the time a
+Not covered yet: whether a recipe turns a contract's item back into its ingredients (a craft loop: say in `evidence`
+that you looked in the dump; andesite alloy fails), the stage crates and the first-join kit (Mods CI), version bumps against `origin/main`, the time a
 quest takes, and biomes a datapack adds to Adventuring Time (the check uses the smallest list of the pack).

@@ -20,6 +20,14 @@ class ContractRulesTest extends TestCase
         return ['nobody' => [0, 15], 'one' => [1, 15], 'three' => [3, 15], 'eight' => [8, 40], 'twenty' => [20, 100], 'sixty' => [60, 200]];
     }
 
+    #[DataProvider('goals')]
+    public function test_two_players_can_always_finish_and_one_never_can(int $players, int $goal): void
+    {
+        $share = ContractRules::share($goal);
+
+        $this->assertTrue($share < $goal && 2 * $share >= $goal);
+    }
+
     #[DataProvider('goalsToLift')]
     public function test_a_full_hold_takes_exactly_three_lifts(int $goal): void
     {
@@ -38,23 +46,22 @@ class ContractRulesTest extends TestCase
     }
 
     #[DataProvider('offers')]
-    public function test_the_dock_takes_what_the_rules_allow(array $offer, int $accepted, ?string $reason): void
+    public function test_a_delivery_counts_what_the_rules_allow(array $offer, int $accepted, ?string $reason): void
     {
         $this->assertSame(['accepted' => $accepted, 'reason' => $reason], ContractRules::accept(...$offer));
     }
 
-    /** @return array<string, array{array<string, int|bool>, int, string|null}> */
+    /** @return array<string, array{array<string, int>, int, string|null}> */
     public static function offers(): array
     {
-        $offer = fn (int $delivered, int $playerCrates, int $crates, bool $shareLimited = true) => [
-            'goal' => 40, 'delivered' => $delivered, 'playerCrates' => $playerCrates, 'crates' => $crates, 'shareLimited' => $shareLimited,
+        $offer = fn (int $delivered, int $playerCrates, int $crates) => [
+            'goal' => 40, 'delivered' => $delivered, 'playerCrates' => $playerCrates, 'crates' => $crates,
         ];
 
         return [
             'all of a small delivery' => [$offer(0, 0, 5), 5, null],
-            'at most a third for one player' => [$offer(0, 0, 20), 13, 'share_limit'],
-            'nothing past the share' => [$offer(13, 13, 1), 0, 'share_limit'],
-            'everything once the share limit ends' => [$offer(13, 13, 27, false), 27, null],
+            'at most half for one player' => [$offer(0, 0, 30), 20, 'share_limit'],
+            'nothing past the share' => [$offer(20, 20, 1), 0, 'share_limit'],
             'no more than the room left' => [$offer(38, 0, 5), 2, 'goal_covered'],
             'a first crate on a covered goal' => [$offer(40, 0, 3), 1, 'goal_covered'],
             'no second crate on a covered goal' => [$offer(41, 1, 1), 0, 'goal_covered'],

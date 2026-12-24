@@ -1,0 +1,30 @@
+{
+  "about": "a contract that does not count each event",
+  "contracts": [
+    {
+      "key": "gears",
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:wrench"
+      },
+      "target": 8,
+      "icon": "create:wrench",
+      "decor": "minecraft:stone",
+      "name": {
+        "en": "Gears",
+        "fr": "Rouages"
+      },
+      "task": {
+        "en": "Craft 8",
+        "fr": "Fabriquer 8"
+      },
+      "brief": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "evidence": "A fixture, counted nowhere."
+    }
+  ],
+  "severity": "error",
+  "expect": "schema"
+}

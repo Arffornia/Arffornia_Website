@@ -22,10 +22,10 @@ final class ContractRules
         return (int) ceil($goal / 3);
     }
 
-    /** The most one player brings while the share limit holds. */
+    /** The most one player brings: half of the goal, so two players are always enough and one never is. */
     public static function share(int $goal): int
     {
-        return max(1, intdiv($goal, 3));
+        return (int) ceil($goal / 2);
     }
 
     /**
@@ -34,7 +34,7 @@ final class ContractRules
      *
      * @return array{accepted: int, reason: string|null}
      */
-    public static function accept(int $goal, int $delivered, int $playerCrates, int $crates, bool $shareLimited): array
+    public static function accept(int $goal, int $delivered, int $playerCrates, int $crates): array
     {
         $room = $goal - $delivered;
         if ($room <= 0) {
@@ -43,7 +43,7 @@ final class ContractRules
             return ['accepted' => $accepted, 'reason' => $accepted < $crates ? self::REASON_COVERED : null];
         }
 
-        $share = $shareLimited ? max(0, self::share($goal) - $playerCrates) : $crates;
+        $share = max(0, self::share($goal) - $playerCrates);
         $accepted = min($crates, $room, $share);
 
         return [

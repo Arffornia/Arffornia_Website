@@ -1,0 +1,55 @@
+{
+  "about": "a contract counts pick-ups, which one item repeats for ever",
+  "contracts": [
+    {
+      "key": "gears",
+      "criteria": {
+        "trigger": "item_crafted",
+        "item": "create:wrench",
+        "count": true
+      },
+      "target": 8,
+      "icon": "create:wrench",
+      "decor": "minecraft:stone",
+      "name": {
+        "en": "Gears",
+        "fr": "Rouages"
+      },
+      "task": {
+        "en": "Craft 8",
+        "fr": "Fabriquer 8"
+      },
+      "brief": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "evidence": "A fixture, counted nowhere."
+    },
+    {
+      "key": "m",
+      "criteria": {
+        "trigger": "item_obtained",
+        "item": "minecraft:diamond",
+        "count": true
+      },
+      "target": 8,
+      "icon": "create:wrench",
+      "decor": "minecraft:stone",
+      "name": {
+        "en": "Gears",
+        "fr": "Rouages"
+      },
+      "task": {
+        "en": "Craft 8",
+        "fr": "Fabriquer 8"
+      },
+      "brief": {
+        "en": "Do it.",
+        "fr": "Fais-le."
+      },
+      "evidence": "A fixture, counted nowhere."
+    }
+  ],
+  "severity": "error",
+  "expect": "contract_trigger"
+}

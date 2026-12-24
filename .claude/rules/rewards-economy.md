@@ -96,7 +96,10 @@ paths:
   `stripe listen --forward-to <host>/api/payments/stripe/webhook`.
 - Orbital contract (spec 033 section 2, `app/Contracts`): off unless `ORBITAL_CONTRACT_ENABLED=true` (`feature:contracts` answers 404).
   The website owns the state: `ContractEngine::advance` (scheduler every minute, and before each delivery) applies the
-  20:00 lifts and the Monday 18:00 opening in Paris wall time, late runs catch up. `DeliveryDesk` stores one final
+  20:00 lifts and the Monday 18:00 opening in Paris wall time, late runs catch up. A contract counts player actions with
+  the quest grammar (`resources/contracts/catalogue.json`, checked by `content:check`: only triggers one player cannot
+  farm for everyone, core mods, items no recipe turns back, with the evidence in the file). One player counts for half
+  of the goal at most; an unfinished contract gets one more week; contributors are paid on the first Monday at the latest. `DeliveryDesk` stores one final
   answer per delivery id, so a retry never counts twice. Payouts are one `pending_rewards` row (`grant_key
-  contract:<id>:<user>`) plus path XP. It never writes a progression table. The mod's contract is `docs/api/contracts.md`:
+  contract:<id>:<user>`) plus path XP. It reads the open stage of active players to pick the next contract and never writes a progression table. The mod's contract is `docs/api/contracts.md`:
   change both together.

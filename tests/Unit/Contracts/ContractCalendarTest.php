@@ -45,19 +45,4 @@ class ContractCalendarTest extends TestCase
         $this->assertSame('2027-03-28 18:00:00', ContractCalendar::lift('2027-03-28')->toDateTimeString());
         $this->assertSame('2027-10-31 19:00:00', ContractCalendar::lift('2027-10-31')->toDateTimeString());
     }
-
-    #[DataProvider('shareLimits')]
-    public function test_the_share_limit_ends_on_a_thursday_at_least_two_days_later(string $openedAt, string $until): void
-    {
-        $this->assertSame($until, ContractCalendar::shareUntil(self::utc($openedAt))->toDateTimeString());
-    }
-
-    /** @return array<string, array{string, string}> */
-    public static function shareLimits(): array
-    {
-        return [
-            'a Monday opening' => ['2026-12-14 17:00:00', '2026-12-17 19:00:00'],
-            'opened by hand on Wednesday' => ['2026-12-16 12:00:00', '2026-12-24 19:00:00'],
-        ];
-    }
 }

@@ -3,6 +3,8 @@
 namespace Tests\Unit\Content;
 
 use App\Content\ContentSet;
+use App\Content\PackReach;
+use App\Contracts\ContractCatalogue;
 use Tests\TestCase;
 
 /**
@@ -82,6 +84,26 @@ class DemoSliceContentTest extends TestCase
         }
 
         $this->assertSame([], $early);
+    }
+
+    public function test_every_contract_can_be_done_in_the_demo_from_its_own_stage(): void
+    {
+        $slice = $this->slice();
+        $sources = json_decode(file_get_contents(resource_path('content/world-sources.json')), true)['items'];
+        $demo = PackReach::ofDemo($slice, $sources);
+        $late = [];
+        foreach (ContentSet::fromResources()->contracts['contracts'] as $contract) {
+            $item = $contract['criteria']['item'] ?? null;
+            $stage = ContractCatalogue::stage($contract['criteria']);
+            if ($item !== null && ($demo->itemStage($item) ?? PHP_INT_MAX) > $stage) {
+                $late[] = "{$contract['key']}: {$item}";
+            }
+            if (isset($slice['locked'][$contract['decor']]) || isset($slice['delivered'][$contract['decor']])) {
+                $late[] = "{$contract['key']} gives {$contract['decor']}";
+            }
+        }
+
+        $this->assertSame([], $late);
     }
 
     /**

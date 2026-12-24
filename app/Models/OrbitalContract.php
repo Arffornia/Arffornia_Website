@@ -6,14 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * One weekly contract of spec 033. Counts are in crates; the hold is what was delivered and not lifted yet.
+ * One weekly contract of spec 033. Counts are in crates: a crate is `target` events that match
+ * `criteria`, by one player. The hold is what was delivered and not lifted yet.
  *
  * @property int $id
  * @property string $key
  * @property string $status
  * @property int|null $live
- * @property string $item
- * @property int $crate_size
+ * @property array<string, mixed> $criteria
+ * @property int $target
+ * @property string $icon
+ * @property array{en: string, fr: string} $task
  * @property array{en: string, fr: string} $name
  * @property array{en: string, fr: string} $brief
  * @property list<array<string, mixed>> $reward
@@ -23,7 +26,6 @@ use Illuminate\Support\Carbon;
  * @property int $delivered
  * @property int $lifted
  * @property Carbon|null $opened_at
- * @property Carbon|null $share_until
  * @property Carbon|null $last_lift_on
  * @property Carbon|null $completed_at
  * @property Carbon|null $closed_at
@@ -47,14 +49,15 @@ class OrbitalContract extends Model
         'name' => 'array',
         'brief' => 'array',
         'reward' => 'array',
-        'crate_size' => 'integer',
+        'criteria' => 'array',
+        'target' => 'integer',
+        'task' => 'array',
         'path_xp' => 'integer',
         'active_players' => 'integer',
         'goal' => 'integer',
         'delivered' => 'integer',
         'lifted' => 'integer',
         'opened_at' => 'datetime',
-        'share_until' => 'datetime',
         'last_lift_on' => 'date:Y-m-d',
         'completed_at' => 'datetime',
         'closed_at' => 'datetime',
