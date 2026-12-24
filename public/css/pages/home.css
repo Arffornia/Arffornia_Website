@@ -554,13 +554,12 @@
 .home-hi .ui-h2 { font-size: 30px; }
 .home-hi p { margin: 8px 0 0; color: var(--ui-muted); max-width: 560px; }
 
-/* Between the phone layout and wide screens, cover would put the machines behind the copy. The whole frame is shown
-   instead (its background is the page colour), sized from the copy width: in the loops the machines start at 42 % of the
-   frame and end at 95 %, so they stay right of the text and no side shade is needed. */
+/* Between the phone layout and wide screens, cover would put the assembly line behind the copy. Its whole frame is shown
+   instead (the background is the page colour), sized from the copy width: the platform starts at 42 % of the frame and ends
+   at 95 %, so it stays right of the text and no side shade is needed. The kiln is a full room: it stays behind the copy. */
 @media (min-width: 861px) and (max-width: 1399px) {
     .home-hero { --hero-copy: 400px; }
-    .home-hero__img,
-    .home-hero__video {
+    .home-hero:has([data-hero-img][srcset*="/line/"]) :is(.home-hero__img, .home-hero__video) {
         --hero-art: min(1400px, calc((100% - 44px - var(--hero-copy)) / 0.526));
         right: auto;
         width: var(--hero-art);
@@ -568,10 +567,11 @@
         object-fit: contain;
         object-position: 50% 50%;
     }
-    .home-hero::before { background: linear-gradient(0deg, var(--ui-bg) 0%, transparent 24%); }
-    [data-theme="light"] .home-hero { background: #f5eef1; }
-    [data-theme="light"] .home-hero::before { background: linear-gradient(0deg, #f5eef1 0%, rgba(245, 238, 241, 0) 20%); }
+    .home-hero:has([data-hero-img][srcset*="/line/"])::before { background: linear-gradient(0deg, var(--ui-bg) 0%, transparent 24%); }
+    [data-theme="light"] .home-hero:has([data-hero-img][srcset*="/line/"]) { background: #f5eef1; }
+    [data-theme="light"] .home-hero:has([data-hero-img][srcset*="/line/"])::before { background: linear-gradient(0deg, #f5eef1 0%, rgba(245, 238, 241, 0) 20%); }
     .home-hero__copy > * { max-width: var(--hero-copy); }
+    .home-hero__copy > .home-hero__ctas { max-width: none; }
 }
 
 @media (min-width: 1200px) and (max-width: 1399px) {
