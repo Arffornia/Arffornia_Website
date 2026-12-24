@@ -11,13 +11,14 @@ return [
     // Server List Ping target for the online count (host:port, usually the Velocity proxy). Empty: no count.
     'minecraft_status_address' => env('MINECRAFT_STATUS_ADDRESS'),
 
-    // Home hero loops, built by Arffornia_Assets tools/scenes/website-hero: public/images/hero/<key>/<layout>-<width>
+    // Home hero loops, built by Arffornia_Assets tools/scenes/assembly-line ('line') and
+    // tools/scenes/website-hero (the others): public/images/hero/<key>/<layout>-<width>
     // .webm (AV1), .mp4 (H.264) and .webp (still: poster and reduced motion). 'wide' (2.4:1) sits behind the desktop
     // copy, 'tall' (13:10) above the mobile copy; the widths are the sizes on disk. Add a key here and in
     // lang/{en,fr}/home.php hero.scenes for a new scene.
     // Each scene has a night loop (dark theme) in <key>/ and a day loop (light theme) in <key>/day/, same names. The
     // version is added to every hero URL: bump it when the files change, so browsers drop the old loop.
-    'hero_scenes' => ['kiln', 'beehive'],
-    'hero_version' => '3d',
+    'hero_scenes' => ['line', 'beehive'],
+    'hero_version' => '4a',
     'hero_widths' => ['wide' => [1920, 2560, 3840], 'tall' => [832, 1248]],
 ];
