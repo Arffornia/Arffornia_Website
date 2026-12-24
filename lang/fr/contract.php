@@ -11,6 +11,7 @@ return [
     'reading' => ':current sur :max',
     'players' => '{0} Personne n’a encore commencé.|{1} :count joueur a déjà aidé.|[2,*] :count joueurs ont déjà aidé.',
     'covered' => 'Objectif atteint ! La récompense arrive :date à :time (heure de Paris).',
+    'covered_extra' => 'Objectif atteint ! Le contrat sera validé :date à :time (heure de Paris).',
     'ends' => 'Jusqu’à :date, :time (heure de Paris). Pas fini à temps ? Une semaine de plus.',
     'ends_extra' => 'Semaine supplémentaire : fin :date à :time (heure de Paris).',
     'done' => 'Rempli ensemble',

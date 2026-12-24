@@ -93,6 +93,21 @@ class ContractBlockTest extends ContractTestCase
             ->assertSee('Prochain contrat')->assertDontSee('si celui-ci est rempli');
     }
 
+    public function test_a_goal_covered_in_the_extra_week_gives_no_reward_date_to_a_paid_player(): void
+    {
+        $this->runAt('2026-12-14 18:00');
+        $this->bring($this->players[0], 5);
+        $this->travelToParis('2026-12-21 12:00');
+        array_map(fn (User $player) => $this->play($player, 1800), $this->players);
+        $this->runAt('2026-12-21 18:00');
+        $this->travelToParis('2026-12-22 12:00');
+        $this->bring($this->players[1], 5);
+        $this->bring($this->players[2], 5);
+
+        $this->home('fr', $this->players[0])->assertSee('Le contrat sera validé')
+            ->assertSee('Ta récompense est arrivée en jeu')->assertDontSee('La récompense arrive');
+    }
+
     public function test_a_completed_contract_tells_a_paid_player_where_the_reward_is(): void
     {
         $this->runAt('2026-12-14 18:00');

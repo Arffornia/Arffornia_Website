@@ -125,7 +125,7 @@ class ContractWeekTest extends ContractTestCase
         $this->assertSame(15, $this->live()->goal);
     }
 
-    public function test_a_shrinking_goal_never_lets_one_player_finish_alone(): void
+    public function test_a_shrinking_goal_never_lets_one_player_count_for_more_than_half(): void
     {
         [$player] = $this->activePlayers(20);
         $this->runAt('2026-12-14 18:00');
@@ -135,7 +135,7 @@ class ContractWeekTest extends ContractTestCase
 
         $this->runAt('2026-12-21 18:00');
 
-        $this->assertSame([51, 'open'], [$this->live()->goal, $this->live()->status]);
+        $this->assertSame([100, 'open'], [$this->live()->goal, $this->live()->status]);
     }
 
     public function test_a_missing_friend_never_holds_back_a_reward_past_the_first_monday(): void

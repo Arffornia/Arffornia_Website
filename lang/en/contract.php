@@ -11,6 +11,7 @@ return [
     'reading' => ':current of :max',
     'players' => '{0} Nobody has started yet.|{1} :count player has helped so far.|[2,*] :count players have helped so far.',
     'covered' => 'Goal reached! The reward arrives :date at :time (Paris time).',
+    'covered_extra' => 'Goal reached! The contract is signed off :date at :time (Paris time).',
     'ends' => 'Until :date, :time (Paris time). Not done by then? One more week.',
     'ends_extra' => 'Extra week: it ends :date at :time (Paris time).',
     'done' => 'Completed together',

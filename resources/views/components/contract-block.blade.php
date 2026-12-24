@@ -36,7 +36,7 @@
                     @if ($isDone)
                         <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.done') }}</b></p>
                     @elseif ($board['finishesAt'] !== null)
-                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.covered', ['date' => $day($board['finishesAt']), 'time' => $clock($board['finishesAt']->format('H:i'))]) }}</b></p>
+                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.' . ($board['isExtraWeek'] ? 'covered_extra' : 'covered'), ['date' => $day($board['finishesAt']), 'time' => $clock($board['finishesAt']->format('H:i'))]) }}</b></p>
                     @else
                         <p class="contract__state">{{ __('contract.' . ($board['isExtraWeek'] ? 'ends_extra' : 'ends'), ['date' => $day($board['nextOpening']), 'time' => $opensAt]) }}<br>{{ trans_choice('contract.players', $board['players']) }}</p>
                     @endif

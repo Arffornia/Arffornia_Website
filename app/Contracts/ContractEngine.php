@@ -188,9 +188,9 @@ class ContractEngine
         // A contract opened by hand after this Monday's opening is this week's contract.
         $isThisWeeks = $live !== null && $live->opened_at->gte($opening);
         if ($live !== null && ! $isThisWeeks && $live->status === OrbitalContract::STATUS_OPEN && $active > 0) {
-            // Never down to what one player brought alone: a second one always has something to add.
+            // One player counts for half of the goal at most, on a lowered goal too.
             $most = (int) DB::table('orbital_contract_players')->where('contract_id', $live->id)->max('crates');
-            $live->goal = min($live->goal, max(ContractRules::goal($active), $most + 1));
+            $live->goal = min($live->goal, max(ContractRules::goal($active), 2 * $most));
             $live->save();
         }
 
