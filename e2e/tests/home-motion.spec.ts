@@ -161,7 +161,8 @@ test('a section replays its reveal each time it comes back up from below', async
   // down again: it plays once more
   plays = 0;
   await wheelUntil(page, 'tree', 100, (top) => top < 0.3, watch);
-  await page.waitForTimeout(900);
+  // The next section may stop on screen under its trigger line: it then plays IDLE_MS later, within SECTION_BUDGET.
+  await page.waitForTimeout(1300);
 
   expect(firstPass).toBeGreaterThan(0);
   expect(goingUp).toBe(0);
