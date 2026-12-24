@@ -37,6 +37,8 @@ class AchievementLintTest extends TestCase
             'item reward' => [['rewards' => [['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 1]]], 'reward_type'],
             'server line on bronze' => [['announce' => 'server'], 'announce_server'],
             'loopable counter' => [['criteria' => ['trigger' => 'place_block', 'count' => true]], 'loopable_counter'],
+            'counter of pickups' => [['criteria' => ['trigger' => 'item_obtained', 'item' => 'minecraft:diamond', 'count' => true], 'target' => 8], 'pickup_counter'],
+            'counter of picked up amounts' => [['criteria' => ['trigger' => 'item_obtained', 'item' => 'minecraft:diamond', 'count' => 'amount'], 'target' => 8], 'pickup_counter'],
             'unknown condition' => [['criteria' => ['conditions' => [['type' => 'moon_phase']]]], 'unknown_condition'],
             'missing french' => [['name' => ['fr' => null]], 'schema'],
             'key on a seasonal event' => [['category' => 'event', 'available' => ['from' => '2026-12-20T18:00:00+01:00', 'until' => '2027-01-04T23:59:59+01:00'], 'rewards' => [['type' => 'key', 'crate' => 'arffornia:vote', 'count' => 1]]], 'event_key'],
@@ -57,6 +59,20 @@ class AchievementLintTest extends TestCase
     public function test_a_clean_document_has_no_finding(): void
     {
         $this->assertSame([], $this->codes($this->base()));
+    }
+
+    public function test_a_higher_level_that_counts_pickups_is_refused(): void
+    {
+        $document = $this->base(['criteria' => ['trigger' => 'item_obtained', 'item' => 'minecraft:diamond', 'count' => true]]);
+        unset($document['tier']);
+        $document['levels'] = [['level' => 1, 'tier' => 'bronze', 'target' => 1], ['level' => 2, 'tier' => 'silver', 'target' => 5]];
+
+        $this->assertContains('pickup_counter', $this->codes($document));
+    }
+
+    public function test_picking_up_one_item_is_allowed(): void
+    {
+        $this->assertSame([], $this->codes($this->base(['criteria' => ['trigger' => 'item_obtained', 'item' => 'minecraft:diamond']])));
     }
 
     public function test_an_event_without_a_window_may_still_carry_a_key(): void

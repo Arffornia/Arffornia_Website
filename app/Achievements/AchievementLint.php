@@ -133,6 +133,10 @@ final class AchievementLint
             $findings[] = new Finding('error', 'loopable_counter', $id, "a counter on {$trigger} needs distinct_positions: true", ['trigger' => $trigger]);
         }
 
+        if ($doc->isCounter() && $trigger === 'item_obtained' && max(array_column($levels, 'target')) > 1) {
+            $findings[] = new Finding('error', 'pickup_counter', $id, 'item_obtained cannot count above 1: count the craft that uses the item');
+        }
+
         $window = $doc->window();
         if ($window !== null && ! $window['until']->gt($window['from'])) {
             $findings[] = new Finding('error', 'window', $id, 'the window must end after it starts');
