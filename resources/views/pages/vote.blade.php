@@ -54,7 +54,7 @@
                                     <x-ui.hex as="span" size="sm" :on="$loop->first" aria-label="{{ __('vote.rank', ['rank' => $loop->iteration]) }}">{{ $loop->iteration }}</x-ui.hex>
                                     <x-ui.mc-player :uuid="$user->uuid" :name="$user->name" />
                                     <a class="player-name" href="{{ url('/profile/' . rawurlencode($user->name)) }}">{{ $user->name }}</a>
-                                    <span class="vote-count">{{ __('common.votes', ['count' => $user->votes_count]) }}</span>
+                                    <span class="vote-count">{{ trans_choice('common.votes', $user->votes_count, ['count' => $user->votes_count]) }}</span>
                                 </li>
                             @endforeach
                         </ol>
@@ -71,7 +71,7 @@
                                     <x-ui.hex as="span" size="sm" :on="$loop->first" aria-label="{{ __('vote.rank', ['rank' => $loop->iteration]) }}">{{ $loop->iteration }}</x-ui.hex>
                                     <x-ui.mc-player :uuid="$user->uuid" :name="$user->name" />
                                     <a class="player-name" href="{{ url('/profile/' . rawurlencode($user->name)) }}">{{ $user->name }}</a>
-                                    <span class="vote-count">{{ __('common.votes', ['count' => $user->votes_count]) }}</span>
+                                    <span class="vote-count">{{ trans_choice('common.votes', $user->votes_count, ['count' => $user->votes_count]) }}</span>
                                 </li>
                             @endforeach
                         </ol>

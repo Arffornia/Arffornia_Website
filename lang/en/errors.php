@@ -4,7 +4,7 @@
 return [
     'eyebrow' => 'Error :code',
     'home' => 'Back to home',
-    'wiki' => 'Open the wiki',
+    'wiki' => 'Open the guide',
     'not_found' => [
         'title' => 'Lost in the caves',
         'text' => 'We searched every chunk and could not find this page. It may have moved, or the link has a typo.',

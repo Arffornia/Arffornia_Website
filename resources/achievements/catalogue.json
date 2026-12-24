@@ -127,7 +127,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:core_business",
-      "version": 2,
+      "version": 3,
       "category": "progression",
       "source": "game",
       "name": {
@@ -136,7 +136,7 @@
       },
       "description": {
         "en": "Your team opens stage 2",
-        "fr": "Ton équipe ouvre le palier 2"
+        "fr": "Ton équipe ouvre l'étape 2"
       },
       "icon": {
         "item": "arffornia:machine_core_pack"
@@ -160,7 +160,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:sky_high",
-      "version": 2,
+      "version": 3,
       "category": "progression",
       "source": "game",
       "name": {
@@ -169,7 +169,7 @@
       },
       "description": {
         "en": "Your team opens the last stage",
-        "fr": "Ton équipe ouvre le dernier palier"
+        "fr": "Ton équipe ouvre la dernière étape"
       },
       "icon": {
         "item": "minecraft:elytra"
@@ -193,7 +193,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:trailblazer",
-      "version": 2,
+      "version": 3,
       "category": "progression",
       "source": "game",
       "name": {
@@ -202,7 +202,7 @@
       },
       "description": {
         "en": "Your team is the first on the server to open a stage",
-        "fr": "Ton équipe est la première du serveur à ouvrir un palier"
+        "fr": "Ton équipe est la première du serveur à ouvrir une étape"
       },
       "icon": {
         "item": "minecraft:compass"
@@ -479,7 +479,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:unboxing",
-      "version": 1,
+      "version": 2,
       "category": "fun",
       "source": "game",
       "name": {
@@ -488,7 +488,7 @@
       },
       "description": {
         "en": "Open your first crate at spawn",
-        "fr": "Ouvre ta première caisse au spawn"
+        "fr": "Ouvre ton premier coffre au spawn"
       },
       "icon": {
         "item": "arffornia:crate"
@@ -975,7 +975,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:halfway_there",
-      "version": 1,
+      "version": 2,
       "category": "progression",
       "source": "game",
       "name": {
@@ -984,7 +984,7 @@
       },
       "description": {
         "en": "Your team opens stage 6",
-        "fr": "Ton équipe ouvre le palier 6"
+        "fr": "Ton équipe ouvre l'étape 6"
       },
       "icon": {
         "item": "minecraft:recovery_compass"
@@ -1389,7 +1389,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:jackpot",
-      "version": 1,
+      "version": 2,
       "category": "fun",
       "source": "game",
       "name": {
@@ -1398,7 +1398,7 @@
       },
       "description": {
         "en": "Win a legendary reward from a crate",
-        "fr": "Gagne une récompense légendaire dans une caisse"
+        "fr": "Gagne une récompense légendaire dans un coffre"
       },
       "icon": {
         "item": "minecraft:gold_block"

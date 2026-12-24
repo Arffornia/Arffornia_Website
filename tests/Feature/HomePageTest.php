@@ -99,6 +99,19 @@ class HomePageTest extends TestCase
         $response->assertSeeInOrder(['Mods', (string) $packCount, 'in the pack', 'Stages', '3'], false);
     }
 
+    public function test_one_stage_and_one_milestone_are_written_in_the_singular(): void
+    {
+        app(SnapshotStore::class)->publish([
+            'schema_version' => 1,
+            'stages' => [['number' => 1, 'threshold' => 0.8, 'module' => []]],
+            'milestones' => [['key' => 'a', 'graph' => 'test', 'stage' => 1, 'requires' => []]],
+        ], null, null);
+
+        $html = $this->withUnencryptedCookie('locale', 'fr')->get('/')->assertOk()->getContent();
+
+        $this->assertDoesNotMatchRegularExpression('/\b1(<\/b>)?(<span>|\s)*(étapes|jalons|arbres)\b/u', $html);
+    }
+
     public function test_the_online_tile_says_so_when_the_server_status_is_unknown(): void
     {
         config(['site.minecraft_status_address' => null]);

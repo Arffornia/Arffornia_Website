@@ -89,7 +89,7 @@
     <div class="ui-wrap">
         <section class="home-stats" aria-label="{{ __('home.stats.label') }}">
             <x-ui.stat-tile iso="mods" :label="__('home.stats.mods')" :value="$stats['mods']" :unit="__('home.stats.mods_unit')" />
-            <x-ui.stat-tile iso="stages" :label="__('home.stats.stages')" :value="$stats['stages']" :unit="trans_choice('home.stats.stages_unit', $stats['milestones'], ['count' => $stats['milestones']])" />
+            <x-ui.stat-tile iso="stages" :label="trans_choice('home.stats.stages', $stats['stages'])" :value="$stats['stages']" :unit="trans_choice('home.stats.stages_unit', $stats['milestones'], ['count' => $stats['milestones']])" />
             <x-ui.stat-tile iso="online" :label="__('home.stats.online')" :value="$stats['online'] ?? '–'" :unit="$stats['online'] === null ? __('home.stats.online_unknown') : __('home.stats.online_unit')" />
             <x-ui.stat-tile iso="season" :label="__('home.stats.season')" :value="$stats['season']" :unit="__('home.stats.season_unit')" />
         </section>
@@ -110,7 +110,7 @@
                 <x-ui.panel class="home-pillar">
                     <x-ui.hex as="span" size="lg"><x-ui.iso-icon name="mods" /></x-ui.hex>
                     <h3 class="ui-h3">{{ __('home.why.progression_title', ['mods' => $stats['mods']]) }}</h3>
-                    <p>{{ __('home.why.progression', ['stages' => $stats['stages']]) }}</p>
+                    <p>{{ trans_choice('home.why.progression', $stats['stages'], ['count' => $stats['stages']]) }}</p>
                 </x-ui.panel>
                 <x-ui.panel class="home-pillar">
                     <x-ui.hex as="span" size="lg"><img src="{{ asset('images/ui/arffornia_space_elevator.png') }}" alt=""></x-ui.hex>
@@ -142,9 +142,9 @@
                     <img class="home-tree__light" src="{{ asset('images/ui/progression-tree-light.webp') }}" alt="{{ __('home.tree.alt') }}" width="1600" height="640" loading="lazy">
                 </a>
                 <div class="home-tree__counts">
-                    <div><b>{{ $stats['graphs'] }}</b><span>{{ __('home.tree.graphs') }}</span></div>
-                    <div><b>{{ $stats['milestones'] }}</b><span>{{ __('home.tree.milestones') }}</span></div>
-                    <div><b>{{ $stats['stages'] }}</b><span>{{ __('home.tree.stages') }}</span></div>
+                    <div><b>{{ $stats['graphs'] }}</b><span>{{ trans_choice('home.tree.graphs', $stats['graphs']) }}</span></div>
+                    <div><b>{{ $stats['milestones'] }}</b><span>{{ trans_choice('home.tree.milestones', $stats['milestones']) }}</span></div>
+                    <div><b>{{ $stats['stages'] }}</b><span>{{ trans_choice('home.tree.stages', $stats['stages']) }}</span></div>
                     <div><b>{{ $stats['mods'] }}</b><span>{{ __('home.tree.mods') }}</span></div>
                 </div>
             </x-ui.panel>
