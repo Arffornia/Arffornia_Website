@@ -150,6 +150,7 @@ return [
         'reward_invalid' => 'Niveau :level : la récompense n’est pas valide.',
         'loopable_counter' => 'Un compteur sur :trigger a besoin de "distinct_positions": true.',
         'event_key' => 'Un succès d’événement daté ne donne jamais de clé de caisse.',
+        'pickup_counter' => '"item_obtained" ne peut pas compter au-delà de 1 : compte plutôt la fabrication qui utilise l’objet.',
         'window' => 'La période doit finir après son début.',
         'hidden_share' => ':hidden succès sur :total seraient cachés ou secrets : un sur cinq au plus.',
         'key_budget' => 'Le catalogue donnerait jusqu’à :keys clés par joueur, au-delà du budget de :budget.',
