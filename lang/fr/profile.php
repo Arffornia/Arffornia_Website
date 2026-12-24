@@ -75,7 +75,7 @@ return [
         'open_tree' => 'Ouvrir l’arbre',
         'targeted' => 'Ciblé',
         'stage' => 'Étape :number',
-        'module' => 'Ascenseur spatial, étape :number',
+        'module' => 'Module Noyau, étape :number',
         'module_hint' => 'À livrer pour ouvrir l’étape suivante',
         'delivered' => ':done / :total livrés',
         'none' => 'Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les objectifs sont faits.',
