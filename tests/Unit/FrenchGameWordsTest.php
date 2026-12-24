@@ -8,7 +8,7 @@ use Tests\TestCase;
 class FrenchGameWordsTest extends TestCase
 {
     /** Words the game does not use in French, with the one it does. */
-    private const GAME_WORDS = ['palier' => 'étape', 'caisse' => 'coffre', 'smelter' => 'Fonderie', 'lucky box' => 'boîte surprise'];
+    private const GAME_WORDS = ['palier' => 'étape', 'jalon' => 'objectif', 'caisse' => 'coffre', 'smelter' => 'Fonderie', 'lucky box' => 'boîte surprise'];
 
     public static function playerTexts(): array
     {

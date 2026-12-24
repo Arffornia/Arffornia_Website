@@ -9,7 +9,7 @@ test('the podium carousel steps through the five boards', async ({ page }, testI
   const title = podium.locator('[data-podium-title]');
   const visible = podium.locator('[data-podium-slide]:not([hidden])');
 
-  await expect(title).toHaveText('Most milestones');
+  await expect(title).toHaveText('Most goals');
   await expect(visible.locator('[data-rank="1"] [data-podium-name]')).toHaveText('E2E_Silver');
 
   await podium.locator('[data-podium-next]').click();

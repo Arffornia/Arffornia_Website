@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { translator } from '../src/i18n.ts';
 
 test('a crafting-locked unlock opens with its milestone, not with the stage', () => {
-  assert.match(translator('en').t('gate_crafting'), /milestone/);
+  assert.match(translator('en').t('gate_crafting'), /goal/);
   assert.doesNotMatch(translator('en').t('gate_crafting'), /stage/);
 });
 
 test('in French, a crafting-locked unlock opens with its jalon, not with the étape', () => {
-  assert.match(translator('fr').t('gate_crafting'), /jalon/);
+  assert.match(translator('fr').t('gate_crafting'), /objectif/);
   assert.doesNotMatch(translator('fr').t('gate_crafting'), /étape/);
 });
 
@@ -23,8 +23,8 @@ test('in French, a shortened count uses the decimal comma', () => {
 });
 
 test('one milestone left is written in the singular', () => {
-  assert.equal(translator('fr').t('path_left_one'), '1 jalon à faire avant celui-ci');
-  assert.equal(translator('en').t('path_left_one'), '1 milestone to do before this one');
+  assert.equal(translator('fr').t('path_left_one'), '1 objectif à faire avant celui-ci');
+  assert.equal(translator('en').t('path_left_one'), '1 goal to do before this one');
 });
 
 test('the goal says where its items go', () => {

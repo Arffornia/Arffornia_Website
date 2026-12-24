@@ -79,7 +79,7 @@ return [
         [
             'title' => 'VI - Progression system:',
             'items' => [
-                'Suggestions to change some links or required items for a milestone are welcome if they improve the system or its balance.',
+                'Suggestions to change some links or required items for a goal are welcome if they improve the system or its balance.',
                 'Players may use naturally generated items even if they have not unlocked them yet.',
                 'When selling or renting an item to a player who has not unlocked it, adjust the price to keep things fair between the player\'s stage and the stage that unlocks the item.',
             ],
