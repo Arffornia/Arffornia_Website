@@ -42,7 +42,7 @@
 @endsection
 
 @section('content')
-    <section class="home-hero ui-dark" data-hero data-scenes="{{ json_encode($sceneData) }}" data-widths="{{ json_encode($heroWidths) }}" data-version="{{ $heroVersion }}">
+    <section class="home-hero ui-scene" data-hero data-scenes="{{ json_encode($sceneData) }}" data-widths="{{ json_encode($heroWidths) }}" data-version="{{ $heroVersion }}">
         <div class="home-hero__media">
             {{-- srcsets are set by the script below from the theme, so the other theme's still is never fetched --}}
             <picture>

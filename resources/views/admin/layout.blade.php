@@ -6,6 +6,7 @@
     <x-themeScript />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pages/admin.css') }}">

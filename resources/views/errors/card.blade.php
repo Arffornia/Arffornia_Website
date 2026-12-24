@@ -3,7 +3,7 @@
 <div class="ui-wrap ui-page err">
     <x-ui.panel lines class="err__card">
         <div class="err__mark" aria-hidden="true">
-            <x-ui.hex as="span" class="err__icon ui-dark"><x-ui.px-icon :name="$icon" /></x-ui.hex>
+            <x-ui.hex as="span" class="err__icon ui-scene"><x-ui.px-icon :name="$icon" /></x-ui.hex>
             <span class="err__code">{{ $status }}</span>
         </div>
         <x-ui.eyebrow>{{ __('errors.eyebrow', ['code' => $status]) }}</x-ui.eyebrow>

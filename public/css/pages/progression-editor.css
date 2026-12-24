@@ -65,8 +65,8 @@ body > footer {
 }
 
 .pe :is(.pe-side, .pe-bar, .pe-panel) button.is-primary {
-    color: #1a0900;
-    background: linear-gradient(180deg, var(--ui-orange2), var(--ui-orange) 60%, #e86200);
+    color: var(--ui-on-accent);
+    background: linear-gradient(180deg, var(--ui-orange2), var(--ui-orange) 60%, var(--ui-orange-foot));
     box-shadow: none;
 }
 
@@ -116,7 +116,7 @@ body > footer {
 .pe :is(.pe-side, .pe-bar, .pe-panel) button[data-edit-stage]:hover,
 .pe :is(.pe-side, .pe-bar, .pe-panel) button[data-edit-unlock]:hover,
 .pe :is(.pe-side, .pe-bar, .pe-panel) button[data-edit-requirement]:hover {
-    color: #1a0900;
+    color: var(--ui-on-accent);
     background: var(--ui-orange2);
 }
 
@@ -323,7 +323,7 @@ body > footer {
 }
 
 .pe .pe-bar .pe-modes button[aria-pressed="true"] {
-    color: #1a0900;
+    color: var(--ui-on-accent);
     background: linear-gradient(180deg, var(--ui-orange2), var(--ui-orange));
     box-shadow: none;
 }

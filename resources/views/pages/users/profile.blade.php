@@ -17,7 +17,7 @@
 
 @section('content')
     <div class="ui-wrap profile">
-        <section class="profile-banner ui-dark" aria-labelledby="profile-name">
+        <section class="profile-banner ui-scene" aria-labelledby="profile-name">
             <div class="profile-banner__skin">
                 <canvas class="skin_viewer" data-control="true" data-skin="{{ \App\Support\Skin::textureUrl($user->uuid, $user->name) }}" role="img" aria-label="{{ __('profile.skin_alt', ['name' => $user->name]) }}"></canvas>
             </div>
