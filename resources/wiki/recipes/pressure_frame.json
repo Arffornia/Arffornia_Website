@@ -1,31 +1,33 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "pneumaticcraft"
-    }
-  ],
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "type": "arffornia:machine",
+  "energy": 2000,
   "ingredients": [
     {
-      "item": "pneumaticcraft:ingot_iron_compressed"
+      "count": 2,
+      "ingredient": {
+        "item": "arffornia:polymer_plate"
+      }
     },
     {
-      "item": "pneumaticcraft:ingot_iron_compressed"
+      "count": 3,
+      "ingredient": {
+        "item": "arffornia:crucible_steel_ingot"
+      }
     },
     {
-      "item": "arffornia:polymer_plate"
-    },
-    {
-      "item": "arffornia:polymer_plate"
-    },
-    {
-      "tag": "c:ingots/steel"
+      "count": 1,
+      "ingredient": {
+        "item": "arffornia:gunmetal_ingot"
+      }
     }
   ],
-  "result": {
-    "count": 1,
-    "id": "arffornia:pressure_frame"
-  }
+  "machine": "arffornia:assembler",
+  "process": "joining",
+  "results": [
+    {
+      "count": 1,
+      "id": "arffornia:pressure_frame"
+    }
+  ],
+  "time": 200
 }

@@ -44,6 +44,14 @@ class WikiRenderer
             fn (array $match) => $this->token($this->scene($match[2], $locale)),
             $page->body,
         );
+        // The site has no game chat to type a command in: a CommandLink keeps its label. Row and Column only place things in
+        // the book, and their indent would read as a Markdown code block.
+        $body = preg_replace('#<CommandLink\b[^>]*>(.*?)</CommandLink>#s', '**$1**', $body);
+        $body = preg_replace_callback(
+            '#<Row\b[^>]*>(.*?)</Row>#s',
+            fn (array $match) => preg_replace(['#</?Column\b[^>]*>#', '#^[ \t]+#m'], '', $match[1]),
+            $body,
+        );
         $body = preg_replace_callback(
             '#<(ItemLink|ItemImage|RecipeFor|SubPages)\b([^>]*?)/>#',
             fn (array $match) => $this->token($this->tag($match[1], $this->attributes($match[2]), $page, $locale)),

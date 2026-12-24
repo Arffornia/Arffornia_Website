@@ -115,6 +115,14 @@ class WikiPageTest extends TestCase
         }
     }
 
+    public function test_a_command_link_in_a_row_reads_as_plain_text(): void
+    {
+        $this->get('/wiki/getting-started/tutorials')
+            ->assertOk()
+            ->assertSee('<strong>Start the tour</strong>: <code>/tutorial begin new_player</code>', false)
+            ->assertDontSee('<pre>', false);
+    }
+
     public function test_raw_html_and_unknown_tags_in_a_page_are_not_rendered(): void
     {
         $root = sys_get_temp_dir().'/wiki-'.bin2hex(random_bytes(4));

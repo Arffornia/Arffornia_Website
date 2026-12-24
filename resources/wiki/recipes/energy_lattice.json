@@ -1,32 +1,48 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "ae2"
-    },
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "oritech"
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/zinc"
+      }
     }
   ],
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "type": "arffornia:machine",
+  "energy": 2000,
   "ingredients": [
     {
-      "item": "ae2:energy_cell"
+      "count": 2,
+      "ingredient": {
+        "item": "arffornia:osmium_lattice"
+      }
     },
     {
-      "item": "oritech:basic_battery"
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/copper"
+      }
     },
     {
-      "item": "arffornia:osmium_lattice"
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/zinc"
+      }
     },
     {
-      "item": "arffornia:osmium_lattice"
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:paper"
+      }
     }
   ],
-  "result": {
-    "count": 1,
-    "id": "arffornia:energy_lattice"
-  }
+  "machine": "arffornia:assembler",
+  "process": "joining",
+  "results": [
+    {
+      "count": 1,
+      "id": "arffornia:energy_lattice"
+    }
+  ],
+  "time": 200
 }

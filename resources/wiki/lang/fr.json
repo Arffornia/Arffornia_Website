@@ -13,6 +13,8 @@
   "block.arffornia.firebox": "Foyer",
   "block.arffornia.fluid_input_port": "Port d'entrée de fluide",
   "block.arffornia.fluid_output_port": "Port de sortie de fluide",
+  "block.arffornia.gas_input_port": "Port d'entrée de gaz",
+  "block.arffornia.gas_output_port": "Port de sortie de gaz",
   "block.arffornia.heliostat_mirror": "Miroir d'héliostat",
   "block.arffornia.heliostat_receiver": "Récepteur d'héliostat",
   "block.arffornia.injector_controller": "Contrôleur d'injecteur",

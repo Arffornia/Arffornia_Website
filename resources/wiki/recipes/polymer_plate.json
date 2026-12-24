@@ -1,34 +1,27 @@
 {
-  "neoforge:conditions": [
+  "type": "arffornia:machine",
+  "energy": 2000,
+  "fluid_ingredients": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "industrialforegoing"
-    },
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "create"
+      "amount": 100,
+      "fluid": "arffornia:wood_tar"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     {
-      "item": "industrialforegoing:plastic"
-    },
-    {
-      "item": "industrialforegoing:plastic"
-    },
-    [
-      {
-        "item": "create:iron_sheet"
-      },
-      {
-        "tag": "c:plates/iron"
+      "count": 3,
+      "ingredient": {
+        "item": "minecraft:paper"
       }
-    ]
+    }
   ],
-  "result": {
-    "count": 1,
-    "id": "arffornia:polymer_plate"
-  }
+  "machine": "arffornia:assembler",
+  "process": "forming",
+  "results": [
+    {
+      "count": 1,
+      "id": "arffornia:polymer_plate"
+    }
+  ],
+  "time": 200
 }
