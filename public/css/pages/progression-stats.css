@@ -212,8 +212,10 @@
 .ps-kpi {
     position: relative;
     padding: var(--arf-size-space-4) var(--arf-size-space-4) var(--arf-size-space-4) calc(var(--arf-size-space-4) + 4px);
-    clip-path: var(--ui-chamfer);
-    box-shadow: inset 0 0 0 1px var(--ui-b1);
+    clip-path: var(--ui-panel-clip);
+    border-radius: calc(var(--ui-cut) * var(--ui-bevel));
+    corner-shape: bevel;
+    box-shadow: var(--ui-panel-shadow);
     background: radial-gradient(ellipse 80% 60% at 50% -20%, var(--ui-sheen), transparent 70%), var(--ps-card-bg);
     overflow: hidden;
 }
@@ -276,8 +278,10 @@
 .ps-card {
     min-width: 0;
     padding: var(--arf-size-space-6);
-    clip-path: var(--ui-chamfer);
-    box-shadow: inset 0 0 0 1px var(--ui-b1);
+    clip-path: var(--ui-panel-clip);
+    border-radius: calc(var(--ui-cut) * var(--ui-bevel));
+    corner-shape: bevel;
+    box-shadow: var(--ui-panel-shadow);
     background: radial-gradient(ellipse 80% 60% at 50% -20%, var(--ui-sheen), transparent 70%), var(--ps-card-bg);
 }
 

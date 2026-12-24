@@ -163,7 +163,7 @@
     margin: 14px 0 0;
 }
 
-.home-why__title span { color: var(--ui-accent); }
+.home-why__title span { color: var(--ui-accent-big); }
 
 .home-why__lead {
     color: var(--ui-muted);

@@ -7,7 +7,10 @@
     align-items: center;
     min-height: 340px;
     overflow: hidden;
-    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    clip-path: var(--ui-btn-clip, polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px));
+    border-radius: calc(14px * var(--ui-bevel));
+    corner-shape: bevel;
+    box-shadow: var(--ui-banner-shadow);
     background:
         var(--ui-banner),
         url("../../images/screenshots1920x1080/old_spawn.png") 30% 45% / cover,
@@ -21,7 +24,7 @@
     bottom: -50px;
     width: 280px;
     height: 150px;
-    background: radial-gradient(closest-side, rgba(255, 140, 60, 0.45), transparent);
+    background: var(--ui-banner-ground);
     pointer-events: none;
 }
 

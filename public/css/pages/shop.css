@@ -9,7 +9,7 @@
 .crates-intro { margin: 0 0 16px; font-size: 14px; color: var(--ui-muted); }
 .crates-container { display: grid; gap: 8px; }
 
-.crate { background: var(--ui-s2); clip-path: var(--ui-chamfer); --ui-cut: 8px; }
+.crate { background: var(--ui-s2); clip-path: var(--ui-panel-clip); border-radius: calc(12px * var(--ui-bevel)); corner-shape: bevel; box-shadow: var(--ui-inset-shadow); }
 .crate-name { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; font: 600 16px var(--ui-display); list-style: none; }
 .crate-name::-webkit-details-marker { display: none; }
 .crate-name::after { content: "▾"; margin-left: auto; color: var(--ui-dim); }

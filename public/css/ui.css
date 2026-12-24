@@ -142,21 +142,25 @@ body > main, .ui-main {
     letter-spacing: 0.1em;
     text-transform: uppercase;
     text-decoration: none;
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    --btn-cut: 10px;
+    clip-path: var(--ui-btn-clip, polygon(var(--btn-cut) 0, 100% 0, 100% calc(100% - var(--btn-cut)), calc(100% - var(--btn-cut)) 100%, 0 100%, 0 var(--btn-cut)));
+    border-radius: calc(var(--btn-cut) * var(--ui-bevel)) 0;
+    corner-shape: bevel;
     transition: filter var(--arf-motion-fast);
 }
 
 .ui-btn--primary {
     color: var(--ui-on-accent);
     background: linear-gradient(180deg, var(--ui-orange2), var(--ui-orange) 60%, var(--ui-orange-foot));
+    box-shadow: var(--ui-btn-shadow);
 }
 
 .ui-btn--primary:hover { filter: brightness(1.08); }
 
 .ui-btn--ghost {
     color: var(--ui-text);
-    background: color-mix(in srgb, var(--ui-s3) 85%, transparent);
-    box-shadow: inset 0 0 0 1px var(--ui-b2);
+    background: var(--ui-btn-ghost);
+    box-shadow: var(--ui-btn-ghost-shadow);
 }
 
 .ui-btn--ghost:hover { background: var(--ui-s3); }
@@ -172,7 +176,7 @@ body > main, .ui-main {
     height: 36px;
     padding: 0 16px;
     font-size: 15px;
-    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    --btn-cut: 8px;
 }
 
 /* Hexagonal button or badge: a 1.5px hex rim around a hex face. */
@@ -254,7 +258,7 @@ body > main, .ui-main {
 .ui-panel {
     position: relative;
     clip-path: var(--ui-panel-clip);
-    border-radius: var(--ui-panel-radius);
+    border-radius: calc(var(--ui-cut) * var(--ui-bevel));
     corner-shape: bevel;
     background: radial-gradient(ellipse 80% 60% at 50% -20%, var(--ui-sheen), transparent 70%), var(--ui-s1);
     box-shadow: var(--ui-panel-shadow);
