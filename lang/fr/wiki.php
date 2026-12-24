@@ -15,7 +15,7 @@ return [
     'on_this_page' => 'Sur cette page',
     'hover_hint' => 'Survole une case pour son nom',
     'station' => [
-        'crafting' => 'Table de craft',
+        'crafting' => 'Établi',
         'machine' => 'Machine',
     ],
     'recipe' => [

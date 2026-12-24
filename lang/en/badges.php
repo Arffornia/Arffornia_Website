@@ -22,7 +22,7 @@ return [
     'tier_hints' => [
         'bronze' => 'first times',
         'silver' => 'a week of play',
-        'gold' => 'a month, or a hard goal',
+        'gold' => 'a month, or a hard challenge',
         'diamond' => 'very few',
     ],
     'bands' => [

@@ -2,31 +2,44 @@
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
-      "modid": "oritech"
-    },
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "justdirethings"
+      "modid": "ae2"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "type": "arffornia:machine",
+  "energy": 2000,
   "ingredients": [
     {
-      "item": "arffornia:energy_lattice"
+      "count": 2,
+      "ingredient": {
+        "item": "arffornia:energy_lattice"
+      }
     },
     {
-      "item": "arffornia:energy_lattice"
+      "count": 1,
+      "ingredient": {
+        "item": "ae2:energy_cell"
+      }
     },
     {
-      "item": "oritech:advanced_battery"
+      "count": 4,
+      "ingredient": {
+        "item": "arffornia:waxed_wire"
+      }
     },
     {
-      "item": "justdirethings:ferricore_ingot"
+      "count": 2,
+      "ingredient": {
+        "item": "arffornia:crucible_steel_ingot"
+      }
     }
   ],
-  "result": {
-    "count": 1,
-    "id": "arffornia:power_pack"
-  }
+  "machine": "arffornia:assembler",
+  "process": "joining",
+  "results": [
+    {
+      "count": 1,
+      "id": "arffornia:power_pack"
+    }
+  ],
+  "time": 200
 }

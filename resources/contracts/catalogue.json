@@ -149,11 +149,11 @@
       },
       "task": {
         "en": "Craft 8 Pie Crusts",
-        "fr": "Fabriquer 8 pâtes à tarte"
+        "fr": "Fabriquer 8 fonds de tarte"
       },
       "brief": {
         "en": "It is somebody’s birthday up there. The oven is hot, only the crusts are missing.",
-        "fr": "Là-haut, c’est l’anniversaire de quelqu’un. Le four est chaud, il ne manque que les pâtes."
+        "fr": "Là-haut, c’est l’anniversaire de quelqu’un. Le four est chaud, il ne manque que les fonds."
       },
       "evidence": "TriggerEvents.onCraft fires item_crafted with the amount made. Demo dump 2026-12-22: made by hand from wheat and milk, unlocked at stage 2, and no recipe turns it back."
     },
@@ -179,7 +179,7 @@
       },
       "task": {
         "en": "Craft 6 Mechanical Crafters",
-        "fr": "Fabriquer 6 fabricateurs mécaniques"
+        "fr": "Fabriquer 6 établis mécaniques"
       },
       "brief": {
         "en": "The workshop on board has more orders than hands. Mechanical ones will do.",

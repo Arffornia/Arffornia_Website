@@ -13,6 +13,8 @@
   "block.arffornia.firebox": "Firebox",
   "block.arffornia.fluid_input_port": "Fluid Input Port",
   "block.arffornia.fluid_output_port": "Fluid Output Port",
+  "block.arffornia.gas_input_port": "Gas Input Port",
+  "block.arffornia.gas_output_port": "Gas Output Port",
   "block.arffornia.heliostat_mirror": "Heliostat Mirror",
   "block.arffornia.heliostat_receiver": "Heliostat Receiver",
   "block.arffornia.injector_controller": "Injector Controller",

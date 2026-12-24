@@ -72,6 +72,8 @@
     .news-card--lead .news-card__body { padding: 20px; }
     .news-card--lead h2 { font-size: 24px; }
     .news-hero { min-height: 300px; }
+    /* On a phone the text runs past the middle of the picture, where the desktop shade has already faded. */
+    .news-hero::after { background: linear-gradient(180deg, rgb(var(--ui-photo-foot) / var(--ui-photo-top-k)) 30%, rgb(var(--ui-photo-foot) / 0.94)), linear-gradient(90deg, rgb(var(--ui-photo-foot) / 0.7), rgb(var(--ui-photo-foot) / 0.35)); }
     .news-hero__text { padding: 22px 18px; }
     .news-hero h1 { font-size: 28px; }
     .news-byline { flex-direction: column; gap: 2px; font-size: 13px; }

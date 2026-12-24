@@ -16,9 +16,9 @@
       "price": null,
       "earn": {
         "en": "Reach level 1 of the Workshop path.",
-        "fr": "Atteins le niveau 1 de la Voie l’Atelier."
+        "fr": "Atteins le niveau 1 de la Voie de l’Atelier."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -36,9 +36,9 @@
       "price": null,
       "earn": {
         "en": "Reach level 5 of the Workshop path.",
-        "fr": "Atteins le niveau 5 de la Voie l’Atelier."
+        "fr": "Atteins le niveau 5 de la Voie de l’Atelier."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -176,9 +176,9 @@
       "price": null,
       "earn": {
         "en": "Reach level 2 of the Workshop path.",
-        "fr": "Atteins le niveau 2 de la Voie l’Atelier."
+        "fr": "Atteins le niveau 2 de la Voie de l’Atelier."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -196,9 +196,9 @@
       "price": null,
       "earn": {
         "en": "Reach level 3 of the Workshop path.",
-        "fr": "Atteins le niveau 3 de la Voie l’Atelier."
+        "fr": "Atteins le niveau 3 de la Voie de l’Atelier."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -216,9 +216,9 @@
       "price": null,
       "earn": {
         "en": "Reach level 4 of the Workshop path.",
-        "fr": "Atteins le niveau 4 de la Voie l’Atelier."
+        "fr": "Atteins le niveau 4 de la Voie de l’Atelier."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -236,9 +236,9 @@
       "price": null,
       "earn": {
         "en": "Reach level 5 of the Workshop path.",
-        "fr": "Atteins le niveau 5 de la Voie l’Atelier."
+        "fr": "Atteins le niveau 5 de la Voie de l’Atelier."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -429,8 +429,8 @@
         "fr": "Chiot capsule"
       },
       "description": {
-        "en": "A small robot dog. Ability: +5 % movement speed.",
-        "fr": "Un petit chien robot. Capacité : +5 % de vitesse."
+        "en": "A small robot dog. Ability: +5% movement speed.",
+        "fr": "Un petit chien robot. Capacité : +5 % de vitesse."
       },
       "rarity": "legendary",
       "price": null,
@@ -439,7 +439,7 @@
         "fr": "Atteins le niveau 3 de la Voie de l’Atelier."
       },
       "species": "capsule_pup",
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -451,7 +451,7 @@
       },
       "description": {
         "en": "A rabbit with a leaf hat. Ability: higher jumps.",
-        "fr": "Un lapin au chapeau de feuille. Capacité : sauts plus hauts."
+        "fr": "Un lapin au chapeau de feuille. Capacité : sauts plus hauts."
       },
       "rarity": "legendary",
       "price": null,
@@ -460,7 +460,7 @@
         "fr": "Atteins le niveau 5 de la Voie du Terroir."
       },
       "species": "harvest_rabbit",
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -472,7 +472,7 @@
       },
       "description": {
         "en": "A mechanical owl. Ability: safer falls.",
-        "fr": "Une chouette mécanique. Capacité : chutes moins dangereuses."
+        "fr": "Une chouette mécanique. Capacité : chutes moins dangereuses."
       },
       "rarity": "legendary",
       "price": null,
@@ -481,7 +481,7 @@
         "fr": "Atteins le niveau 5 de la Voie des Arcanes."
       },
       "species": "gyro_owl",
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -493,7 +493,7 @@
       },
       "description": {
         "en": "A cheerful drone. Ability: longer reach.",
-        "fr": "Un drone joyeux. Capacité : portée plus longue."
+        "fr": "Un drone joyeux. Capacité : portée plus longue."
       },
       "rarity": "legendary",
       "price": null,
@@ -502,7 +502,7 @@
         "fr": "Atteins le niveau 5 de la Voie des Confins."
       },
       "species": "bip",
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -514,17 +514,17 @@
       },
       "description": {
         "en": "A jelly that floats in any air. Ability: more air under water.",
-        "fr": "Une méduse qui flotte partout. Capacité : plus d’air sous l’eau."
+        "fr": "Une méduse qui flotte partout. Capacité : plus d’air sous l’eau."
       },
       "rarity": "legendary",
       "price": null,
       "earn": {
         "en": "Found in event crates.",
-        "fr": "Dans les caisses d’événement."
+        "fr": "Dans les coffres d’événement."
       },
       "species": "orbital_jelly",
       "event_only": true,
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -641,7 +641,7 @@
       },
       "description": {
         "en": "A brass jetpack that puffs steam. Looks only: it does not fly.",
-        "fr": "Un jetpack en laiton qui crache de la vapeur. Purement décoratif : il ne vole pas."
+        "fr": "Un jetpack en laiton qui crache de la vapeur. Purement décoratif : il ne vole pas."
       },
       "rarity": "epic",
       "price": 9000,
@@ -649,7 +649,7 @@
         "en": "Buy it with Arffs earned by playing.",
         "fr": "Achète-le avec des Arffs gagnés en jouant."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {

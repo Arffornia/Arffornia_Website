@@ -7,7 +7,7 @@ return [
     'footer' => 'Comment jouer',
     'invite' => [
         'title' => 'Demander une invitation',
-        'text' => 'Le serveur est en bêta privée : seuls les joueurs invités peuvent entrer. Si on t’a déjà confirmé ton invitation, passe à la suite. Sinon, envoie ton pseudo Minecraft exact à la personne qui t’invite, ou sur Discord. Attends sa réponse avant de cliquer sur Jouer, sinon le serveur te refusera l’entrée.',
+        'text' => 'Le serveur est en bêta privée : seuls les joueurs invités peuvent entrer. Si on t’a déjà confirmé ton invitation, passe à la suite. Sinon, envoie ton pseudo Minecraft exact à la personne qui t’invite, ou sur Discord. Attends sa réponse avant de cliquer sur Jouer, sinon le serveur te refusera l’entrée.',
         'discord' => 'Ouvrir le Discord',
     ],
     'download' => [
@@ -21,7 +21,7 @@ return [
     ],
     'windows' => [
         'title' => 'Windows',
-        'why' => 'Windows affiche un avertissement, car le launcher n’est pas encore signé. C’est attendu. Voici quoi faire :',
+        'why' => 'Windows affiche un avertissement, car le launcher n’est pas encore signé. C’est attendu. Voici quoi faire :',
         'steps' => [
             'Si ton navigateur bloque le fichier, ouvre la liste des téléchargements et choisis « Conserver ».',
             'Ouvre le fichier téléchargé.',
@@ -30,8 +30,8 @@ return [
     ],
     'linux' => [
         'title' => 'Linux',
-        'deb' => 'Ubuntu, Debian ou Linux Mint : prends le fichier .deb et ouvre-le pour l’installer.',
-        'appimage' => 'Autre distribution : prends l’AppImage. Dans les propriétés du fichier, autorise son exécution, puis ouvre-le.',
+        'deb' => 'Ubuntu, Debian ou Linux Mint : prends le fichier .deb et ouvre-le pour l’installer.',
+        'appimage' => 'Autre distribution : prends l’AppImage. Dans les propriétés du fichier, autorise son exécution, puis ouvre-le.',
     ],
     'mac' => [
         'title' => 'Mac',
@@ -42,7 +42,7 @@ return [
         'title' => 'Entrer sur le serveur',
         'steps' => [
             'Ouvre le launcher et connecte-toi avec le compte Microsoft qui possède Minecraft Java.',
-            'Clique sur Jouer. Le premier démarrage télécharge le jeu et les mods : il prend un moment.',
+            'Clique sur Jouer. Le premier démarrage télécharge le jeu et les mods : il prend un moment.',
             'Dans le menu du jeu, clique sur Jouer. Le tutoriel te guide ensuite.',
         ],
     ],

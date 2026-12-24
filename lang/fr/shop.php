@@ -25,6 +25,6 @@ return [
     ],
     'eyebrow' => 'Boutique',
     'title' => 'Cosmétiques et coffres',
-    'lead' => 'Tout ici est pour le style ou le confort : rien n’accélère la progression. Choisis un article pour le voir.',
+    'lead' => 'Tout ici est pour le style ou le confort : rien n’accélère la progression. Choisis un article pour le voir.',
     'details' => 'Article choisi',
 ];

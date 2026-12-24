@@ -113,7 +113,7 @@ class ContractDeliveryTest extends ContractTestCase
 
         $reward = PendingReward::where('user_id', $player->id)->where('source', 'contract')->sole();
         $this->assertSame([['type' => 'currency', 'amount' => 150], ['type' => 'item', 'item' => 'minecraft:orange_glazed_terracotta', 'count' => 32]], $reward->contents);
-        $this->assertSame('Contrat orbital : Du pain pour l’équipage', $reward->label['fr']);
+        $this->assertSame('Contrat orbital : Du pain pour l’équipage', $reward->label['fr']);
         $this->assertSame($money + 150, $player->fresh()->money);
         $this->assertSame(100, (int) DB::table('path_xp_events')->where('user_id', $player->id)->where('source', 'contract')->sum('delta'));
         $this->assertSame(0, DB::table('path_xp_events')->where('user_id', $second->id)->count());

@@ -1,47 +1,33 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "mysticalagriculture"
-    },
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "industrialforegoing"
-    }
-  ],
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "type": "arffornia:machine",
+  "energy": 2000,
   "ingredients": [
     {
-      "item": "mysticalagriculture:inferium_essence"
+      "count": 6,
+      "ingredient": {
+        "item": "minecraft:bone_meal"
+      }
     },
     {
-      "item": "mysticalagriculture:inferium_essence"
+      "count": 2,
+      "ingredient": {
+        "tag": "c:crops"
+      }
     },
     {
-      "item": "mysticalagriculture:inferium_essence"
-    },
-    {
-      "item": "mysticalagriculture:inferium_essence"
-    },
-    {
-      "item": "industrialforegoing:fertilizer"
-    },
-    {
-      "item": "industrialforegoing:fertilizer"
-    },
-    {
-      "tag": "c:crops"
-    },
-    {
-      "tag": "c:crops"
-    },
-    {
-      "item": "arffornia:charged_lens"
+      "count": 1,
+      "ingredient": {
+        "item": "arffornia:charged_lens"
+      }
     }
   ],
-  "result": {
-    "count": 1,
-    "id": "arffornia:growth_matrix"
-  }
+  "machine": "arffornia:assembler",
+  "process": "joining",
+  "results": [
+    {
+      "count": 1,
+      "id": "arffornia:growth_matrix"
+    }
+  ],
+  "time": 200
 }

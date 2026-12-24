@@ -63,7 +63,7 @@ class PathsTest extends ApiTestCase
 
         $this->assertSame([1], $this->grantedLevels($player, 'workshop'));
         $reward = PendingReward::where('user_id', $player->id)->where('source', 'path_level')->sole();
-        $this->assertSame(['en' => 'Workshop path level 1: Tinkerer', 'fr' => 'Voie de l’Atelier niveau 1 : Bricoleur'], $reward->label);
+        $this->assertSame(['en' => 'Workshop path level 1: Tinkerer', 'fr' => 'Voie de l’Atelier niveau 1 : Bricoleur'], $reward->label);
         $this->assertTrue($reward->announce);
         $this->assertDatabaseHas('cosmetic_entitlements', ['user_id' => $player->id, 'cosmetic_key' => 'arffornia:title/tinkerer']);
 

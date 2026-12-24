@@ -2,27 +2,44 @@
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
-      "modid": "oritech"
+      "modid": "create"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "type": "arffornia:machine",
+  "energy": 2000,
   "ingredients": [
     {
-      "item": "oritech:machine_core_2"
+      "count": 2,
+      "ingredient": {
+        "item": "arffornia:drive_core"
+      }
     },
     {
-      "item": "oritech:motor"
+      "count": 1,
+      "ingredient": {
+        "item": "arffornia:steel_gear"
+      }
     },
     {
-      "item": "arffornia:drive_core"
+      "count": 4,
+      "ingredient": {
+        "item": "arffornia:waxed_wire"
+      }
     },
     {
-      "item": "arffornia:drive_core"
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/iron"
+      }
     }
   ],
-  "result": {
-    "count": 1,
-    "id": "arffornia:machine_core_pack"
-  }
+  "machine": "arffornia:assembler",
+  "process": "joining",
+  "results": [
+    {
+      "count": 1,
+      "id": "arffornia:machine_core_pack"
+    }
+  ],
+  "time": 200
 }

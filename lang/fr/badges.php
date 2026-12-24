@@ -38,8 +38,8 @@ return [
     'hidden_hint' => 'Continue à jouer pour le trouver.',
     'progress' => 'Progression',
     'next_level' => 'Niveau :level',
-    'retired' => 'Retiré : ne s’obtient plus',
-    'retired_dated' => 'Retiré : ne s’obtenait que du :from au :until',
+    'retired' => 'Retiré : ne s’obtient plus',
+    'retired_dated' => 'Retiré : ne s’obtenait que du :from au :until',
     'window' => 'À obtenir du :from au :until',
     'rarity_later' => 'La rareté s’affiche dès que :count joueurs sont actifs. En attendant, le rang dit si un badge est difficile.',
     'catalogue' => [
@@ -47,7 +47,7 @@ return [
         'title' => 'Badges',
         'link' => 'Tous les badges',
         'lead' => 'Les succès marquent ce que tu fais en jeu et sur le site. Chaque succès obtenu s’affiche en badge sur ton profil et augmente ton score de succès.',
-        'note' => 'Certains badges sont cachés : tu vois un indice jusqu’à ce que tu les obtiennes. Les secrets ne sont pas listés du tout. Les badges s’obtiennent en jouant, jamais en payant.',
+        'note' => 'Certains badges sont cachés : tu vois un indice jusqu’à ce que tu les obtiennes. Les secrets ne sont pas listés du tout. Les badges s’obtiennent en jouant, jamais en payant.',
         'empty' => 'Aucun badge pour l’instant. Reviens bientôt.',
     ],
     'page' => [
@@ -63,7 +63,7 @@ return [
         'eyebrow' => 'Succès',
         'title' => 'Classement des succès',
         'link' => 'Classement',
-        'lead' => 'Chaque niveau de badge rapporte les points de son rang : bronze 1, argent 3, or 10, diamant 25. En cas d’égalité, le premier arrivé passe devant.',
+        'lead' => 'Chaque niveau de badge rapporte les points de son rang : bronze 1, argent 3, or 10, diamant 25. En cas d’égalité, le premier arrivé passe devant.',
         'empty' => 'Personne n’a encore obtenu de badge.',
         'privacy' => 'Seuls les murs de badges publics des joueurs présents dans les classements sont classés. Les deux réglages sont sur ton profil.',
     ],

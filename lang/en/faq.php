@@ -31,7 +31,7 @@ return [
                 'Sign in with Microsoft and press Play. The first start downloads Java 21 for your Mac and the mods, so it takes a while.',
             ],
             'notes' => [
-                'Memory: the game uses up to 8 GB. A Mac with 16 GB of memory or more is recommended; with 8 GB, close other apps.',
+                'Memory: the launcher gives the game 6 GB, which you can change in its Settings. A Mac with 16 GB of memory or more is recommended; with 8 GB, close other apps.',
                 'Updates: on macOS the launcher cannot update itself yet. When a new version is announced, download it again and replace the app in Applications. Your settings and worlds are kept in ~/Library/Application Support/Arffornia.',
                 'Shaders: Complementary and BSL work. Voxel and ray-tracing packs need graphics features that macOS does not have.',
                 'Problem? Send the file ~/Library/Application Support/Arffornia/.Arffornia_V.5.2/launcher_log.txt in the Discord support channel.',
