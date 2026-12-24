@@ -48,4 +48,7 @@ return [
 
     // POST /api/crash-reports (per user, per HOUR: a crash loop must not flood the Discord channel)
     'crash_report' => (int) env('RATE_LIMIT_CRASH_REPORT', 5),
+
+    // The same reports, per user and per DAY
+    'crash_report_daily' => (int) env('RATE_LIMIT_CRASH_REPORT_DAILY', 15),
 ];

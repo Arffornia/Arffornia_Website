@@ -98,8 +98,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('crash-report', function (Request $request) {
-            return Limit::perHour(config('ratelimit.crash_report'))
-                ->by('crash-report|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));
+            $caller = $request->user()?->getAuthIdentifier() ?: $request->ip();
+
+            return [
+                Limit::perHour(config('ratelimit.crash_report'))->by('crash-report|'.$caller),
+                Limit::perDay(config('ratelimit.crash_report_daily'))->by('crash-report-daily|'.$caller),
+            ];
         });
 
         RateLimiter::for('recipe-datapack', function (Request $request) {
