@@ -12,7 +12,7 @@
         <x-ui.page-head :eyebrow="__('legal.eyebrow')" :title="__('legal.' . $page . '.title')" :lead="__('legal.updated', ['date' => $updated])" />
 
         <x-ui.panel class="ui-prose legal-page text-page__card">
-            @foreach (__("legal.$page.sections") as $section)
+            @foreach (__("legal.$page.sections", ['older_crash_reports' => config('crash_reports.prune_older_rows') ? '' : ' '.__('legal.older_crash_reports')]) as $section)
                 <h2 @if ($loop->first) class="text-page__first" @endif>{{ $section['title'] }}</h2>
                 @foreach ($section['paragraphs'] ?? [] as $paragraph)
                     <p>{{ $paragraph }}</p>

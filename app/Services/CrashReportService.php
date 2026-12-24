@@ -33,6 +33,7 @@ class CrashReportService
             'first_exception' => $this->firstExceptionLine($data['crash_report'] ?? null, $data['latest_log'] ?? null),
             'crash_report' => $data['crash_report'] ?? null,
             'latest_log' => $data['latest_log'] ?? null,
+            'under_retention' => true,
         ]);
 
         // No queue worker runs in the cluster: the Discord call happens after the response is sent.
