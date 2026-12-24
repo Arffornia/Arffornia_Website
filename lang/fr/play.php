@@ -46,6 +46,15 @@ return [
             'Dans le menu du jeu, clique sur Jouer. Le tutoriel te guide ensuite.',
         ],
     ],
+    'team' => [
+        'title' => 'Jouer avec un ami',
+        'text' => 'L’équipe se forme en jeu, pas sur le site. Vous devez être connectés tous les deux. Une équipe partage une seule progression.',
+        'steps' => [
+            'Celui qui rejoint tape /tutorial, clique sur « Rejoindre un ami » et choisit son ami dans la liste.',
+            'Son ami reçoit une demande à l’écran et clique sur « Accepter ».',
+            'Déjà dans une autre équipe ? Quitte-la d’abord avec /ftbteams party leave.',
+        ],
+    ],
     'site' => [
         'title' => 'Suivre ta progression ici',
         'guest' => 'Connecte-toi au site avec le même compte Microsoft. Ton compte Minecraft est relié tout seul.',

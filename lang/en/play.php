@@ -46,6 +46,15 @@ return [
             'In the game menu, press Play. The tutorial then guides you.',
         ],
     ],
+    'team' => [
+        'title' => 'Play with a friend',
+        'text' => 'Teams are made in game, not on the site. You both need to be online. A team shares one progression.',
+        'steps' => [
+            'The one who joins types /tutorial, clicks “Join a friend” and picks their friend in the list.',
+            'Their friend gets a request on screen and clicks “Accept”.',
+            'Already in another team? Leave it first with /ftbteams party leave.',
+        ],
+    ],
     'site' => [
         'title' => 'Follow your progression here',
         'guest' => 'Log in to the site with the same Microsoft account. Your Minecraft account is linked for you.',

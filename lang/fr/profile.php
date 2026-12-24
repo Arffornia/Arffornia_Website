@@ -24,6 +24,7 @@ return [
     'facts' => [
         'team' => 'Équipe',
         'no_team' => 'Joue en solo',
+        'find_team' => 'Jouer avec un ami',
         'working_on' => 'Travaille sur',
         'nothing_targeted' => 'Aucun jalon choisi',
         'joined' => 'Arrivé le',
