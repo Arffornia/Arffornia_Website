@@ -31,6 +31,7 @@
         ['route' => 'admin.progression.stats', 'active' => 'admin.progression.stats', 'label' => __('admin.nav.progression_stats'), 'icon' => 'chart'],
         ['route' => 'admin.tutorials.funnel', 'active' => 'admin.tutorials.*', 'label' => __('admin.nav.tutorial_funnel'), 'icon' => 'users'],
         ['route' => 'admin.crash-reports.index', 'active' => 'admin.crash-reports.*', 'label' => __('admin.nav.crash_reports'), 'icon' => 'flame'],
+        ['route' => 'admin.problem-reports.index', 'active' => 'admin.problem-reports.*', 'label' => __('admin.nav.problem_reports'), 'icon' => 'warn'],
     ];
 @endphp
 

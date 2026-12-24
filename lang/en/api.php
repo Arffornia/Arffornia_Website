@@ -125,4 +125,9 @@ return [
         'bad_signature' => 'Invalid signature.',
         'not_refundable' => 'This payment cannot be refunded.',
     ],
+    'problem_report' => [
+        'too_many' => 'Too many reports. Try again later.',
+        'id_taken' => 'This report id is already used.',
+        'screenshot' => 'The screenshot must be a JPEG of 512 KB at most.',
+    ],
 ];

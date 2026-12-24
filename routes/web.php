@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PlayerGraphController;
+use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProgressionEditorController;
 use App\Http\Controllers\ProgressionEmbedController;
 use App\Http\Controllers\ProgressionStatsController;
@@ -123,6 +124,14 @@ Route::middleware(['auth', 'anyRole:admin'])->group(callback: function () {
 
     Route::get('/admin/crash-reports', [CrashReportController::class, 'adminIndex'])->name('admin.crash-reports.index');
     Route::get('/admin/crash-reports/{crashReport}', [CrashReportController::class, 'adminShow'])->whereNumber('crashReport')->name('admin.crash-reports.show');
+
+    Route::prefix('admin/problem-reports')->name('admin.problem-reports.')->controller(ProblemReportController::class)->group(function () {
+        Route::get('/', 'adminIndex')->name('index');
+        Route::get('/{problemReport}', 'adminShow')->whereNumber('problemReport')->name('show');
+        Route::get('/{problemReport}/screenshot', 'screenshot')->whereNumber('problemReport')->name('screenshot');
+        Route::put('/{problemReport}/handled', 'updateHandled')->whereNumber('problemReport')->name('handled');
+        Route::delete('/{problemReport}', 'destroy')->whereNumber('problemReport')->name('destroy');
+    });
 
     Route::prefix('admin/achievements')->name('admin.achievements.')->controller(AdminAchievementController::class)->group(function () {
         Route::get('/', 'index')->name('index');
