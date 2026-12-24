@@ -62,6 +62,7 @@ both packs.
 | Quests: `item_crafted` needs a crafting-table recipe, `item_obtained` something that drops the item: the mod sees nothing else | error (published), warning (draft) |
 | Quests: a gated target needs `team_has` of its milestone or `stage_at_least` its stage; an ungated one that needs a later stage, `stage_at_least` that stage | error (published), warning (draft) |
 | Quests: a counter on placed, broken or used blocks needs `distinct_positions`; block arguments name blocks; no `false` argument, which the mod ignores; `stat_reached` names its `stat` | error (published), warning (draft) |
+| Quests: `item_obtained` never counts above 1: a dropper, a broken container or a merged stack hides where an item comes from. Count the craft that uses it up, after looking in the dump for a recipe that gives it back | error (published), warning (draft) |
 | Quests: a target above 1 needs `count` or a value trigger; no more biomes than the game counts; XP within the band; Arffs within bounds; unique keys under the path | error (published), warning (draft) |
 | Contracts: `item_crafted` or `entity_killed` only, on a named item or entity; every rule of the quest grammar; core mods only; the reward block is no part of a progression; one contract at least is open at stage 1 | error |
 | Facts missing `reach.json` or `world.json`, or built from two models | error |

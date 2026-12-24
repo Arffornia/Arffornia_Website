@@ -737,18 +737,18 @@
         "fr": "Cueilleur de baies"
       },
       "description": {
-        "en": "Pick 8 Sourceberries. The bushes grow wild in cool forests.",
-        "fr": "Cueille 8 baies de source. Les buissons poussent à l’état sauvage dans les forêts fraîches."
+        "en": "Pick Sourceberries in cool forests and craft 6 Source Berry Rolls. Each takes a berry and 3 wheat.",
+        "fr": "Cueille des baies de source dans les forêts fraîches et fabrique 6 rouleaux aux baies de la source. Chacun demande une baie et 3 blés."
       },
       "xp": 50,
       "arffs": 30,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "ars_nouveau:sourceberry_bush",
+        "trigger": "item_crafted",
+        "item": "ars_nouveau:source_berry_roll",
         "count": true
       },
-      "target": 8,
-      "version": 2,
+      "target": 6,
+      "version": 3,
       "status": "published"
     },
     {
@@ -883,18 +883,17 @@
         "fr": "Fleur de rêve"
       },
       "description": {
-        "en": "Grow Demon’s Dream and pick up 8 of its flowers.",
-        "fr": "Fais pousser du rêve du démon et ramasse 8 de ses fleurs."
+        "en": "Grow Demon’s Dream and craft 9 of its fruits or seeds into Demon’s Dream Essence.",
+        "fr": "Fais pousser du rêve du démon et transforme 9 de ses fruits ou graines en essence (Demon’s Dream Essence)."
       },
       "xp": 75,
       "arffs": 40,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "occultism:datura",
-        "count": true
+        "trigger": "item_crafted",
+        "item": "occultism:demons_dream_essence"
       },
-      "target": 8,
-      "version": 2,
+      "target": 1,
+      "version": 3,
       "status": "published"
     },
     {
@@ -1512,18 +1511,18 @@
         "fr": "Saison des tomates"
       },
       "description": {
-        "en": "Grow tomatoes and pick up 16 of them.",
-        "fr": "Fais pousser des tomates et ramasses-en 16."
+        "en": "Grow tomatoes and craft 16 Tomato Seeds for next season. One tomato makes one.",
+        "fr": "Fais pousser des tomates et fabrique 16 graines de tomates pour la saison suivante. Une tomate en donne une."
       },
       "xp": 50,
       "arffs": 30,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "farmersdelight:tomato",
+        "trigger": "item_crafted",
+        "item": "farmersdelight:tomato_seeds",
         "count": true
       },
       "target": 16,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -1535,18 +1534,17 @@
         "fr": "Paille"
       },
       "description": {
-        "en": "Pick up 16 Straw. Cut tall grass, wheat or rice with a knife.",
-        "fr": "Ramasse 16 pailles. Coupe des hautes herbes, du blé ou du riz avec un couteau."
+        "en": "Craft a Straw Bale from 9 Straw. Cut tall grass, wheat or rice with a knife to get some.",
+        "fr": "Fabrique une botte de paille avec 9 pailles. Pour en avoir, coupe des hautes herbes, du blé ou du riz avec un couteau."
       },
       "xp": 50,
       "arffs": 30,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "farmersdelight:straw",
-        "count": true
+        "trigger": "item_crafted",
+        "item": "farmersdelight:straw_bale"
       },
-      "target": 16,
-      "version": 2,
+      "target": 1,
+      "version": 3,
       "status": "published"
     },
     {
@@ -1698,18 +1696,18 @@
         "fr": "Essence"
       },
       "description": {
-        "en": "Grow Inferium and pick up 64 essences.",
-        "fr": "Fais pousser de l’inférium et ramasse 64 essences."
+        "en": "Grow Inferium and craft 8 Inferium Seeds. Each takes 8 essences and a wheat seed.",
+        "fr": "Fais pousser de l’inférium et fabrique 8 graines d’inférium. Chacune demande 8 essences et une graine de blé."
       },
       "xp": 150,
       "arffs": 80,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "mysticalagriculture:inferium_essence",
+        "trigger": "item_crafted",
+        "item": "mysticalagriculture:inferium_seeds",
         "count": true
       },
-      "target": 64,
-      "version": 2,
+      "target": 8,
+      "version": 3,
       "status": "published"
     },
     {
@@ -1771,14 +1769,14 @@
         "fr": "Prudentium"
       },
       "description": {
-        "en": "Grow Prudentium and pick up 256 essences.",
-        "fr": "Fais pousser du prudentium et ramasse 256 essences."
+        "en": "Grow Prudentium and craft 48 Prudentium Growth Accelerators. You get 3 at a time.",
+        "fr": "Fais pousser du prudentium et fabrique 48 accélérateurs de pousse en Prudentium. Tu en obtiens 3 à la fois."
       },
       "xp": 400,
       "arffs": 150,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "mysticalagriculture:prudentium_essence",
+        "trigger": "item_crafted",
+        "item": "mysticalagriculture:prudentium_growth_accelerator",
         "conditions": [
           {
             "type": "stage_at_least",
@@ -1787,8 +1785,8 @@
         ],
         "count": true
       },
-      "target": 256,
-      "version": 3,
+      "target": 48,
+      "version": 4,
       "status": "published"
     },
     {
@@ -1844,18 +1842,18 @@
         "fr": "Champs dorés"
       },
       "description": {
-        "en": "Harvest and pick up 1,000 wheat.",
-        "fr": "Récolte et ramasse 1 000 blés."
+        "en": "Harvest your wheat and craft 320 Bread. That takes 960 wheat.",
+        "fr": "Récolte ton blé et fabrique 320 pains. Il faut 960 blés."
       },
       "xp": 400,
       "arffs": 150,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "minecraft:wheat",
+        "trigger": "item_crafted",
+        "item": "minecraft:bread",
         "count": true
       },
-      "target": 1000,
-      "version": 1,
+      "target": 320,
+      "version": 2,
       "status": "published"
     },
     {
@@ -1867,18 +1865,24 @@
         "fr": "Rizières en terrasses"
       },
       "description": {
-        "en": "Harvest and pick up 512 Rice Panicles.",
-        "fr": "Récolte et ramasse 512 panicules de riz."
+        "en": "Grow rice and craft 64 Kelp Rolls. Each takes 2 Cooked Rice, a carrot and 3 Dried Kelp.",
+        "fr": "Cultive du riz et fabrique 64 rouleaux aux algues. Chacun demande 2 riz cuits, une carotte et 3 algues séchées."
       },
       "xp": 400,
       "arffs": 150,
       "criteria": {
-        "trigger": "item_obtained",
-        "item": "farmersdelight:rice_panicle",
+        "trigger": "item_crafted",
+        "item": "farmersdelight:kelp_roll",
+        "conditions": [
+          {
+            "type": "stage_at_least",
+            "n": 2
+          }
+        ],
         "count": true
       },
-      "target": 512,
-      "version": 1,
+      "target": 64,
+      "version": 2,
       "status": "published"
     },
     {
