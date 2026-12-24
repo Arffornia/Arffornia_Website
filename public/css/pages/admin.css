@@ -221,6 +221,7 @@
 }
 
 .ui-crash-meta dd { margin: 0; }
+.ui-report-answer { margin-top: 16px; }
 .ui-crash-comment { white-space: pre-wrap; }
 .ui-crash-text { margin-top: 28px; }
 .ui-crash-text .ui-h3 { margin-bottom: 12px; }

@@ -3,7 +3,7 @@
 A player reports a problem from inside the game with `/bug` or from the pause menu. The game server relays it here.
 Game crashes keep their own path: the launcher sends them to `POST /api/crash-reports`.
 
-Code: `ProblemReportController`, `ProblemReportService`, limits in `config/problem_reports.php`. Admin page: `/admin/problem-reports`.
+Code: `ProblemReportController`, `PlayerReportService`, `ProblemReportService`, limits in `config/problem_reports.php`. Admin page: `/admin/problem-reports`.
 
 ## `POST /api/problem-reports`
 
@@ -54,6 +54,13 @@ Players and admins are refused: the caller names the player, so only the game se
 - The screenshot is in the database, never under `public/`. Only `/admin/problem-reports/{id}/screenshot` serves it.
 - `problem-reports:prune` deletes reports after 90 days. The privacy policy gives the same number: change both together.
 - Deleting an account deletes its reports. The daily job first links reports sent before the account existed.
+
+## What the player reads back
+
+An admin sets a status (`received`, `in_progress`, `fixed`) and an optional answer of 500 characters at most on
+`/admin/problem-reports/{id}` or `/admin/crash-reports/{id}`. The author, signed in, reads both on `/reports` with their own
+sentence, and nothing else: no position, log or screenshot. The page has no id in its URL, it lists only the reports of
+the signed-in account. The API answer above does not change.
 
 ## Copy to a private GitHub repository
 

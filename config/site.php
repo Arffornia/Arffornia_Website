@@ -9,6 +9,10 @@ return [
     'launcher_release_api' => 'https://api.github.com/repos/Arffornia/Arffornia_Launcher_V.5.2/releases/latest',
     // Only invited players can join: the play page says so and the vote stays closed. Turn it off at the public opening.
     'private_beta' => (bool) env('SITE_PRIVATE_BETA', true),
+    // The pack the launcher installs, by its folder name in Arffornia_Provisioning: 'demo-launcher' (small pack of the
+    // beta) or 'launcher' (full pack). Every mod count and list of the site follows it; keep it equal to the
+    // 'production' entry of config/packs.json there.
+    'pack' => env('SITE_PACK', 'demo-launcher'),
     'map_url' => env('SITE_MAP_URL', 'https://map.arffornia.com/'),
 
     // Server List Ping target for the online count (host:port, usually the Velocity proxy). Empty: no count.

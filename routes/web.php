@@ -12,6 +12,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PlayController;
 use App\Http\Controllers\PlayerGraphController;
+use App\Http\Controllers\PlayerReportController;
 use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProgressionEditorController;
 use App\Http\Controllers\ProgressionEmbedController;
@@ -100,6 +101,7 @@ Route::get('/login/connect', [UserController::class, 'msAuthCallback']);
 Route::get('/login', [UserController::class, 'msAuth'])->name('login');
 
 Route::middleware(['auth', 'anyRole:user'])->group(callback: function () {
+    Route::get('/reports', [PlayerReportController::class, 'index'])->name('reports');
     Route::post('/profile/logout', [UserController::class, 'logoutUser']);
     Route::put('/profile/rankings', [UserController::class, 'updateRankings'])->name('profile.rankings');
     Route::put('/profile/online', [UserController::class, 'updateOnline'])->name('profile.online');
@@ -130,12 +132,13 @@ Route::middleware(['auth', 'anyRole:admin'])->group(callback: function () {
 
     Route::get('/admin/crash-reports', [CrashReportController::class, 'adminIndex'])->name('admin.crash-reports.index');
     Route::get('/admin/crash-reports/{crashReport}', [CrashReportController::class, 'adminShow'])->whereNumber('crashReport')->name('admin.crash-reports.show');
+    Route::put('/admin/crash-reports/{crashReport}/answer', [CrashReportController::class, 'answer'])->whereNumber('crashReport')->name('admin.crash-reports.answer');
 
     Route::prefix('admin/problem-reports')->name('admin.problem-reports.')->controller(ProblemReportController::class)->group(function () {
         Route::get('/', 'adminIndex')->name('index');
         Route::get('/{problemReport}', 'adminShow')->whereNumber('problemReport')->name('show');
         Route::get('/{problemReport}/screenshot', 'screenshot')->whereNumber('problemReport')->name('screenshot');
-        Route::put('/{problemReport}/handled', 'updateHandled')->whereNumber('problemReport')->name('handled');
+        Route::put('/{problemReport}/answer', 'answer')->whereNumber('problemReport')->name('answer');
         Route::delete('/{problemReport}', 'destroy')->whereNumber('problemReport')->name('destroy');
     });
 
