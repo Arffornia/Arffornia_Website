@@ -18,7 +18,7 @@ class FaqPageTest extends TestCase
     {
         return [
             'en' => ['en', 'Can I play on a Mac?', 'Open Anyway'],
-            'fr' => ['fr', 'Peut-on jouer sur Mac ?', 'Ouvrir quand même'],
+            'fr' => ['fr', 'Peut-on jouer sur Mac ?', 'Ouvrir quand même'],
         ];
     }
 

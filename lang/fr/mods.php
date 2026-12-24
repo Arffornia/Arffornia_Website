@@ -4,7 +4,7 @@ return [
     'title_short' => 'Mods',
     'eyebrow' => 'Le pack',
     'title' => ':count mods, une progression',
-    'lead' => 'Tous les mods du pack Arffornia. Les :tagged mods tagués ont chacun leur place dans la progression ; les :others autres sont des bibliothèques et des aides de confort.',
+    'lead' => 'Tous les mods du pack Arffornia. Les :tagged mods tagués ont chacun leur place dans la progression ; les :others autres sont des bibliothèques et des aides de confort.',
     'search_label' => 'Chercher un mod',
     'search' => 'Chercher parmi :count mods',
     'tags_label' => 'Filtrer par tag',

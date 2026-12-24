@@ -389,6 +389,6 @@ class StripePaymentsTest extends ApiTestCase
     public function test_the_packs_page_shows_every_price_without_sign_in(): void
     {
         $this->get('/shop/arffs')->assertOk()->assertSee('1,200 Arffs')->assertSee('5.00 €')->assertSee('15.00 €');
-        $this->withUnencryptedCookie('locale', 'fr')->get('/shop/arffs')->assertOk()->assertSee('5,00 €');
+        $this->withUnencryptedCookie('locale', 'fr')->get('/shop/arffs')->assertOk()->assertSee('5,00 €');
     }
 }

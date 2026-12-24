@@ -4,8 +4,8 @@
 
 return [
     'auth' => [
-        'logged_out' => 'Tu as été déconnecté !',
-        'welcome' => 'Bienvenue :name !',
+        'logged_out' => 'Tu as été déconnecté !',
+        'welcome' => 'Bienvenue :name !',
         'failed' => 'La connexion a échoué. Réessaie.',
     ],
     'shop' => [
@@ -13,14 +13,14 @@ return [
         'not_enough_money' => 'Tu n\'as pas assez d\'argent.',
         'not_deliverable' => 'Cet article n\'est pas encore configuré pour la livraison.',
         'transaction_error' => 'Une erreur est survenue pendant la transaction. Réessaie.',
-        'purchased' => 'Tu as acheté :item ! Tes objets seront livrés en jeu d\'ici peu.',
+        'purchased' => 'Tu as acheté :item ! Tes objets seront livrés en jeu d\'ici peu.',
     ],
     'vote' => [
         'unknown_site' => 'Site de vote inconnu.',
         'cooldown' => 'Tu pourras revoter sur ce site dans :time.',
         'server_error' => 'Erreur de configuration du serveur.',
         'not_confirmed' => 'Impossible de confirmer ton vote. Réessaie.',
-        'thanks' => 'Merci pour ton vote ! Ta récompense arrive.',
+        'thanks' => 'Merci pour ton vote ! Ta récompense arrive.',
     ],
     'admin' => [
         'uploaded' => 'Image du launcher envoyée.',

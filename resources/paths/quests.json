@@ -84,7 +84,7 @@
       },
       "description": {
         "en": "Dropped: the first kit gives the goggles.",
-        "fr": "Abandonnée : le premier kit donne les lunettes."
+        "fr": "Abandonnée : le premier kit donne les lunettes."
       },
       "xp": 50,
       "arffs": 30,
@@ -93,7 +93,7 @@
         "item": "create:goggles"
       },
       "target": 1,
-      "version": 3,
+      "version": 4,
       "status": "retired"
     },
     {
@@ -106,7 +106,7 @@
       },
       "description": {
         "en": "Dropped: only the player who forms the machine could finish it. First batch replaces it.",
-        "fr": "Abandonnée : seul le joueur qui assemble la machine pouvait la finir. Première fournée la remplace."
+        "fr": "Abandonnée : seul le joueur qui assemble la machine pouvait la finir. Première fournée la remplace."
       },
       "xp": 50,
       "arffs": 30,
@@ -115,7 +115,7 @@
         "multiblock": "arffornia:smelter_controller"
       },
       "target": 1,
-      "version": 3,
+      "version": 4,
       "status": "retired"
     },
     {
@@ -231,7 +231,7 @@
       },
       "description": {
         "en": "Place an ME Drive and put your storage cells in it.",
-        "fr": "Pose un range-disque ME et mets-y tes cellules de stockage."
+        "fr": "Pose un range-disque ME et mets-y tes disques de stockage."
       },
       "xp": 150,
       "arffs": 80,
@@ -246,7 +246,7 @@
         ]
       },
       "target": 1,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -535,7 +535,7 @@
       },
       "description": {
         "en": "Fill a Copper Backtank with air on a turning shaft, put it on with a Copper Diving Helmet and jump into the water.",
-        "fr": "Remplis d’air un réservoir dorsal en cuivre sur un arbre qui tourne, enfile-le avec le casque de plongée et saute à l’eau."
+        "fr": "Remplis d’air un réservoir dorsal en cuivre sur un rotor qui tourne, enfile-le avec le casque de plongée et saute à l’eau."
       },
       "xp": 150,
       "arffs": 80,
@@ -544,7 +544,7 @@
         "advancement": "create:diving_suit"
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -553,7 +553,7 @@
       "band": "mid",
       "name": {
         "en": "It moves!",
-        "fr": "Ça bouge !"
+        "fr": "Ça bouge !"
       },
       "description": {
         "en": "Build a contraption that moves with drills, saws or harvesters on board.",
@@ -566,7 +566,7 @@
         "advancement": "create:contraption_actors"
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -781,7 +781,7 @@
       },
       "description": {
         "en": "Craft a Dowsing Rod from archwood planks and gold. It shows the magic hidden around you.",
-        "fr": "Fabrique une baguette de radiesthésie avec des planches d’archwood et de l’or. Elle montre la magie cachée autour de toi."
+        "fr": "Fabrique une baguette de radiesthésie avec des planches Archwood et de l’or. Elle montre la magie cachée autour de toi."
       },
       "xp": 50,
       "arffs": 30,
@@ -790,7 +790,7 @@
         "item": "ars_nouveau:dowsing_rod"
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -826,7 +826,7 @@
       },
       "description": {
         "en": "Dropped: it opened with the Imbuement Chamber, before the milestone that unlocks the jar.",
-        "fr": "Abandonnée : elle s’ouvrait avec la chambre d’imprégnation, avant le jalon qui débloque le pot."
+        "fr": "Abandonnée : elle s’ouvrait avec la chambre d’imprégnation, avant le jalon qui débloque le pot."
       },
       "xp": 100,
       "arffs": 60,
@@ -841,7 +841,7 @@
         ]
       },
       "target": 1,
-      "version": 3,
+      "version": 4,
       "status": "retired"
     },
     {
@@ -1032,7 +1032,7 @@
       },
       "description": {
         "en": "Dropped: the charm comes from the Enchanting Apparatus, and the mod only sees crafting-table crafts.",
-        "fr": "Abandonnée : le charme vient de l’appareil d’enchantement, et le mod ne voit que les fabrications à l’établi."
+        "fr": "Abandonnée : le charme vient de l’appareil d’enchantement, et le mod ne voit que les fabrications à l’établi."
       },
       "xp": 150,
       "arffs": 80,
@@ -1041,7 +1041,7 @@
         "item": "ars_nouveau:starbuncle_charm"
       },
       "target": 1,
-      "version": 2,
+      "version": 3,
       "status": "retired"
     },
     {
@@ -1422,7 +1422,7 @@
       },
       "description": {
         "en": "Cure a zombie villager: a splash potion of weakness, a golden apple and some patience.",
-        "fr": "Guéris un zombie-villageois : une potion jetable de faiblesse, une pomme dorée et de la patience."
+        "fr": "Guéris un zombie-villageois : une potion jetable de faiblesse, une pomme dorée et de la patience."
       },
       "xp": 300,
       "arffs": 120,
@@ -1431,7 +1431,7 @@
         "advancement": "minecraft:story/cure_zombie_villager"
       },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -1593,7 +1593,7 @@
       },
       "description": {
         "en": "Make a Mixed Salad: a cabbage leaf, a tomato, a beetroot and a bowl.",
-        "fr": "Prépare une salade composée : une feuille de chou, une tomate, une betterave et un bol."
+        "fr": "Prépare une salade composée : une feuille de chou, une tomate, une betterave et un bol."
       },
       "xp": 50,
       "arffs": 30,
@@ -1602,7 +1602,7 @@
         "item": "farmersdelight:mixed_salad"
       },
       "target": 1,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -1931,7 +1931,7 @@
       },
       "description": {
         "en": "Dropped: the mod cannot count different saplings.",
-        "fr": "Abandonnée : le mod ne sait pas compter des pousses différentes."
+        "fr": "Abandonnée : le mod ne sait pas compter des pousses différentes."
       },
       "xp": 400,
       "arffs": 150,
@@ -1942,7 +1942,7 @@
         "count": true
       },
       "target": 10,
-      "version": 2,
+      "version": 3,
       "status": "retired"
     },
     {
@@ -2121,7 +2121,7 @@
       },
       "description": {
         "en": "Discover 6 biomes. Those you have already visited count; some biomes added by mods do not.",
-        "fr": "Découvre 6 biomes. Ceux que tu as déjà visités comptent ; certains biomes ajoutés par des mods ne comptent pas."
+        "fr": "Découvre 6 biomes. Ceux que tu as déjà visités comptent ; certains biomes ajoutés par des mods ne comptent pas."
       },
       "xp": 50,
       "arffs": 30,
@@ -2129,7 +2129,7 @@
         "trigger": "biomes_explored"
       },
       "target": 6,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -2208,7 +2208,7 @@
       },
       "description": {
         "en": "Dropped: the mod cannot measure the distance from home. A good night replaces it.",
-        "fr": "Abandonnée : le mod ne mesure pas la distance à la maison. Une bonne nuit la remplace."
+        "fr": "Abandonnée : le mod ne mesure pas la distance à la maison. Une bonne nuit la remplace."
       },
       "xp": 50,
       "arffs": 30,
@@ -2223,7 +2223,7 @@
         ]
       },
       "target": 1,
-      "version": 3,
+      "version": 4,
       "status": "retired"
     },
     {

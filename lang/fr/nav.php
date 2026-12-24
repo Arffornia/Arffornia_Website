@@ -2,7 +2,7 @@
 
 return [
     'map' => 'Carte',
-    'news' => 'News',
+    'news' => 'Actualités',
     'vote' => 'Vote',
     'shop' => 'Boutique',
     'rules' => 'Règlement',

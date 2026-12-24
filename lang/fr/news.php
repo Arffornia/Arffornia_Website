@@ -1,18 +1,18 @@
 <?php
 
 return [
-    'latest' => 'Les dernières news',
-    'all' => 'Toutes les news',
+    'latest' => 'Les dernières actualités',
+    'all' => 'Toutes les actualités',
     'see_more' => 'Voir plus',
     'see_less' => 'Voir moins',
     'author' => "L'équipe Arffornia",
     'reading_time' => ':minutes min de lecture',
     'newer' => 'Plus récente',
     'older' => 'Plus ancienne',
-    'more' => 'Autres news',
-    'empty' => 'Pas encore de news. Reviens bientôt !',
-    'eyebrow' => 'News',
-    'lead' => 'Mises à jour, évènements et changements sur le serveur.',
-    'back' => 'Toutes les news',
+    'more' => 'Autres actualités',
+    'empty' => 'Pas encore d’actualités. Reviens bientôt !',
+    'eyebrow' => 'Actualités',
+    'lead' => 'Mises à jour, événements et changements sur le serveur.',
+    'back' => 'Toutes les actualités',
     'read' => 'Lire',
 ];

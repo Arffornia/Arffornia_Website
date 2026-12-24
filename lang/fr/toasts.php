@@ -12,6 +12,6 @@ return [
         'error' => 'Erreur',
         'reward' => 'Récompense',
     ],
-    'form_errors' => 'Certains champs sont à corriger : regarde les messages sous chacun d’eux.',
+    'form_errors' => 'Certains champs sont à corriger : regarde les messages sous chacun d’eux.',
     'locale_switched' => 'Le site est maintenant en français.',
 ];

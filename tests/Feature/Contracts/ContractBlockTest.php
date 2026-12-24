@@ -39,7 +39,7 @@ class ContractBlockTest extends ContractTestCase
     public function test_before_the_first_contract_the_block_says_when_it_opens(): void
     {
         $this->home('fr')->assertSee('data-contract="none"', false)
-            ->assertSee('Prochain contrat : Du pain pour l’équipage, lundi 14 décembre à 18 h (heure de Paris).');
+            ->assertSee('Prochain contrat : Du pain pour l’équipage, lundi 14 décembre à 18 h (heure de Paris).');
     }
 
     public function test_the_block_says_what_to_do_how_far_the_group_is_and_what_it_gives(): void
