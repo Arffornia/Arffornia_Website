@@ -3,7 +3,7 @@ name: E2E
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, tmp/e2e-full-proof]
   schedule:
     - cron: "17 3 * * *"
 
