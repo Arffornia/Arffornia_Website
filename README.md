@@ -61,6 +61,11 @@ All routes are prefixed with `/api`. The source of truth is `routes/api.php` (`p
 | POST | `auth/token/session` | web session | site JS |
 | POST | `auth/token/ms` | Microsoft access token | none known |
 | POST | `vote/nuvotifier` | role `nuvotifier_service` | proxy |
+| GET | `paths`, `players/{playerUuid}/paths` | public | mod |
+| GET | `paths/quests` | role `reward_service` | none yet |
+| POST | `players/{playerUuid}/paths/active` | the player or the game server | mod |
+| POST | `players/{playerUuid}/paths/xp`, `players/{playerUuid}/paths/tutorial` | the game server | none yet |
+| POST | [`problem-reports`](docs/api/problem-reports.md) | role `reward_service` | mod |
 | POST | `player/ensure-exists` | role `admin` or `user_editor` | mod |
 | GET | `rewards/pending?player_uuid=` | role `admin` or `reward_service` | mod |
 | POST | `rewards/{id}/claim` (header `Idempotency-Key`, body `player_uuid`) | role `admin` or `reward_service` | mod |
