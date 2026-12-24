@@ -4,6 +4,7 @@ namespace Tests\Feature\ProblemReports;
 
 use App\Models\ProblemReport;
 use App\Models\User;
+use App\Support\ReportStatus;
 use PHPUnit\Framework\Attributes\TestWith;
 
 class AdminProblemReportsTest extends ProblemReportTestCase
@@ -64,24 +65,38 @@ class AdminProblemReportsTest extends ProblemReportTestCase
         $this->actingAs($this->admin)->get("/admin/problem-reports/{$this->problem->id}/screenshot")->assertNotFound();
     }
 
-    public function test_a_handled_report_moves_to_the_other_list(): void
+    public function test_a_fixed_report_moves_to_the_other_list(): void
     {
         $url = route('admin.problem-reports.show', $this->problem);
 
-        $this->actingAs($this->admin)->put("/admin/problem-reports/{$this->problem->id}/handled", ['handled' => 1])
+        $this->actingAs($this->admin)->put("/admin/problem-reports/{$this->problem->id}/answer", ['status' => 'fixed'])
             ->assertRedirect('/admin/problem-reports');
 
         $this->get('/admin/problem-reports')->assertDontSee($url, false);
-        $this->get('/admin/problem-reports?status=handled')->assertSee($url, false);
+        $this->get('/admin/problem-reports?status=fixed')->assertSee($url, false);
     }
 
-    public function test_a_handled_report_can_be_reopened(): void
+    public function test_a_report_being_looked_at_stays_in_the_first_list(): void
     {
-        $this->problem->forceFill(['handled_at' => now()])->save();
+        $this->actingAs($this->admin)->put("/admin/problem-reports/{$this->problem->id}/answer", ['status' => 'in_progress']);
 
-        $this->actingAs($this->admin)->put("/admin/problem-reports/{$this->problem->id}/handled", ['handled' => 0]);
+        $this->get('/admin/problem-reports')->assertSee(route('admin.problem-reports.show', $this->problem), false)->assertSee('Being looked at');
+    }
 
-        $this->assertNull($this->problem->fresh()->handled_at);
+    #[TestWith([['status' => 'closed']])]
+    #[TestWith([['staff_reply' => 'No status']])]
+    public function test_an_invalid_answer_changes_nothing(array $answer): void
+    {
+        $this->actingAs($this->admin)->from('/admin')->put("/admin/problem-reports/{$this->problem->id}/answer", $answer)
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame(ReportStatus::Received, $this->problem->fresh()->status);
+    }
+
+    public function test_an_answer_over_500_characters_is_refused(): void
+    {
+        $this->actingAs($this->admin)->put("/admin/problem-reports/{$this->problem->id}/answer", ['status' => 'fixed', 'staff_reply' => str_repeat('a', 501)])
+            ->assertSessionHasErrors('staff_reply');
     }
 
     public function test_admin_can_delete_a_report(): void
@@ -94,7 +109,7 @@ class AdminProblemReportsTest extends ProblemReportTestCase
     #[TestWith(['get', ''])]
     #[TestWith(['get', '/{id}'])]
     #[TestWith(['get', '/{id}/screenshot'])]
-    #[TestWith(['put', '/{id}/handled'])]
+    #[TestWith(['put', '/{id}/answer'])]
     #[TestWith(['delete', '/{id}'])]
     public function test_a_player_cannot_reach_any_admin_page(string $method, string $path): void
     {

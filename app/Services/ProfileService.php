@@ -6,6 +6,7 @@ use App\Achievements\BadgeService;
 use App\Models\PendingReward;
 use App\Models\Stage;
 use App\Models\User;
+use App\Paths\PathOverview;
 use App\Progression\PlayerStatsService;
 use App\Progression\ProgressionStateService;
 use App\Progression\ProgressionVisibility;
@@ -35,6 +36,7 @@ class ProfileService
         private readonly ProgressionStateService $states,
         private readonly ProgressionVisibility $visibility,
         private readonly RewardService $rewards,
+        private readonly PathOverview $paths,
     ) {}
 
     /** @return array<string, mixed> */
@@ -65,6 +67,8 @@ class ProfileService
             'heatmap' => $progressVisible ? $this->heatmap($user, $presenceVisible) : null,
             'next' => $state === null ? [] : $this->next($state, $snapshot),
             'module' => $state === null ? null : $this->module($state),
+            'path_visible' => $seesAll || $user->show_in_rankings,
+            'path' => $seesAll || $user->show_in_rankings ? $this->paths->of($user, $state) : null,
             'recent' => $state === null ? [] : $this->recent($user, $progression->id, $snapshot),
         ];
     }

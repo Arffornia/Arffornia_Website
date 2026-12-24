@@ -22,6 +22,8 @@
             </dl>
         </x-ui.panel>
 
+        <x-admin.report-answer :report="$report" :action="route('admin.crash-reports.answer', $report)" />
+
         @foreach (['crash_report' => 'crash_file', 'latest_log' => 'latest_log'] as $field => $label)
             <section class="ui-crash-text">
                 <h2 class="ui-h3">{{ __('admin.crash.' . $label) }}</h2>

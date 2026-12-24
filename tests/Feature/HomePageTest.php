@@ -6,6 +6,7 @@ use App\Models\News;
 use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\User;
+use App\Mods\ModCatalog;
 use App\Progression\ProgressionStateService;
 use App\Progression\SnapshotStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -95,7 +96,7 @@ class HomePageTest extends TestCase
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/');
 
         // Assert
-        $packCount = json_decode(file_get_contents(resource_path('mods.json')), true)['pack_count'];
+        $packCount = app(ModCatalog::class)->packCount();
         $response->assertSeeInOrder(['Mods', (string) $packCount, 'in the pack', 'Stages', '3'], false);
     }
 

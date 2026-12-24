@@ -33,7 +33,7 @@ test('search and tag combine, and an empty result says so', async ({ page }) => 
   await page.goto('/mods');
 
   await page.locator('[data-mods-tag="food"]').click();
-  await page.locator('[data-mods-search]').fill('reactor');
+  await page.locator('[data-mods-search]').fill('fusion');
 
   await expect(page.locator('[data-mod]:visible')).toHaveCount(0);
   await expect(page.locator('[data-mods-empty]')).toBeVisible();

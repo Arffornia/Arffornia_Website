@@ -6,13 +6,14 @@ use App\Mods\ModCatalog;
 use Illuminate\Console\Command;
 
 /**
- * Rewrites resources/mods.json from the pack list and the mod tags, keeping the hand-written fields
- * (name, pack_name, logo, description) of every mod already there.
+ * Rewrites one pack of resources/mods.json from its mod list, and the mod tags, keeping the hand-written
+ * fields (name, pack_name, logo, description) of every mod already there. The other packs are left as they are.
  */
 class RefreshModCatalog extends Command
 {
     protected $signature = 'mods:refresh
-        {modlist : Arffornia_Provisioning config/launcher/modList.json}
+        {pack : Pack name in Arffornia_Provisioning, for example demo-launcher}
+        {modlist : Arffornia_Provisioning config/<pack>/modList.json}
         {tags : Arffornia/docs docs/specs/017-progression-model/mod-tags.json}';
 
     protected $description = 'Refresh the /mods catalogue from the pack mod list and the mod tags';
@@ -33,6 +34,7 @@ class RefreshModCatalog extends Command
         $known = array_column($current['mods'], null, 'id');
 
         $mods = [];
+        $inPack = [];
         foreach ($tags['mods'] as $id => $modTags) {
             $mod = $known[$id] ?? null;
             if ($mod === null) {
@@ -40,23 +42,25 @@ class RefreshModCatalog extends Command
 
                 continue;
             }
-            if (! in_array($mod['pack_name'], $packNames, true)) {
-                $this->warn("{$id} ({$mod['pack_name']}) is not in the pack, left out");
-
-                continue;
+            if (in_array($mod['pack_name'], $packNames, true)) {
+                $inPack[] = $mod;
             }
             $mods[] = ['tags' => $modTags] + $mod;
         }
         usort($mods, fn (array $a, array $b) => strcasecmp($a['name'], $b['name']));
 
-        $used = array_column($mods, 'pack_name');
+        $used = array_column($inPack, 'pack_name');
         $others = array_values(array_unique(array_map(
             fn (string $name) => self::displayName($name),
             array_filter($packNames, fn (string $name) => ! in_array($name, $used, true)),
         )));
         usort($others, 'strcasecmp');
 
-        $current['pack_count'] = count($packNames);
+        $current['packs'][$this->argument('pack')] = [
+            'count' => count($packNames),
+            'mods' => array_column($inPack, 'id'),
+            'others' => $others,
+        ];
         $current['tags'] = array_keys($tags['tags']);
         $current['mods'] = array_map(fn (array $mod) => [
             'id' => $mod['id'],
@@ -66,10 +70,9 @@ class RefreshModCatalog extends Command
             'logo' => $mod['logo'],
             'description' => $mod['description'],
         ], $mods);
-        $current['others'] = $others;
 
         file_put_contents($path, json_encode($current, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
-        $this->info(sprintf('%d mods in the pack, %d tagged, %d others', $current['pack_count'], count($mods), count($others)));
+        $this->info(sprintf('%d mods in the pack, %d tagged, %d others', count($packNames), count($inPack), count($others)));
 
         return self::SUCCESS;
     }

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AnswerReportRequest;
 use App\Http\Requests\StoreProblemReportRequest;
 use App\Models\ProblemReport;
 use App\Services\ProblemReportService;
+use App\Support\ReportStatus;
 use App\Support\Toast;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -50,16 +52,16 @@ class ProblemReportController extends Controller
 
     public function adminIndex(Request $request): View
     {
-        $handled = $request->query('status') === 'handled';
+        $fixed = $request->query('status') === ReportStatus::Fixed->value;
         $reports = ProblemReport::with('user:id,name')
-            ->select(['id', 'user_id', 'player_uuid', 'message', 'context', 'handled_at', 'created_at'])
+            ->select(['id', 'user_id', 'player_uuid', 'message', 'context', 'status', 'created_at'])
             ->selectRaw('screenshot is not null as has_screenshot')
-            ->whereNull('handled_at', not: $handled)
+            ->where('status', $fixed ? '=' : '!=', ReportStatus::Fixed)
             ->orderByDesc('id')
             ->paginate(50)
             ->withQueryString();
 
-        return view('admin.problem_reports_index', ['reports' => $reports, 'handled' => $handled]);
+        return view('admin.problem_reports_index', ['reports' => $reports, 'fixed' => $fixed]);
     }
 
     public function adminShow(ProblemReport $problemReport): View
@@ -81,11 +83,10 @@ class ProblemReportController extends Controller
         ]);
     }
 
-    public function updateHandled(Request $request, ProblemReport $problemReport): RedirectResponse
+    public function answer(AnswerReportRequest $request, ProblemReport $problemReport): RedirectResponse
     {
-        $handled = $request->validate(['handled' => ['required', 'boolean']])['handled'];
-        $problemReport->forceFill(['handled_at' => $handled ? now() : null])->save();
-        Toast::success(__($handled ? 'admin.problem.now_handled' : 'admin.problem.now_open', ['id' => $problemReport->id]));
+        $problemReport->forceFill($request->answer())->save();
+        Toast::success(__('admin.answer.saved', ['id' => $problemReport->id]));
 
         return redirect()->route('admin.problem-reports.index');
     }

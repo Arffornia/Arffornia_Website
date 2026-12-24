@@ -4,6 +4,7 @@ namespace App\Achievements;
 
 use App\Models\User;
 use App\Models\UserAchievement;
+use App\Progression\ProgressionStateService;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -24,7 +25,18 @@ class BadgeService
         private readonly AchievementCatalogue $catalogue,
         private readonly RarityService $rarity,
         private readonly ScoreService $scores,
+        private readonly ProgressionStateService $states,
     ) {}
+
+    /** A badge for opening a stage the published progression does not have: nobody can earn it. */
+    private function needsMissingStage(AchievementDocument $doc): bool
+    {
+        $criteria = $doc->data['criteria'] ?? [];
+        $stage = max($criteria['stage'] ?? 0, $criteria['min_stage'] ?? 0);
+        $snapshot = $this->states->snapshot();
+
+        return $snapshot !== null && $stage > max([0, ...array_column($snapshot->stages, 'number')]);
+    }
 
     public static function canSeeWall(User $owner, ?User $viewer): bool
     {
@@ -109,6 +121,9 @@ class BadgeService
         $count = 0;
         foreach ($this->catalogue->listed() as $doc) {
             $mine = $earned[$doc->id()] ?? null;
+            if ($mine === null && $this->needsMissingStage($doc)) {
+                continue;
+            }
             $retired = ($doc->data['status'] ?? null) === 'retired';
             if ($mine === null && ($retired || $doc->visibility() === 'secret')) {
                 $secretsLeft += ! $retired && $doc->visibility() === 'secret' ? 1 : 0;
@@ -195,7 +210,7 @@ class BadgeService
     {
         $categories = array_fill_keys(self::CATEGORIES, []);
         foreach ($this->catalogue->published() as $doc) {
-            if ($doc->visibility() !== 'secret') {
+            if ($doc->visibility() !== 'secret' && ! $this->needsMissingStage($doc)) {
                 $categories[$doc->category()][] = $this->card($doc, null, null, $locale);
             }
         }
