@@ -338,6 +338,26 @@ test('player page lists the next milestones and the owner switches it to private
   expect((await restored).status()).toBe(200);
 });
 
+test('on a phone, an open goal is not covered and stays inside the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/_e2e/login/E2E_Gold');
+  await page.goto('/progression/E2E_Gold');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const next = page.locator('[data-progression-side] [data-next]');
+  if (!(await next.evaluate((box: HTMLDetailsElement) => box.open))) await next.locator('summary').click();
+
+  await next.locator('li button').first().click();
+
+  const panel = page.locator('.arf-pg__panel');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('[data-progression-side]')).toBeHidden();
+  const box = (await panel.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await panel.locator('.arf-pg__close').click();
+  await expect(page.locator('[data-progression-side]')).toBeVisible();
+});
+
 test('a visitor sees no privacy switch on another player page', async ({ page }) => {
   await page.goto('/progression/E2E_Silver');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');

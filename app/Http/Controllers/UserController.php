@@ -127,18 +127,14 @@ class UserController extends Controller
         return redirect('/');
     }
 
-    /**
-     * Load the profile view
-     *
-     * @param  mixed  $user
-     * @return View
-     */
-    public function profileView($user = null)
+    /** The signed-in player's own page; the route asks a guest to sign in. */
+    public function ownProfileView(Request $request): View
     {
-        if (! $user) {
-            $user = auth()->user();
-        }
+        return $this->profileView($request->user());
+    }
 
+    private function profileView(?User $user): View
+    {
         if (! $user) {
             abort(404, __('api.user.not_found'));
         }

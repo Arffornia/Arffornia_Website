@@ -220,7 +220,7 @@
 .arf-pg__glyph { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 
-.arf-pg__panel { position: absolute; top: 12px; right: 12px; bottom: 70px; width: min(360px, calc(100% - 24px)); overflow-y: auto; padding: 16px 18px 18px; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 14px; box-shadow: var(--pg-shadow); }
+.arf-pg__panel { box-sizing: border-box; position: absolute; top: 12px; right: 12px; bottom: 70px; width: min(398px, calc(100% - 24px)); overflow-y: auto; padding: 16px 18px 18px; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 14px; box-shadow: var(--pg-shadow); }
 .arf-pg__panel[hidden] { display: none; }
 .arf-pg__close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--pg-muted); cursor: pointer; }
 .arf-pg__close:hover { background: var(--pg-line-soft); color: var(--pg-text); }
@@ -229,6 +229,7 @@
 .arf-pg__panel-tile.is-done { border-color: var(--pg-teal); }
 .arf-pg__panel-tile.is-available { border-color: var(--pg-orange); }
 .arf-pg__panel-tile img { width: 48px; height: 48px; }
+.arf-pg__panel-initials { font: 700 18px var(--pg-display); color: var(--pg-muted); }
 .arf-pg__panel h3 { margin: 0; font: 700 18px/1.2 var(--pg-display); color: var(--pg-text); }
 .arf-pg__meta { margin: 2px 0 6px; font-size: 12px; color: var(--pg-muted); }
 .arf-pg__state { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 11px var(--pg-body); letter-spacing: .04em; border: 1px solid; }

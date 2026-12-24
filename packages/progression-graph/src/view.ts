@@ -753,7 +753,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     } else {
       const deliver = mod.length > 0;
       hint = progress.thresholdMet ? tr.t(deliver ? 'ready_deliver' : 'ready') : tr.t(deliver ? 'left_deliver' : 'left', { left });
-      w1.title = progress.thresholdMet ? tr.t('threshold_met', { pct, next }) : tr.t('threshold_left', { left, pct, next });
+      w1.title = progress.thresholdMet ? tr.t('threshold_met', { pct, next }) : tr.t(left === 1 ? 'threshold_left_one' : 'threshold_left', { left, pct, next });
     }
     html('p', 'arf-pg__hint', w1, hint);
     if (last && mod.length === 0) return;
@@ -825,13 +825,14 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
 
     const head = html('div', 'arf-pg__panel-head', panel);
     const tile = html('div', `arf-pg__panel-tile is-${st}`, head);
+    const initials = () => html('span', 'arf-pg__panel-initials', undefined, tr.text(m.title).slice(0, 2).toUpperCase());
     const src = milestoneIcon(m, iconOf);
     if (src) {
       const img = html('img', '', tile);
       img.src = src;
       img.alt = '';
-      onMissing(img);
-    }
+      onMissing(img, initials);
+    } else tile.append(initials());
     const titles = html('div', '', head);
     html('h3', '', titles, tr.text(m.title));
     html('p', 'arf-pg__meta', titles, `${tr.graph(graphByKey.get(m.graph))} · ${tr.t('stage_of', { n: m.stage })}`);
@@ -874,7 +875,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const list = section(tr.t('path'));
       if (path.length === 0) html('li', 'arf-pg__none', list, tr.t('path_ready'));
       else {
-        html('li', 'arf-pg__path-count', list, tr.t('path_left', { n: path.length }));
+        html('li', 'arf-pg__path-count', list, tr.t(path.length === 1 ? 'path_left_one' : 'path_left', { n: path.length }));
         for (const step of path.slice(0, 8)) milestoneRow(list, step, m);
         if (path.length > 8) html('li', 'arf-pg__none', list, tr.t('path_more', { n: path.length - 8 }));
       }

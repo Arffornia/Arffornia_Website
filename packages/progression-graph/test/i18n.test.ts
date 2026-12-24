@@ -21,3 +21,13 @@ test('a big count is shortened without ever rounding an unfinished delivery up',
 test('in French, a shortened count uses the decimal comma', () => {
   assert.equal(translator('fr').shortNumber(8_250), '8,2k');
 });
+
+test('one milestone left is written in the singular', () => {
+  assert.equal(translator('fr').t('path_left_one'), '1 jalon à faire avant celui-ci');
+  assert.equal(translator('en').t('path_left_one'), '1 milestone to do before this one');
+});
+
+test('the goal says where its items go', () => {
+  assert.match(translator('fr').t('validate_deliver'), /ascenseur spatial/);
+  assert.match(translator('en').t('validate_deliver'), /Space Elevator/);
+});

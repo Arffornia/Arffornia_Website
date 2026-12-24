@@ -78,8 +78,8 @@ function showNext(snapshot: Snapshot, state: PlayerState, config: PageConfig, ha
     item.append(button);
     list.append(item);
   }
-  // On a phone the open list would cover the graph.
-  if (matchMedia('(max-width: 900px)').matches) box.open = false;
+  // On a phone a long open list would cover the graph.
+  if (matchMedia('(max-width: 900px)').matches && available.length > 3) box.open = false;
   box.removeAttribute('hidden');
 }
 
