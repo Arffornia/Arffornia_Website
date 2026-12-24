@@ -16,15 +16,27 @@ for (const [locale, theme] of [['en', 'dark'], ['fr', 'light']] as const) {
   });
 }
 
-test('an admin handles a report, then reopens it', async ({ page, baseURL }) => {
+test('a player reads the status and the answer an admin gave', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'user', 'en');
+  await page.goto('/profile');
+  await page.getByRole('link', { name: 'My reports' }).click();
+
+  await expect(page.locator('[data-report="problem-2"]')).toContainText('Fixed in today’s update');
+  await expect(page.locator('[data-report^="crash-"]')).toContainText('Being looked at');
+  await expect(page.locator('[data-report="problem-1"]')).toHaveCount(0);
+});
+
+test('an admin settles a report, then opens it again', async ({ page, baseURL }) => {
   await signIn(page, baseURL!, 'admin', 'en');
   await page.goto('/admin/problem-reports/1');
-  await page.getByRole('button', { name: 'Mark as handled' }).click();
+  await page.getByLabel('Status').selectOption('fixed');
+  await page.getByRole('button', { name: 'Save the answer' }).click();
   await expect(page.locator('.ui-problem-table')).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'Handled', exact: true }).click();
-  await page.getByRole('link', { name: 'Open', exact: true }).click();
-  await page.getByRole('button', { name: 'Reopen' }).click();
+  await page.getByRole('link', { name: 'Fixed', exact: true }).click();
+  await page.locator('.ui-problem-table tbody tr', { hasText: 'My Smelter' }).getByRole('link', { name: 'Open', exact: true }).click();
+  await page.getByLabel('Status').selectOption('received');
+  await page.getByRole('button', { name: 'Save the answer' }).click();
 
   await expect(page.locator('.ui-problem-table tbody tr')).toHaveCount(1);
 });

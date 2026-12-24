@@ -16,6 +16,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Progression\ModelService;
 use App\Progression\ProgressionStateService;
+use App\Support\ReportStatus;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -121,6 +122,18 @@ class E2ESeeder extends Seeder
             'error_lines' => '[21:00:01] [Render thread/ERROR]: E2E error line',
             'screenshot' => base64_encode((string) file_get_contents(public_path('images/screenshots1920x1080/caveBg1920x1080.jpg'))),
         ]);
+
+        // What a player reads back on /reports: one report settled with an answer, one still open.
+        $gold = User::where('name', 'E2E_Gold')->sole();
+        (new ProblemReport)->forceFill([
+            'report_uuid' => '00000000-0000-4000-8000-000000000002', 'user_id' => $gold->id, 'player_uuid' => $gold->uuid,
+            'message' => 'The Assembler takes my iron plates but never makes a frame.', 'context' => [],
+            'status' => ReportStatus::Fixed, 'staff_reply' => 'Fixed in today’s update: break the Assembler and place it again. Thank you!',
+        ])->save();
+        (new CrashReport)->forceFill([
+            'user_id' => $gold->id, 'environment' => 'staging', 'comment' => 'It closed when I opened the map.',
+            'latest_log' => 'E2E player log', 'status' => ReportStatus::InProgress,
+        ])->save();
 
         $news = new News;
         $news->forceFill([

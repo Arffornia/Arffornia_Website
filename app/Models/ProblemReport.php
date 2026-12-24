@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ReportStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -17,7 +18,8 @@ use Illuminate\Support\Carbon;
  * @property array<string, string|int> $context
  * @property string|null $error_lines
  * @property string|null $screenshot
- * @property Carbon|null $handled_at
+ * @property ReportStatus $status
+ * @property string|null $staff_reply
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User|null $user
@@ -28,11 +30,13 @@ class ProblemReport extends Model
         'report_uuid', 'user_id', 'player_uuid', 'message', 'context', 'error_lines', 'screenshot',
     ];
 
+    protected $attributes = ['status' => 'received'];
+
     protected $hidden = ['screenshot'];
 
     protected $casts = [
         'context' => 'array',
-        'handled_at' => 'datetime',
+        'status' => ReportStatus::class,
     ];
 
     public function user(): BelongsTo

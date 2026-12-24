@@ -25,6 +25,7 @@ const pages: { path: string; role?: Role; status?: number }[] = [
   { path: '/progression/E2E_Gold/stats' },
   { path: '/progression/E2E_Gold/team', role: 'user' },
   { path: '/profile/E2E_Gold', role: 'user' },
+  { path: '/reports', role: 'user' },
   { path: '/no-such-page', status: 404 },
   { path: '/admin', role: 'admin' },
   { path: '/admin/news', role: 'admin' },
