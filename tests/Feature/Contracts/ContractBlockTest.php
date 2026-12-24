@@ -48,7 +48,7 @@ class ContractBlockTest extends ContractTestCase
         $this->bring($this->players[0], 3);
         $this->bring($this->players[1], 1);
 
-        $this->home()->assertSee('Craft 16 loaves of bread')->assertSee('4 of 15')->assertSee('2 players have done a share.')
+        $this->home()->assertSee('Craft 16 loaves of bread')->assertSee('4 of 15')->assertSee('2 players have helped so far.')
             ->assertSee('150 Arffs')->assertSee('One player counts for 8 shares at most.');
         $this->home('fr')->assertSee('Fabriquer 16 pains')->assertSee('4 sur 15')->assertSee('Un joueur compte pour 8 parts au plus.');
     }
@@ -78,6 +78,8 @@ class ContractBlockTest extends ContractTestCase
         $this->runAt('2026-12-16 20:00');
 
         $this->home('en', $this->players[0])->assertSee('data-contract="completed"', false)->assertSee('Completed together')
-            ->assertSee('/arffornia shop claim_reward')->assertSee('1 contract completed together so far.');
+            ->assertSee('/arffornia shop claim_reward')->assertSee('1 contract completed together so far.')
+            ->assertDontSee('One is still enough for the reward');
+        $this->home('en', $this->player())->assertSee('One is still enough for the reward');
     }
 }

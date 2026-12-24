@@ -34,7 +34,7 @@
                     <x-ui.progress :current="min($contract->delivered, $contract->goal)" :max="$contract->goal" :label="__('contract.progress')"
                         :value="__('contract.reading', ['current' => min($contract->delivered, $contract->goal), 'max' => $contract->goal])" />
                     @if ($isDone)
-                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.done') }}</b> {{ __('contract.done_text') }}</p>
+                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.done') }}</b>@if (! $board['viewerCrates']) {{ __('contract.done_text') }}@endif</p>
                     @elseif ($board['finishesAt'] !== null)
                         <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.covered', ['date' => $day($board['finishesAt']), 'time' => $liftsAt]) }}</b></p>
                     @else

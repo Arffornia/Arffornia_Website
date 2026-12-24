@@ -5,11 +5,11 @@
 return [
     'reward_label' => 'Orbital contract: :name',
     'eyebrow' => 'Contract of the week',
-    'one_share' => 'One share',
+    'one_share' => 'One share is',
     'how' => 'Do it anywhere on the server. The game counts by itself, there is nothing to hand in.',
     'progress' => 'Shares done together',
     'reading' => ':current of :max',
-    'players' => '{0} Nobody has started yet.|{1} :count player has done a share.|[2,*] :count players have done a share.',
+    'players' => '{0} Nobody has started yet.|{1} :count player has helped so far.|[2,*] :count players have helped so far.',
     'covered' => 'Goal reached! It ends :date at :time (Paris time), with the reward.',
     'done' => 'Completed together',
     'done_text' => 'No share yet? One is still enough for the reward, until the next contract.',
@@ -24,7 +24,7 @@ return [
     'mine' => 'You',
     'mine_none' => 'No share yet. Your first one earns the reward.',
     'mine_some' => '{1} :count share done. Your reward comes when the contract ends, on :monday at the latest.|[2,*] :count shares done. Your reward comes when the contract ends, on :monday at the latest.',
-    'mine_paid' => 'Your reward is waiting in game. Type /arffornia shop claim_reward to take it.',
+    'mine_paid' => 'Your reward has arrived in game. Not taken yet? Type /arffornia shop claim_reward.',
     'rules' => [
         'share' => ['title' => 'It takes two', 'text' => 'One player counts for :share shares at most. Two are always enough.'],
         'evening' => ['title' => 'A step every evening', 'text' => 'Each day at :time (Paris time), up to a third of the goal is locked in. A contract lasts three evenings at least.'],
