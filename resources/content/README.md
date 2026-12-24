@@ -11,7 +11,7 @@ Nothing is checked at server boot (decision 2026-12-08).
 | `resources/schemas/{paths,path-quests,kit}.schema.json` | Shapes |
 | `resources/content/trigger-registry.json` | The quest grammar the mod evaluates: triggers and their event fields, conditions and their required arguments. Copied from Arffornia_Mods (commit in the file); refresh it when the mod changes |
 | `resources/content/denylist.json` | Pace-changers no kit may hold (P3), as globs |
-| `resources/content/world-sources.json` | Items a player gets in a way neither a recipe nor a loot table shows, each with its evidence |
+| `resources/content/world-sources.json` | Items a player gets in a way the recipe checker of the docs does not know, each with its evidence |
 | `resources/content-facts/{items,progression,meta}.json` | Pack items (block and crafting-table flags) and tags, milestone unlocks and deliveries, input hashes. Written by `content:facts`, committed |
 | `resources/content-facts/{reach,world}.json` | The first stage each item can be had at (whole pack, and core mods only); advancements, dropped items, counted biomes. Written by `scripts/content/world_facts.py`, committed |
 
@@ -33,7 +33,8 @@ docs@bbbc55b: an item no recipe makes counts as found only with a proof, in the 
 Use the same model for both commands: `content:check` refuses facts from two models.
 
 `tests/fixtures/content/demo-slice.json` is the same for the progression of the private demo, which is another model:
-`scripts/content/demo_slice_facts.py` writes it and `DemoSliceContentTest` reads it. A kit holds only items of both packs.
+`scripts/content/demo_slice_facts.py` writes it and `DemoSliceContentTest` reads it. A path kit holds only items of
+both packs.
 
 ## Write content
 
@@ -52,7 +53,7 @@ Use the same model for both commands: `content:check` refuses facts from two mod
 | Levels match `config/paths.php`; every level kit has a file; level cosmetics exist in the cosmetics catalogue | error |
 | Kits: RewardCatalog valid and 36 slots; ids in the pack; never gated by a milestone; never denylisted; never the Space Elevator; only the path's mods | error |
 | Path kits: items only (no Arffs, keys or permissions, so a reset or a second account gains little); nothing that needs a milestone, directly or through an ingredient, except `kit_waivers`; at most 1 % of a milestone's delivery | error |
-| Kits of levels 1 and 2: core mods only, and makeable from the start both with those alone and in the whole pack | error |
+| Kits of levels 1 and 2: core mods only, and makeable from the start both with those alone and in the whole pack, except `kit_waivers` | error |
 | Early quests: core mods only, and makeable at stage 1 with those alone | error (published), warning (draft) |
 | The tour and the early quests open from the start give enough XP for level 2 | error |
 | Quests: trigger emitted by the mod; arguments are fields of that trigger and scalars (the matcher skips lists); `min_` only on numbers; conditions known with their arguments; ids, milestones, advancements and machines exist | error (published), warning (draft) |
