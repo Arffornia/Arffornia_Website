@@ -18,6 +18,11 @@ jobs:
   playwright:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      # A failing shard must not hide the results of the others.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
 
@@ -54,13 +59,13 @@ jobs:
           E2E_SMOKE_DIR: ${{ github.workspace }}/e2e/visual-smoke
           # The slow proof specs (redesign2, polish, admin) run on main and nightly, not on PRs.
           E2E_SKIP_PROOF: ${{ github.event_name == 'pull_request' && '1' || '' }}
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
       - name: Upload report and traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             e2e/playwright-report
             e2e/test-results
@@ -70,7 +75,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: visual-smoke
+          name: visual-smoke-${{ matrix.shard }}
           path: e2e/visual-smoke
           if-no-files-found: ignore
           retention-days: 7
