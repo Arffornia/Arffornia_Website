@@ -12,11 +12,6 @@
     },
     {
       "type": "item",
-      "item": "create:goggles",
-      "count": 1
-    },
-    {
-      "type": "item",
       "item": "create:cogwheel",
       "count": 8
     },
