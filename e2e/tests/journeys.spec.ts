@@ -13,7 +13,7 @@ const publicPages = [
   '/vote', '/faq', '/reglement', '/legal',
 ];
 const adminPages = [
-  '/admin', '/admin/news', '/admin/shop', '/admin/crash-reports', '/admin/crash-reports/1', '/admin/achievements',
+  '/admin', '/admin/news', '/admin/shop', '/admin/crash-reports', '/admin/crash-reports/1', '/admin/problem-reports', '/admin/problem-reports/1', '/admin/achievements',
   '/admin/progression', '/admin/launcherImages',
 ];
 const widths = [1280, 400];
