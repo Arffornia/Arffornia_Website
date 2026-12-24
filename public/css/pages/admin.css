@@ -245,3 +245,20 @@
     color: var(--ui-text);
     white-space: pre;
 }
+
+/* Problem reports: the layout of the crash pages, plus the screenshot and the delete form */
+.ui-problem-table td:nth-child(4) { max-width: 460px; word-break: break-word; }
+.ui-problem-fact { word-break: break-word; }
+
+.ui-problem-shot {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--ui-b1);
+}
+
+.ui-problem-delete { margin-top: 28px; color: var(--ui-muted); }
+.ui-problem-delete summary { width: fit-content; cursor: pointer; }
+.ui-problem-delete summary:focus-visible { outline: 2px solid var(--arf-focus); outline-offset: 2px; }
+.ui-problem-delete form { margin-top: 12px; }
+.ui-problem-delete p { margin: 0 0 12px; }

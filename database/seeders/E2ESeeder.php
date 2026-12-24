@@ -8,6 +8,7 @@ use App\Models\Milestone;
 use App\Models\MilestoneRequirement;
 use App\Models\News;
 use App\Models\PendingReward;
+use App\Models\ProblemReport;
 use App\Models\Progression;
 use App\Models\ShopItem;
 use App\Models\Stage;
@@ -103,6 +104,22 @@ class E2ESeeder extends Seeder
             'crash_report' => "---- Minecraft Crash Report ----\nDescription: Manually triggered debug crash\n\njava.lang.Throwable: Manually triggered debug crash\n"
                 .implode("\n", array_map(fn ($i) => "\tat e2e.Frame.call{$i}(Frame.java:{$i})", range(1, 120)))."\nE2E crash file last line",
             'latest_log' => implode("\n", array_map(fn ($i) => "[21:00:00] [Render thread/INFO]: E2E log line {$i}", range(1, 400)))."\nE2E log last line",
+        ]);
+
+        ProblemReport::create([
+            'report_uuid' => '00000000-0000-4000-8000-000000000001',
+            'user_id' => $admin->id,
+            'player_uuid' => $admin->uuid,
+            'message' => 'My Smelter stopped in the middle of a batch and never starts again, even after I broke the controller.',
+            'context' => [
+                'dimension' => 'minecraft:overworld', 'x' => 120, 'y' => 64, 'z' => -310,
+                'held_item' => 'arffornia:wrench', 'target_block' => 'arffornia:smelter', 'target_position' => '121 64 -310',
+                'machine_state' => 'formed=true, progress=0/200, energy=12000/64000', 'goal' => 'arffornia:first_alloy',
+                'server_mod_version' => '0.1.8', 'client_mod_version' => '0.1.8', 'launcher_version' => '5.2.0-beta.7',
+                'language' => 'fr_fr', 'fps' => 58, 'memory_used_mb' => 3100, 'memory_max_mb' => 6144,
+            ],
+            'error_lines' => '[21:00:01] [Render thread/ERROR]: E2E error line',
+            'screenshot' => base64_encode((string) file_get_contents(public_path('images/screenshots1920x1080/caveBg1920x1080.jpg'))),
         ]);
 
         $news = new News;

@@ -15,6 +15,7 @@ use App\Http\Controllers\PathController;
 use App\Http\Controllers\PaymentApiController;
 use App\Http\Controllers\PlayerGraphController;
 use App\Http\Controllers\PlaytimeController;
+use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\ProgressionController;
 use App\Http\Controllers\ProgressionDraftController;
 use App\Http\Controllers\ProgressionEmbedController;
@@ -110,6 +111,9 @@ Route::get('contracts/current', [ContractApiController::class, 'current'])->midd
 Route::post('contracts/deliveries', [ContractApiController::class, 'deliveries'])->middleware(['feature:contracts', 'auth:sanctum']);
 
 Route::post('/crash-reports', [CrashReportController::class, 'store'])->middleware(['auth:sanctum', 'throttle:crash-report']);
+
+// Problems reported from inside the game (docs/api/problem-reports.md): only the game server sends them
+Route::post('/problem-reports', [ProblemReportController::class, 'store'])->middleware('auth:sanctum');
 
 Route::middleware(['auth:sanctum', 'anyRole:admin'])->group(function () {
     // Progression draft and publish (spec 017); one working draft for now, addressed as "current"

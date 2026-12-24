@@ -122,4 +122,9 @@ return [
         'bad_signature' => 'Signature invalide.',
         'not_refundable' => 'Ce paiement ne peut pas être remboursé.',
     ],
+    'problem_report' => [
+        'too_many' => 'Trop de signalements. Réessaie plus tard.',
+        'id_taken' => 'Cet identifiant de signalement est déjà utilisé.',
+        'screenshot' => 'La capture doit être un JPEG de 512 Ko au plus.',
+    ],
 ];

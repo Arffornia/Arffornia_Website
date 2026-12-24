@@ -12,6 +12,7 @@
             ['route' => 'admin.progression.stats', 'key' => 'progression_stats', 'icon' => 'chart'],
             ['route' => 'admin.tutorials.funnel', 'key' => 'tutorial_funnel', 'icon' => 'users'],
             ['route' => 'admin.crash-reports.index', 'key' => 'crash_reports', 'icon' => 'flame'],
+            ['route' => 'admin.problem-reports.index', 'key' => 'problem_reports', 'icon' => 'warn'],
         ];
     @endphp
     <div class="ui-wrap ui-page ui-admin-page">

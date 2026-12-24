@@ -17,6 +17,8 @@ Schedule::command('votes:prune-ips')->daily();
 
 Schedule::command('tutorials:prune-events')->daily();
 
+Schedule::command('problem-reports:prune')->daily();
+
 Schedule::call(fn () => Cache::forever(config('metrics.scheduler_heartbeat_key'), time()))
     ->everyMinute()
     ->name('metrics:scheduler-heartbeat');
