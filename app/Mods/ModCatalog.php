@@ -2,20 +2,24 @@
 
 namespace App\Mods;
 
+use InvalidArgumentException;
+
 /**
- * The pack's mod catalogue for /mods and the home page, read from resources/mods.json.
- * That file is a snapshot of Arffornia_Provisioning (config/launcher/modList.json) and the docs mod tags,
+ * The mods of the pack players get (config site.pack) for /mods and the home page, read from resources/mods.json.
+ * That file is a snapshot of each Arffornia_Provisioning pack (config/<pack>/modList.json) and the docs mod tags,
  * refreshed by `php artisan mods:refresh`; names, logos and descriptions in it are hand-written.
  */
 class ModCatalog
 {
     public const PATH = 'mods.json';
 
+    private const FEATURED_COUNT = 6;
+
     private ?array $data = null;
 
     public function packCount(): int
     {
-        return $this->data()['pack_count'];
+        return $this->pack()['count'];
     }
 
     /** @return list<string> */
@@ -35,21 +39,23 @@ class ModCatalog
             'tags' => $mod['tags'],
             'logo' => $mod['logo'],
             'description' => $mod['description'][$locale],
-        ], $this->data()['mods']);
+        ], $this->packMods());
     }
 
     public function featured(?string $locale = null): array
     {
         $byId = array_column($this->mods($locale), null, 'id');
 
-        return array_values(array_filter(array_map(fn (string $id) => $byId[$id] ?? null, $this->data()['featured'])));
+        $featured = array_filter(array_map(fn (string $id) => $byId[$id] ?? null, $this->data()['featured']));
+
+        return array_slice(array_values($featured), 0, self::FEATURED_COUNT);
     }
 
     /** @return array<string, int> mods per tag, in the catalogue's tag order, tags without mods left out */
     public function tagCounts(): array
     {
         $counts = array_fill_keys($this->tags(), 0);
-        foreach ($this->data()['mods'] as $mod) {
+        foreach ($this->packMods() as $mod) {
             foreach ($mod['tags'] as $tag) {
                 $counts[$tag] = ($counts[$tag] ?? 0) + 1;
             }
@@ -62,7 +68,22 @@ class ModCatalog
     /** @return list<string> the untagged mods of the pack: libraries, APIs, client helpers */
     public function others(): array
     {
-        return $this->data()['others'];
+        return $this->pack()['others'];
+    }
+
+    /** @return array{count: int, mods: list<string>, others: list<string>} */
+    private function pack(): array
+    {
+        $name = config('site.pack');
+
+        return $this->data()['packs'][$name] ?? throw new InvalidArgumentException("Pack [{$name}] is not in ".self::PATH);
+    }
+
+    private function packMods(): array
+    {
+        $ids = $this->pack()['mods'];
+
+        return array_values(array_filter($this->data()['mods'], fn (array $mod) => in_array($mod['id'], $ids, true)));
     }
 
     private function data(): array
