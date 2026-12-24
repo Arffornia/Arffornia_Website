@@ -9,10 +9,10 @@ return [
         'download' => 'Download the launcher',
         'discord' => 'Join the Discord',
         'online' => '{0} Nobody is building right now|{1} :count player building right now|[2,*] :count players building right now',
-        'alt' => 'An Arffornia factory at work: a Smelter kiln turning, mechanical arms loading ore onto belts, ingots rolling out',
+        'alt' => 'An Arffornia factory at work: a brick Smelter with its fire lit, mechanical arms feeding it and taking the metal out',
         'another' => 'Another factory',
         'scenes' => [
-            'kiln' => 'Smelter line',
+            'line' => 'Gear line',
             'beehive' => 'Beehive kiln',
         ],
     ],

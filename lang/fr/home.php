@@ -9,10 +9,10 @@ return [
         'download' => 'Télécharger le launcher',
         'discord' => 'Rejoindre le Discord',
         'online' => '{0} Personne ne construit en ce moment|{1} :count joueur construit en ce moment|[2,*] :count joueurs construisent en ce moment',
-        'alt' => 'Une usine Arffornia au travail : un four Smelter qui tourne, des bras mécaniques qui chargent le minerai sur des tapis, des lingots qui sortent',
+        'alt' => 'Une usine Arffornia au travail : une fonderie en briques au feu allumé, des bras mécaniques qui la chargent et en sortent le métal',
         'another' => 'Une autre usine',
         'scenes' => [
-            'kiln' => 'Ligne du Smelter',
+            'line' => 'Ligne d’engrenages',
             'beehive' => 'Four en ruche',
         ],
     ],

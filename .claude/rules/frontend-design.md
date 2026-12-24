@@ -40,7 +40,8 @@ paths:
   `errors/minimal` (static CSS and translations only: no auth, no `@vite`, no database). An unmatched URL never runs
   the `web` group, so `bootstrap/app.php` picks the locale with `SetLocale::resolve` when SetLocale has not run, and
   the EN/FR switch falls back to a `?locale=` GET form when there is no session.
-- Home hero loops come from Arffornia_Assets `tools/scenes/website-hero/build.sh`: `public/images/hero/<key>/`
+- Home hero loops come from Arffornia_Assets: `line` from `tools/scenes/assembly-line/build.sh hero`, the others from
+  `tools/scenes/website-hero/build.sh`. `public/images/hero/<key>/`
   holds `<layout>-<width>.webm` (AV1), `.mp4` (H.264) and `.webp` (still) for `wide` (2.4:1, desktop, 1920/2560/3840)
   and `tall` (13:10, phones, 832/1248); keys in `config('site.hero_scenes')`, widths in `site.hero_widths`.
   The page shows the still (`<picture>`); `resources/js/home.ts` picks layout, width and codec and plays the loop
