@@ -43,13 +43,14 @@ class ContractBoard
             'viewerCrates' => $viewer === null ? null : (int) ($mine->crates ?? 0),
             'viewerPaid' => ($mine->rewarded_at ?? null) !== null,
             'finishesAt' => $contract === null ? null : $this->finishesAt($contract),
+            'isExtraWeek' => $contract !== null && $contract->opened_at->lt(ContractCalendar::opening(CarbonImmutable::now())),
             'nextOpening' => ContractCalendar::local(ContractCalendar::nextOpening(CarbonImmutable::now())),
             'nextName' => $this->engine->nextName(),
             'filled' => OrbitalContract::whereNotNull('completed_at')->count(),
         ];
     }
 
-    /** The evening that ends a covered contract, in Paris time. */
+    /** When a covered contract ends, in Paris time: its last evening, or the Monday opening if that comes first. */
     private function finishesAt(OrbitalContract $contract): ?CarbonImmutable
     {
         if ($contract->status !== OrbitalContract::STATUS_OPEN || ! $contract->isCovered()) {
@@ -57,7 +58,10 @@ class ContractBoard
         }
         $evenings = (int) ceil(($contract->goal - $contract->lifted) / ContractRules::liftCap($contract->goal));
 
-        return ContractCalendar::local(ContractCalendar::nextLift(CarbonImmutable::now()))->addDays($evenings - 1);
+        $now = CarbonImmutable::now();
+        $lastLift = ContractCalendar::local(ContractCalendar::nextLift($now))->addDays($evenings - 1);
+
+        return $lastLift->min(ContractCalendar::local(ContractCalendar::nextOpening($now)));
     }
 
     /** @return array<string, mixed> */

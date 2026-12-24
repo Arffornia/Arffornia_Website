@@ -60,7 +60,7 @@ class ContractBlockTest extends ContractTestCase
 
         $this->home()->assertDontSee('data-contract-mine', false);
         $this->home('en', $this->players[1])->assertSee('data-contract-mine="0"', false);
-        $this->home('en', $this->players[0])->assertSee('data-contract-mine="3"', false)->assertSee('on Monday 21 December at the latest');
+        $this->home('en', $this->players[0])->assertSee('data-contract-mine="3"', false)->assertSee('It arrives on Monday 21 December at the latest.');
     }
 
     public function test_a_covered_goal_names_the_evening_it_ends(): void
@@ -68,7 +68,28 @@ class ContractBlockTest extends ContractTestCase
         $this->runAt('2026-12-14 18:00');
         array_map(fn (User $player) => $this->bring($player, 5), $this->players);
 
-        $this->home('fr')->assertSee('Fin mercredi 16 décembre à 20 h');
+        $this->home('fr')->assertSee('La récompense arrive mercredi 16 décembre à 20 h')
+            ->assertDontSee('au plus tard');
+    }
+
+    public function test_a_goal_covered_on_sunday_ends_with_mondays_opening(): void
+    {
+        $this->runAt('2026-12-14 18:00');
+        $this->travelToParis('2026-12-20 21:00');
+        array_map(fn (User $player) => $this->bring($player, 5), $this->players);
+
+        $this->home('fr')->assertSee('La récompense arrive lundi 21 décembre à 18 h');
+    }
+
+    public function test_the_extra_week_never_promises_another_one(): void
+    {
+        $this->runAt('2026-12-14 18:00');
+        $this->home('fr')->assertSee('Jusqu’à lundi 21 décembre, 18 h')->assertSee('Une semaine de plus');
+        $this->travelToParis('2026-12-21 12:00');
+        $this->play($this->players[0], 1800);
+        $this->runAt('2026-12-21 18:00');
+
+        $this->home('fr')->assertSee('fin lundi 28 décembre à 18 h')->assertDontSee('Une semaine de plus');
     }
 
     public function test_a_completed_contract_tells_a_paid_player_where_the_reward_is(): void

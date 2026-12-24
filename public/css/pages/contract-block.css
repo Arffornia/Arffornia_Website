@@ -25,6 +25,8 @@
 .contract__state svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
 .contract__mine { display: flex; gap: 12px; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--ui-b1); }
 
+.contract__mine code { white-space: nowrap; padding: 2px 8px; background: var(--ui-well); }
+
 .contract__reward > p { margin: 6px 0 16px; color: var(--ui-muted); }
 .contract__reward ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .contract__reward li { display: flex; align-items: center; gap: 14px; }
@@ -32,7 +34,7 @@
 .contract__reward b, .contract__rules dt { display: block; font: 600 17px/1.3 var(--ui-display); }
 .contract__reward small { display: block; color: var(--ui-muted); font-size: 14px; line-height: 1.4; }
 
-.contract__rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 24px 0 0; }
+.contract__rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin: 24px 0 0; }
 .contract__rules dd { margin: 4px 0 0; color: var(--ui-muted); }
 .contract__next { margin: 24px 0 0; color: var(--ui-muted); }
 .contract__empty { padding: 28px 30px; }

@@ -34,19 +34,21 @@
                     <x-ui.progress :current="min($contract->delivered, $contract->goal)" :max="$contract->goal" :label="__('contract.progress')"
                         :value="__('contract.reading', ['current' => min($contract->delivered, $contract->goal), 'max' => $contract->goal])" />
                     @if ($isDone)
-                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.done') }}</b>@if (! $board['viewerCrates']) {{ __('contract.done_text') }}@endif</p>
+                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.done') }}</b></p>
                     @elseif ($board['finishesAt'] !== null)
-                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.covered', ['date' => $day($board['finishesAt']), 'time' => $liftsAt]) }}</b></p>
+                        <p class="contract__state"><b><x-ui.px-icon name="check" />{{ __('contract.covered', ['date' => $day($board['finishesAt']), 'time' => $clock($board['finishesAt']->format('H:i'))]) }}</b></p>
                     @else
-                        <p class="contract__state">{{ trans_choice('contract.players', $board['players']) }}</p>
+                        <p class="contract__state">{{ __('contract.' . ($board['isExtraWeek'] ? 'ends_extra' : 'ends'), ['date' => $day($board['nextOpening']), 'time' => $opensAt]) }}<br>{{ trans_choice('contract.players', $board['players']) }}</p>
                     @endif
-                    @if ($board['viewerCrates'] !== null)
+                    @if ($contract->isCovered() && ! $board['viewerCrates'])<p class="contract__state">{{ __('contract.done_text') }}</p>@endif
+                    @if ($board['viewerCrates'] !== null && ($board['viewerCrates'] > 0 || ! $contract->isCovered()))
                         <p class="contract__mine" data-contract-mine="{{ $board['viewerCrates'] }}"><b>{{ __('contract.mine') }}</b>
-                            <span>{{ match (true) {
-                                $board['viewerCrates'] === 0 => __('contract.mine_none'),
-                                $board['viewerPaid'] => __('contract.mine_paid'),
-                                default => trans_choice('contract.mine_some', $board['viewerCrates'], ['monday' => $day($board['nextOpening'])]),
-                            } }}</span></p>
+                            <span>
+                                @if ($board['viewerCrates'] === 0) {{ __('contract.mine_none') }}
+                                @elseif ($board['viewerPaid']) {{ __('contract.mine_paid') }} <code>/arffornia shop claim_reward</code>
+                                @else {{ trans_choice('contract.mine_some', $board['viewerCrates']) }} @if (! $contract->isCovered()) {{ __('contract.mine_when', ['monday' => $day($board['nextOpening'])]) }} @endif
+                                @endif
+                            </span></p>
                     @endif
                 </x-ui.panel>
                 <x-ui.panel class="contract__reward">
@@ -68,7 +70,7 @@
             </div>
             @if (! $isDone)
                 <dl class="contract__rules">
-                    @foreach (['share', 'evening', 'monday'] as $rule)
+                    @foreach (['share', 'evening'] as $rule)
                         <div><dt>{{ __("contract.rules.{$rule}.title") }}</dt><dd>{{ __("contract.rules.{$rule}.text", ['share' => \App\Contracts\ContractRules::share($contract->goal), 'time' => $liftsAt]) }}</dd></div>
                     @endforeach
                 </dl>
