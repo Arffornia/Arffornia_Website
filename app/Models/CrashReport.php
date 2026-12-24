@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -38,6 +39,16 @@ class CrashReport extends Model
         'notified_at' => 'datetime',
         'under_retention' => 'boolean',
     ];
+
+    /**
+     * The reports the website may delete by itself: all of them, unless the older ones are kept by configuration.
+     *
+     * @return Builder<self>
+     */
+    public static function deletable(): Builder
+    {
+        return self::query()->when(! config('crash_reports.prune_older_rows'), fn (Builder $query) => $query->where('under_retention', true));
+    }
 
     public function user(): BelongsTo
     {

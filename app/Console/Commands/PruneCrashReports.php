@@ -20,11 +20,7 @@ class PruneCrashReports extends Command
             return self::FAILURE;
         }
 
-        $expired = CrashReport::where('created_at', '<', now()->subDays($days));
-        if (! config('crash_reports.prune_older_rows')) {
-            $expired->where('under_retention', true);
-        }
-        $deleted = $expired->delete();
+        $deleted = CrashReport::deletable()->where('created_at', '<', now()->subDays($days))->delete();
 
         $this->info("Deleted {$deleted} crash report(s) older than {$days} days.");
 
