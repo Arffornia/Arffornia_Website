@@ -28,7 +28,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator('[data-profile-tags]')).toContainText('Team');
     await expect(page.locator('[data-profile-online]')).toHaveText('Online');
     await expect(page.locator('[data-profile-facts]')).toContainText('Brass Works');
-    await expect(page.locator('[data-profile-facts]')).toContainText('No milestone picked');
+    await expect(page.locator('[data-profile-facts]')).toContainText('No goal picked');
 
     const [scrollWidth, viewport] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     expect(scrollWidth).toBeLessThanOrEqual(viewport);

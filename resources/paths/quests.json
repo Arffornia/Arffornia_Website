@@ -347,8 +347,12 @@
         ],
         "distinct_positions": true
       },
+      "waits_for": {
+        "demo-launcher": "create/deployer",
+        "launcher": "create/display_board"
+      },
       "target": 8,
-      "version": 3,
+      "version": 4,
       "status": "published"
     },
     {
@@ -403,8 +407,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": null,
+        "launcher": "mekanism/digital_miner"
+      },
       "target": 1,
-      "version": 3,
+      "version": 4,
       "status": "published"
     },
     {
@@ -453,8 +461,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": "create/track_station",
+        "launcher": null
+      },
       "target": 1,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -674,8 +686,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": "create/crushing_wheel",
+        "launcher": "create/sand_paper"
+      },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -702,8 +718,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": "tutorial/first_storage",
+        "launcher": "ae2/energy_acceptor"
+      },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -1126,8 +1146,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": "ars_nouveau/ritual_brazier",
+        "launcher": null
+      },
       "target": 1,
-      "version": 2,
+      "version": 3,
       "status": "published"
     },
     {
@@ -1210,8 +1234,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": "ars_nouveau/archmage_spell_book",
+        "launcher": null
+      },
       "target": 1,
-      "version": 3,
+      "version": 4,
       "status": "published"
     },
     {
@@ -1310,8 +1338,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": "ars_nouveau/basic_spell_turret",
+        "launcher": null
+      },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {
@@ -1470,8 +1502,12 @@
           }
         ]
       },
+      "waits_for": {
+        "demo-launcher": "ars_nouveau/basic_spell_turret",
+        "launcher": "ars_nouveau/imbuement_chamber"
+      },
       "target": 1,
-      "version": 1,
+      "version": 2,
       "status": "published"
     },
     {

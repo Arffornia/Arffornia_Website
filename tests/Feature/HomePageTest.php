@@ -84,7 +84,7 @@ class HomePageTest extends TestCase
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/');
 
         // Assert
-        $response->assertSeeInOrder(['data-board="milestones"', 'Alice', '2 milestones', 'data-board="deliveries"', 'Bob', '6,406 items'], false);
+        $response->assertSeeInOrder(['data-board="milestones"', 'Alice', '2 goals', 'data-board="deliveries"', 'Bob', '6,406 items'], false);
     }
 
     public function test_the_stats_come_from_the_pack_and_the_progression_tables(): void
@@ -110,7 +110,7 @@ class HomePageTest extends TestCase
 
         $html = $this->withUnencryptedCookie('locale', 'fr')->get('/')->assertOk()->getContent();
 
-        $this->assertDoesNotMatchRegularExpression('/\b1(<\/b>)?(<span>|\s)*(étapes|jalons|arbres)\b/u', $html);
+        $this->assertDoesNotMatchRegularExpression('/\b1(<\/b>)?(<span>|\s)*(étapes|objectifs|arbres)\b/u', $html);
     }
 
     public function test_the_online_tile_says_so_when_the_server_status_is_unknown(): void
@@ -170,7 +170,7 @@ class HomePageTest extends TestCase
             'milestones' => [$milestone('a', 1, 'First power', 'Première énergie'), $milestone('b', 1, 'Water power', 'La force de l’eau'), $milestone('c', 2, 'Copper veins', 'Veines de cuivre')],
         ], null, null);
 
-        $html = $this->withUnencryptedCookie('locale', 'fr')->get('/')->assertSeeInOrder(['home-tree__stages', 'Étape 1', '2 jalons', 'Première énergie', 'Étape 2', '1 jalon', 'Veines de cuivre'], false)->getContent();
+        $html = $this->withUnencryptedCookie('locale', 'fr')->get('/')->assertSeeInOrder(['home-tree__stages', 'Étape 1', '2 objectifs', 'Première énergie', 'Étape 2', '1 objectif', 'Veines de cuivre'], false)->getContent();
 
         $this->assertStringNotContainsString('Étape 3', $html);
     }

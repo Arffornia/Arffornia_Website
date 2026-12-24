@@ -87,7 +87,7 @@ class PackNumbersTest extends TestCase
         }
 
         foreach ($texts as $text) {
-            $this->assertDoesNotMatchRegularExpression('/\d+ (mods?\b|stages\b|milestones\b|étapes\b|jalons\b|arbres\b)/u', $text);
+            $this->assertDoesNotMatchRegularExpression('/\d+ (mods?\b|stages\b|goals\b|étapes\b|objectifs\b|arbres\b)/u', $text);
         }
     }
 }

@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Loads `resources/paths/quests.json`. New quests are created; an existing one changes only on a higher `version`.
- * The catalogue version the mod polls is a hash of the published keys and versions.
+ * The catalogue version the mod polls is a hash of the pack and of the published keys and versions.
  */
 class QuestCatalogue
 {
@@ -33,6 +33,8 @@ class QuestCatalogue
             'quests.*.arffs' => ['required', 'integer', 'min:'.(int) config('paths.quest_arffs.min'), 'max:'.(int) config('paths.quest_arffs.max')],
             'quests.*.criteria' => ['required', 'array'],
             'quests.*.criteria.trigger' => ['required', 'string', 'regex:/^[a-z_]+$/'],
+            'quests.*.waits_for' => ['sometimes', 'array'],
+            'quests.*.waits_for.*' => ['nullable', 'string', 'max:128'],
             'quests.*.target' => ['required', 'integer', 'min:1'],
             'quests.*.version' => ['required', 'integer', 'min:1'],
             'quests.*.status' => ['required', Rule::in(['draft', 'published', 'retired'])],
@@ -53,7 +55,8 @@ class QuestCatalogue
                     'band' => $quest['band'],
                     'xp' => $quest['xp'],
                     'arffs' => $quest['arffs'],
-                    'document' => ['name' => $quest['name'], 'description' => $quest['description'], 'criteria' => $quest['criteria'], 'target' => $quest['target']],
+                    'document' => ['name' => $quest['name'], 'description' => $quest['description'], 'criteria' => $quest['criteria'], 'target' => $quest['target']]
+                        + (isset($quest['waits_for']) ? ['waits_for' => $quest['waits_for']] : []),
                     'version' => $quest['version'],
                     'status' => $quest['status'],
                 ])->save();
@@ -68,6 +71,6 @@ class QuestCatalogue
     {
         $published = PathQuest::where('status', PathQuest::STATUS_PUBLISHED)->orderBy('key')->get(['key', 'version']);
 
-        return substr(sha1($published->map(fn (PathQuest $q) => "{$q->key}@{$q->version}")->implode(',')), 0, 16);
+        return substr(sha1($published->map(fn (PathQuest $q) => "{$q->key}@{$q->version}")->prepend((string) config('site.pack'))->implode(',')), 0, 16);
     }
 }

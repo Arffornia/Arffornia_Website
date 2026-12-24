@@ -11,7 +11,7 @@ return [
             'id' => 'badges',
             'question' => 'How do I earn badges?',
             'paragraphs' => [
-                'Achievements mark what you do on Arffornia: finishing the tutorial, delivering milestones, forming multiblocks, keeping a streak, voting, and a few surprises. Each one you earn shows as a badge on your profile page and adds points to your achievement score: bronze 1, silver 3, gold 10, diamond 25.',
+                'Achievements mark what you do on Arffornia: finishing the tutorial, delivering goals, forming multiblocks, keeping a streak, voting, and a few surprises. Each one you earn shows as a badge on your profile page and adds points to your achievement score: bronze 1, silver 3, gold 10, diamond 25.',
                 'In game, a toast and a small firework celebrate each badge, and the Achievements screen (/achievements, or the button in the pause menu) lists them all with your progress. The full list is on the Badges page of the site (/badges). Badges are only earned by playing: they are never sold.',
                 'You can hide your badges from your profile: your wall then shows only to you, and you leave the scoreboard.',
             ],

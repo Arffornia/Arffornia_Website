@@ -76,7 +76,7 @@ test('the page reads the state with the token from the game and targets an avail
 
   const available = await page.locator('.arf-pg__node.is-available').first().getAttribute('data-key');
   await openMilestone(page, available!);
-  await page.locator('.embed-target', { hasText: 'Target this milestone' }).click();
+  await page.locator('.embed-target', { hasText: 'Target this goal' }).click();
 
   await expect(page.locator(`.arf-pg__node[data-key="${available}"]`)).toHaveClass(/is-mark-target/);
   await expect(page.locator('.embed-target')).toHaveText('Targeted: click to clear');

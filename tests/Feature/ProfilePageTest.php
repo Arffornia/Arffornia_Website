@@ -36,7 +36,7 @@ class ProfilePageTest extends ApiTestCase
             ->assertOk()
             ->assertSee('data-profile-name>Gold<', false)
             ->assertSeeInOrder(['Player', 'Admin', 'Stage 1', 'Solo'])
-            ->assertSeeInOrder(['Team', 'Plays solo', 'Working on', 'No milestone picked', 'Joined', 'Money', '1,234', 'Progress points', '4,321']);
+            ->assertSeeInOrder(['Team', 'Plays solo', 'Working on', 'No goal picked', 'Joined', 'Money', '1,234', 'Progress points', '4,321']);
     }
 
     public function test_a_player_seen_minutes_ago_is_online(): void

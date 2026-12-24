@@ -76,6 +76,23 @@ class ProfilePathTest extends ApiTestCase
         $this->assertSame([$quest], $this->openQuests());
     }
 
+    public function test_a_quest_is_listed_once_the_goal_of_the_configured_pack_is_done(): void
+    {
+        config(['site.pack' => 'demo-launcher']);
+        $this->choose('workshop');
+        $key = 'arffornia:workshop/small_network';
+        $row = DB::table('path_quests')->where('key', $key);
+        $document = json_decode((string) $row->value('document'), true);
+        unset($document['criteria']['conditions']);
+        $row->update(['document' => json_encode($document)]);
+        DB::table('path_quests')->where('key', '!=', $key)->update(['status' => 'retired']);
+        $this->assertSame([], $this->openQuests());
+
+        DB::table('progression_milestones')->insert(['progression_id' => $this->player->active_progression_id, 'milestone_key' => 'tutorial/first_storage', 'completed_at' => now()]);
+
+        $this->assertSame([$key], $this->openQuests());
+    }
+
     public static function packs(): array
     {
         return ['small pack' => ['demo-launcher', []], 'full pack' => ['launcher', ['arffornia:frontier/naga']]];

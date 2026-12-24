@@ -92,7 +92,7 @@ class PathOverview
      */
     private function conditionsMet(PathQuest $quest, int $openStage, array $milestones): bool
     {
-        foreach ($quest->document['criteria']['conditions'] ?? [] as $condition) {
+        foreach ($quest->forPack()['criteria']['conditions'] ?? [] as $condition) {
             $isMet = match ($condition['type']) {
                 'stage_at_least' => $openStage >= $condition['n'],
                 'team_has' => in_array($condition['milestone'], $milestones, true),

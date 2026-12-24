@@ -13,18 +13,11 @@ use Tests\TestCase;
  */
 class DemoSliceContentTest extends TestCase
 {
-    /** Not a path kit: the owner decides what the paid pack holds, and payments are off in the demo. */
-    private const MISSING_FROM_THE_PAID_PACK = [
-        'supporter: statues:player_statue',
-        'supporter: handcrafted:fancy_painting',
-    ];
-
     public function test_every_kit_holds_only_items_of_the_demo_pack(): void
     {
         $mods = $this->slice()['mods'];
-        $missing = $this->kitEntries(fn (array $entry) => ! in_array(explode(':', $entry['item'])[0], $mods, true));
 
-        $this->assertSame(self::MISSING_FROM_THE_PAID_PACK, $missing);
+        $this->assertSame([], $this->kitEntries(fn (array $entry) => ! in_array(explode(':', $entry['item'])[0], $mods, true)));
     }
 
     public function test_no_kit_holds_an_item_a_milestone_unlocks(): void

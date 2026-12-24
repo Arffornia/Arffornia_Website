@@ -60,7 +60,7 @@ test('a goal the team has done can be targeted in the tour, with the quantities 
   await openGoal(page);
 
   const button = page.locator('.embed-target');
-  await expect(button).toHaveText('Target this milestone');
+  await expect(button).toHaveText('Target this goal');
   await expect(page.locator('.arf-pg__panel')).toContainText('8');
   await proof(page, testInfo, 'embed-tour');
   await button.click();

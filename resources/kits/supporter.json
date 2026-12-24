@@ -7,8 +7,8 @@
   "contents": [
     {
       "type": "item",
-      "item": "statues:player_statue",
-      "count": 1
+      "item": "minecraft:armor_stand",
+      "count": 2
     },
     {
       "type": "item",
@@ -22,8 +22,8 @@
     },
     {
       "type": "item",
-      "item": "handcrafted:fancy_painting",
-      "count": 1
+      "item": "minecraft:painting",
+      "count": 4
     }
   ]
 }

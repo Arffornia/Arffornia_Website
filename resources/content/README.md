@@ -66,6 +66,7 @@ both packs.
 | Quests: a target above 1 needs `count` or a value trigger; no more biomes than the game counts; XP within the band; Arffs within bounds; unique keys under the path | error (published), warning (draft) |
 | Contracts: `item_crafted` or `entity_killed` only, on a named item or entity; every rule of the quest grammar; core mods only; the reward block is no part of a progression; one contract at least is open at stage 1 | error |
 | Facts missing `reach.json` or `world.json`, or built from two models | error |
+| Quests: an item of both packs that each locks behind a different goal needs `waits_for`, which names the goal of each pack (`demo-launcher`, `launcher`), null for none. The site sends the one of `SITE_PACK` as a `team_has` condition | error |
 | A condition stricter than the gate, or a stage condition on an ungated target | warning |
 | Published XP plus the tour XP short of the last level | warning |
 | A denylist pattern that matches no item | warning |

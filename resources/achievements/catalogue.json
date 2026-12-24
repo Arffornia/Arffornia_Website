@@ -54,7 +54,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:signed_delivered",
-      "version": 1,
+      "version": 2,
       "category": "progression",
       "source": "game",
       "name": {
@@ -62,8 +62,8 @@
         "fr": "Colis livré"
       },
       "description": {
-        "en": "Deliver your first milestone",
-        "fr": "Livre ton premier jalon"
+        "en": "Deliver your first goal",
+        "fr": "Livre ton premier objectif"
       },
       "icon": {
         "item": "minecraft:bundle"
@@ -78,7 +78,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:goal_getter",
-      "version": 1,
+      "version": 2,
       "category": "progression",
       "source": "game",
       "name": {
@@ -86,8 +86,8 @@
         "fr": "Chasseur d'objectifs"
       },
       "description": {
-        "en": "Your team delivers %target% milestones while you are in it",
-        "fr": "Ton équipe livre %target% jalons pendant que tu en fais partie"
+        "en": "Your team delivers %target% goals while you are in it",
+        "fr": "Ton équipe livre %target% objectifs pendant que tu en fais partie"
       },
       "icon": {
         "item": "minecraft:target"
@@ -529,7 +529,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:night_shift",
-      "version": 1,
+      "version": 2,
       "category": "fun",
       "source": "game",
       "name": {
@@ -537,8 +537,8 @@
         "fr": "Équipe de nuit"
       },
       "description": {
-        "en": "Deliver a milestone in the middle of the night",
-        "fr": "Livre un jalon en pleine nuit"
+        "en": "Deliver a goal in the middle of the night",
+        "fr": "Livre un objectif en pleine nuit"
       },
       "icon": {
         "item": "minecraft:lantern"
@@ -943,7 +943,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:completionist",
-      "version": 1,
+      "version": 2,
       "category": "progression",
       "source": "game",
       "name": {
@@ -951,8 +951,8 @@
         "fr": "Jusqu'au dernier"
       },
       "description": {
-        "en": "Your team delivers every milestone of the progression",
-        "fr": "Ton équipe livre tous les jalons de la progression"
+        "en": "Your team delivers every goal of the progression",
+        "fr": "Ton équipe livre tous les objectifs de la progression"
       },
       "icon": {
         "item": "minecraft:conduit"

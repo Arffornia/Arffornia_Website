@@ -56,7 +56,7 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
         $this->assertCell($html, 'data-stat="rank"', '#2');
         $this->assertStringContainsString('among 2 progressions', $html);
         $this->assertMatchesRegularExpression('#data-stage="1".*?aria-valuetext="1 / 3"#s', $html);
-        $this->assertMatchesRegularExpression('#class="pstats-members".*?aria-valuetext="1 milestone"#s', $html);
+        $this->assertMatchesRegularExpression('#class="pstats-members".*?aria-valuetext="1 goal"#s', $html);
     }
 
     public function test_the_stats_route_gives_the_same_numbers_as_the_page(): void
@@ -74,7 +74,7 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
     {
         $html = $this->withUnencryptedCookie('locale', 'en')->get('/progression/Ghost/team')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('#data-member="Ghost".*?data-col="count">\s*1 milestone\s*<#s', $html);
+        $this->assertMatchesRegularExpression('#data-member="Ghost".*?data-col="count">\s*1 goal\s*<#s', $html);
         $this->assertStringNotContainsString('mekanism/fundamentals', $html);
     }
 
@@ -83,8 +83,8 @@ class MilestoneCountsAgreeTest extends ProgressionTestCase
         $response = $this->withUnencryptedCookie('locale', 'en')->get('/');
 
         $this->assertSame(1, preg_match('#data-board="milestones".*?(?=data-board="score")#s', $response->getContent(), $slide));
-        $this->assertMatchesRegularExpression('#data-rank="1">.*?Rival</b><small>2 milestones<#s', $slide[0]);
-        $this->assertMatchesRegularExpression('#data-rank="2">.*?Ghost</b><small>1 milestone<#s', $slide[0]);
+        $this->assertMatchesRegularExpression('#data-rank="1">.*?Rival</b><small>2 goals<#s', $slide[0]);
+        $this->assertMatchesRegularExpression('#data-rank="2">.*?Ghost</b><small>1 goal<#s', $slide[0]);
         $this->assertStringNotContainsString('Stale', $slide[0]);
     }
 
