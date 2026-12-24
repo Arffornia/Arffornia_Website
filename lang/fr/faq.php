@@ -30,7 +30,7 @@ return [
                 'Connecte-toi avec Microsoft et clique sur Jouer. Le premier démarrage télécharge Java 21 pour ton Mac et les mods : il prend un moment.',
             ],
             'notes' => [
-                'Mémoire : le jeu utilise jusqu\'à 8 Go. Un Mac avec 16 Go de mémoire ou plus est recommandé ; avec 8 Go, ferme les autres applications.',
+                'Mémoire : le launcher donne 6 Go au jeu, à changer dans ses Réglages. Un Mac avec 16 Go de mémoire ou plus est recommandé ; avec 8 Go, ferme les autres applications.',
                 'Mises à jour : sur macOS, le launcher ne peut pas encore se mettre à jour tout seul. Quand une nouvelle version est annoncée, retélécharge-la et remplace l\'app dans Applications. Tes réglages et mondes restent dans ~/Library/Application Support/Arffornia.',
                 'Shaders : Complementary et BSL fonctionnent. Les packs voxel et ray tracing demandent des fonctions graphiques que macOS n\'a pas.',
                 'Un problème ? Envoie le fichier ~/Library/Application Support/Arffornia/.Arffornia_V.5.2/launcher_log.txt dans le salon support du Discord.',
