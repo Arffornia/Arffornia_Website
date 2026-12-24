@@ -362,7 +362,7 @@ class StripePaymentsTest extends ApiTestCase
 
         $reward = Payment::sole()->pending_reward_id;
         $contents = PendingReward::findOrFail($reward)->contents;
-        $this->assertContains(['type' => 'item', 'item' => 'statues:player_statue', 'count' => 1], $contents);
+        $this->assertContains(['type' => 'item', 'item' => 'minecraft:armor_stand', 'count' => 2], $contents);
         $this->assertSame('supporter', PendingReward::findOrFail($reward)->source);
 
         $this->checkout($player, 'supporter')->assertRedirect(route('shop.arffs'));
