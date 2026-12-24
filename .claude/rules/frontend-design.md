@@ -46,7 +46,7 @@ paths:
   and `tall` (13:10, phones, 832/1248); keys in `config('site.hero_scenes')`, widths in `site.hero_widths`.
   The page shows the still (`<picture>`); `resources/js/home.ts` picks layout, width and codec and plays the loop
   over it, never with reduced motion. The loops are framed for the hero CSS crops (`public/css/pages/home.css`);
-  the Assets validator (`CROPS`) checks them, so change both together. Season, Discord and launcher links are
+  the Assets validator (`CROPS`) checks `beehive`, so change both together; check `line` on screenshots at 1024 and 1440. Season, Discord and launcher links are
   in `config/site.php`. The online count pings `MINECRAFT_STATUS_ADDRESS` (Server List Ping, cached 60 s);
   unset, the tile says the status is unavailable.
 - Home motion: the load entrance is CSS (`public/css/pages/home-motion.css`, gated by the `motion-ok` class the home
