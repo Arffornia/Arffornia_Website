@@ -44,11 +44,27 @@ class MachineProgressionTest extends ApiTestCase
             ->assertJsonPath('retired', false);
     }
 
-    public function test_the_progression_of_a_soft_deleted_team_is_retired(): void
+    public function test_a_team_progression_that_went_back_to_its_creator_is_not_retired(): void
     {
         $player = $this->player();
+        $this->sync($player, (string) Str::uuid(), 1_000)->assertOk();
+        $progressionId = $player->refresh()->active_progression_id;
+
+        $this->sync($player, null, 2_000)->assertOk();
+
+        $this->getJson("/api/progression/{$progressionId}")
+            ->assertOk()
+            ->assertJsonPath('retired', false);
+    }
+
+    public function test_the_progression_of_a_soft_deleted_team_is_retired(): void
+    {
+        $creator = $this->player();
+        $player = $this->player();
         $teamUuid = (string) Str::uuid();
+        $this->sync($creator, $teamUuid, 1_000)->assertOk();
         $this->sync($player, $teamUuid, 1_000)->assertOk();
+        $this->sync($creator, null, 1_500)->assertOk();
         $teamProgressionId = Team::find($teamUuid)->progression_id;
 
         $this->sync($player, null, 2_000)->assertOk();

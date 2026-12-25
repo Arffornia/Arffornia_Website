@@ -24,11 +24,12 @@ class TeamService
     /**
      * Sets a player's team to what the game server observed at $observedAt. Idempotent: replaying
      * the call, or receiving an older observation after a newer one, leaves the state unchanged.
+     * A team seen for the first time takes over the progression of its owner, by default the player.
      * Returns false only when the player does not exist.
      */
-    public function syncPlayerTeam(string $playerUuid, ?string $teamUuid, ?string $teamName, CarbonInterface $observedAt): bool
+    public function syncPlayerTeam(string $playerUuid, ?string $teamUuid, ?string $teamName, CarbonInterface $observedAt, ?string $ownerUuid = null): bool
     {
-        return DB::transaction(function () use ($playerUuid, $teamUuid, $teamName, $observedAt) {
+        return DB::transaction(function () use ($playerUuid, $teamUuid, $teamName, $observedAt, $ownerUuid) {
             $user = User::where('uuid', $playerUuid)->lockForUpdate()->first();
             if (! $user) {
                 Log::error('TeamService: User not found for UUID '.$playerUuid);
@@ -40,23 +41,26 @@ class TeamService
                 return true;
             }
 
-            $previousTeamId = $user->team_id;
-
-            if ($teamUuid === null) {
+            // The old team first: a founder who leaves it empty brings its progression into the new one.
+            if ($user->team_id !== null && $user->team_id !== $teamUuid) {
+                $previousTeamId = $user->team_id;
                 $user->team_id = null;
                 $user->active_progression_id = $user->solo_progression_id;
+                $user->save();
+                $this->closeIfEmpty($previousTeamId, $user);
+            }
+
+            if ($teamUuid === null) {
+                $user->active_progression_id = $user->solo_progression_id;
             } else {
-                $team = $this->teamRepository->findOrCreateTeam($teamUuid, $teamName ?? $teamUuid);
+                $owner = $ownerUuid === null || $ownerUuid === $playerUuid ? null : User::where('uuid', $ownerUuid)->lockForUpdate()->first();
+                $team = $this->teamRepository->findOrCreateTeam($teamUuid, $teamName ?? $teamUuid, $owner ?? $user);
                 $user->team_id = $team->id;
                 $user->active_progression_id = $team->progression_id;
             }
 
             $user->team_synced_at = $observedAt;
             $user->save();
-
-            if ($previousTeamId !== null && $previousTeamId !== $user->team_id) {
-                $this->softDeleteIfEmpty($previousTeamId);
-            }
 
             return true;
         });
@@ -72,9 +76,17 @@ class TeamService
         return $this->syncPlayerTeam($playerUuid, null, null, now());
     }
 
-    private function softDeleteIfEmpty(string $teamId): void
+    private function closeIfEmpty(string $teamId, User $lastMember): void
     {
         if (User::where('team_id', $teamId)->exists()) {
+            return;
+        }
+
+        $team = $this->teamRepository->findByUuid($teamId);
+        if ($team !== null && $team->founder_id === $lastMember->id) {
+            $this->teamRepository->giveBackToFounder($team, $lastMember);
+            Log::info('Team '.$teamId.' is empty: its progression went back to its founder.');
+
             return;
         }
 

@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $name
  * @property int $progression_id
+ * @property int|null $founder_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -42,7 +43,7 @@ class Team extends Model
 
     protected $keyType = 'string';
 
-    protected $fillable = ['id', 'name', 'progression_id'];
+    protected $fillable = ['id', 'name', 'progression_id', 'founder_id'];
 
     public function progression()
     {
