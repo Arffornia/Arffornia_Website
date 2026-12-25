@@ -37,7 +37,7 @@
                                                 <tr @class(['rare' => $entry['rare']])>
                                                     <td class="crate-item">
                                                         <img src="{{ url('/icons/36/' . $ns . '/' . $path . '.png') }}" alt="" width="28" height="28" loading="lazy" />
-                                                        <span>{{ \App\Rewards\RewardLabel::itemName($entry['item']) }}</span>
+                                                        <span>{{ \App\Services\ProfileService::itemName($entry['item']) }}</span>
                                                         @if ($entry['rare'])
                                                             <span class="crate-rare">{{ __('shop.crates.rare') }}</span>
                                                         @endif

@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await response.json();
 
             if (response.ok) {
-                toast({ type: 'reward', message: result.message, icon: 'vkey' });
+                toast({ type: 'reward', message: result.message });
             } else {
                 const errorMessage = result.message || result.error || t(i18n, 'unknown_error');
                 toast({ type: response.status === 429 ? 'warning' : 'error', message: errorMessage });

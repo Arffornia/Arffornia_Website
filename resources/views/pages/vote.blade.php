@@ -9,7 +9,7 @@
 
 @section('content')
     <div class="ui-wrap ui-page vote-wrapper">
-        <x-ui.page-head :eyebrow="__('vote.eyebrow')" :title="__('vote.title')" :lead="$isClosed ? null : __('vote.lead')" />
+        <x-ui.page-head :eyebrow="__('vote.eyebrow')" :title="__('vote.title')" :lead="$isClosed ? null : __('vote.lead', ['reward' => $reward])" />
 
         <div class="vote-container">
             <x-ui.panel as="section" lines class="vote-sites-column">
@@ -24,7 +24,7 @@
                         </ol>
                         @forelse ($votingSites as $key => $site)
                             <div class="site-card">
-                                <x-ui.hex as="span" size="lg"><x-ui.px-icon name="vkey" /></x-ui.hex>
+                                <x-ui.hex as="span" size="lg"><x-ui.px-icon name="check" /></x-ui.hex>
                                 <div class="block-text">
                                     <p class="title-mini">{{ $site['name'] }}</p>
                                     <p class="cooldown-text">{{ __('vote.cooldown', ['hours' => $site['cooldown_hours']]) }}</p>

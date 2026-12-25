@@ -2,8 +2,8 @@
 
 namespace App\Rewards;
 
+use App\Services\ProfileService;
 use Illuminate\Support\Facades\Lang;
-use Illuminate\Support\Str;
 
 /** Player-facing text for a reward entry, for the website's own pages. */
 final class RewardLabel
@@ -14,7 +14,7 @@ final class RewardLabel
         return match ($entry['type']) {
             'key' => __('profile.streak.contents.key', ['count' => $entry['count'], 'crate' => self::crateName($entry['crate'])]),
             'lucky_box' => __('profile.streak.contents.lucky_box', ['count' => $entry['count']]),
-            'item' => __('profile.streak.contents.item', ['count' => $entry['count'], 'item' => self::itemName($entry['item'])]),
+            'item' => __('profile.streak.contents.item', ['count' => $entry['count'], 'item' => ProfileService::itemName($entry['item'])]),
             default => __('profile.streak.contents.perk'),
         };
     }
@@ -27,8 +27,13 @@ final class RewardLabel
         return Lang::has($key) ? __($key) : $crateId;
     }
 
-    public static function itemName(string $itemId): string
+    /**
+     * Every entry on one line, "1 × Diamond, 2 × Vote crate key".
+     *
+     * @param  list<array<string, mixed>>  $entries
+     */
+    public static function all(array $entries): string
     {
-        return Str::headline(basename(Str::after($itemId, ':')));
+        return implode(', ', array_map(self::of(...), $entries));
     }
 }

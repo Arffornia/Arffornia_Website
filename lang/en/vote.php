@@ -18,7 +18,7 @@ return [
     ],
     'eyebrow' => 'Vote',
     'title' => 'Vote for Arffornia',
-    'lead' => 'Each vote helps new players find the server and gives you a vote crate key in game.',
+    'lead' => 'Each vote helps new players find the server and earns you a reward in game: :reward.',
     'step_open' => 'Open the site and vote',
     'step_check' => 'Then check your vote here',
     'rank' => 'Rank :rank',

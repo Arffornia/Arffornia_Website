@@ -28,7 +28,7 @@ class ShopCratesPageTest extends TestCase
         $this->withUnencryptedCookie('locale', 'fr')->get('/shop')
             ->assertOk()
             ->assertSee('Coffre légendaire')
-            ->assertSee('Elytra')
+            ->assertSee('Élytres')
             ->assertDontSee('Contenu bientôt disponible.');
     }
 }

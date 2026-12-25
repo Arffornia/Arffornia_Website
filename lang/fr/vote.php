@@ -18,7 +18,7 @@ return [
     ],
     'eyebrow' => 'Vote',
     'title' => 'Vote pour Arffornia',
-    'lead' => 'Chaque vote aide de nouveaux joueurs à trouver le serveur et te donne une clé de coffre de vote en jeu.',
+    'lead' => 'Chaque vote aide de nouveaux joueurs à trouver le serveur et te rapporte une récompense en jeu : :reward.',
     'step_open' => 'Ouvre le site et vote',
     'step_check' => 'Puis vérifie ton vote ici',
     'rank' => 'Rang :rank',
