@@ -32,7 +32,7 @@ class ProfilePageTest extends ApiTestCase
 
     public function test_the_banner_shows_the_name_roles_and_every_old_field(): void
     {
-        $this->withUnencryptedCookie('locale', 'en')->get('/profile/Gold')
+        $this->actingAs($this->player)->withUnencryptedCookie('locale', 'en')->get('/profile/Gold')
             ->assertOk()
             ->assertSee('data-profile-name>Gold<', false)
             ->assertSeeInOrder(['Player', 'Admin', 'Stage 1', 'Solo'])
@@ -120,7 +120,22 @@ class ProfilePageTest extends ApiTestCase
         PendingReward::create(['user_id' => $this->player->id, 'status' => PendingReward::STATUS_CLAIMED, 'source' => PendingReward::SOURCE_STREAK,
             'contents' => [['type' => 'key', 'crate' => 'arffornia:streak', 'count' => 5]]]);
 
-        $this->withUnencryptedCookie('locale', 'en')->get('/profile/Gold')->assertSeeInOrder(['Crate keys', '3', 'waiting in game']);
+        $this->actingAs($this->player)->withUnencryptedCookie('locale', 'en')->get('/profile/Gold')->assertSeeInOrder(['Crate keys', '3', 'waiting in game']);
+    }
+
+    public function test_the_balance_and_the_keys_are_for_the_player_only(): void
+    {
+        $seenBy = function (?User $viewer) {
+            $this->app['auth']->forgetGuards();
+            $viewer === null ?: $this->actingAs($viewer);
+
+            return $this->withUnencryptedCookie('locale', 'en')->get('/profile/Gold')->assertOk();
+        };
+
+        foreach ([null, User::factory()->create(), User::factory()->create(['role' => 'user,admin'])] as $viewer) {
+            $seenBy($viewer)->assertDontSee('>Money<', false)->assertDontSee('1,234')->assertDontSee('Crate keys')->assertSee('4,321');
+        }
+        $seenBy($this->player)->assertSee('>Money<', false)->assertSee('1,234')->assertSee('Crate keys');
     }
 
     public function test_the_heatmap_shows_six_months_of_playtime(): void

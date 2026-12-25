@@ -66,10 +66,12 @@
                             <dd>{{ $profile['last_seen'] ? $profile['last_seen']->locale($locale)->diffForHumans() : __('profile.facts.never_connected') }}</dd>
                         </div>
                     @endif
-                    <div>
-                        <dt>{{ __('profile.facts.money') }}</dt>
-                        <dd><x-number :value="$user->money" /></dd>
-                    </div>
+                    @if ($profile['wallet_visible'])
+                        <div>
+                            <dt>{{ __('profile.facts.money') }}</dt>
+                            <dd><x-number :value="$user->money" /></dd>
+                        </div>
+                    @endif
                     <div>
                         <dt>{{ __('profile.facts.progress_points') }}</dt>
                         <dd><x-number :value="$user->progress_point" /></dd>
@@ -87,11 +89,13 @@
 
         <x-profile.tabs :user="$user" current="overview" :progress-visible="$profile['progress_visible']" :settings="(bool) ($privacy || $rankings || $online || $badgesSwitch)" />
 
-        <div class="profile-tiles">
+        <div @class(['profile-tiles', 'profile-tiles--public' => ! $profile['wallet_visible']])>
             <x-ui.stat-tile :label="__('profile.tiles.streak')" icon="flame" :value="$streak['day_streak']" :unit="trans_choice('profile.tiles.streak_unit', $streak['day_streak'])" />
             <x-ui.stat-tile :label="__('profile.tiles.best_streak')" icon="trophy" :value="$streak['best_streak']" :unit="trans_choice('profile.tiles.best_unit', $streak['best_streak'])" />
             <x-ui.stat-tile :label="__('profile.tiles.stage')" icon="cube" :value="$profile['stage'] ?? '-'" :unit="$profile['stage'] === null ? __('profile.private') : __('profile.tiles.stage_unit', ['total' => max($profile['stage_total'], $profile['stage'])])" />
-            <x-ui.stat-tile :label="__('profile.tiles.keys')" icon="key" :value="$profile['keys_waiting']" :unit="__('profile.tiles.keys_unit')" />
+            @if ($profile['wallet_visible'])
+                <x-ui.stat-tile :label="__('profile.tiles.keys')" icon="key" :value="$profile['keys_waiting']" :unit="__('profile.tiles.keys_unit')" />
+            @endif
         </div>
 
         <div class="profile-grid">
