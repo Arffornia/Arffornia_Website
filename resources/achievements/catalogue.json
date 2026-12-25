@@ -479,7 +479,7 @@
     {
       "format": "arffornia.achievement/1",
       "id": "arffornia:unboxing",
-      "version": 2,
+      "version": 3,
       "category": "fun",
       "source": "game",
       "name": {
@@ -487,8 +487,8 @@
         "fr": "Jour de déballage"
       },
       "description": {
-        "en": "Open your first crate at spawn",
-        "fr": "Ouvre ton premier coffre au spawn"
+        "en": "Open your first crate at the station",
+        "fr": "Ouvre ton premier coffre à la station"
       },
       "icon": {
         "item": "arffornia:crate"

@@ -8,7 +8,7 @@ return [
     'purchase' => 'Acheter',
     'crates' => [
         'title' => 'Coffres',
-        'intro' => 'Ouvre les coffres avec leurs clés au spawn. Voici ce que chacun peut donner et les chances.',
+        'intro' => 'Ouvre les coffres avec leurs clés à la station. Voici ce que chacun peut donner et les chances.',
         'item' => 'Objet',
         'count' => 'Quantité',
         'odds' => 'Chances',
