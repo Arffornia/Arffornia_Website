@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Rewards\RewardLabel;
 use App\Services\UserService;
 use App\Services\VoteService;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +28,7 @@ class VoteController extends Controller
     {
         return view('pages.vote', [
             'votingSites' => config('site.private_beta') ? [] : config('voting.sites'),
+            'reward' => RewardLabel::all(config('rewards.vote')),
             'isClosed' => (bool) config('site.private_beta'),
             'monthlyTop' => $this->voteService->getCurrentMonthTopVoters(10),
             'allTimeTop' => $this->voteService->getAllTimeTopVoters(10),
