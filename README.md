@@ -53,7 +53,7 @@ All routes are prefixed with `/api`. The source of truth is `routes/api.php` (`p
 | Method | Path | Auth | Used by |
 |---|---|---|---|
 | GET | `best_player_point/{size}`, `best_player_vote/{size}`, `best_player_vote/all-time/{size}` | public | launcher |
-| GET | `profile/{playerName}`, `profile/uuid/{playerUuid}` | public | launcher, mod |
+| GET | `profile/{playerName}`, `profile/uuid/{playerUuid}` | public (`money` for the player and the game server only) | launcher, mod |
 | GET | `stages/player/get/{uuid}`, `milestone/get/{id}`, `progression/datapack` (recipe datapack zip for the mod, ETag = sha256), `progression/{id}` | public | mod |
 | GET | `launcherImages` | public | launcher |
 | GET | `shop/bestSallers/{size}`, `shop/newest/{size}`, `shop/sales/{size}`, `shop/item/{item}` | public | launcher, site JS |

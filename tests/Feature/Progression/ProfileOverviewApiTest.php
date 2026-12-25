@@ -68,7 +68,8 @@ class ProfileOverviewApiTest extends ProgressionTestCase
             ->assertJsonPath('name', 'Gold')
             ->assertJsonPath('roles', [['key' => 'user', 'label' => 'Player'], ['key' => 'admin', 'label' => 'Admin']])
             ->assertJsonPath('team', null)
-            ->assertJsonPath('money', 1234)
+            ->assertJsonMissingPath('money')
+            ->assertJsonMissingPath('keys_waiting')
             ->assertJsonPath('progress_points', 4321)
             ->assertJsonPath('online', true)
             ->assertJsonPath('stage', 1)
@@ -82,13 +83,27 @@ class ProfileOverviewApiTest extends ProgressionTestCase
             ->assertJsonPath('recent.0.title', 'a')
             ->assertJsonPath('badges.private', false)
             ->assertJsonStructure([
-                'uuid', 'joined_at', 'last_seen', 'objective', 'keys_waiting',
+                'uuid', 'joined_at', 'last_seen', 'objective',
                 'streak' => ['day_streak', 'best_streak', 'today_claimed', 'week' => [['day', 'date', 'done', 'today', 'icon', 'short', 'title']]],
                 'heatmap' => ['weeks'],
                 'next' => [['title', 'stage', 'icon', 'items', 'targeted']],
                 'badges' => ['score', 'earned', 'categories', 'showcase', 'rarity_min_eligible'],
             ]);
         $this->assertCount(26, $response->json('heatmap.weeks'));
+    }
+
+    public function test_the_balance_and_the_keys_are_for_the_player_and_the_game_server_only(): void
+    {
+        foreach ([$this->player(), $this->player(['role' => 'user,admin'])] as $other) {
+            Sanctum::actingAs($other);
+            $this->overview()->assertOk()->assertJsonMissingPath('money')->assertJsonMissingPath('keys_waiting');
+        }
+
+        Sanctum::actingAs($this->gold);
+        $this->overview()->assertJsonPath('money', 1234)->assertJsonPath('keys_waiting', 0);
+
+        $this->asService('reward_service')->getJson('/api/profile/Gold/overview')->assertOk()
+            ->assertJsonPath('money', 1234)->assertJsonPath('keys_waiting', 0)->assertJsonPath('is_owner', false);
     }
 
     public function test_labels_follow_the_requested_locale(): void
