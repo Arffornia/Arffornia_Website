@@ -66,6 +66,8 @@ final class PathPoints
             'entity_killed' => $this->pack->hasMod($criteria['entity']) ? 1 : null,
             'advancement_earned' => $this->advancementStage($criteria['advancement']),
             'biomes_explored', 'machine_output' => 1,
+            // FTB Chunks is in both packs.
+            'claim_entered' => 1,
             'milestone_delivered' => isset($criteria['milestone']) ? $this->pack->milestoneStage($criteria['milestone']) : 1,
             // Stage 1 is open from the start: the first one a team opens is stage 2.
             'stage_opened' => $criteria['stage'] ?? 2,

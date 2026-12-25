@@ -21,7 +21,7 @@
     "machine_unpowered": {"fields": {"machine": "string", "seconds": "number"}},
     "elevator_built": {"fields": {"phase": "number"}},
     "team_joined": {"fields": {}},
-    "claim_entered": {"fields": {"foreign": "boolean"}},
+    "claim_entered": {"fields": {"foreign": "boolean", "own": "boolean"}},
     "crate_opened": {"fields": {"crate": "string", "rarity": "string"}},
     "tutorial_completed": {"fields": {"tutorial": "string", "party": "boolean"}},
     "station_left": {"fields": {}},
