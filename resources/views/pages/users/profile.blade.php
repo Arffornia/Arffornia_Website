@@ -115,7 +115,9 @@
                             </li>
                         @endforeach
                     </ol>
-                    <p class="profile-week__claim">{{ $streak['today_claimed'] ? __('profile.week.claimed_today') : __('profile.week.claim_hint') }}</p>
+                    @if ($profile['is_owner'])
+                        <p class="profile-week__claim">{{ $streak['today_claimed'] ? __('profile.week.claimed_today') : __('profile.week.claim_hint') }}</p>
+                    @endif
 
                     @if ($profile['heatmap'])
                         <div class="profile-heat" role="img" aria-label="{{ __('profile.heatmap.label') }}">

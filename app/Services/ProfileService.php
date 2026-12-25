@@ -62,7 +62,7 @@ class ProfileService
             'stage' => $progressVisible ? ($state['open_stage'] ?? $progression?->maxStage?->number ?? 1) : null,
             'stage_total' => $snapshot !== null ? count($snapshot->stages) : Stage::count(),
             'objective' => $progressVisible ? $this->objective($state, $snapshot, $progression) : null,
-            'streak' => $this->week($this->rewards->streakCalendar($user)),
+            'streak' => $this->week($this->streakSeenBy($user, $presenceVisible)),
             'keys_waiting' => $this->keysWaiting($user),
             'heatmap' => $progressVisible ? $this->heatmap($user, $presenceVisible) : null,
             'next' => $state === null ? [] : $this->next($state, $snapshot),
@@ -183,6 +183,21 @@ class ProfileService
         $milestone = $state['target'] === null ? null : ($snapshot->milestones[$state['target']] ?? null);
 
         return $milestone === null ? null : PlayerStatsService::localized($milestone['title'] ?? null) ?? $state['target'];
+    }
+
+    /**
+     * Today's claim says the player was on today: whoever may not see the presence gets the calendar as it was before it.
+     *
+     * @return array<string, mixed>
+     */
+    private function streakSeenBy(User $user, bool $presenceVisible): array
+    {
+        $calendar = $this->rewards->streakCalendar($user);
+        if ($presenceVisible || ! $calendar['today_claimed']) {
+            return $calendar;
+        }
+
+        return [...$calendar, 'day_streak' => $calendar['day_streak'] - 1, 'today_claimed' => false];
     }
 
     /**

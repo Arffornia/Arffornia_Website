@@ -65,6 +65,26 @@ class ProfilePageTest extends ApiTestCase
         $this->actingAs($admin)->get('/profile/Gold')->assertSee('data-profile-online="true"', false);
     }
 
+    public function test_the_word_about_todays_reward_is_for_the_owner_only(): void
+    {
+        $this->player->forceFill(['day_streak' => 3, 'last_streak_date' => '2026-11-30'])->save();
+
+        $this->withUnencryptedCookie('locale', 'en')->get('/profile/Gold')->assertDontSee('See you tomorrow')->assertSee('claimed');
+        $this->actingAs($this->player)->get('/profile/Gold')->assertSee('See you tomorrow');
+    }
+
+    public function test_hiding_online_also_hides_from_others_that_todays_reward_is_claimed(): void
+    {
+        $this->player->forceFill(['day_streak' => 3, 'last_streak_date' => '2026-11-30', 'show_online' => false])->save();
+
+        $seenByOthers = $this->getJson('/api/profile/Gold/overview')->assertOk()->json('streak');
+        $this->player->forceFill(['day_streak' => 2, 'last_streak_date' => '2026-11-29'])->save();
+        $beforeTheClaim = $this->getJson('/api/profile/Gold/overview')->assertOk()->json('streak');
+
+        $this->assertSame($beforeTheClaim['week'], $seenByOthers['week']);
+        $this->assertSame([2, false], [$seenByOthers['day_streak'], $seenByOthers['today_claimed']]);
+    }
+
     public function test_only_the_owner_gets_the_online_switch(): void
     {
         $this->actingAs($this->player)->get('/profile/Gold')
