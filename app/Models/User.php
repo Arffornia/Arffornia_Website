@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MillisecondTime;
 use App\Models\Concerns\HasRoles;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Collection;
@@ -65,6 +66,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUuid($value)
  *
  * @property int|null $solo_progression_id
+ * @property Carbon|null $team_synced_at
  * @property int|null $active_progression_id
  * @property string|null $team_id
  * @property-read Progression|null $activeProgression
@@ -128,7 +130,7 @@ class User extends Authenticatable
     {
         return [
             'money' => 'integer',
-            'team_synced_at' => 'datetime',
+            'team_synced_at' => MillisecondTime::class,
             'last_streak_date' => 'date:Y-m-d',
             'show_in_rankings' => 'boolean',
             'show_online' => 'boolean',

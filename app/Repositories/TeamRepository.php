@@ -6,33 +6,66 @@ use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\Team;
 use App\Models\User;
+use App\Progression\ProgressionStateService;
+use App\Progression\ProgressionUnion;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Ramsey\Uuid\Uuid;
 
 class TeamRepository
 {
+    private const TEAM_CHANGES_LOCK = 1_735_084_800;
+
+    public function __construct(private readonly ProgressionUnion $union) {}
+
     /**
-     * Finds a team by the UUID of its FTB team, or creates it from its founder's progression.
+     * One team change at a time, until the end of the transaction. A lock on the team row would not do: the row does
+     * not exist yet when a team is created, and one change can touch two teams, their founders and their members.
+     * Rows are then locked users first, in id order, and progressions after them, as everywhere else.
      */
-    public function findOrCreateTeam(string $teamUuid, string $teamName, User $founder): Team
+    public function lockTeamChanges(): void
     {
-        // Use restore() to undo a soft delete if the team is being recreated.
-        $team = Team::withTrashed()->where('id', $teamUuid)->first();
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('SELECT pg_advisory_xact_lock(?)', [self::TEAM_CHANGES_LOCK]);
+        }
+    }
 
-        if ($team) {
-            if ($team->trashed()) {
-                $team->restore();
-            }
+    /**
+     * Locks every player a change of these teams can move: their members, their founders, and the members of the
+     * teams those founders created since.
+     *
+     * @param  list<int>  $userIds
+     * @param  list<string>  $teamIds
+     */
+    public function lockPlayersAround(array $userIds, array $teamIds): void
+    {
+        $founderIds = Team::withTrashed()->whereKey($teamIds)->whereNotNull('founder_id')->pluck('founder_id')->all();
+        $playerIds = array_values(array_unique([...$userIds, ...$founderIds]));
+        $teams = Team::withTrashed()->whereIn('founder_id', $playerIds)->select('id');
 
-            return $team;
+        User::where(fn ($query) => $query->whereKey($playerIds)->orWhereIn('team_id', $teamIds)->orWhereIn('team_id', $teams))
+            ->orderBy('id')->lockForUpdate()->pluck('id');
+    }
+
+    /** A soft-deleted team is live again as soon as someone is seen in it. */
+    public function reopen(string $teamUuid): ?Team
+    {
+        $team = Team::withTrashed()->find($teamUuid);
+        if ($team?->trashed()) {
+            $team->restore();
         }
 
-        return DB::transaction(fn () => Team::create([
+        return $team;
+    }
+
+    public function create(string $teamUuid, string $teamName, User $founder): Team
+    {
+        return Team::create([
             'id' => $teamUuid,
             'name' => $teamName,
             'founder_id' => $founder->id,
             'progression_id' => $this->takeOverSoloProgression($founder)->id,
-        ]));
+        ]);
     }
 
     /**
@@ -49,45 +82,53 @@ class TeamRepository
             ]);
         }
 
-        $founder->solo_progression_id = $this->copyOf($progression)->id;
+        $founder->solo_progression_id = $this->union->copyOf($progression)->id;
         $founder->save();
         $founder->unsetRelation('soloProgression');
 
         return $progression;
     }
 
-    /** Nobody is named on the copied goals and the events stay behind, so rankings count each thing once. */
-    private function copyOf(Progression $progression): Progression
+    /**
+     * The team's progression takes the place of the founder's own one, and of nothing else: teams they founded since
+     * keep what they have. One exception: a founder already in a team that started from what they had when they left
+     * this one sees the work there, as if this team had emptied first. Its progression is then the one replaced, and
+     * the founder's own one receives the work too.
+     * The team row goes for good: soft-deleted, it would mark the progression as retired.
+     */
+    public function giveBackToFounder(Team $team): void
     {
-        $copy = $progression->replicate();
-        $copy->save();
+        [$progression, $founder] = [$team->progression, $team->founder];
+        $own = $founder->solo_progression_id === null ? null : Progression::inUse($founder->solo_progression_id);
+        $hadWhenLeaving = $team->founder_progression_id === null ? null : Progression::inUse($team->founder_progression_id);
+        $team->forceDelete();
 
-        DB::table('progression_milestones')->insertUsing(
-            ['progression_id', 'milestone_key', 'completed_at'],
-            DB::table('progression_milestones')->where('progression_id', $progression->id)
-                ->selectRaw('?, milestone_key, completed_at', [$copy->id]),
-        );
-        DB::table('progression_deliveries')->insertUsing(
-            ['progression_id', 'stage_number', 'item', 'count'],
-            DB::table('progression_deliveries')->where('progression_id', $progression->id)
-                ->selectRaw('?, stage_number, item, count', [$copy->id]),
-        );
-
-        return $copy;
+        $replaced = $own;
+        if ($own !== null && $hadWhenLeaving !== null && $founder->team_id !== null
+            && $hadWhenLeaving->id !== $own->id && $hadWhenLeaving->id === $founder->active_progression_id) {
+            $this->union->carry($own, $progression);
+            $replaced = $hadWhenLeaving;
+        }
+        if ($replaced !== null && $replaced->id !== $progression->id) {
+            $this->union->absorb($progression, $replaced);
+            Team::withTrashed()->where('progression_id', $replaced->id)->update(['progression_id' => $progression->id]);
+            User::where('solo_progression_id', $replaced->id)->update(['solo_progression_id' => $progression->id]);
+            User::where('active_progression_id', $replaced->id)->update(['active_progression_id' => $progression->id]);
+        }
+        User::whereKey($founder->id)->whereNull('solo_progression_id')->update(['solo_progression_id' => $progression->id]);
+        User::whereKey($founder->id)->whereNull('team_id')->update(['active_progression_id' => DB::raw('solo_progression_id')]);
     }
 
-    /**
-     * Undoes the take-over. The team row goes for good: soft-deleted, it would mark the progression as retired.
-     */
-    public function giveBackToFounder(Team $team, User $founder): void
+    /** Whether someone other than the founder advanced the team's progression after `$since`. */
+    public function othersAdvancedAfter(Team $team, User $founder, CarbonInterface $since): bool
     {
-        $copyId = $founder->solo_progression_id;
-        $founder->solo_progression_id = $team->progression_id;
-        $founder->active_progression_id = $team->progression_id;
-        $founder->save();
-        $founder->unsetRelation('soloProgression');
-        $team->forceDelete();
-        Progression::whereKey($copyId)->delete();
+        $byAnother = fn (string $column) => fn (Builder $query) => $query->whereNull($column)->orWhere($column, '!=', $founder->uuid);
+
+        return DB::table('progression_milestones')->where('progression_id', $team->progression_id)
+            ->where('completed_at', '>', $since)->where($byAnother('completed_by'))->exists()
+            || DB::table('progression_events')->where('progression_id', $team->progression_id)
+                ->where('type', ProgressionStateService::EVENT_MODULE)
+                ->where('occurred_at', '>', $since)->where($byAnother('actor'))->exists();
     }
 
     /**
@@ -96,19 +137,6 @@ class TeamRepository
     public function findByUuid(string $teamUuid): ?Team
     {
         return Team::find($teamUuid);
-    }
-
-    /**
-     * Performs a soft delete on a team.
-     */
-    public function softDelete(string $teamUuid): bool
-    {
-        $team = $this->findByUuid($teamUuid);
-        if ($team) {
-            return $team->delete();
-        }
-
-        return false;
     }
 
     /**

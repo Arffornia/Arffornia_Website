@@ -96,7 +96,7 @@ class TeamSyncTest extends ApiTestCase
 
         $creator->refresh();
         $this->assertSame([$progressionId, $progressionId], [$creator->solo_progression_id, $creator->active_progression_id]);
-        $this->assertModelMissing((new Progression)->forceFill(['id' => $copyId]));
+        $this->assertSame($progressionId, Progression::findOrFail($copyId)->merged_into_id);
         $this->assertDatabaseMissing('teams', ['id' => $teamUuid]);
     }
 
@@ -111,7 +111,7 @@ class TeamSyncTest extends ApiTestCase
         $this->assertSame($progressionId, $creator->refresh()->active_progression_id);
     }
 
-    public function test_a_friend_who_leaves_last_does_not_take_the_team_progression(): void
+    public function test_a_friend_who_played_on_and_leaves_last_does_not_take_the_team_progression(): void
     {
         $creator = $this->veteran();
         $friend = $this->player();
@@ -120,6 +120,7 @@ class TeamSyncTest extends ApiTestCase
         $this->sync($creator, $teamUuid, 1_000)->assertOk();
         $this->sync($friend, $teamUuid, 1_000)->assertOk();
         $this->sync($creator, null, 2_000)->assertOk();
+        DB::table('progression_milestones')->insert(['progression_id' => $friend->refresh()->active_progression_id, 'milestone_key' => 't2.later', 'completed_at' => now(), 'completed_by' => $friend->uuid]);
 
         $this->sync($friend, null, 3_000)->assertOk();
 
@@ -160,6 +161,7 @@ class TeamSyncTest extends ApiTestCase
         $this->sync($creator, $teamA, 1_000)->assertOk();
         $this->sync($player, $teamA, 1_000)->assertOk();
         $this->sync($creator, null, 1_500)->assertOk();
+        DB::table('progression_milestones')->insert(['progression_id' => $player->refresh()->active_progression_id, 'milestone_key' => 't2.later', 'completed_at' => now(), 'completed_by' => $player->uuid]);
 
         $this->sync($player, $teamB, 2_000)->assertOk();
 

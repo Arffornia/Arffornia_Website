@@ -2,6 +2,7 @@
 
 namespace App\Achievements;
 
+use App\Models\Progression;
 use App\Models\User;
 use App\Models\UserAchievement;
 use Carbon\CarbonImmutable;
@@ -78,7 +79,7 @@ class BackfillService
     private function completionDates(): array
     {
         $dates = [];
-        foreach (DB::table('progression_milestones')->whereNotNull('completed_by')->orderBy('completed_at')->get(['completed_by', 'completed_at']) as $row) {
+        foreach (DB::table('progression_milestones')->whereNotIn('progression_id', Progression::unusedIds())->whereNotNull('completed_by')->orderBy('completed_at')->get(['completed_by', 'completed_at']) as $row) {
             $dates[$row->completed_by][] = (string) $row->completed_at;
         }
 

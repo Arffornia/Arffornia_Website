@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Milestone;
 use App\Models\News;
+use App\Models\Progression;
 use App\Models\ProgressionGraph;
 use App\Models\Stage;
 use App\Models\User;
@@ -54,6 +55,7 @@ class HomeRepository
             return collect();
         }
         $counts = DB::table('progression_milestones')->whereIn('milestone_key', array_keys($snapshot->milestones))->whereNotNull('completed_by')
+            ->whereNotIn('progression_id', Progression::unusedIds())
             ->select('completed_by', DB::raw('count(*) as completed'))->groupBy('completed_by')
             ->pluck('completed', 'completed_by');
 
@@ -65,6 +67,7 @@ class HomeRepository
     {
         $count = 'cast('.DB::getQueryGrammar()->wrap('payload->count').' as bigint)';
         $counts = DB::table('progression_events')->where('type', ProgressionStateService::EVENT_MODULE)->whereNotNull('actor')
+            ->whereNotIn('progression_id', Progression::unusedIds())
             ->select('actor', DB::raw("sum({$count}) as delivered"))->groupBy('actor')
             ->havingRaw("sum({$count}) > 0")
             ->pluck('delivered', 'actor');

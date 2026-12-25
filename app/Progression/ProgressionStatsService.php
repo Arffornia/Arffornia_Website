@@ -39,7 +39,7 @@ class ProgressionStatsService
         $doneBy = $this->states->countedCompletions($snapshot)->get(['progression_id', 'milestone_key'])
             ->groupBy('progression_id')->map(fn ($rows) => array_flip($rows->pluck('milestone_key')->all()));
         $waiting = [];
-        Progression::query()->select(['id', 'open_stage', 'max_stage_id'])->orderBy('id')->chunkById(500, function ($progressions) use ($snapshot, $doneBy, &$perStage, &$total, &$waiting) {
+        Progression::query()->whereNull('merged_into_id')->select(['id', 'open_stage', 'max_stage_id'])->orderBy('id')->chunkById(500, function ($progressions) use ($snapshot, $doneBy, &$perStage, &$total, &$waiting) {
             foreach ($progressions as $progression) {
                 $stage = $this->states->openStage($progression, $snapshot);
                 $perStage[$stage] = ($perStage[$stage] ?? 0) + 1;
@@ -57,7 +57,7 @@ class ProgressionStatsService
         });
 
         $active = (int) $this->states->countedCompletions($snapshot)->distinct()->count('progression_id');
-        $completions = DB::table('progression_milestones')->select('milestone_key', DB::raw('count(*) as completed'))
+        $completions = DB::table('progression_milestones')->whereNotIn('progression_id', Progression::unusedIds())->select('milestone_key', DB::raw('count(*) as completed'))
             ->groupBy('milestone_key')->pluck('completed', 'milestone_key');
 
         $milestones = [];
@@ -126,6 +126,7 @@ class ProgressionStatsService
     {
         $opened = DB::table('progression_events as e')
             ->join('progressions as p', 'p.id', '=', 'e.progression_id')
+            ->whereNull('p.merged_into_id')
             ->leftJoin('progression_events as prev', function ($join) use ($number) {
                 $join->on('prev.progression_id', '=', 'e.progression_id')
                     ->where('prev.type', ProgressionStateService::EVENT_STAGE)

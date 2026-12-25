@@ -28,3 +28,11 @@ paths:
   counted. Exception: the Prometheus counter `arffornia_progression_milestones_completed_total` counts every row, since
   a counter must never drop after a publish. The stats rank is per progression (ties share a rank); the home board
   is per player (`completed_by`). A board with fewer than three players shows the empty spots as "free spot" columns.
+- Team changes (`TeamService`, `ProgressionUnion`): a new team takes its founder's own progression (the game ties
+  machines to its id) and the founder keeps a copy. The founder gets it back when the team empties if they left last by
+  `observed_at`, never by arrival order, or if nobody else advanced it since. Both sides are then united, and the
+  progression no longer used stays with `merged_into_id` set: its id answers for the one that replaced it
+  (`Progression::inUse`), rankings and statistics skip it (`Progression::unusedIds`). Never delete a progression.
+  What a team gives back replaces its founder's own progression only, never the ones of teams they founded since,
+  except the team they are in when it started from what they had on leaving. Copies are not followed.
+  A copy inherits deliveries as `module_carried` events, which is how a union counts each delivery once.
