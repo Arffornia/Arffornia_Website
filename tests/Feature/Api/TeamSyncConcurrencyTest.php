@@ -105,7 +105,7 @@ class TeamSyncConcurrencyTest extends ApiTestCase
     private function inParallel(array $calls): array
     {
         DB::disconnect();
-        $startAt = microtime(true) + 0.1;
+        $startAt = microtime(true) + 0.3;
         $children = [];
         foreach ($calls as $call) {
             $answer = tempnam(sys_get_temp_dir(), 'team');
@@ -113,7 +113,7 @@ class TeamSyncConcurrencyTest extends ApiTestCase
             if ($pid === 0) {
                 try {
                     DB::reconnect();
-                    time_sleep_until($startAt);
+                    usleep((int) max(0, ($startAt - microtime(true)) * 1_000_000));
                     file_put_contents($answer, $call() ? 'done' : 'refused');
                     DB::disconnect();
                 } catch (\Throwable $e) {
