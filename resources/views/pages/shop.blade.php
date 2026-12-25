@@ -9,9 +9,9 @@
 
 @section('content')
     <div class="ui-wrap ui-page shop-wrapper">
-        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="__('shop.title')" :lead="__('shop.lead')" />
+        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="$hasItems ? __('shop.title') : __('shop.empty_title')" :lead="$hasItems ? __('shop.lead') : __('shop.empty_lead')" />
 
-        <div class="shop-content-container">
+        <div @class(['shop-content-container', 'shop-content-container--crates-only' => ! $hasItems])>
             <div class="shop">
                 <x-ui.panel as="section" lines class="shop-section crates">
                     <h2 class="section-title ui-h3">{{ __('shop.crates.title') }}</h2>
@@ -106,6 +106,7 @@
                 @endif
             </div>
 
+            @if ($hasItems)
             <aside class="details-panel-container" aria-label="{{ __('shop.details') }}">
                 <x-ui.panel lines id="item-details-panel">
                     <x-ui.eyebrow>{{ __('shop.details') }}</x-ui.eyebrow>
@@ -133,10 +134,12 @@
                     </div>
                 </x-ui.panel>
             </aside>
+            @endif
         </div>
     </div>
 @endsection
 
+@if ($hasItems)
 @section('script')
     <script>
         window.AppData = {
@@ -150,3 +153,4 @@
     </script>
     @vite(['resources/js/shop.js'])
 @endsection
+@endif

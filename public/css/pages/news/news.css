@@ -19,7 +19,6 @@
 .news-card--lead h2 { font-size: 32px; line-height: 1.15; }
 .news-card--lead .news-card__excerpt { font-size: 15px; }
 
-.news-empty { padding: 34px; color: var(--ui-muted); }
 
 /* Single news */
 .news-hero { position: relative; min-height: 420px; display: flex; align-items: flex-end; overflow: hidden; clip-path: var(--ui-chamfer); --ui-cut: 14px; background: #1a131c; }
