@@ -23,6 +23,9 @@ class ProgressionStateService
 
     public const EVENT_STAGE = 'stage_opened';
 
+    /** A delivery a copy inherited from the progression it was made of ({@see ProgressionUnion}): counted there, not here. */
+    public const EVENT_CARRIED = 'module_carried';
+
     public function __construct(
         private readonly SnapshotStore $snapshots,
         private readonly TeamRepository $teams,
@@ -40,7 +43,7 @@ class ProgressionStateService
     public function countedCompletions(?Snapshot $snapshot = null): Builder
     {
         $snapshot ??= $this->snapshots->current();
-        $query = DB::table('progression_milestones');
+        $query = DB::table('progression_milestones')->whereNotIn('progression_id', Progression::unusedIds());
 
         return $snapshot === null ? $query->whereRaw('1 = 0') : $query->whereIn('milestone_key', array_keys($snapshot->milestones));
     }
@@ -118,6 +121,10 @@ class ProgressionStateService
     {
         return DB::transaction(function () use ($progression, $events, $snapshot) {
             $progression = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
+            // A team change may have replaced it while this call waited for the lock.
+            if ($progression->merged_into_id !== null) {
+                return $this->apply(Progression::findOrFail($progression->merged_into_id), $events, $snapshot);
+            }
             if ($this->teams->isProgressionRetired($progression->id)) {
                 return ['retired' => true, 'results' => []];
             }

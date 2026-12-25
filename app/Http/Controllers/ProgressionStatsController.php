@@ -73,7 +73,7 @@ class ProgressionStatsController extends Controller
 
     public function show(string $progression): JsonResponse
     {
-        $found = Progression::find($progression);
+        $found = Progression::inUse($progression);
         if ($found === null || ! $this->visibility->canSee($found)) {
             return response()->json(['message' => __('api.progression.not_found')], Response::HTTP_NOT_FOUND);
         }

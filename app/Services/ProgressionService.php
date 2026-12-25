@@ -75,17 +75,18 @@ class ProgressionService
 
         DB::transaction(function () use ($user, $progression, $firstStageId) {
             if ($progression) {
-                $locked = Progression::whereKey($progression->id)->lockForUpdate()->firstOrFail();
-                DB::table('progression_milestones')->where('progression_id', $locked->id)->delete();
-                DB::table('progression_deliveries')->where('progression_id', $locked->id)->delete();
-                DB::table('progression_events')->where('progression_id', $locked->id)->delete();
-                $locked->forceFill([
-                    'completed_milestones' => [],
-                    'current_milestone_id' => null,
-                    'open_stage' => null,
-                    'evaluated_version' => null,
-                    'max_stage_id' => $firstStageId,
-                ])->save();
+                foreach (Progression::whereKey($this->withFounderCopy($progression))->orderBy('id')->lockForUpdate()->get() as $locked) {
+                    DB::table('progression_milestones')->where('progression_id', $locked->id)->delete();
+                    DB::table('progression_deliveries')->where('progression_id', $locked->id)->delete();
+                    DB::table('progression_events')->where('progression_id', $locked->id)->delete();
+                    $locked->forceFill([
+                        'completed_milestones' => [],
+                        'current_milestone_id' => null,
+                        'open_stage' => null,
+                        'evaluated_version' => null,
+                        'max_stage_id' => $firstStageId,
+                    ])->save();
+                }
             }
             $this->paths->reset($user);
         });
@@ -95,6 +96,20 @@ class ProgressionService
         Log::info('Player reset to a new player\'s.', ['scope' => $scope, 'progression_id' => $progression?->id, 'user_uuid' => $user->uuid, 'by' => $actor]);
 
         return ['reset' => true, 'progression_id' => $progression?->id];
+    }
+
+    /**
+     * The copy a founder keeps while in their team joins the team's progression again when they leave last: left as
+     * it is, it would bring back what the reset removed.
+     *
+     * @return list<int>
+     */
+    private function withFounderCopy(Progression $progression): array
+    {
+        $founderId = Team::where('progression_id', $progression->id)->value('founder_id');
+        $copyId = User::whereKey($founderId)->where('active_progression_id', $progression->id)->value('solo_progression_id');
+
+        return array_values(array_filter([$progression->id, $copyId]));
     }
 
     /**

@@ -2,24 +2,19 @@
 
 namespace App\Services;
 
+use App\Models\Team;
 use App\Models\User;
 use App\Repositories\TeamRepository;
-use App\Repositories\UserRepository;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class TeamService
 {
-    protected TeamRepository $teamRepository;
+    // Other code locks a player or a progression on its own: a deadlock with it is replayed, not answered with an error.
+    private const ATTEMPTS = 3;
 
-    protected UserRepository $userRepository;
-
-    public function __construct(TeamRepository $teamRepository, UserRepository $userRepository)
-    {
-        $this->teamRepository = $teamRepository;
-        $this->userRepository = $userRepository;
-    }
+    public function __construct(private readonly TeamRepository $teamRepository) {}
 
     /**
      * Sets a player's team to what the game server observed at $observedAt. Idempotent: replaying
@@ -30,40 +25,31 @@ class TeamService
     public function syncPlayerTeam(string $playerUuid, ?string $teamUuid, ?string $teamName, CarbonInterface $observedAt, ?string $ownerUuid = null): bool
     {
         return DB::transaction(function () use ($playerUuid, $teamUuid, $teamName, $observedAt, $ownerUuid) {
-            $user = User::where('uuid', $playerUuid)->lockForUpdate()->first();
+            $this->teamRepository->lockTeamChanges();
+            $user = User::where('uuid', $playerUuid)->first();
             if (! $user) {
                 Log::error('TeamService: User not found for UUID '.$playerUuid);
 
                 return false;
             }
-
             if ($user->team_synced_at !== null && $observedAt->lessThanOrEqualTo($user->team_synced_at)) {
                 return true;
             }
 
-            // The old team first: a founder who leaves it empty brings its progression into the new one.
-            if ($user->team_id !== null && $user->team_id !== $teamUuid) {
-                $previousTeamId = $user->team_id;
-                $user->team_id = null;
-                $user->active_progression_id = $user->solo_progression_id;
-                $user->save();
-                $this->closeIfEmpty($previousTeamId, $user);
-            }
+            $owner = $teamUuid === null || $ownerUuid === null || $ownerUuid === $playerUuid ? null : User::where('uuid', $ownerUuid)->first();
+            $this->teamRepository->lockPlayersAround(
+                array_values(array_filter([$user->id, $owner?->id])),
+                array_values(array_filter([$user->team_id, $owner?->team_id, $teamUuid])),
+            );
 
             if ($teamUuid === null) {
-                $user->active_progression_id = $user->solo_progression_id;
+                $this->takeOut($user, null, $observedAt);
             } else {
-                $owner = $ownerUuid === null || $ownerUuid === $playerUuid ? null : User::where('uuid', $ownerUuid)->lockForUpdate()->first();
-                $team = $this->teamRepository->findOrCreateTeam($teamUuid, $teamName ?? $teamUuid, $owner ?? $user);
-                $user->team_id = $team->id;
-                $user->active_progression_id = $team->progression_id;
+                $this->putIn($user, $teamUuid, $teamName ?? $teamUuid, $observedAt, $owner);
             }
 
-            $user->team_synced_at = $observedAt;
-            $user->save();
-
             return true;
-        });
+        }, self::ATTEMPTS);
     }
 
     public function handlePlayerJoin(string $playerUuid, string $teamUuid, string $teamName): bool
@@ -76,44 +62,107 @@ class TeamService
         return $this->syncPlayerTeam($playerUuid, null, null, now());
     }
 
-    private function closeIfEmpty(string $teamId, User $lastMember): void
+    /** The old team is left first: a founder who leaves it empty brings its progression into the new one. */
+    private function putIn(User $user, string $teamUuid, string $teamName, CarbonInterface $observedAt, ?User $owner): void
     {
-        if (User::where('team_id', $teamId)->exists()) {
+        $this->takeOut($user, $teamUuid, $observedAt);
+
+        $team = $this->teamRepository->reopen($teamUuid);
+        if ($team === null && $owner !== null && ($owner->team_synced_at === null || $owner->team_synced_at->lessThanOrEqualTo($observedAt))) {
+            // Seeing them own this team is seeing them in it, whatever team they were in before.
+            $this->putIn($owner, $teamUuid, $teamName, $observedAt, null);
+            $team = $this->teamRepository->findByUuid($teamUuid);
+        }
+        $user->refresh();
+        $team ??= $this->teamRepository->create($teamUuid, $teamName, $user);
+        if ($team->founder_id === $user->id && $team->founder_left_at !== null) {
+            $team->update(['founder_left_at' => null, 'founder_progression_id' => null]);
+        }
+
+        $user->forceFill(['team_id' => $team->id, 'active_progression_id' => $team->progression_id, 'team_synced_at' => $observedAt])->save();
+    }
+
+    /** Puts the player back on their own progression, unless they are in $exceptTeam already. */
+    private function takeOut(User $user, ?string $exceptTeam, CarbonInterface $observedAt): void
+    {
+        // Closing a team moves its founder, who may be this player.
+        $user->refresh();
+        if ($user->team_id !== null && $user->team_id === $exceptTeam) {
             return;
         }
 
-        $team = $this->teamRepository->findByUuid($teamId);
-        if ($team !== null && $team->founder_id === $lastMember->id) {
-            $this->teamRepository->giveBackToFounder($team, $lastMember);
-            Log::info('Team '.$teamId.' is empty: its progression went back to its founder.');
+        $team = $user->team_id === null ? null : $this->teamRepository->findByUuid($user->team_id);
+        $user->forceFill(['team_id' => null, 'active_progression_id' => $user->solo_progression_id, 'team_synced_at' => $observedAt])->save();
+        if ($team !== null) {
+            $this->recordDeparture($team, $user, $observedAt);
+            $this->closeIfEmpty($team);
+        }
+    }
+
+    private function recordDeparture(Team $team, User $user, CarbonInterface $observedAt): void
+    {
+        if ($team->founder_id === $user->id) {
+            $team->update(['founder_left_at' => $observedAt, 'founder_progression_id' => $user->solo_progression_id]);
+        } elseif ($team->others_left_at === null || $observedAt->greaterThan($team->others_left_at)) {
+            $team->update(['others_left_at' => $observedAt]);
+        }
+    }
+
+    private function closeIfEmpty(Team $team): void
+    {
+        if (User::where('team_id', $team->id)->exists()) {
+            return;
+        }
+
+        if ($this->belongsToFounder($team)) {
+            $this->teamRepository->giveBackToFounder($team);
+            Log::info('Team '.$team->id.' is empty: its progression went back to its founder.');
 
             return;
         }
 
-        $this->teamRepository->softDelete($teamId);
-        Log::info('Team '.$teamId.' has been soft-deleted as it is now empty.');
+        $team->delete();
+        Log::info('Team '.$team->id.' has been soft-deleted as it is now empty.');
     }
 
     /**
-     * Handles disbanding a team.
+     * The founder of an empty team gets its progression when they were the last one in it by the observed times, not by
+     * the order the calls arrived. A departure can also be observed late, at the player's next login: with nothing done
+     * by anyone else since the founder left, there is nobody's work to keep from them.
      */
-    public function handleTeamDisband(string $teamUuid): bool
+    private function belongsToFounder(Team $team): bool
     {
-        $team = $this->teamRepository->findByUuid($teamUuid);
-        if (! $team) {
+        $founder = $team->founder;
+        if ($founder === null) {
             return false;
         }
 
-        // Reassign all members to their solo progression
-        User::where('team_id', $team->id)->chunkById(100, function ($members) {
-            foreach ($members as $member) {
-                $member->team_id = null;
-                $member->active_progression_id = $member->solo_progression_id;
-                $member->save();
-            }
-        });
+        return $team->founder_left_at === null || $team->others_left_at === null
+            || $team->others_left_at->lessThanOrEqualTo($team->founder_left_at)
+            || ! $this->teamRepository->othersAdvancedAfter($team, $founder, $team->founder_left_at);
+    }
 
-        // Soft delete the team
-        return $this->teamRepository->softDelete($team->id);
+    /**
+     * Handles disbanding a team: everyone leaves it at once.
+     */
+    public function handleTeamDisband(string $teamUuid): bool
+    {
+        return DB::transaction(function () use ($teamUuid) {
+            $this->teamRepository->lockTeamChanges();
+            $team = $this->teamRepository->findByUuid($teamUuid);
+            if (! $team) {
+                return false;
+            }
+            $this->teamRepository->lockPlayersAround([], [$teamUuid]);
+
+            $now = now();
+            foreach (User::where('team_id', $teamUuid)->orderBy('id')->get() as $member) {
+                $member->forceFill(['team_id' => null, 'active_progression_id' => $member->solo_progression_id])->save();
+                $this->recordDeparture($team, $member, $now);
+            }
+            $this->closeIfEmpty($team);
+
+            return true;
+        }, self::ATTEMPTS);
     }
 }

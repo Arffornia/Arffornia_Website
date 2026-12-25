@@ -45,7 +45,7 @@ class ProgressionController extends Controller
     /** A progression by id; a private one answers as a missing one (spec 019). */
     public function getProgressionById(string $progression): JsonResponse
     {
-        $progression = Progression::find($progression);
+        $progression = Progression::inUse($progression);
         if ($progression === null || ! $this->visibility->canSee($progression)) {
             return response()->json(['message' => __('api.progression.not_found')], Response::HTTP_NOT_FOUND);
         }

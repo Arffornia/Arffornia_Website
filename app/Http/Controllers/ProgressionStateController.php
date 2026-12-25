@@ -27,7 +27,7 @@ class ProgressionStateController extends Controller
     /** A private progression answers exactly as a missing one. */
     public function show(string $progression): JsonResponse
     {
-        return $this->stateOf(Progression::find($progression));
+        return $this->stateOf(Progression::inUse($progression));
     }
 
     private function stateOf(?Progression $progression): JsonResponse
@@ -91,7 +91,7 @@ class ProgressionStateController extends Controller
 
         return response()->json([
             'results' => $outcome['results'],
-            'state' => $this->states->state($progression->refresh()),
+            'state' => $this->states->state(Progression::inUse($progression->id) ?? $progression),
         ]);
     }
 

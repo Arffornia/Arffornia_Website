@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\Progression;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -66,6 +67,7 @@ class MachineProgressionTest extends ApiTestCase
         $this->sync($player, $teamUuid, 1_000)->assertOk();
         $this->sync($creator, null, 1_500)->assertOk();
         $teamProgressionId = Team::find($teamUuid)->progression_id;
+        DB::table('progression_milestones')->insert(['progression_id' => $teamProgressionId, 'milestone_key' => 't2.later', 'completed_at' => now(), 'completed_by' => $player->uuid]);
 
         $this->sync($player, null, 2_000)->assertOk();
 
