@@ -27,6 +27,7 @@ class TeamController extends Controller
             'player_uuid' => 'required|string|size:32',
             'team_uuid' => 'present|nullable|string|uuid',
             'team_name' => 'required_with:team_uuid|nullable|string|max:255',
+            'team_owner_uuid' => 'nullable|string|size:32',
             'observed_at' => 'required|integer|min:0',
         ]);
 
@@ -36,7 +37,7 @@ class TeamController extends Controller
 
         $data = $validator->validated();
         $observedAt = Carbon::createFromTimestampMs($data['observed_at']);
-        $success = $this->teamService->syncPlayerTeam($data['player_uuid'], $data['team_uuid'], $data['team_name'] ?? null, $observedAt);
+        $success = $this->teamService->syncPlayerTeam($data['player_uuid'], $data['team_uuid'], $data['team_name'] ?? null, $observedAt, $data['team_owner_uuid'] ?? null);
 
         if ($success) {
             return response()->json(['message' => __('api.team.synced')], Response::HTTP_OK);

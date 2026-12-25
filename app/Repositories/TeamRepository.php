@@ -5,19 +5,16 @@ namespace App\Repositories;
 use App\Models\Progression;
 use App\Models\Stage;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
 
 class TeamRepository
 {
     /**
-     * Finds a team by its UUID or creates it if it doesn't exist.
-     * Creation includes a new progression entity.
-     *
-     * @param  string  $teamUuid  The UUID of the FTB team.
-     * @param  string  $teamName  The name of the team.
+     * Finds a team by the UUID of its FTB team, or creates it from its founder's progression.
      */
-    public function findOrCreateTeam(string $teamUuid, string $teamName): Team
+    public function findOrCreateTeam(string $teamUuid, string $teamName, User $founder): Team
     {
         // Use restore() to undo a soft delete if the team is being recreated.
         $team = Team::withTrashed()->where('id', $teamUuid)->first();
@@ -30,25 +27,67 @@ class TeamRepository
             return $team;
         }
 
-        // If the team doesn't exist at all, create it within a transaction
-        return DB::transaction(function () use ($teamUuid, $teamName) {
-            $startStage = Stage::where('number', 1)->firstOrFail();
+        return DB::transaction(fn () => Team::create([
+            'id' => $teamUuid,
+            'name' => $teamName,
+            'founder_id' => $founder->id,
+            'progression_id' => $this->takeOverSoloProgression($founder)->id,
+        ]));
+    }
 
-            // 1. Create the progression for the team
-            $progression = Progression::create([
-                'max_stage_id' => $startStage->id,
+    /**
+     * The team gets the founder's own progression, not a copy: the game ties every machine they placed to its id.
+     * The founder keeps a copy to go back to.
+     */
+    private function takeOverSoloProgression(User $founder): Progression
+    {
+        $progression = $founder->soloProgression;
+        if ($progression === null) {
+            return Progression::create([
+                'max_stage_id' => Stage::where('number', 1)->firstOrFail()->id,
                 'completed_milestones' => [],
             ]);
+        }
 
-            // 2. Create the team
-            $newTeam = Team::create([
-                'id' => $teamUuid,
-                'name' => $teamName,
-                'progression_id' => $progression->id,
-            ]);
+        $founder->solo_progression_id = $this->copyOf($progression)->id;
+        $founder->save();
+        $founder->unsetRelation('soloProgression');
 
-            return $newTeam;
-        });
+        return $progression;
+    }
+
+    /** Nobody is named on the copied goals and the events stay behind, so rankings count each thing once. */
+    private function copyOf(Progression $progression): Progression
+    {
+        $copy = $progression->replicate();
+        $copy->save();
+
+        DB::table('progression_milestones')->insertUsing(
+            ['progression_id', 'milestone_key', 'completed_at'],
+            DB::table('progression_milestones')->where('progression_id', $progression->id)
+                ->selectRaw('?, milestone_key, completed_at', [$copy->id]),
+        );
+        DB::table('progression_deliveries')->insertUsing(
+            ['progression_id', 'stage_number', 'item', 'count'],
+            DB::table('progression_deliveries')->where('progression_id', $progression->id)
+                ->selectRaw('?, stage_number, item, count', [$copy->id]),
+        );
+
+        return $copy;
+    }
+
+    /**
+     * Undoes the take-over. The team row goes for good: soft-deleted, it would mark the progression as retired.
+     */
+    public function giveBackToFounder(Team $team, User $founder): void
+    {
+        $copyId = $founder->solo_progression_id;
+        $founder->solo_progression_id = $team->progression_id;
+        $founder->active_progression_id = $team->progression_id;
+        $founder->save();
+        $founder->unsetRelation('soloProgression');
+        $team->forceDelete();
+        Progression::whereKey($copyId)->delete();
     }
 
     /**
