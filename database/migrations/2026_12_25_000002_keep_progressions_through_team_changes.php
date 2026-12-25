@@ -44,6 +44,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('progressions', function (Blueprint $table) {
+            $table->dropIndex(['merged_into_id']);
+            $table->dropIndex(['copied_from_id']);
             $table->dropConstrainedForeignId('merged_into_id');
             $table->dropConstrainedForeignId('copied_from_id');
         });
