@@ -1,5 +1,6 @@
 /* Shop (direction 6): crates and item cards on the left, the selected item in a sticky panel on the right. */
 .shop-content-container { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.shop-content-container--crates-only { grid-template-columns: minmax(0, 1fr); }
 .shop { display: grid; gap: 34px; min-width: 0; }
 
 .shop-section .section-title { margin-bottom: 14px; }

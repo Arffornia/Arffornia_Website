@@ -26,5 +26,7 @@ return [
     'eyebrow' => 'Boutique',
     'title' => 'Cosmétiques et coffres',
     'lead' => 'Tout ici est pour le style ou le confort : rien n’accélère la progression. Choisis un article pour le voir.',
+    'empty_title' => 'Coffres',
+    'empty_lead' => 'Aucun article en vente pour l’instant. Voici ce que donnent les coffres, ouverts avec des clés gagnées en jouant.',
     'details' => 'Article choisi',
 ];

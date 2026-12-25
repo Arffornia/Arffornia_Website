@@ -40,10 +40,13 @@ class ShopController extends Controller
      */
     private function loadShop(?int $initialItemId = null): View
     {
+        $newestItems = $this->shopItemsService->getNewest(6);
+
         return view(
             'pages.shop',
             [
-                'newestItems' => $this->shopItemsService->getNewest(6),
+                'hasItems' => $newestItems->isNotEmpty(),
+                'newestItems' => $newestItems,
                 'saleItems' => $this->shopItemsService->getDiscounts(6),
                 'bestSellerItems' => $this->shopItemsService->getBestSellers(6),
                 'initialItemId' => $initialItemId,

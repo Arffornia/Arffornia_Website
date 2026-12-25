@@ -26,5 +26,7 @@ return [
     'eyebrow' => 'Shop',
     'title' => 'Cosmetics and crates',
     'lead' => 'Everything here is for looks or comfort: nothing speeds up the progression. Pick an item to see it.',
+    'empty_title' => 'Crates',
+    'empty_lead' => 'Nothing on sale for now. Here is what the crates give, opened with keys you earn by playing.',
     'details' => 'Selected item',
 ];

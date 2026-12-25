@@ -44,6 +44,7 @@
                 </div>
             </x-ui.panel>
 
+            @unless ($isClosed && $allTimeTop->isEmpty())
             <div class="leaderboards-column">
                 <x-ui.panel as="section" class="leaderboard">
                     <h2 class="ui-h3">{{ __('vote.monthly_leaderboard') }}</h2>
@@ -80,6 +81,7 @@
                     @endif
                 </x-ui.panel>
             </div>
+            @endunless
         </div>
     </div>
 @endsection

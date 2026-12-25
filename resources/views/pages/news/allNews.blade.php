@@ -11,7 +11,11 @@
         <x-ui.page-head :eyebrow="__('news.eyebrow')" :title="__('news.all')" :lead="__('news.lead')" />
 
         @if ($newsList->isEmpty())
-            <x-ui.panel class="news-empty">{{ __('news.empty') }}</x-ui.panel>
+            <x-ui.panel class="ui-empty">
+                <x-ui.hex as="span"><x-ui.px-icon name="scroll" /></x-ui.hex>
+                <p>{{ __('news.empty') }}</p>
+                <x-ui.button :href="config('site.discord_url')" size="sm" target="_blank" rel="noopener">{{ __('news.empty_discord') }}</x-ui.button>
+            </x-ui.panel>
         @else
             <div class="news-grid">
                 @foreach ($newsList as $news)
