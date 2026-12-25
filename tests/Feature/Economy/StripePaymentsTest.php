@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Payments\Payments;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\ApiRequestor;
 use Tests\Feature\Api\ApiTestCase;
 use Tests\Support\FakeStripeHttpClient;
@@ -390,5 +391,33 @@ class StripePaymentsTest extends ApiTestCase
     {
         $this->get('/shop/arffs')->assertOk()->assertSee('1,200 Arffs')->assertSee('5.00 €')->assertSee('15.00 €');
         $this->withUnencryptedCookie('locale', 'fr')->get('/shop/arffs')->assertOk()->assertSee('5,00 €');
+    }
+
+    public static function locales(): array
+    {
+        return ['en' => ['en', 'Sales are not open yet.'], 'fr' => ['fr', 'Les ventes ne sont pas encore ouvertes.']];
+    }
+
+    #[DataProvider('locales')]
+    public function test_while_sales_are_closed_the_packs_page_says_so_and_offers_nothing_to_click(string $locale, string $closed): void
+    {
+        config(['payments.enabled' => false]);
+
+        foreach ([null, $this->player()] as $viewer) {
+            $viewer === null ?: $this->actingAs($viewer);
+            $content = $this->withUnencryptedCookie('locale', $locale)->get('/shop/arffs')->assertOk()->getContent();
+
+            $this->assertSame(1, substr_count($content, $closed));
+            $this->assertStringNotContainsString('/shop/checkout', $content);
+            $this->assertStringNotContainsString(__('payments.buy', [], $locale).'<', $content);
+            $this->assertStringNotContainsString(__('payments.login', [], $locale), $content);
+        }
+    }
+
+    public function test_while_sales_are_open_a_visitor_signs_in_and_a_player_buys(): void
+    {
+        $this->withUnencryptedCookie('locale', 'en')->get('/shop/arffs')->assertSee('Sign in to buy')->assertDontSee('Sales are not open yet.');
+        $this->actingAs($this->player())->withUnencryptedCookie('locale', 'en')->get('/shop/arffs')
+            ->assertSee(route('shop.checkout', ['product' => 'arffs_small']), false)->assertDontSee('Sign in to buy');
     }
 }

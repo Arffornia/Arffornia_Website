@@ -24,18 +24,20 @@
                     @if ($product['type'] === 'supporter')
                         <p class="arffs-pack__note">{{ __('payments.supporter_note') }}</p>
                     @endif
-                    @auth
-                        <form method="POST" action="{{ route('shop.checkout', ['product' => $key]) }}" class="arffs-pack__form">
-                            @csrf
-                            <label class="arffs-pack__waiver">
-                                <input type="checkbox" name="waiver" value="1" required @disabled(! $enabled)>
-                                <span>{{ __('payments.waiver') }}</span>
-                            </label>
-                            <x-ui.button type="submit" :disabled="! $enabled">{{ __('payments.buy') }}</x-ui.button>
-                        </form>
-                    @else
-                        <x-ui.button :href="route('login')" variant="ghost">{{ __('payments.login') }}</x-ui.button>
-                    @endauth
+                    @if ($enabled)
+                        @auth
+                            <form method="POST" action="{{ route('shop.checkout', ['product' => $key]) }}" class="arffs-pack__form">
+                                @csrf
+                                <label class="arffs-pack__waiver">
+                                    <input type="checkbox" name="waiver" value="1" required>
+                                    <span>{{ __('payments.waiver') }}</span>
+                                </label>
+                                <x-ui.button type="submit">{{ __('payments.buy') }}</x-ui.button>
+                            </form>
+                        @else
+                            <x-ui.button :href="route('login')" variant="ghost">{{ __('payments.login') }}</x-ui.button>
+                        @endauth
+                    @endif
                 </x-ui.panel>
             @endforeach
         </div>
