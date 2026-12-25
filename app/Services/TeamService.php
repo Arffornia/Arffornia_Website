@@ -75,7 +75,7 @@ class TeamService
         }
         $user->refresh();
         $team ??= $this->teamRepository->create($teamUuid, $teamName, $user);
-        if ($team->founder_id === $user->id && $team->founder_left_at !== null) {
+        if ($team->founder_id === $user->id) {
             $team->update(['founder_left_at' => null, 'founder_progression_id' => null]);
         }
 
@@ -128,7 +128,8 @@ class TeamService
     /**
      * The founder of an empty team gets its progression when they were the last one in it by the observed times, not by
      * the order the calls arrived. A departure can also be observed late, at the player's next login: with nothing done
-     * by anyone else since the founder left, there is nobody's work to keep from them.
+     * by anyone else since the founder left, there is nobody's work to keep from them. Without a known time, as for a
+     * founder gone before the times were kept, that is asked for the whole life of the team.
      */
     private function belongsToFounder(Team $team): bool
     {
@@ -137,9 +138,13 @@ class TeamService
             return false;
         }
 
-        return $team->founder_left_at === null || $team->others_left_at === null
-            || $team->others_left_at->lessThanOrEqualTo($team->founder_left_at)
-            || ! $this->teamRepository->othersAdvancedAfter($team, $founder, $team->founder_left_at);
+        $leftAt = $team->founder_left_at;
+        if ($leftAt !== null && ($team->others_left_at === null || $team->others_left_at->lessThanOrEqualTo($leftAt))) {
+            return true;
+        }
+        $since = $leftAt ?? $team->created_at;
+
+        return $since !== null && ! $this->teamRepository->othersAdvancedAfter($team, $founder, $since);
     }
 
     /**

@@ -33,4 +33,6 @@ paths:
   `observed_at`, never by arrival order, or if nobody else advanced it since. Both sides are then united, and the
   progression no longer used stays with `merged_into_id` set: its id answers for the one that replaced it
   (`Progression::inUse`), rankings and statistics skip it (`Progression::unusedIds`). Never delete a progression.
+  What a team gives back replaces its founder's own progression only, never the ones of teams they founded since,
+  except the team they are in when it started from what they had on leaving. Copies are not followed.
   A copy inherits deliveries as `module_carried` events, which is how a union counts each delivery once.

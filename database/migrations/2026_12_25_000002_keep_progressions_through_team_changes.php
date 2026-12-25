@@ -15,28 +15,27 @@ return new class extends Migration
             $table->foreignId('founder_progression_id')->nullable()->constrained('progressions')->nullOnDelete();
         });
         Schema::table('progressions', function (Blueprint $table) {
-            $table->foreignId('copied_from_id')->nullable()->index()->constrained('progressions')->nullOnDelete();
             $table->foreignId('merged_into_id')->nullable()->index()->constrained('progressions')->nullOnDelete();
         });
 
         $this->describeTeamsAlreadyFounded();
     }
 
-    /** Each new team left its founder a copy, so going back from the newest team gives the copy each one left. */
+    /**
+     * Each new team left its founder a copy, so going back from the newest team gives the copy each one left. When the
+     * founder left was not kept: `founder_left_at` stays null and can be filled in by hand.
+     */
     private function describeTeamsAlreadyFounded(): void
     {
         $teams = DB::table('teams')->join('users', 'users.id', '=', 'teams.founder_id')
             ->orderByDesc('teams.created_at')->orderByDesc('teams.id')
-            ->get(['teams.id', 'teams.founder_id', 'teams.progression_id', 'users.team_id', 'users.team_synced_at', 'users.solo_progression_id']);
+            ->get(['teams.id', 'teams.founder_id', 'teams.progression_id', 'users.team_id', 'users.solo_progression_id']);
         $copies = [];
         foreach ($teams as $team) {
             $copyId = $copies[$team->founder_id] ?? $team->solo_progression_id;
             $copies[$team->founder_id] = $team->progression_id;
-            if ($copyId !== null && $copyId !== $team->progression_id) {
-                DB::table('progressions')->where('id', $copyId)->update(['copied_from_id' => $team->progression_id]);
-            }
             if ($team->team_id !== $team->id) {
-                DB::table('teams')->where('id', $team->id)->update(['founder_left_at' => $team->team_synced_at ?? now(), 'founder_progression_id' => $copyId]);
+                DB::table('teams')->where('id', $team->id)->update(['founder_progression_id' => $copyId]);
             }
         }
     }
@@ -45,9 +44,7 @@ return new class extends Migration
     {
         Schema::table('progressions', function (Blueprint $table) {
             $table->dropIndex(['merged_into_id']);
-            $table->dropIndex(['copied_from_id']);
             $table->dropConstrainedForeignId('merged_into_id');
-            $table->dropConstrainedForeignId('copied_from_id');
         });
         Schema::table('teams', function (Blueprint $table) {
             $table->dropConstrainedForeignId('founder_progression_id');

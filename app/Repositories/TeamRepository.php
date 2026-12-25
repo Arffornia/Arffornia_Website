@@ -90,27 +90,33 @@ class TeamRepository
     }
 
     /**
-     * Undoes the take-over: the team's progression takes the place of the one its founder had when they left, wherever
-     * that one is now, also in a team they created since. The team row goes for good: soft-deleted, it would mark
-     * the progression as retired.
+     * The team's progression takes the place of the founder's own one, and of nothing else: teams they founded since
+     * keep what they have. One exception: a founder already in a team that started from what they had when they left
+     * this one sees the work there, as if this team had emptied first. Its progression is then the one replaced, and
+     * the founder's own one receives the work too.
+     * The team row goes for good: soft-deleted, it would mark the progression as retired.
      */
     public function giveBackToFounder(Team $team): void
     {
-        $progression = $team->progression;
-        $founderId = $team->founder_id;
-        $ownId = $team->founder_progression_id ?? $team->founder?->solo_progression_id;
+        [$progression, $founder] = [$team->progression, $team->founder];
+        $own = $founder->solo_progression_id === null ? null : Progression::inUse($founder->solo_progression_id);
+        $hadWhenLeaving = $team->founder_progression_id === null ? null : Progression::inUse($team->founder_progression_id);
         $team->forceDelete();
 
-        $own = $ownId === null ? null : Progression::inUse($ownId);
-        if ($own !== null && $own->id !== $progression->id) {
-            $this->union->carryIntoCopiesOf($own, $progression);
-            $this->union->absorb($progression, $own);
-            Team::withTrashed()->where('progression_id', $own->id)->update(['progression_id' => $progression->id]);
-            User::where('solo_progression_id', $own->id)->update(['solo_progression_id' => $progression->id]);
-            User::where('active_progression_id', $own->id)->update(['active_progression_id' => $progression->id]);
+        $replaced = $own;
+        if ($own !== null && $hadWhenLeaving !== null && $founder->team_id !== null
+            && $hadWhenLeaving->id !== $own->id && $hadWhenLeaving->id === $founder->active_progression_id) {
+            $this->union->carry($own, $progression);
+            $replaced = $hadWhenLeaving;
         }
-        User::whereKey($founderId)->whereNull('solo_progression_id')->update(['solo_progression_id' => $progression->id]);
-        User::whereKey($founderId)->whereNull('team_id')->update(['active_progression_id' => DB::raw('solo_progression_id')]);
+        if ($replaced !== null && $replaced->id !== $progression->id) {
+            $this->union->absorb($progression, $replaced);
+            Team::withTrashed()->where('progression_id', $replaced->id)->update(['progression_id' => $progression->id]);
+            User::where('solo_progression_id', $replaced->id)->update(['solo_progression_id' => $progression->id]);
+            User::where('active_progression_id', $replaced->id)->update(['active_progression_id' => $progression->id]);
+        }
+        User::whereKey($founder->id)->whereNull('solo_progression_id')->update(['solo_progression_id' => $progression->id]);
+        User::whereKey($founder->id)->whereNull('team_id')->update(['active_progression_id' => DB::raw('solo_progression_id')]);
     }
 
     /** Whether someone other than the founder advanced the team's progression after `$since`. */

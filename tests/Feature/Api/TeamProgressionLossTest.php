@@ -110,6 +110,25 @@ class TeamProgressionLossTest extends ApiTestCase
         $this->assertNotSame($progressionId, $founder->active_progression_id);
     }
 
+    /** Teams founded before the times were kept: the founder is gone, and nobody knows since when. */
+    public function test_a_founder_gone_since_an_unknown_time_gets_the_team_back_only_if_nobody_else_advanced_it(): void
+    {
+        foreach ([[], ['t2.friend']] as $friendDid) {
+            [$founder, $friend, $team, $progressionId] = $this->evening();
+            $this->sync($founder, null, 100);
+            Team::whereKey($team)->update(['founder_left_at' => null, 'created_at' => Carbon::createFromTimestamp(self::EVENING + 10)]);
+            foreach ($friendDid as $goal) {
+                $this->complete($progressionId, $goal, $friend, 50);
+            }
+
+            $this->sync($friend, null, 200);
+
+            $this->assertSame(['t1.before'], $this->goalsOf($founder));
+            $this->assertSame($friendDid === [], $founder->active_progression_id === $progressionId);
+            $this->assertSame($friendDid !== [], Team::onlyTrashed()->whereKey($team)->where('founder_id', $founder->id)->exists());
+        }
+    }
+
     public function test_the_latest_departure_of_the_others_counts_whichever_arrives_last(): void
     {
         [$founder, $friend, $team, $progressionId] = $this->evening();
@@ -181,7 +200,7 @@ class TeamProgressionLossTest extends ApiTestCase
         }
     }
 
-    public function test_the_evening_follows_a_founder_into_the_copy_of_a_team_they_founded_and_left_meanwhile(): void
+    public function test_the_evening_goes_to_a_founder_who_founded_and_left_another_team_meanwhile(): void
     {
         [$founder, $friend, , $progressionId] = $this->evening();
         $this->complete($progressionId, 't2.evening', $friend, 50);
@@ -194,9 +213,8 @@ class TeamProgressionLossTest extends ApiTestCase
         $this->sync($friend, null, 100);
 
         $this->assertSame(['t1.before', 't2.evening'], $this->goalsOf($founder));
-        $this->assertSame(['t1.before', 't2.evening'], $this->goalsOf($guest));
-        $this->assertSame($progressionId, $guest->active_progression_id);
-        $this->assertNotSame($progressionId, $founder->active_progression_id);
+        $this->assertSame($progressionId, $founder->active_progression_id);
+        $this->assertSame(['t1.before'], $this->goalsOf($guest));
     }
 
     public function test_replaying_every_call_changes_nothing(): void
@@ -293,6 +311,6 @@ class TeamProgressionLossTest extends ApiTestCase
         [$founder] = $this->evening();
 
         $this->getJson("/api/progression/{$founder->refresh()->solo_progression_id}")->assertOk()
-            ->assertJsonMissingPath('copied_from_id')->assertJsonMissingPath('merged_into_id');
+            ->assertJsonMissingPath('merged_into_id');
     }
 }

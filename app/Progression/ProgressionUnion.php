@@ -25,7 +25,6 @@ class ProgressionUnion
     public function copyOf(Progression $progression): Progression
     {
         $copy = $progression->replicate();
-        $copy->copied_from_id = $progression->id;
         $copy->save();
 
         DB::table('progression_milestones')->insertUsing(
@@ -49,18 +48,13 @@ class ProgressionUnion
         $this->unite($kept, $unused, true);
 
         Progression::where('merged_into_id', $unused->id)->update(['merged_into_id' => $kept->id]);
-        Progression::where('copied_from_id', $unused->id)->whereKeyNot($kept->id)->update(['copied_from_id' => $kept->id]);
-        Progression::whereKey($kept->id)->where('copied_from_id', $unused->id)->update(['copied_from_id' => null]);
         Progression::whereKey($unused->id)->update(['merged_into_id' => $kept->id]);
     }
 
-    /** What a late call shows was in the original goes into every copy made since, as if the copies were made after it. */
-    public function carryIntoCopiesOf(Progression $copied, Progression $source): void
+    /** `$source` stays in use and keeps the names of who did what. */
+    public function carry(Progression $into, Progression $source): void
     {
-        foreach (Progression::where('copied_from_id', $copied->id)->whereKeyNot($source->id)->whereNull('merged_into_id')->orderBy('id')->get() as $copy) {
-            $this->unite($copy, $source, false);
-            $this->carryIntoCopiesOf($copy, $source);
-        }
+        $this->unite($into, $source, false);
     }
 
     /** @param  bool  $credited  whether the players named on `$from` stay named on what `$into` receives */
@@ -69,10 +63,11 @@ class ProgressionUnion
         $locked = Progression::whereKey([$into->id, $from->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
         [$into, $from] = [$locked[$into->id], $locked[$from->id]];
 
+        $received = $this->events($from->id);
         $known = $this->events($into->id);
         $knownIds = $known->pluck('event_id')->filter()->flip();
         $openedStages = $known->where('type', ProgressionStateService::EVENT_STAGE)->pluck('stage_number')->flip();
-        $new = $this->events($from->id)->reject(fn (stdClass $event) => $event->event_id !== null && $knownIds->has($event->event_id)
+        $new = $received->reject(fn (stdClass $event) => $event->event_id !== null && $knownIds->has($event->event_id)
             || $event->type === ProgressionStateService::EVENT_STAGE && $openedStages->has($event->stage_number));
 
         $this->uniteDeliveries($into->id, $from->id, $new);
@@ -88,8 +83,31 @@ class ProgressionUnion
         foreach ($goals->chunk(self::INSERT_ROWS) as $rows) {
             DB::table('progression_milestones')->insertOrIgnore($rows->values()->all());
         }
+        if ($credited) {
+            $this->nameKnownRows($into->id, $goals, $received);
+        }
 
         $this->uniteRows($into, $from);
+    }
+
+    /**
+     * What `$intoId` only knew as a copy may be named on the side that goes out of use: the name moves with it.
+     *
+     * @param  Collection<int, array{progression_id: int, milestone_key: mixed, completed_at: mixed, completed_by: mixed}>  $goals
+     * @param  Collection<int, stdClass>  $events
+     */
+    private function nameKnownRows(int $intoId, Collection $goals, Collection $events): void
+    {
+        foreach ($goals->whereNotNull('completed_by')->groupBy('completed_by') as $player => $done) {
+            DB::table('progression_milestones')->where('progression_id', $intoId)->whereNull('completed_by')
+                ->whereIn('milestone_key', $done->pluck('milestone_key'))->update(['completed_by' => $player]);
+        }
+        foreach ($events->where('type', ProgressionStateService::EVENT_MODULE)->whereNotNull('actor')->groupBy('actor') as $player => $delivered) {
+            foreach ($delivered->pluck('event_id')->filter()->chunk(self::INSERT_ROWS) as $ids) {
+                DB::table('progression_events')->where('progression_id', $intoId)->where('type', ProgressionStateService::EVENT_CARRIED)
+                    ->whereIn('event_id', $ids)->update(['type' => ProgressionStateService::EVENT_MODULE, 'actor' => $player]);
+            }
+        }
     }
 
     private function uniteRows(Progression $into, Progression $from): void

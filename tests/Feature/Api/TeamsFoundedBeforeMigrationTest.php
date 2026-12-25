@@ -32,10 +32,7 @@ class TeamsFoundedBeforeMigrationTest extends ApiTestCase
         $teams->syncPlayerTeam($founder->uuid, $second, 'Second', $at(110));
         DB::table('teams')->where('id', $first)->update(['created_at' => $at(10)]);
         DB::table('teams')->where('id', $second)->update(['created_at' => $at(110)]);
-        $describe = fn () => [
-            DB::table('progressions')->orderBy('id')->pluck('copied_from_id', 'id')->all(),
-            Team::orderBy('created_at')->get(['id', 'founder_progression_id', 'founder_left_at'])->toArray(),
-        ];
+        $describe = fn () => Team::orderBy('created_at')->pluck('founder_progression_id', 'id')->all();
         $before = $describe();
 
         $migration = require database_path('migrations/2026_12_25_000002_keep_progressions_through_team_changes.php');
@@ -43,7 +40,8 @@ class TeamsFoundedBeforeMigrationTest extends ApiTestCase
         $migration->down();
         $migration->up();
 
-        $this->assertEquals($before, $describe());
+        $this->assertSame($before, $describe());
+        $this->assertNull(Team::findOrFail($first)->founder_left_at);
         $teams->syncPlayerTeam($friend->uuid, null, null, $at(100));
         $this->assertSame($real, $founder->refresh()->active_progression_id);
         $this->assertNull(Progression::findOrFail($real)->merged_into_id);

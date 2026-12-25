@@ -15,8 +15,8 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property int $progression_id
  * @property int|null $founder_id
- * @property Carbon|null $founder_left_at when the game saw the founder leave, null while they are in the team
- * @property int|null $founder_progression_id the founder's own progression when they left: the team's takes its place if it goes back to them
+ * @property Carbon|null $founder_left_at when the game saw the founder leave, null while they are in the team or when it is not known
+ * @property int|null $founder_progression_id the founder's own progression when they left, which a team they founded next started from
  * @property Carbon|null $others_left_at the latest departure the game saw among the others
  * @property-read User|null $founder
  * @property Carbon|null $created_at

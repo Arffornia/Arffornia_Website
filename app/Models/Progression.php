@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\DB;
  * @property int|null $open_stage
  * @property bool $is_public
  * @property int|null $evaluated_version
- * @property int|null $copied_from_id the progression a team took, which this one is its founder's copy of
  * @property int|null $merged_into_id set on an unused progression: the one that holds what it had
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -41,7 +40,7 @@ class Progression extends Model
     protected $fillable = ['max_stage_id', 'current_milestone_id', 'completed_milestones', 'open_stage', 'is_public', 'evaluated_version'];
 
     // Bookkeeping of team changes, not part of the API shape.
-    protected $hidden = ['copied_from_id', 'merged_into_id'];
+    protected $hidden = ['merged_into_id'];
 
     protected $casts = ['completed_milestones' => 'array', 'is_public' => 'boolean'];
 

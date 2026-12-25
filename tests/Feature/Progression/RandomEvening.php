@@ -55,6 +55,9 @@ class RandomEvening
 
     public function play(int $steps): void
     {
+        if ($this->chance(75)) {
+            $this->foundOneTeamPerFriend();
+        }
         for ($step = 0; $step < $steps; $step++) {
             if ($this->late !== [] && $this->chance(30)) {
                 $this->sendLateDeparture();
@@ -71,6 +74,19 @@ class RandomEvening
         }
         foreach ($this->random->shuffleArray(array_keys(array_filter($this->places))) as $who) {
             $this->move($who, null);
+            $this->check();
+        }
+    }
+
+    /** The founder leaves a friend behind in each of three or four teams: random moves alone rarely get there. */
+    private function foundOneTeamPerFriend(): void
+    {
+        foreach (range(1, $this->random->getInt(3, 4)) as $who) {
+            $team = (string) Str::uuid();
+            $this->move(0, $team);
+            $this->move($who, $team);
+            $this->work($this->random->getInt(0, 1) * $who);
+            $this->move(0, null);
             $this->check();
         }
     }

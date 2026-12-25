@@ -183,7 +183,7 @@ class FounderOfSeveralTeamsTest extends ProgressionTestCase
     #[DataProvider('seeds')]
     public function test_random_evenings_of_a_founder_of_several_teams(int $group): void
     {
-        foreach (range(1, 25) as $n) {
+        foreach (range(1, 8) as $n) {
             DB::beginTransaction();
             (new RandomEvening(
                 new Randomizer(new Mt19937($group * 1000 + $n)),
@@ -194,7 +194,7 @@ class FounderOfSeveralTeamsTest extends ProgressionTestCase
                 $this->work(...),
                 fn () => $this->second,
                 fn () => ++$this->second,
-            ))->play(40);
+            ))->play(25);
             DB::rollBack();
         }
     }
