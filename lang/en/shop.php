@@ -8,7 +8,7 @@ return [
     'purchase' => 'Buy',
     'crates' => [
         'title' => 'Crates',
-        'intro' => 'Open crates with their keys at the station. Here is what each one can give and the odds.',
+        'intro' => 'Open crates with their keys near the starting point. Here is what each one can give and the odds.',
         'item' => 'Item',
         'count' => 'Count',
         'odds' => 'Odds',

@@ -54,11 +54,21 @@ class TutorialEventApiTest extends ApiTestCase
         $this->assertSame(1, TutorialEvent::count());
     }
 
-    public function test_an_unknown_event_type_refuses_the_whole_batch(): void
+    public function test_one_invalid_event_does_not_lose_the_others(): void
     {
-        $response = $this->send([$this->event(), $this->event(['event' => 'chat_message'])]);
+        $good = $this->event();
+        $bad = $this->event(['event' => 'chat_message']);
 
-        $response->assertUnprocessable();
+        $response = $this->send([$bad, $good]);
+
+        $response->assertOk()->assertJsonPath('accepted', [$bad['id'], $good['id']])->assertJsonPath('refused', [$bad['id']]);
+        $this->assertSame([$good['id']], TutorialEvent::pluck('event_id')->all());
+    }
+
+    public function test_an_event_without_a_valid_id_refuses_the_whole_batch(): void
+    {
+        $this->send([$this->event(), $this->event(['id' => 'nope'])])->assertUnprocessable();
+
         $this->assertSame(0, TutorialEvent::count());
     }
 
@@ -88,7 +98,11 @@ class TutorialEventApiTest extends ApiTestCase
 
     public function test_an_event_dated_in_the_future_is_refused(): void
     {
-        $this->send([$this->event(['occurred_at' => now()->addHour()->toIso8601String()])])->assertUnprocessable();
+        $event = $this->event(['occurred_at' => now()->addHour()->toIso8601String()]);
+
+        $this->send([$event])->assertOk()->assertJsonPath('refused', [$event['id']]);
+
+        $this->assertSame(0, TutorialEvent::count());
     }
 
     public function test_a_player_without_the_service_role_is_refused(): void

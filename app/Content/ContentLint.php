@@ -390,6 +390,9 @@ final class ContentLint
         if ($target > 1 && in_array($triggerName, Triggers::LOOPABLE, true) && ($criteria['distinct_positions'] ?? false) !== true) {
             $out[] = ['loopable_counter', "a counter on {$triggerName} needs distinct_positions: true, or one block used again and again finishes it", null];
         }
+        if (($criteria['distinct_positions'] ?? false) === true && ! in_array($triggerName, Triggers::POSITIONED, true)) {
+            $out[] = ['distinct_positions', "trigger {$triggerName} has no position, so the mod skips every event and the quest never moves", null];
+        }
         if ($target > 1 && $triggerName === 'item_obtained') {
             $out[] = ['pickup_counter', 'item_obtained cannot count: a dropper, a broken container or a merged stack hides where an item comes from, so one item picked up again and again finishes it', null];
         }
@@ -546,7 +549,7 @@ final class ContentLint
             $errors[] = 'condition team_has takes min_phase only with block';
         }
         foreach (['tutorial_status' => 'status', 'dimension' => 'dimension'] as $checked => $field) {
-            if ($type === $checked && isset($condition[$field]) && ! in_array($condition[$field], $this->registry['values'][$checked] ?? [], true)) {
+            if ($type === $checked && array_key_exists($field, $condition) && ! in_array($condition[$field], $this->registry['values'][$checked] ?? [], true)) {
                 $errors[] = "condition {$type}: ".json_encode($condition[$field])." is not in the trigger registry (values.{$checked})";
             }
         }
