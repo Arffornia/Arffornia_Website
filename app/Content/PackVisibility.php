@@ -15,6 +15,17 @@ use Illuminate\Support\Facades\File;
  */
 final class PackVisibility
 {
+    /** The mods the guide names in a sentence of their own ("With Oritech, ..."), without a link to one of their items. */
+    public const MODS_NAMED_IN_GUIDE = [
+        'Create' => 'create',
+        'Mekanism' => 'mekanism',
+        'PneumaticCraft' => 'pneumaticcraft',
+        'Oritech' => 'oritech',
+        'Just Dire Things' => 'justdirethings',
+        'Industrial Foregoing' => 'industrialforegoing',
+        'Mystical Agriculture' => 'mysticalagriculture',
+    ];
+
     /** @param array<string, array{mods: list<string>|null, hidden: array<string, array<string, string>>}> $packs */
     public function __construct(private readonly array $packs) {}
 
@@ -110,18 +121,30 @@ final class PackVisibility
         return $mods === null || in_array(explode(':', $id, 2)[0], $mods, true);
     }
 
-    /** Guide text without the sentences that link an item of a mod the pack does not have ("With Oritech, ..."). */
+    /** Guide text without the sentences that need a mod the pack does not have: by a link to its item, or "With Oritech, ...". */
     public function guideText(string $markdown): string
     {
-        return (string) preg_replace_callback('/^.*<ItemLink .*$/m', function (array $line): string {
+        return (string) preg_replace_callback('/^.*(?:<ItemLink |\b(?:With|Avec) ).*$/m', function (array $line): string {
             $sentences = preg_split('/(?<=\.)\s+(?=\p{Lu})/u', $line[0]) ?: [];
 
             return implode(' ', array_filter($sentences, function (string $sentence): bool {
                 preg_match_all('/<ItemLink id="([^"]+)"/', $sentence, $links);
 
-                return array_filter($links[1], fn (string $id) => ! $this->hasMod($id)) === [];
+                $needed = [...$links[1], ...self::modsNamedAtTheStartOf($sentence)];
+
+                return array_filter($needed, fn (string $id) => ! $this->hasMod($id)) === [];
             }));
         }, $markdown);
+    }
+
+    /** @return list<string> */
+    private static function modsNamedAtTheStartOf(string $sentence): array
+    {
+        if (preg_match('/^(?:With|Avec) ([^,]+),/', $sentence, $start) !== 1) {
+            return [];
+        }
+
+        return array_values(array_filter(self::MODS_NAMED_IN_GUIDE, fn (string $name) => str_contains($start[1], $name), ARRAY_FILTER_USE_KEY));
     }
 
     /** Changes with everything above, so the mod reads a catalogue again after a change of pack or setting (0 to 999). */

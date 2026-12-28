@@ -21,11 +21,11 @@ Chaque pièce de base a deux voies : l'établi, toujours disponible, et une mach
 
 De l'alliage d'andésite de Create autour d'une plaque de fer. La pièce mobile de base de toute construction d'Arffornia.
 
-Pas encore de presse ? Deux lingots de fer et la <ItemLink id="arffornia:wrench" /> donnent une <ItemLink id="create:iron_sheet" optional /> à l'établi. La clé reste.
+Pas encore de presse ? Deux lingots de fer et la <ItemLink id="arffornia:wrench" /> donnent une <ItemLink id="create:iron_sheet" /> à l'établi. La clé reste.
 
 <RecipeFor id="arffornia:drive_core" />
 
-Moins cher en machine : un mixeur mécanique de Create au-dessus d'un bassin transforme 3 alliages d'andésite et 2 plaques de fer en 2 noyaux d'entraînement.
+Moins cher en machine : un mixeur mécanique de Create au-dessus d'un bassin transforme 3 alliages d'andésite et 2 plaques de fer en 2 noyaux d'entraînement. Jette-les dans le bassin, ou tourne un entonnoir vers lui. Le mixeur veut 32 tr/min et une roue à eau en donne 8 : fais entraîner une petite roue dentée par une grande pour doubler la vitesse, deux fois.
 
 ## Treillis d'osmium
 
@@ -33,7 +33,7 @@ Des barres d'osmium de Mekanism dans un cadre de fer, avec de la redstone aux jo
 
 <RecipeFor id="arffornia:osmium_lattice" />
 
-Moins cher en machine : un infuseur métallurgique de Mekanism fusionne 2 lingots d'osmium avec de la redstone en 1 treillis d'osmium, sans plaque de fer.
+Moins cher en machine : un infuseur métallurgique de Mekanism fusionne 2 poussières d'osmium avec de la redstone en 1 treillis d'osmium, sans plaque de fer.
 
 ## Lentille chargée
 
@@ -41,7 +41,7 @@ Du quartz de certus d'AE2 dans du verre. Un éclat de prospérité de Mystical A
 
 <RecipeFor id="arffornia:charged_lens" />
 
-Moins cher en machine : la presse d'AE2 (inscriber) assemble le certus (ou un éclat de prospérité) en haut, le verre au milieu et la redstone en bas en 1 lentille chargée, avec un seul verre.
+Moins cher en machine : la presse d'AE2 (inscriber) assemble le verre en haut, la redstone en bas et le certus (ou un éclat de prospérité) au milieu en 1 lentille chargée, avec un seul verre. Mets le certus en dernier : seul, il devient de la poussière. Cette presse prend le courant par tous ses côtés, sauf sa façade.
 
 ## Noyau germe
 

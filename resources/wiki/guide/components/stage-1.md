@@ -21,11 +21,11 @@ Each basic part has two routes: the crafting table, always available, and a mach
 
 Andesite alloy from Create around an iron plate. The basic moving part of every Arffornia build.
 
-No press yet? Two iron ingots and the <ItemLink id="arffornia:wrench" /> make an <ItemLink id="create:iron_sheet" optional /> in the crafting grid. The Wrench stays.
+No press yet? Two iron ingots and the <ItemLink id="arffornia:wrench" /> make an <ItemLink id="create:iron_sheet" /> in the crafting grid. The Wrench stays.
 
 <RecipeFor id="arffornia:drive_core" />
 
-Cheaper by machine: a Create mixer over a basin turns 3 andesite alloy and 2 iron plates into 2 Drive Cores.
+Cheaper by machine: a Create mixer over a basin turns 3 andesite alloy and 2 iron plates into 2 Drive Cores. Throw them into the basin, or point a hopper at it. The mixer needs 32 RPM and a water wheel turns at 8: let a large cogwheel drive a small one to double the speed, twice.
 
 ## Osmium Lattice
 
@@ -33,7 +33,7 @@ Mekanism osmium bars set in an iron frame, with redstone at the joints.
 
 <RecipeFor id="arffornia:osmium_lattice" />
 
-Cheaper by machine: a Mekanism metallurgic infuser fuses 2 osmium ingots with redstone into 1 Osmium Lattice, no iron plate needed.
+Cheaper by machine: a Mekanism metallurgic infuser fuses 2 osmium dusts with redstone into 1 Osmium Lattice, no iron plate needed.
 
 ## Charged Lens
 
@@ -41,7 +41,7 @@ AE2 certus quartz in glass. Mystical Agriculture players can use a prosperity sh
 
 <RecipeFor id="arffornia:charged_lens" />
 
-Cheaper by machine: an AE2 inscriber presses certus (or a prosperity shard) on top, glass in the middle and redstone at the bottom into 1 Charged Lens, with a single glass.
+Cheaper by machine: an AE2 inscriber presses glass on top, redstone at the bottom and certus (or a prosperity shard) in the middle into 1 Charged Lens, with a single glass. Put the certus in last: alone, it becomes dust. The inscriber takes power by any side but its front.
 
 ## Seed Core
 
