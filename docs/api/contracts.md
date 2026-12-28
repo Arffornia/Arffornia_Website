@@ -26,6 +26,7 @@ milestone, stage or Elevator storage is written on either side.
 | Not covered on Monday | It stays one more week. Its goal may shrink, never grow, and never below twice what one player did, so that the half rule still holds. The second Monday closes it |
 | Nobody active in 7 days | Nothing changes |
 | Lift | Every day at 20:00 Europe/Paris, at most a third of the goal, rounded up, is locked in |
+| Admin | `/admin/contracts` may pick the next contract of the catalogue, open it early or close the running one. Players of the closed one are paid |
 | Goal covered | Only a player with no crate in may add one, and one only |
 | Reward | One crate earns all of it, and more crates earn nothing more. Paid when the goal is lifted or the contract closes, on the first Monday at the latest; at once for a later first crate |
 

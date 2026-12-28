@@ -69,9 +69,52 @@ class ContractEngine
         }, 3);
     }
 
-    public function closeNow(): void
+    /**
+     * The next contract, now instead of on Monday.
+     *
+     * @param  int|null  $seenId  the running contract the admin saw, null for none
+     * @return bool false when another one runs by now: nothing changed
+     */
+    public function openNextNow(?int $seenId, ?int $players = null): bool
     {
-        DB::transaction(fn () => $this->close($this->lockLive(), ContractCalendar::localDate(now())), 3);
+        return DB::transaction(function () use ($seenId, $players) {
+            $live = $this->lockLive();
+            if ($live?->id !== $seenId) {
+                return false;
+            }
+            $this->close($live, ContractCalendar::localDate(now()));
+            $this->open($this->next(isForOpening: true), $players ?? $this->activePlayers());
+
+            return true;
+        }, 3);
+    }
+
+    /** Picks the catalogue entry that opens next. Null goes back to the catalogue's order. */
+    public function plan(?string $key, ?User $admin = null): void
+    {
+        DB::transaction(function () use ($key, $admin) {
+            OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->delete();
+            if ($key !== null) {
+                OrbitalContract::create([...$this->catalogue->columns($key), 'status' => OrbitalContract::STATUS_PLANNED, 'created_by' => $admin?->id]);
+            }
+        });
+    }
+
+    /**
+     * @param  int|null  $seenId  the running contract the admin saw, null to close whichever runs
+     * @return bool false when it no longer runs: nothing changed
+     */
+    public function closeNow(?int $seenId = null): bool
+    {
+        return DB::transaction(function () use ($seenId) {
+            $live = $this->lockLive();
+            if ($seenId !== null && $live?->id !== $seenId) {
+                return false;
+            }
+            $this->close($live, ContractCalendar::localDate(now()));
+
+            return true;
+        }, 3);
     }
 
     /** Players with enough playtime over the last days, today included. Playtime days are UTC days. */
@@ -81,15 +124,14 @@ class ContractEngine
     }
 
     /**
-     * The name of the contract Monday would open today: the one an admin planned, or the next of the catalogue.
-     *
-     * @return array{en: string, fr: string}
+     * The contract Monday would open today: the one an admin picked, or the next of the catalogue, not saved yet.
+     * Locked when it is about to open, so that a change of mind at that moment cannot delete it.
      */
-    public function nextName(): array
+    public function next(bool $isForOpening = false): OrbitalContract
     {
-        $planned = OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->first();
-
-        return $planned !== null ? $planned->name : $this->catalogue->entries()[$this->nextKey()]['name'];
+        return OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')
+            ->when($isForOpening, fn ($query) => $query->lockForUpdate())->first()
+            ?? new OrbitalContract($this->catalogue->columns($this->nextKey()));
     }
 
     /**
@@ -213,9 +255,7 @@ class ContractEngine
 
         $this->close($live, $week);
 
-        $next = OrbitalContract::where('status', OrbitalContract::STATUS_PLANNED)->orderBy('id')->lockForUpdate()->first()
-            ?? new OrbitalContract($this->catalogue->columns($this->nextKey()));
-        $this->open($next, $active);
+        $this->open($this->next(isForOpening: true), $active);
     }
 
     private function open(OrbitalContract $contract, int $players): OrbitalContract

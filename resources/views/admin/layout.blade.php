@@ -22,7 +22,7 @@
 </head>
 
 @php
-    $adminSections = [
+    $adminSections = array_filter([
         ['route' => 'adminPanel', 'active' => 'adminPanel', 'label' => __('admin.nav.dashboard'), 'icon' => 'cube'],
         ['route' => 'admin.news.index', 'active' => 'admin.news.*', 'label' => __('admin.nav.news'), 'icon' => 'scroll'],
         ['route' => 'admin.shop.index', 'active' => 'admin.shop.*', 'label' => __('admin.nav.shop'), 'icon' => 'crate'],
@@ -33,7 +33,8 @@
         ['route' => 'admin.tutorials.funnel', 'active' => 'admin.tutorials.*', 'label' => __('admin.nav.tutorial_funnel'), 'icon' => 'users'],
         ['route' => 'admin.crash-reports.index', 'active' => 'admin.crash-reports.*', 'label' => __('admin.nav.crash_reports'), 'icon' => 'flame'],
         ['route' => 'admin.problem-reports.index', 'active' => 'admin.problem-reports.*', 'label' => __('admin.nav.problem_reports'), 'icon' => 'warn'],
-    ];
+        config('contracts.enabled') ? ['route' => 'admin.contracts.index', 'active' => 'admin.contracts.*', 'label' => __('admin.nav.contracts'), 'icon' => 'crate'] : null,
+    ]);
 @endphp
 
 <body class="ui-admin">
