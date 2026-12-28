@@ -46,3 +46,8 @@ paths:
   teammate's name, `show_in_rankings` and the private progression for other teams.
   `GET /api/profile/{name}/overview` (`ProfileService::overview`) is the same page as JSON for the launcher's profile,
   filtered for the Sanctum bearer or a guest; change both together.
+- Evening journal (`App\Recap\EveningJournal`, `php artisan evening:journal --from= --to= --locale=fr`, `/admin/journal`): a few
+  fixed sentences about one evening of the whole server, to paste in a chat; it sends nothing. It shares `RecapRules` with the
+  login recap. It is read outside the site, so a player is named only with both `show_in_rankings` and `show_online`, badges need
+  `show_badges` too, and an accident never says who. "Rockets launched" is the number of goals delivered (one per flight): a goal
+  given with the mod's admin command counts as one, the site cannot tell them apart.

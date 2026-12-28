@@ -27,6 +27,7 @@ const pages: { path: string; role?: Role; status?: number }[] = [
   { path: '/reports', role: 'user' },
   { path: '/no-such-page', status: 404 },
   { path: '/admin', role: 'admin' },
+  { path: '/admin/journal', role: 'admin' },
   { path: '/admin/news', role: 'admin' },
   { path: '/admin/news/create', role: 'admin' },
   { path: '/admin/achievements', role: 'admin' },
