@@ -9,4 +9,11 @@ return [
 
     // A longer absence tells its last days only.
     'max_days' => 60,
+
+    // The journal of an evening (`evening:journal`, /admin/journal). Hours are wall time in this zone.
+    'evening' => [
+        'timezone' => 'Europe/Paris',
+        'starts_at' => '18:00',
+        'ends_at' => '04:00',
+    ],
 ];

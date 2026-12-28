@@ -14,6 +14,7 @@ return [
         'progression_editor' => 'Éditeur de progression',
         'progression_stats' => 'Statistiques de progression',
         'tutorial_funnel' => 'Entonnoir des tutoriels',
+        'journal' => 'Journal d’une soirée',
         'crash_reports' => 'Rapports de plantage',
         'problem_reports' => 'Signalements',
     ],
