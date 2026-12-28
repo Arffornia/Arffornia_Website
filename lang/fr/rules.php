@@ -1,101 +1,43 @@
 <?php
 
-// Server rules. Each section has a title and a list of rules; a rule is either a string or
-// ['text' => ..., 'sub' => [...]] for a rule with sub-points. Keep en/rules.php in the same shape.
+// Server rules. Each section has a title and a list of rules. Keep en/rules.php in the same shape.
 
 return [
     'title' => 'Règlement :',
     'sections' => [
         [
-            'title' => 'Préambule :',
+            'title' => 'I - Entre nous :',
             'items' => [
-                'Tout joueur se connectant à l\'infrastructure d\'Arffornia est considéré comme approuvant le règlement.',
-                'Le règlement peut être modifié dans le futur, les modifications te seront transmises via Discord ou la page « Actualités ».',
+                'Respecte les autres, en jeu, en vocal et sur Discord. Pas d\'insultes, de haine ni de discrimination.',
+                'Ne touche pas à ce qui n\'est pas à toi : ni casser, ni prendre, ni déplacer sans demander.',
+                'Le PvP, c\'est seulement si vous êtes tous les deux d\'accord.',
+                'N\'enregistre personne en vocal sans son accord.',
+                'Si tu as moins de 15 ans, il te faut l\'accord d\'un parent ou d\'un tuteur pour jouer ici.',
             ],
         ],
         [
-            'title' => 'I - Généralités :',
+            'title' => 'II - Tes constructions et tes machines :',
             'items' => [
-                'Arffornia est avant tout un serveur Minecraft de build où l’on fait sa propre survie dans un environnement convivial. Les joueurs sont tenus de respecter cet esprit communautaire.',
-                'Chaque joueur est responsable du compte qu\'il utilise, que ce soit le titulaire ou non.',
-                'L\'usage d\'un double compte ou le prêt d\'un compte Minecraft est interdit.',
-                'La vente de services, stuff, argent ... par d\'autres moyens que ceux mis en place (site web, argent du jeu) est interdite.',
-                'Toutes formes d\'arnaques sont prohibées.',
-                'Le don de stuff (en dehors de ton équipe) est interdit.',
-                'En cas de litige avec un autre joueur ou un membre du personnel, merci d\'en informer le salon de support Discord en fournissant des preuves (vidéos ou captures d\'écran).',
-                'Ce règlement n\'est pas exhaustif, des sanctions peuvent être appliquées en cas de comportement inapproprié non répertorié.',
+                'Protège ta base avec un claim. Ne colle pas ton claim à celui d\'un voisin sans lui en parler.',
+                'Une machine qui fait ramer le serveur sera coupée. On en parle d\'abord ensemble.',
             ],
         ],
         [
-            'title' => 'II - In Game :',
+            'title' => 'III - Triche et bugs :',
             'items' => [
-                'La dégradation de build, l\'appropriation ou le déplacement d’un bien d’un autre joueur sans son consentement y est strictement interdit.',
-                'La pose de claim, la dégradation des chunks autour d\'une base dans le but de nuire est interdite.',
-                'Les bases des joueurs inactifs et peu avancées depuis plus de 6 mois peuvent être détruites par le staff si celles-ci gênent celles d\'un autre.',
-                'Toutes formes de machines, use-bugs ayant pour but de ralentir / crasher le serveur sont sévèrement sanctionnées.',
-                'Toutes formes de triche sont interdites.',
-                'Il est de la responsabilité de chaque joueur de signaler toute activité de triche ; toute complicité avec un tricheur est passible de sanction.',
-                'L’utilisation d’un système tiers quelconque est interdite : macro, vm, proxy, vpn, etc...',
-                'La modification du launcher ou d’un autre que celui officiel d’Arffornia pour se connecter au serveur est interdite.',
-                'Toutes formes d\'anti AFK, d\'auto click sont interdites (cela comprend l\'objet bloquant un bouton).',
-                'Un comportement inapproprié envers les autres joueurs peut entraîner des sanctions ; veille à maintenir une atmosphère respectueuse et conviviale.',
+                'Pas de triche : ni x-ray, ni client modifié, ni duplication d\'objets.',
+                'Tu trouves un bug ? Signale-le au lieu d\'en profiter. Dire ce qui ne va pas est toujours bienvenu.',
             ],
         ],
         [
-            'title' => 'III - Optimisation :',
+            'title' => 'IV - En cas de souci :',
             'items' => [
-                [
-                    'text' => 'Arffornia étant un serveur avec de nombreux mods n\'étant pas forcément très optimisés, on te demande de bien faire attention à optimiser tes bases, farms, etc. Voici une liste non exhaustive des points à respecter.',
-                    'sub' => [
-                        'Auto-coupure d\'une machine (pour ne pas qu\'elle tourne pour rien).',
-                        'Gestion efficace des déchets (destruction dans une poubelle, lave, ...). Il est interdit de simplement jeter les objets par terre.',
-                    ],
-                ],
-                'Un membre du staff peut t\'avertir qu\'une machine/base cause trop de lags puis te sanctionner (ex : destruction de la machine) si aucune optimisation sérieuse n\'est faite.',
-                'Il est fortement recommandé d\'installer un switch on/off sur tes machines / ta base.',
-                'Tu as droit à un maximum de 20 entités par chunk. Au-delà, tu peux être sanctionné.',
-            ],
-        ],
-        [
-            'title' => 'IV - Chat :',
-            'items' => [
-                'Le spam, flood, majuscules abusives sont interdits.',
-                'Toutes formes de haine, insulte, discrimination sont fortement sanctionnées.',
-                'Les messages se plaignant du serveur ne sont pas les bienvenus. Tu peux donner ton avis sur le salon support du Discord.',
-                'La pub pour des services autres que liés au serveur est interdite.',
-                'La demande de don est interdite.',
-                'Merci de faire attention à ton orthographe dans le chat.',
-            ],
-        ],
-        [
-            'title' => 'V - Boutique :',
-            'items' => [
-                'Tout achat dans la boutique n\'est pas remboursable.',
-                'En cas de problème via un achat (ex : si tu ne le reçois pas), contacte le support.',
-                'La vente de code promo pour la boutique est interdite.',
-            ],
-        ],
-        [
-            'title' => 'VI - Système de progression :',
-            'items' => [
-                'La demande de modification de certaines interconnexions ou objets requis pour un objectif est la bienvenue si cela permet d\'améliorer le système / l\'équilibrage.',
-                'Les joueurs ont le droit d\'utiliser les objets générés naturellement même si ceux-ci ne sont pas débloqués par le joueur.',
-                'Les prix de vente / location d\'objet à un joueur ne l\'ayant pas débloqué doivent être ajustés pour garder un équilibre entre l’étape du joueur et l’étape de déblocage de l\'item.',
-            ],
-        ],
-        [
-            'title' => 'VII - Bugs :',
-            'items' => [
-                'Si un joueur découvre un bug, il doit en informer rapidement un Administrateur ou un Développeur du staff en privé.',
-                [
-                    'text' => 'Seuls les bugs listés ci-dessous sont autorisés, les autres sont interdits :',
-                    'sub' => [
-                        'Destruction de la bedrock.',
-                    ],
-                ],
+                'Parlez-en d\'abord entre vous, puis sur Discord si ça ne suffit pas.',
+                'S\'il faut trancher, c\'est TheGostsniperfr, à qui appartient le serveur, qui décide. Il y a un avertissement avant toute sanction.',
+                'Si ces règles changent, on te prévient sur Discord ou dans les actualités.',
             ],
         ],
     ],
     'eyebrow' => 'Règlement',
-    'lead' => 'Une courte liste pour que chacun construise en paix. Dans le doute, demande à un membre du staff.',
+    'lead' => 'On joue entre amis : quelques règles simples suffisent. Dans le doute, demande.',
 ];

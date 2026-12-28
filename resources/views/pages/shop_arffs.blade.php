@@ -10,10 +10,6 @@
     <div class="ui-wrap ui-page arffs-page">
         <x-ui.page-head :eyebrow="__('payments.eyebrow')" :title="__('payments.title')" :lead="__('payments.lead')" />
 
-        @unless ($enabled)
-            <p class="ui-empty arffs-closed">{{ __('payments.closed') }}</p>
-        @endunless
-
         <div class="arffs-grid">
             @foreach ($products as $key => $product)
                 <x-ui.panel as="section" lines class="arffs-pack">
@@ -24,20 +20,18 @@
                     @if ($product['type'] === 'supporter')
                         <p class="arffs-pack__note">{{ __('payments.supporter_note') }}</p>
                     @endif
-                    @if ($enabled)
-                        @auth
-                            <form method="POST" action="{{ route('shop.checkout', ['product' => $key]) }}" class="arffs-pack__form">
-                                @csrf
-                                <label class="arffs-pack__waiver">
-                                    <input type="checkbox" name="waiver" value="1" required>
-                                    <span>{{ __('payments.waiver') }}</span>
-                                </label>
-                                <x-ui.button type="submit">{{ __('payments.buy') }}</x-ui.button>
-                            </form>
-                        @else
-                            <x-ui.button :href="route('login')" variant="ghost">{{ __('payments.login') }}</x-ui.button>
-                        @endauth
-                    @endif
+                    @auth
+                        <form method="POST" action="{{ route('shop.checkout', ['product' => $key]) }}" class="arffs-pack__form">
+                            @csrf
+                            <label class="arffs-pack__waiver">
+                                <input type="checkbox" name="waiver" value="1" required>
+                                <span>{{ __('payments.waiver') }}</span>
+                            </label>
+                            <x-ui.button type="submit">{{ __('payments.buy') }}</x-ui.button>
+                        </form>
+                    @else
+                        <x-ui.button :href="route('login')" variant="ghost">{{ __('payments.login') }}</x-ui.button>
+                    @endauth
                 </x-ui.panel>
             @endforeach
         </div>

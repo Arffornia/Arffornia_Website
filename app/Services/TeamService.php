@@ -62,6 +62,27 @@ class TeamService
         return $this->syncPlayerTeam($playerUuid, null, null, now());
     }
 
+    /**
+     * Takes a player out before their account is deleted. A team they founded passes to a member who stays: without a
+     * founder, its progression would go to nobody when the last member leaves.
+     */
+    public function leaveForGood(User $user): void
+    {
+        DB::transaction(function () use ($user) {
+            $this->teamRepository->lockTeamChanges();
+            $founded = Team::where('founder_id', $user->id)->pluck('id')->all();
+            $this->teamRepository->lockPlayersAround([$user->id], array_values(array_filter([$user->team_id, ...$founded])));
+
+            foreach (Team::whereKey($founded)->get() as $team) {
+                $heir = $this->teamRepository->heirOf($team);
+                if ($heir !== null) {
+                    $team->update(['founder_id' => $heir->id, 'founder_left_at' => null, 'founder_progression_id' => null]);
+                }
+            }
+            $this->takeOut($user, null, now());
+        }, self::ATTEMPTS);
+    }
+
     /** The old team is left first: a founder who leaves it empty brings its progression into the new one. */
     private function putIn(User $user, string $teamUuid, string $teamName, CarbonInterface $observedAt, ?User $owner): void
     {

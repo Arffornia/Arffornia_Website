@@ -10,7 +10,6 @@ return [
     'vat_included' => 'TVA incluse',
     'buy' => 'Acheter',
     'login' => 'Connecte-toi pour acheter',
-    'closed' => 'Les ventes ne sont pas encore ouvertes.',
     'cap' => 'Les dépenses sont plafonnées à :cap € par compte et par mois civil.',
     'waiver' => 'Je demande la livraison immédiate et je comprends que je perds mon droit de rétractation une fois les Arffs livrés.',
     'supporter_note' => 'Achat unique : le titre Soutien, une couleur de nom dorée, le casque de chantier doré, le Chiot capsule aux couleurs du soutien (même capacité que le gratuit), un kit de décoration et 1 500 Arffs.',

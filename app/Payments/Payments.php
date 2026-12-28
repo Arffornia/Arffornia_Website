@@ -156,6 +156,13 @@ class Payments
             if ($locked->fulfilled_at !== null) {
                 return $locked;
             }
+            if ($locked->user === null) {
+                // Paid after the buyer's account was deleted: nobody to deliver to, so an admin refunds it.
+                $locked->forceFill(['status' => Payment::STATUS_REVIEW, 'stripe_payment_intent_id' => $session['payment_intent'] ?? null])->save();
+                Log::critical('Stripe payment of a deleted account; nothing was delivered', ['payment' => $locked->id]);
+
+                return $locked;
+            }
             $product = $this->products()[$locked->product];
             $reward = $this->grants->queue(
                 $locked->user,
@@ -408,6 +415,9 @@ class Payments
      */
     private function holdBack(Payment $payment, int $target, string $reason, string $key, bool $onlyMore = false): void
     {
+        if ($payment->user_id === null) {
+            return;
+        }
         $heldBack = -(int) MoneyLedgerEntry::where('user_id', $payment->user_id)
             ->where('ref', $payment->ledgerRef())
             ->whereIn('reason', [Wallet::REASON_REFUND, Wallet::REASON_CHARGEBACK, Wallet::REASON_CHARGEBACK_REVERSED])
@@ -427,7 +437,7 @@ class Payments
 
     private function revokeCosmetics(Payment $payment, string $reason): void
     {
-        if ($payment->pending_reward_id === null) {
+        if ($payment->pending_reward_id === null || $payment->user_id === null) {
             return;
         }
         $user = User::findOrFail($payment->user_id);
@@ -438,6 +448,9 @@ class Payments
 
     private function restoreCosmetics(Payment $payment): void
     {
+        if ($payment->user_id === null) {
+            return;
+        }
         $user = User::findOrFail($payment->user_id);
         foreach ($this->products()[$payment->product]['cosmetics'] ?? [] as $key) {
             $this->wardrobe->grant($user, $key, PendingReward::SOURCE_SUPPORTER, "pending_reward:{$payment->pending_reward_id}");

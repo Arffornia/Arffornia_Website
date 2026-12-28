@@ -1,5 +1,4 @@
 /* Arff packs and supporter pack (spec 027). */
-.arffs-closed { margin-bottom: 18px; }
 .arffs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
 .arffs-pack { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; }
 .arffs-pack__arffs { margin: 0; font: 700 26px var(--ui-display); }

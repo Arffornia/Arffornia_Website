@@ -23,13 +23,26 @@ class ProblemReportService
     public function secondsUntilAllowed(string $playerUuid): ?int
     {
         foreach (['hour' => self::HOUR, 'day' => self::DAY] as $period => $seconds) {
-            $key = "problem-report|{$period}|{$playerUuid}";
+            $key = $this->limitKey($period, $playerUuid);
             if (RateLimiter::hit($key, $seconds) > (int) config("problem_reports.max_per_{$period}")) {
                 return max(1, RateLimiter::availableIn($key));
             }
         }
 
         return null;
+    }
+
+    /** The counters hold the player's UUID in the cache table. */
+    public function forgetLimits(string $playerUuid): void
+    {
+        foreach (['hour', 'day'] as $period) {
+            RateLimiter::clear($this->limitKey($period, $playerUuid));
+        }
+    }
+
+    private function limitKey(string $period, string $playerUuid): string
+    {
+        return "problem-report|{$period}|{$playerUuid}";
     }
 
     /**

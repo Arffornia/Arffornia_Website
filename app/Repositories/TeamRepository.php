@@ -131,6 +131,12 @@ class TeamRepository
                 ->where('occurred_at', '>', $since)->where($byAnother('actor'))->exists();
     }
 
+    /** Who a team passes to when its founder's account is deleted: the member with the oldest account. */
+    public function heirOf(Team $team): ?User
+    {
+        return User::where('team_id', $team->id)->whereKeyNot($team->founder_id)->orderBy('id')->first();
+    }
+
     /**
      * Finds a team by its UUID.
      */

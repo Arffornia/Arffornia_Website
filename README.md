@@ -139,6 +139,18 @@ is missing and how to fix it, and exits with 1 when something would stop a playe
 overwrites an edit, and gives players the path cosmetics they missed. It never publishes goals, writes news or creates
 accounts: those stay a person's choice.
 
+## A player's data: copy and deletion
+
+```bash
+php artisan account:export <name or UUID> > player.json
+php artisan account:delete <name or UUID> --dry-run   # what would go
+php artisan account:delete <name or UUID>             # asks for a confirmation
+```
+
+A deleted player's team keeps its progression and passes to a member who stays. Real-money payments stay without their
+buyer. The command ends with what is left to do by hand (game world, Discord). A new table that names players goes in
+`App\Accounts\PlayerRecords`.
+
 ## Configuration
 
 Configuration is environment-driven (see `.env.example`). Main variables (no values here):

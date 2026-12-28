@@ -19,11 +19,12 @@ class CheckoutController extends Controller
 
     public function packs(Request $request): View
     {
+        abort_unless($this->payments->enabled(), 404);
+
         $user = $request->user();
 
         return view('pages.shop_arffs', [
             'products' => $this->payments->products(),
-            'enabled' => $this->payments->enabled(),
             'capCents' => (int) config('payments.monthly_cap_cents'),
             'purchases' => $user instanceof User
                 ? Payment::where('user_id', $user->id)->whereNotIn('status', [Payment::STATUS_CREATED, Payment::STATUS_EXPIRED])->latest('id')->get()
@@ -41,7 +42,7 @@ class CheckoutController extends Controller
         } catch (PaymentRefused $e) {
             Toast::error($this->refusal($e->reason));
 
-            return redirect()->route('shop.arffs');
+            return $this->backToShop();
         }
 
         return redirect()->away($url);
@@ -61,7 +62,13 @@ class CheckoutController extends Controller
             Toast::info(__('payments.toast.pending'));
         }
 
-        return redirect()->route('shop.arffs');
+        return $this->backToShop();
+    }
+
+    /** The packs page does not exist while payments are off, and a payment can still come back then. */
+    private function backToShop(): RedirectResponse
+    {
+        return $this->payments->enabled() ? redirect()->route('shop.arffs') : redirect('/shop');
     }
 
     private function refusal(string $reason): string

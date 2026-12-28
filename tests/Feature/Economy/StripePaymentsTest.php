@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Economy;
 
+use App\Accounts\PlayerAccounts;
 use App\Economy\Wallet;
 use App\Models\Payment;
 use App\Models\PendingReward;
@@ -9,7 +10,6 @@ use App\Models\User;
 use App\Payments\Payments;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\ApiRequestor;
 use Tests\Feature\Api\ApiTestCase;
 use Tests\Support\FakeStripeHttpClient;
@@ -108,7 +108,7 @@ class StripePaymentsTest extends ApiTestCase
 
         $this->checkout($player, waiver: false)->assertRedirect(route('shop.arffs'));
         config(['payments.enabled' => false]);
-        $this->checkout($player)->assertRedirect(route('shop.arffs'));
+        $this->checkout($player)->assertRedirect('/shop');
         $this->post('/shop/checkout/arffs_small', ['waiver' => '1'])->assertRedirect();
 
         $this->assertDatabaseCount('payments', 0);
@@ -387,36 +387,66 @@ class StripePaymentsTest extends ApiTestCase
         $this->assertSame(1200, $player->fresh()->money, 'the webhook, not the admin call, takes the Arffs back');
     }
 
+    public function test_refunds_and_disputes_still_work_once_the_buyers_account_is_deleted(): void
+    {
+        $player = $this->buyer();
+        $this->webhook('checkout.session.completed', ['id' => $this->paidSession($player, 'supporter')])->assertOk();
+        app(PlayerAccounts::class)->delete($player->fresh());
+
+        $this->webhook('charge.dispute.created', ['id' => 'dp_1', 'payment_intent' => 'pi_test_1', 'status' => 'needs_response'])->assertOk();
+        $this->webhook('charge.dispute.closed', ['id' => 'dp_1', 'payment_intent' => 'pi_test_1', 'status' => 'won'])->assertOk();
+        $this->webhook('charge.refunded', ['payment_intent' => 'pi_test_1', 'amount_refunded' => 1500])->assertOk();
+
+        $payment = Payment::sole();
+        $this->assertSame([null, Payment::STATUS_REFUNDED], [$payment->user_id, $payment->status]);
+    }
+
+    public function test_a_session_paid_after_the_account_is_deleted_waits_for_an_admin(): void
+    {
+        $player = $this->buyer();
+        $session = $this->paidSession($player);
+        app(PlayerAccounts::class)->delete($player->fresh());
+
+        $this->webhook('checkout.session.completed', ['id' => $session])->assertOk();
+
+        $payment = Payment::sole();
+        $this->assertSame([Payment::STATUS_REVIEW, 'pi_test_1', null], [$payment->status, $payment->stripe_payment_intent_id, $payment->fulfilled_at]);
+        $this->assertSame(0, PendingReward::count());
+    }
+
     public function test_the_packs_page_shows_every_price_without_sign_in(): void
     {
         $this->get('/shop/arffs')->assertOk()->assertSee('1,200 Arffs')->assertSee('5.00 €')->assertSee('15.00 €');
         $this->withUnencryptedCookie('locale', 'fr')->get('/shop/arffs')->assertOk()->assertSee('5,00 €');
     }
 
-    public static function locales(): array
-    {
-        return ['en' => ['en', 'Sales are not open yet.'], 'fr' => ['fr', 'Les ventes ne sont pas encore ouvertes.']];
-    }
-
-    #[DataProvider('locales')]
-    public function test_while_sales_are_closed_the_packs_page_says_so_and_offers_nothing_to_click(string $locale, string $closed): void
+    public function test_while_payments_are_off_the_packs_page_does_not_exist_and_nothing_links_to_it(): void
     {
         config(['payments.enabled' => false]);
 
         foreach ([null, $this->player()] as $viewer) {
             $viewer === null ?: $this->actingAs($viewer);
-            $content = $this->withUnencryptedCookie('locale', $locale)->get('/shop/arffs')->assertOk()->getContent();
-
-            $this->assertSame(1, substr_count($content, $closed));
-            $this->assertStringNotContainsString('/shop/checkout', $content);
-            $this->assertStringNotContainsString(__('payments.buy', [], $locale).'<', $content);
-            $this->assertStringNotContainsString(__('payments.login', [], $locale), $content);
+            $this->get('/shop/arffs')->assertNotFound();
+            foreach (['/', '/shop', '/terms', '/faq'] as $page) {
+                $this->get($page)->assertOk()->assertDontSee('shop/arffs');
+            }
         }
+    }
+
+    public function test_a_payment_made_before_payments_were_turned_off_is_still_delivered(): void
+    {
+        $player = $this->buyer();
+        $session = $this->paidSession($player);
+        config(['payments.enabled' => false]);
+
+        $this->actingAs($player)->get("/shop/checkout/return?session_id={$session}")->assertRedirect('/shop');
+
+        $this->assertNotNull(Payment::sole()->fulfilled_at);
     }
 
     public function test_while_sales_are_open_a_visitor_signs_in_and_a_player_buys(): void
     {
-        $this->withUnencryptedCookie('locale', 'en')->get('/shop/arffs')->assertSee('Sign in to buy')->assertDontSee('Sales are not open yet.');
+        $this->withUnencryptedCookie('locale', 'en')->get('/shop/arffs')->assertSee('Sign in to buy');
         $this->actingAs($this->player())->withUnencryptedCookie('locale', 'en')->get('/shop/arffs')
             ->assertSee(route('shop.checkout', ['product' => 'arffs_small']), false)->assertDontSee('Sign in to buy');
     }
