@@ -33,7 +33,7 @@ At most one of each, so at most five, always in this order:
 | `team_milestones` | `milestones`, `players` | What teammates completed, newest first |
 | `team_stage` | `stage` | The highest stage the team opened |
 | `other_stages` | `teams`: `name`, `stage` | Up to three other teams, then a count |
-| `contract` | `contract_id`, `status`, `player_crates` | The orbital contract, when that feature is on |
+| `contract` | `contract_id`, `status`, `player_crates` | The weekly contract ([contracts.md](contracts.md)), when that feature is on. A share is one crate of that API |
 | `next_step` | `milestone` | The team's target, else the first available milestone |
 
 ## Privacy

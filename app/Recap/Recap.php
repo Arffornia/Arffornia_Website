@@ -185,7 +185,8 @@ class Recap
 
     private function openings(CarbonImmutable $since): Builder
     {
-        return DB::table('progression_events')->where('type', ProgressionStateService::EVENT_STAGE)->where('occurred_at', '>', $since);
+        return DB::table('progression_events')->where('type', ProgressionStateService::EVENT_STAGE)->where('occurred_at', '>', $since)
+            ->whereNotIn('progression_id', Progression::unusedIds());
     }
 
     /**

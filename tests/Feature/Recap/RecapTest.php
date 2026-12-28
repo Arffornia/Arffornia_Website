@@ -80,7 +80,7 @@ class RecapTest extends ProgressionTestCase
     private function everythingHappens(): void
     {
         config(['contracts.enabled' => true]);
-        app(ContractEngine::class)->openNow('station_windows', 5);
+        app(ContractEngine::class)->openNow('crew_bread', 5);
         $this->completes($this->tom, 'water_power');
         $this->completes($this->tom, 'first_automation', '2026-12-16 12:00:00');
         $this->opensStage($this->team->progression_id);
@@ -97,7 +97,7 @@ class RecapTest extends ProgressionTestCase
             'team_milestones' => 'Your team completed “First automation” and “Water power”. Thanks to Tom.',
             'team_stage' => 'Your team reached stage 2.',
             'other_stages' => 'Les Écrous reached stage 2.',
-            'contract' => 'Orbital contract “Windows on the planet”: 0 of 25 crates. One crate is enough to earn the reward.',
+            'contract' => 'Contract of the week “Bread for the orbital crew”: 0 of 25 shares. One share earns the whole reward.',
             'next_step' => 'Next for your team: “Copper age”.',
         ], $this->texts($this->recap()));
     }
@@ -108,10 +108,10 @@ class RecapTest extends ProgressionTestCase
 
         $this->assertSame([
             'team_milestones' => 'Ton équipe a terminé « First automation FR » et « Water power FR ». Merci à Tom.',
-            'team_stage' => 'Ton équipe a atteint le palier 2.',
-            'other_stages' => 'Les Écrous a atteint le palier 2.',
-            'contract' => 'Contrat orbital « Des fenêtres sur la planète » : 0 caisses sur 25. Une seule caisse suffit pour gagner la récompense.',
-            'next_step' => 'Prochaine étape de ton équipe : « Copper age FR ».',
+            'team_stage' => 'Ton équipe a atteint l’étape 2.',
+            'other_stages' => 'Les Écrous a atteint l’étape 2.',
+            'contract' => 'Contrat de la semaine « Du pain pour l’équipage » : 0 parts sur 25. Une seule part donne toute la récompense.',
+            'next_step' => 'Prochain objectif de ton équipe : « Copper age FR ».',
         ], $this->texts($this->recap(locale: 'fr')));
     }
 
@@ -143,7 +143,7 @@ class RecapTest extends ProgressionTestCase
             $this->completes($this->tom, $key, '2026-12-1'.($day + 2).' 12:00:00');
         }
 
-        $this->assertSame('Your team completed “Copper age”, “First automation” and 1 more milestone. Thanks to Tom.', $this->texts($this->recap())['team_milestones']);
+        $this->assertSame('Your team completed “Copper age”, “First automation” and 1 more goal. Thanks to Tom.', $this->texts($this->recap())['team_milestones']);
     }
 
     public function test_a_teammate_who_hides_their_presence_is_not_named(): void
@@ -229,6 +229,19 @@ class RecapTest extends ProgressionTestCase
         $this->assertSame('Team E reached stage 2, Team D reached stage 2, Team C reached stage 2. So did 2 other teams.', $this->texts($this->recap())['other_stages']);
     }
 
+    public function test_a_progression_a_team_replaced_is_not_told_twice(): void
+    {
+        $team = $this->team('Les Écrous');
+        $lea = $this->member($team, 'Lea');
+        $unused = Progression::create(['max_stage_id' => $this->stage->id, 'completed_milestones' => []]);
+        $this->member($this->team('Les Rivets'), 'Max', ['team_id' => null, 'active_progression_id' => $unused->id]);
+        $this->opensStage($team->progression_id);
+        $this->opensStage($unused->id);
+        $unused->forceFill(['merged_into_id' => $lea->active_progression_id])->save();
+
+        $this->assertSame('Les Écrous reached stage 2.', $this->texts($this->recap())['other_stages']);
+    }
+
     public function test_a_disbanded_team_is_left_out(): void
     {
         $team = $this->team('Gone');
@@ -247,7 +260,7 @@ class RecapTest extends ProgressionTestCase
         $this->assertStringContainsString('Yours is in', $this->texts($this->recap())['contract']);
 
         $contract->update(['status' => 'completed', 'completed_at' => '2026-12-18 19:00:00']);
-        $this->assertStringContainsString('your reward is ready', $this->texts($this->recap())['contract']);
+        $this->assertStringContainsString('you were part of it', $this->texts($this->recap())['contract']);
         $this->assertStringContainsString('still earns the reward', $this->texts($this->recap($this->tom))['contract']);
 
         $contract->update(['completed_at' => '2026-12-09 19:00:00']);
