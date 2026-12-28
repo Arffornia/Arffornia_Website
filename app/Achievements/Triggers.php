@@ -23,6 +23,9 @@ final class Triggers
         'dimension', 'time_of_day', 'block_nearby', 'first_on_server',
     ];
 
+    /** The mod's TriggerFields.java: the events that say where, so distinct_positions means something. */
+    public const POSITIONED = ['place_block', 'break_block', 'interact_block', 'machine_unpowered', 'multiblock_formed', 'elevator_built', 'player_died'];
+
     /** Actions a player can repeat for free; a counter on them must count distinct positions. */
     public const LOOPABLE = ['place_block', 'break_block', 'interact_block'];
 

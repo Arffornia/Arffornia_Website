@@ -18,10 +18,10 @@ class StationWordTest extends TestCase
     }
 
     #[DataProvider('playerTexts')]
-    public function test_the_place_of_the_crates_is_called_the_station_as_in_game(string $file): void
+    public function test_no_player_text_says_spawn(string $file): void
     {
         $texts = str_ends_with($file, '.php') ? implode("\n", array_filter(Arr::flatten(require $file), is_string(...))) : (string) file_get_contents($file);
 
-        $this->assertDoesNotMatchRegularExpression('/\bspawn\b/i', $texts, 'Say "the station" (FR "la station").');
+        $this->assertDoesNotMatchRegularExpression('/\bspawn\b/i', $texts, 'Say "the starting point" (FR "le point de départ").');
     }
 }

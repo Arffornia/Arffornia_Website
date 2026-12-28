@@ -390,6 +390,12 @@ final class ContentLint
         if ($target > 1 && in_array($triggerName, Triggers::LOOPABLE, true) && ($criteria['distinct_positions'] ?? false) !== true) {
             $out[] = ['loopable_counter', "a counter on {$triggerName} needs distinct_positions: true, or one block used again and again finishes it", null];
         }
+        if (($criteria['distinct_positions'] ?? false) === true && ! in_array($triggerName, Triggers::POSITIONED, true)) {
+            $out[] = ['distinct_positions', "trigger {$triggerName} has no position, so the mod skips every event and the quest never moves", null];
+        }
+        if (($criteria['distinct_positions'] ?? false) === true && ($criteria['count'] ?? null) === null) {
+            $out[] = ['distinct_positions', 'distinct_positions needs count, or the mod refuses the quest', null];
+        }
         if ($target > 1 && $triggerName === 'item_obtained') {
             $out[] = ['pickup_counter', 'item_obtained cannot count: a dropper, a broken container or a merged stack hides where an item comes from, so one item picked up again and again finishes it', null];
         }
@@ -538,6 +544,9 @@ final class ContentLint
             if (! array_key_exists($argument, $condition)) {
                 $errors[] = "condition {$type} needs {$argument}";
             }
+        }
+        foreach (array_keys($condition, null, true) as $argument) {
+            $errors[] = "condition {$type}: {$argument} is null, and the mod refuses the quest";
         }
         if ($type === 'team_has' && isset($condition['milestone']) === isset($condition['block'])) {
             $errors[] = 'condition team_has needs exactly one of milestone or block';
