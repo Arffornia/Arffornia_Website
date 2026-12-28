@@ -6,6 +6,7 @@ use App\Contracts\ContractEngine;
 use App\Models\OrbitalContract;
 use App\Models\PendingReward;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class ContractAdminTest extends ContractTestCase
 {
@@ -94,6 +95,15 @@ class ContractAdminTest extends ContractTestCase
         $this->asAdmin()->post('/admin/contracts/open')->assertRedirect();
 
         $this->assertSame(['spare_gears', 1], [$this->live()->key, OrbitalContract::count()]);
+    }
+
+    public function test_the_log_says_which_admin_closed_a_contract(): void
+    {
+        Log::spy();
+        $contract = app(ContractEngine::class)->openNow('crew_bread', 3);
+        $this->asAdmin()->post('/admin/contracts/close', ['live' => $contract->id]);
+
+        Log::shouldHaveReceived('info')->with('contract.closed', ['seen_id' => $contract->id, 'admin_id' => User::where('role', 'user,admin')->sole()->id]);
     }
 
     public function test_the_player_count_has_limits(): void

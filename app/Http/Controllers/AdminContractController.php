@@ -10,6 +10,7 @@ use App\Support\Toast;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -39,7 +40,7 @@ class AdminContractController extends Controller
 
         $this->engine->plan($key, $request->user());
 
-        return $this->back('planned');
+        return $this->back($request, 'planned');
     }
 
     public function open(Request $request): RedirectResponse
@@ -47,18 +48,19 @@ class AdminContractController extends Controller
         $data = $request->validate(['players' => ['nullable', 'integer', 'min:1', 'max:'.(int) config('contracts.max_players')], 'live' => ['nullable', 'integer']]);
         $seenId = isset($data['live']) ? (int) $data['live'] : null;
 
-        return $this->back($this->engine->openNextNow($seenId, isset($data['players']) ? (int) $data['players'] : null) ? 'opened' : 'changed');
+        return $this->back($request, $this->engine->openNextNow($seenId, isset($data['players']) ? (int) $data['players'] : null) ? 'opened' : 'changed');
     }
 
     public function close(Request $request): RedirectResponse
     {
         $data = $request->validate(['live' => ['required', 'integer']]);
 
-        return $this->back($this->engine->closeNow((int) $data['live']) ? 'closed' : 'changed');
+        return $this->back($request, $this->engine->closeNow((int) $data['live']) ? 'closed' : 'changed');
     }
 
-    private function back(string $done): RedirectResponse
+    private function back(Request $request, string $done): RedirectResponse
     {
+        Log::info("contract.{$done}", ['seen_id' => $request->integer('live'), 'admin_id' => $request->user()?->getAuthIdentifier()]);
         $message = __("contract_admin.{$done}");
         $done === 'changed' ? Toast::error($message) : Toast::success($message);
 
