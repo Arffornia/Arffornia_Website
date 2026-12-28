@@ -50,8 +50,8 @@ For more magma, look on the ocean floor, around a ruined portal or in the Nether
 ## The field guide
 
 The first time something new happens (a locked recipe, a machine without power, joining a team), a short tip
-shows. Every tip goes to the **tips log**, to read again at any time. Tips come in categories (factory, team,
-builder) that you can turn on and off in the tutorial menu or with `/tutorial tips <category> on` and `off`.
+shows. Every tip goes to the **tips log**, to read again at any time. Tips come in categories (modpack basics,
+factory, team, builder) that you can turn on and off in the tutorial menu or with `/tutorial tips <category> on` and `off`.
 
 ## Coming back later
 
@@ -59,7 +59,7 @@ builder) that you can turn on and off in the tutorial menu or with `/tutorial ti
 |---|---|
 | The tutorial menu | Press the tutorial menu key (default `Ctrl + U`) or type `/tutorial`. Start, resume or replay a tutorial, read the rules and the tips log |
 | The Tutorial chip | Shown on the screen for your first 30 minutes of play. It opens the menu |
-| The tutorial gate | A portal at spawn. Stand on it for 3 seconds to start the tour; step off to cancel |
+| The tutorial gate | A portal at the station, in the Simulator hall. Stand on it for 3 seconds to start the tour; step off to cancel |
 | `/tutorial begin <id>` | Starts or resumes a tutorial |
 
 The tutorial keys can be changed in **Options, Controls, Key Binds**, under **Arffornia Mod**.

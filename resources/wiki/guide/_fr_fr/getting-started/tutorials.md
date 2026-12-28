@@ -37,7 +37,7 @@ Après la visite, après la page des règles ou quand tu fermes la carte d'accue
 monde jusqu'à ton premier vrai objectif livré : fabrique un ascenseur spatial, pose-le, bâtis ses fondations, cible le premier objectif,
 livre. Une équipe qui a déjà un ascenseur spatial passe les premières étapes.
 
-## Ta première ligne
+## Première ligne
 
 Environ 6 minutes, dans une salle privée. Tu relies une Fonderie à une Assembleuse : le goudron au seau, le charbon de bois
 à l'entonnoir. Tu apprends à faire la <ItemLink id="arffornia:tarred_plank" />, que demandent les objectifs après **Première énergie**. La
@@ -53,7 +53,7 @@ Pour en avoir d'autres, cherche au fond de l'océan, autour d'un portail en ruin
 
 La première fois qu'une chose nouvelle arrive (une recette bloquée, une machine sans énergie, une équipe rejointe),
 une courte astuce s'affiche. Chaque astuce va dans le **journal des astuces**, à relire quand tu veux. Les astuces
-ont des catégories (usine, équipe, construction) que tu peux activer ou couper dans le menu des tutoriels ou avec
+ont des catégories (bases du modpack, usine, équipe, construction) que tu peux activer ou couper dans le menu des tutoriels ou avec
 `/tutorial tips <catégorie> on` et `off`.
 
 ## Revenir plus tard
@@ -62,7 +62,7 @@ ont des catégories (usine, équipe, construction) que tu peux activer ou couper
 |---|---|
 | Le menu des tutoriels | Appuie sur la touche du menu des tutoriels (par défaut `Ctrl + U`) ou tape `/tutorial`. Commence, reprends ou rejoue un tutoriel, lis les règles et le journal des astuces |
 | La pastille Tutoriel | Affichée à l'écran pendant tes 30 premières minutes de jeu. Elle ouvre le menu |
-| Le portail du tutoriel | Un portail au spawn. Reste dessus 3 secondes pour lancer la visite ; descends pour annuler |
+| Le portail du tutoriel | Un portail à la station, dans la salle du Simulateur. Reste dessus 3 secondes pour lancer la visite ; descends pour annuler |
 | `/tutorial begin <id>` | Commence ou reprend un tutoriel |
 
 Tu peux changer les touches du tutoriel dans **Options, Contrôles, Touches**, sous **Mod Arffornia**.

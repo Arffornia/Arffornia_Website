@@ -145,7 +145,7 @@ class PackVisibilityTest extends TestCase
         $this->get('/wiki/multiblocks/smelter')->assertOk();
         foreach (['en', 'fr'] as $locale) {
             $this->withUnencryptedCookie('locale', $locale)->get('/wiki/components/stage-2')->assertOk()
-                ->assertDontSee('Oritech')->assertDontSee('Industrial Foregoing')->assertSee('1812');
+                ->assertDontSee('Oritech')->assertDontSee('Industrial Foregoing')->assertDontSee('Just Dire Things')->assertSee('1812');
         }
 
         config(['site.pack' => 'launcher']);
