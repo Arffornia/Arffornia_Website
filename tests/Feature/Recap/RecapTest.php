@@ -135,6 +135,26 @@ class RecapTest extends ProgressionTestCase
         $this->assertSame('A team reached stage 2.', $this->texts($this->recap())['other_stages']);
     }
 
+    public function test_a_team_still_named_after_the_old_name_of_a_hidden_founder_loses_its_name(): void
+    {
+        $team = $this->team("OldZoe's Party");
+        $zoe = $this->member($team, 'Zoe', ['show_in_rankings' => false]);
+        $this->member($team, 'Max');
+        $team->forceFill(['founder_id' => $zoe->id])->save();
+        $this->opensStage($team->progression_id);
+
+        $this->assertSame('A team reached stage 2.', $this->texts($this->recap())['other_stages']);
+    }
+
+    public function test_a_team_name_is_one_short_line_without_colours(): void
+    {
+        $team = $this->team("§cLes\n[Staff] Écrous".str_repeat('!', 60));
+        $this->member($team, 'Max');
+        $this->opensStage($team->progression_id);
+
+        $this->assertSame('Les [Staff] Écrous'.str_repeat('!', 22).'... reached stage 2.', $this->texts($this->recap())['other_stages']);
+    }
+
     public function test_solo_players_at_the_same_stage_are_one_line(): void
     {
         foreach (['Zoe', 'Max'] as $name) {

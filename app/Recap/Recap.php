@@ -25,6 +25,8 @@ use Illuminate\Support\Str;
  */
 class Recap
 {
+    private const NAME_LENGTH = 40;
+
     private const MILESTONES_NAMED = 2;
 
     private const TEAMS_NAMED = 3;
@@ -133,9 +135,12 @@ class Recap
             if ($team->members->isEmpty() || $hidden->count() === $team->members->count()) {
                 continue;
             }
-            // FTB names a party after its founder by default, and keeps the name when they leave.
-            $isNamedAfterHidden = $hidden->push($team->founder)->whereNotNull()->where('show_in_rankings', false)->contains(fn (User $member) => str_contains(mb_strtolower($team->name), mb_strtolower($member->name)));
-            $names[$team->progression_id] = $isNamedAfterHidden ? __('recap.a_team') : $team->name;
+            // FTB names a party "<founder>'s Party" by default, and keeps that name when they leave or change theirs.
+            $founder = $team->founder?->show_in_rankings === false ? $team->founder : null;
+            $isNamedAfterHidden = $founder !== null && preg_match("/['’]s party$/iu", $team->name) === 1
+                || $hidden->push($founder)->whereNotNull()->contains(fn (User $member) => str_contains(mb_strtolower($team->name), mb_strtolower($member->name)));
+            $name = self::chatName($team->name);
+            $names[$team->progression_id] = $isNamedAfterHidden || $name === '' ? __('recap.a_team') : $name;
         }
         $solo = User::whereIn('active_progression_id', $progressionIds)->whereNull('team_id')->where('show_in_rankings', true)->pluck('active_progression_id');
         foreach ($solo as $progressionId) {
@@ -143,6 +148,12 @@ class Recap
         }
 
         return $names;
+    }
+
+    /** Players choose team names, and these are read in a chat: one short line, without the game's colour codes. */
+    private static function chatName(string $name): string
+    {
+        return Str::limit(Str::squish((string) preg_replace(['/§./u', '/\p{C}+/u'], ['', ' '], $name)), self::NAME_LENGTH);
     }
 
     /** @return array<string, mixed>|null */
