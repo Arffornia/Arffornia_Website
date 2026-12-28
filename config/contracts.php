@@ -1,7 +1,7 @@
 <?php
 
 // Orbital contract (spec 033, section 2): one shared goal a week, counted from what players do. Off until the mod
-// counts it: while it is off the API answers 404, the home page shows nothing and the scheduler opens nothing.
+// counts it: while it is off the API answers 404, the home page and /contract show nothing and the scheduler opens nothing.
 return [
     'enabled' => filter_var(env('ORBITAL_CONTRACT_ENABLED', false), FILTER_VALIDATE_BOOL),
 

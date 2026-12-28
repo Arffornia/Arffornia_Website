@@ -1,0 +1,21 @@
+/* /contract (spec 033): the block of the home page (contract-block.css), then the contracts already completed. */
+.contract-head { padding-bottom: 0; }
+.contract-archive__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.contract-archive__list li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 20px;
+}
+
+.contract-archive__list img { image-rendering: pixelated; }
+.contract-archive__list p { margin: 2px 0 0; color: var(--ui-muted); font-size: 14px; }
+.contract-archive__list time { color: var(--ui-muted); font-size: 14px; white-space: nowrap; }
+.contract-archive__pages { display: flex; gap: 10px; margin-top: 16px; }
+
+@media (max-width: 600px) {
+    .contract-archive__list li { grid-template-columns: 40px minmax(0, 1fr); padding: 14px 16px; }
+    .contract-archive__list time { grid-column: 2; }
+}
