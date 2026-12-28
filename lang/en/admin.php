@@ -14,6 +14,7 @@ return [
         'progression_editor' => 'Progression editor',
         'progression_stats' => 'Progression stats',
         'tutorial_funnel' => 'Tutorial funnel',
+        'journal' => 'Evening journal',
         'crash_reports' => 'Crash reports',
         'problem_reports' => 'Problem reports',
     ],

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminAchievementController;
 use App\Http\Controllers\AdminContentController;
 use App\Http\Controllers\AdminContractController;
+use App\Http\Controllers\AdminJournalController;
 use App\Http\Controllers\AdminPanelManager;
 use App\Http\Controllers\AdminTutorialFunnelController;
 use App\Http\Controllers\BadgeController;
@@ -120,6 +121,8 @@ Route::middleware(['auth', 'anyRole:admin'])->group(callback: function () {
     Route::get('/admin/progression', [ProgressionEditorController::class, 'editorView'])->name('admin.progression');
     Route::get('/admin/progression/stats', [ProgressionStatsController::class, 'adminView'])->name('admin.progression.stats');
     Route::get('/admin/tutorials', [AdminTutorialFunnelController::class, 'show'])->name('admin.tutorials.funnel');
+
+    Route::get('/admin/journal', AdminJournalController::class)->name('admin.journal');
 
     Route::get('/admin/launcherImages', [AdminPanelManager::class, 'launcherImagesView'])->name('launcherImages');
     Route::post('/admin/launcherImages', [AdminPanelManager::class, 'uploadNewLauncherImage'])->name('launcherImages.upload');
