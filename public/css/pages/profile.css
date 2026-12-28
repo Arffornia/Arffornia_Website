@@ -110,6 +110,7 @@
 @media (max-width: 600px) { .profile-tabs a { padding: 8px 12px; font-size: 13px; } }
 
 .profile-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.profile-tiles--public { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
 .profile-col { display: grid; gap: 14px; min-width: 0; }
@@ -233,6 +234,7 @@
     .profile-facts dd { font-size: 15px; }
     .profile-banner__acts { top: 14px; right: 14px; }
     .profile-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .profile-tiles--public > :last-child { grid-column: 1 / -1; }
     .profile-tiles .ui-tile__value { font-size: 38px; }
     .profile-week { gap: 3px; padding: 16px 12px 0; }
     .profile-day { font-size: 11px; }

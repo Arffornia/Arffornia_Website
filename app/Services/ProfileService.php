@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Achievements\BadgeService;
+use App\Economy\PlayerAccess;
 use App\Models\PendingReward;
 use App\Models\Stage;
 use App\Models\User;
@@ -13,6 +14,7 @@ use App\Progression\ProgressionVisibility;
 use App\Progression\Snapshot;
 use App\Rewards\RewardLabel;
 use App\Wiki\WikiRepository;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
@@ -40,8 +42,10 @@ class ProfileService
     ) {}
 
     /** @return array<string, mixed> */
-    public function profile(User $user, ?User $viewer): array
+    public function profile(User $user, ?Authenticatable $caller): array
     {
+        $viewer = $caller instanceof User ? $caller : null;
+        $walletVisible = PlayerAccess::canSeeOnProfile($caller, $user);
         $user->loadMissing(['team', 'activeProgression.maxStage', 'activeProgression.currentTargetedMilestone']);
         $progression = $user->activeProgression;
         $isOwner = $viewer !== null && $viewer->id === $user->id;
@@ -63,7 +67,8 @@ class ProfileService
             'stage_total' => $snapshot !== null ? count($snapshot->stages) : Stage::count(),
             'objective' => $progressVisible ? $this->objective($state, $snapshot, $progression) : null,
             'streak' => $this->week($this->streakSeenBy($user, $presenceVisible)),
-            'keys_waiting' => $this->keysWaiting($user),
+            'wallet_visible' => $walletVisible,
+            'keys_waiting' => $walletVisible ? $this->keysWaiting($user) : null,
             'heatmap' => $progressVisible ? $this->heatmap($user, $presenceVisible) : null,
             'next' => $state === null ? [] : $this->next($state, $snapshot),
             'module' => $state === null ? null : $this->module($state),
@@ -79,9 +84,10 @@ class ProfileService
      *
      * @return array<string, mixed>
      */
-    public function overview(User $user, ?User $viewer): array
+    public function overview(User $user, ?Authenticatable $caller): array
     {
-        $profile = $this->profile($user, $viewer);
+        $viewer = $caller instanceof User ? $caller : null;
+        $profile = $this->profile($user, $caller);
         $iso = fn ($value) => $value === null ? null : Carbon::parse($value)->toIso8601String();
         $named = fn (array $item) => [...$item, 'name' => self::itemName($item['item'])];
 
@@ -94,7 +100,7 @@ class ProfileService
             ], array_values(array_unique(array_map(fn ($role) => strtolower(trim($role)), $user->getRoles())))),
             'team' => $user->team === null ? null : ['name' => $user->team->name],
             'joined_at' => $iso($user->created_at),
-            'money' => (int) $user->money,
+            ...($profile['wallet_visible'] ? ['money' => (int) $user->money, 'keys_waiting' => $profile['keys_waiting']] : []),
             'progress_points' => (int) $user->progress_point,
             'is_owner' => $profile['is_owner'],
             'progress_visible' => $profile['progress_visible'],
@@ -116,7 +122,6 @@ class ProfileService
                     ...self::dayReward($day['contents']),
                 ], $profile['streak']['week']),
             ],
-            'keys_waiting' => $profile['keys_waiting'],
             'heatmap' => $profile['heatmap'],
             'module' => $profile['module'] === null ? null : [...$profile['module'], 'items' => array_map($named, $profile['module']['items'])],
             'next' => array_map(fn (array $milestone) => [

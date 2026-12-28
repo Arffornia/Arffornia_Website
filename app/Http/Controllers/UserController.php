@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Achievements\BadgeService;
+use App\Economy\PlayerAccess;
 use App\Models\ServiceAccount;
 use App\Models\User;
 use App\Progression\ProgressionVisibility;
@@ -44,7 +45,7 @@ class UserController extends Controller
             return response()->json([
                 'name' => $user->name,
                 'uuid' => $user->uuid,
-                'money' => $user->money,
+                ...(PlayerAccess::canSeeOnProfile(auth('sanctum')->user(), $user) ? ['money' => $user->money] : []),
                 'grade' => $user->grade,
                 'day_streak' => $user->day_streak,
                 'vote_count' => $user->getVoteCount(),
@@ -68,7 +69,7 @@ class UserController extends Controller
             return response()->json([
                 'name' => $user->name,
                 'uuid' => $user->uuid,
-                'money' => $user->money,
+                ...(PlayerAccess::canSeeOnProfile(auth('sanctum')->user(), $user) ? ['money' => $user->money] : []),
                 'grade' => $user->grade,
                 'day_streak' => $user->day_streak,
                 'vote_count' => $user->getVoteCount(),
@@ -89,9 +90,8 @@ class UserController extends Controller
         if (! $user) {
             return response()->json(['error' => __('api.player.name_not_found')], Response::HTTP_NOT_FOUND);
         }
-        $viewer = auth('sanctum')->user();
 
-        return response()->json(app(ProfileService::class)->overview($user, $viewer instanceof User ? $viewer : null));
+        return response()->json(app(ProfileService::class)->overview($user, auth('sanctum')->user()));
     }
 
     /** "Appear in rankings" switch of the profile (components/privacy-switch), for the signed-in player. */

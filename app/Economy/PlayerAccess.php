@@ -29,6 +29,12 @@ final class PlayerAccess
         return $caller instanceof User && $caller->id === $player->id;
     }
 
+    /** Balance and waiting keys on the profile: stricter than the wallet, an admin's token or session does not open them. */
+    public static function canSeeOnProfile(?Authenticatable $caller, User $player): bool
+    {
+        return self::isGameServer($caller) || self::isOwner($caller, $player);
+    }
+
     public static function canRead(?Authenticatable $caller, User $player): bool
     {
         return self::isGameServer($caller) || self::isOwner($caller, $player) || self::isAdmin($caller);

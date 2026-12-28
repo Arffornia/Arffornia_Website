@@ -5,7 +5,9 @@ namespace Tests\Feature\Api;
 use App\Models\LauncherImage;
 use App\Models\MilestoneUnlock;
 use App\Models\ShopItem;
+use App\Models\User;
 use App\Models\Vote;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Public (unauthenticated) endpoints used by the launcher and the mod.
@@ -58,9 +60,9 @@ class PublicEndpointsContractTest extends ApiTestCase
     public function test_profile_by_name_and_uuid_share_the_same_shape(): void
     {
         $player = $this->player(['money' => 42, 'grade' => 'citizen', 'day_streak' => 3]);
-        $shape = ['name', 'uuid', 'money', 'grade', 'day_streak', 'vote_count', 'active_progression_id'];
+        $shape = ['name', 'uuid', 'grade', 'day_streak', 'vote_count', 'active_progression_id'];
 
-        $byName = $this->getJson("/api/profile/{$player->name}")
+        $this->getJson("/api/profile/{$player->name}")
             ->assertOk()
             ->assertJsonStructure($shape)
             ->assertJson([
@@ -71,13 +73,36 @@ class PublicEndpointsContractTest extends ApiTestCase
                 'vote_count' => 0,
                 'active_progression_id' => $player->active_progression_id,
             ]);
-        $this->assertEquals(42, $byName->json('money'));
 
         // The mod reads active_progression_id (PlayerData DTO)
         $this->getJson("/api/profile/uuid/{$player->uuid}")
             ->assertOk()
             ->assertJsonStructure($shape)
             ->assertJsonPath('active_progression_id', $player->active_progression_id);
+    }
+
+    public static function profileRoutes(): array
+    {
+        return ['by name' => ['name', ''], 'by uuid' => ['uuid', 'uuid/']];
+    }
+
+    #[DataProvider('profileRoutes')]
+    public function test_the_balance_is_for_the_player_and_the_game_server_only(string $column, string $prefix): void
+    {
+        $player = $this->player(['money' => 42]);
+        $url = "/api/profile/{$prefix}{$player->{$column}}";
+        $as = function (?User $user) use ($url) {
+            $this->app['auth']->forgetGuards();
+
+            return $this->flushHeaders()->withToken($user?->createToken('launcher')->plainTextToken ?? '')->getJson($url)->assertOk();
+        };
+
+        $as(null)->assertJsonMissingPath('money');
+        $as($this->player())->assertJsonMissingPath('money');
+        $as($this->player(['role' => 'user,admin']))->assertJsonMissingPath('money');
+        $as($player)->assertJsonPath('money', 42);
+        $this->asService('progression_editor')->getJson($url)->assertOk()->assertJsonMissingPath('money');
+        $this->asService('progression_editor,reward_service')->getJson($url)->assertOk()->assertJsonPath('money', 42);
     }
 
     public function test_unknown_profile_returns_404_with_an_error_key(): void
