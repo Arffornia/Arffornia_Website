@@ -13,18 +13,18 @@ class AdminJournalController extends Controller
 {
     public function __invoke(Request $request, EveningJournal $journal): View
     {
-        $data = $request->validate(['from' => ['nullable', 'string', 'max:16'], 'to' => ['nullable', 'string', 'max:16']]);
+        [$from, $to] = array_map(fn (string $name) => is_string($request->query($name)) ? $request->query($name) : null, ['from', 'to']);
         $error = null;
         try {
-            $evening = Evening::of($data['from'] ?? null, $data['to'] ?? null);
+            $evening = Evening::of($from, $to);
         } catch (InvalidArgumentException $e) {
             $error = $e->getMessage();
             $evening = null;
         }
 
         return view('admin.journal', [
-            'from' => $evening === null ? $data['from'] ?? '' : Evening::local($evening->from)->format('Y-m-d\TH:i'),
-            'to' => $evening === null ? $data['to'] ?? '' : Evening::local($evening->to)->format('Y-m-d\TH:i'),
+            'from' => $evening === null ? (string) $from : Evening::local($evening->from)->format('Y-m-d\TH:i'),
+            'to' => $evening === null ? (string) $to : Evening::local($evening->to)->format('Y-m-d\TH:i'),
             'error' => $error,
             'texts' => $evening === null ? [] : ['fr' => $journal->text($evening, 'fr'), 'en' => $journal->text($evening, 'en')],
         ]);

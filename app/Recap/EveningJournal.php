@@ -25,6 +25,12 @@ use stdClass;
  */
 class EveningJournal
 {
+    /** Both must be on for a player, or a team named after them, to be named. */
+    private const NAME_SWITCHES = ['show_in_rankings', 'show_online'];
+
+    /** With two, the one who did not fall knows who did. */
+    private const PLAYERS_FOR_AN_ACCIDENT = 3;
+
     private const GOALS_NAMED = 3;
 
     private const STAGES_NAMED = 3;
@@ -91,7 +97,7 @@ class EveningJournal
         $rows = $this->states->countedCompletions($snapshot)->where('completed_at', '>=', $evening->from)->where('completed_at', '<', $evening->to)
             ->orderByDesc('completed_at')->orderByDesc('id')->get(['progression_id', 'milestone_key', 'completed_at', 'completed_by']);
         $public = RecapRules::publicIds()->whereIn('id', $rows->pluck('progression_id')->unique())->pluck('id')->flip();
-        $names = $this->rules->publicNames($rows->pluck('progression_id')->unique());
+        $names = $this->rules->publicNames($rows->pluck('progression_id')->unique(), self::NAME_SWITCHES);
 
         return $rows->groupBy(fn (stdClass $row) => $row->milestone_key.'|'.$row->completed_at)
             ->filter(fn (Collection $copies) => $copies->every(fn (stdClass $row) => $public->has($row->progression_id)))
@@ -110,20 +116,20 @@ class EveningJournal
 
         return trans_choice('journal.goals'.($isWhole ? '' : '_among'), $goals->count(), ['goals' => RecapRules::sentence($named)])
             .($by === [] ? '' : __('journal.thanks', ['names' => RecapRules::sentence($by)]))
-            .($this->isRecord($goals->count(), $evening, $snapshot) ? __('journal.record') : '');
+            .($this->isRecord($goals->count(), $evening) ? __('journal.record') : '');
     }
 
     /**
-     * More goals than on any day before, days running from noon to noon so that no evening is cut in two. The days before
-     * count hidden goals too: better no record than a false one.
+     * More goals than on any day before, days running from noon to noon so that no evening is cut in two; hours over two
+     * such days are not one evening. Hidden, replaced and retired goals count before: better no record than a false one.
      */
-    private function isRecord(int $count, Evening $evening, Snapshot $snapshot): bool
+    private function isRecord(int $count, Evening $evening): bool
     {
-        if ($count < self::RECORD_FROM) {
+        $dayStart = Evening::local($evening->from)->subHours(12)->setTime(12, 0);
+        if ($count < self::RECORD_FROM || $evening->to->gt($dayStart->addDay())) {
             return false;
         }
-        $dayStart = Evening::local($evening->from)->subHours(12)->setTime(12, 0)->utc();
-        $best = $this->states->countedCompletions($snapshot)->where('completed_at', '<', $dayStart)
+        $best = DB::table('progression_milestones')->where('completed_at', '<', $dayStart->utc())
             ->distinct()->get(['milestone_key', 'completed_at'])
             ->countBy(fn (stdClass $row) => Evening::local(CarbonImmutable::parse($row->completed_at, 'UTC'))->subHours(12)->toDateString())->max();
 
@@ -135,7 +141,7 @@ class EveningJournal
         $opened = $this->rules->openings($evening->from->subSecond(), $evening->to)->whereIn('progression_id', RecapRules::publicIds())
             ->groupBy('progression_id')->selectRaw('progression_id, MAX(stage_number) as stage')
             ->orderByDesc('stage')->orderBy('progression_id')->get();
-        $names = $this->rules->publicNames($opened->pluck('progression_id'));
+        $names = $this->rules->publicNames($opened->pluck('progression_id'), self::NAME_SWITCHES);
         $told = $opened->filter(fn (stdClass $row) => isset($names[$row->progression_id]))->take(self::STAGES_NAMED);
         if ($told->isEmpty()) {
             return null;
@@ -191,12 +197,14 @@ class EveningJournal
     {
         $proud = $unlocks->filter(fn (array $row) => $row['doc']->visibility() === 'visible' && in_array($row['doc']->trigger(), self::PROUD_TRIGGERS, true))
             ->unique(fn (array $row) => $row['doc']->id());
-        // Whoever did it before, shown or not, revoked or not: then it is not a first.
+        // Whoever won it before, shown or not, revoked or not: then it is not a first.
         $firstAt = UserAchievement::whereIn('achievement_id', $proud->map(fn (array $row) => $row['doc']->id()))
             ->groupBy('achievement_id')->selectRaw('achievement_id, MIN(unlocked_at) as first_at')->toBase()->pluck('first_at', 'achievement_id');
         $lines = $proud->filter(fn (array $row) => $row['unlock']->unlocked_at->lte(CarbonImmutable::parse($firstAt[$row['doc']->id()], 'UTC')))->take(self::FIRST_TIMES_NAMED)
             ->map(function (array $row) {
-                $name = $this->namedPlayers()->whereKey($row['unlock']->user_id)->value('name');
+                $isShared = UserAchievement::where('achievement_id', $row['doc']->id())->where('unlocked_at', $row['unlock']->unlocked_at)
+                    ->distinct()->count('user_id') > 1;
+                $name = $isShared ? null : $this->namedPlayers()->whereKey($row['unlock']->user_id)->value('name');
                 $badge = __('journal.badge', ['name' => $row['doc']->text('name'), 'description' => $row['doc']->description(level: $row['unlock']->level)]);
 
                 return $badge.($name === null ? '' : __('journal.badge_by', ['name' => $name]));
@@ -206,8 +214,8 @@ class EveningJournal
     }
 
     /**
-     * A fall that won a badge. Never who, nor which badge since it is a secret one, and nothing at all when a single
-     * player was on: the group would know.
+     * A fall that won a badge. Never who, nor which badge since it is a secret one, and nothing at all when too few
+     * players were on for it to stay a secret.
      *
      * @param  Collection<int, array{doc: AchievementDocument, unlock: UserAchievement}>  $unlocks
      */
@@ -216,10 +224,19 @@ class EveningJournal
         if (! $unlocks->contains(fn (array $row) => array_intersect_key($row['doc']->criteria(), self::ACCIDENT) === self::ACCIDENT)) {
             return null;
         }
-        $players = DB::table('player_playtime')->whereBetween('day', [$evening->from->toDateString(), $evening->to->toDateString()])
-            ->where('seconds', '>', 0)->distinct()->count('user_id');
 
-        return $players < 2 ? null : __('journal.accident');
+        return $this->playersSeen($evening) < self::PLAYERS_FOR_AN_ACCIDENT ? null : __('journal.accident');
+    }
+
+    /** Players with a dated trace that evening. Playtime is by day, so it cannot tell who was on together. */
+    private function playersSeen(Evening $evening): int
+    {
+        $delivered = DB::table('progression_events')->whereNotNull('actor')
+            ->where('occurred_at', '>=', $evening->from)->where('occurred_at', '<', $evening->to)->distinct()->pluck('actor');
+        $won = UserAchievement::where('source', UserAchievement::SOURCE_GAME)
+            ->where('unlocked_at', '>=', $evening->from)->where('unlocked_at', '<', $evening->to)->select('user_id');
+
+        return User::whereIn('uuid', $delivered)->orWhereIn('id', $won)->count();
     }
 
     /**
@@ -240,7 +257,7 @@ class EveningJournal
     {
         $ids = $this->states->countedCompletions($snapshot)->whereIn('progression_id', RecapRules::publicIds())
             ->groupBy('progression_id')->orderByRaw('MAX(completed_at) DESC')->orderBy('progression_id')->pluck('progression_id');
-        $names = $this->rules->publicNames($ids);
+        $names = $this->rules->publicNames($ids, self::NAME_SWITCHES);
 
         return $ids->first(fn (int $id) => isset($names[$id]));
     }
@@ -248,7 +265,7 @@ class EveningJournal
     /** @return Builder<User> */
     private function namedPlayers(): Builder
     {
-        return User::where('show_in_rankings', true)->where('show_online', true);
+        return User::where(array_fill_keys(self::NAME_SWITCHES, true));
     }
 
     /** Players choose team names: one must not break the line, nor call everyone once pasted ("@everyone"). */

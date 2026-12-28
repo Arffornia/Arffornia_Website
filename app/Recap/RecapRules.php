@@ -36,24 +36,26 @@ class RecapRules
      * What others may read of who opened a stage: progression id => name, hidden ones left out.
      *
      * @param  Collection<int, mixed>  $progressionIds
+     * @param  list<string>  $switches  user settings that hide a player when off
      * @return array<int, string>
      */
-    public function publicNames(Collection $progressionIds): array
+    public function publicNames(Collection $progressionIds, array $switches = ['show_in_rankings']): array
     {
+        $isHidden = fn (User $player) => array_any($switches, fn (string $switch) => ! $player->getAttribute($switch));
         $names = [];
         foreach (Team::with(['members', 'founder'])->whereIn('progression_id', $progressionIds)->get() as $team) {
-            $hidden = $team->members->where('show_in_rankings', false);
+            $hidden = $team->members->filter($isHidden);
             if ($team->members->isEmpty() || $hidden->count() === $team->members->count()) {
                 continue;
             }
             // FTB names a party "<founder>'s Party" by default, and keeps that name when they leave or change theirs.
-            $founder = $team->founder?->show_in_rankings === false ? $team->founder : null;
+            $founder = $team->founder !== null && $isHidden($team->founder) ? $team->founder : null;
             $isNamedAfterHidden = $founder !== null && preg_match("/['’]s party$/iu", $team->name) === 1
                 || $hidden->push($founder)->whereNotNull()->contains(fn (User $member) => str_contains(mb_strtolower($team->name), mb_strtolower($member->name)));
             $name = self::chatName($team->name);
             $names[$team->progression_id] = $isNamedAfterHidden || $name === '' ? __('recap.a_team') : $name;
         }
-        $solo = User::whereIn('active_progression_id', $progressionIds)->whereNull('team_id')->where('show_in_rankings', true)->pluck('active_progression_id');
+        $solo = User::whereIn('active_progression_id', $progressionIds)->whereNull('team_id')->where(array_fill_keys($switches, true))->pluck('active_progression_id');
         foreach ($solo as $progressionId) {
             $names[$progressionId] ??= __('recap.a_solo_player');
         }

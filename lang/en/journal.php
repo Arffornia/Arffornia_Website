@@ -11,7 +11,7 @@ return [
     'stage' => 'stage :stage opened by :name',
     'stage_first' => 'stage :stage opened by :name, a first on the server',
     'contract' => 'Contract of the week completed together: “:name”.',
-    'first_times' => '{1} A first on the server: :badges.|[2,*] Firsts on the server: :badges.',
+    'first_times' => '{1} Badge won for the first time on the server: :badges.|[2,*] Badges won for the first time on the server: :badges.',
     'badge' => '“:name” (:description)',
     'badge_by' => ' by :name',
     'accident' => 'Small accident: someone took a long fall. We will not say who.',

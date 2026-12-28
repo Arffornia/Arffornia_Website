@@ -72,11 +72,10 @@ class EveningJournalTest extends ProgressionTestCase
         DB::table('user_achievements')->insert(['user_id' => $player->id, 'achievement_id' => "arffornia:{$badge}", 'level' => 1, 'unlocked_at' => $at, 'source' => 'game']);
     }
 
-    private function plays(User ...$players): void
+    private function leavesATrace(string $name, string $at = '2026-12-19 20:00:00'): void
     {
-        foreach ($players as $player) {
-            DB::table('player_playtime')->insert(['user_id' => $player->id, 'day' => '2026-12-19', 'seconds' => 3600]);
-        }
+        $player = User::where('name', $name)->sole();
+        DB::table('progression_events')->insert(['progression_id' => $player->active_progression_id, 'type' => 'module_delivered', 'actor' => $player->uuid, 'occurred_at' => $at]);
     }
 
     /** @return list<string> */
@@ -93,7 +92,8 @@ class EveningJournalTest extends ProgressionTestCase
         $this->opensStage($this->team->progression_id);
         $this->wins($this->tom, 'hot_feet');
         $this->wins($this->ines, 'took_stairs');
-        $this->plays($this->ines, $this->tom);
+        $this->delivers($this->player(['name' => 'Lea', 'show_in_rankings' => false]), 'steel');
+        $this->leavesATrace('Lea');
     }
 
     public function test_an_evening_reads_as_a_title_and_five_sentences(): void
@@ -104,7 +104,7 @@ class EveningJournalTest extends ProgressionTestCase
             'Journal of Saturday 19 December',
             '2 rockets launched, one for each goal delivered: “First automation” and “Water power”. Thanks to Ines and Tom.',
             'Stage 2 opened by Les Boulons, a first on the server.',
-            'A first on the server: “Hot Feet” (Enter the Nether) by Tom.',
+            'Badge won for the first time on the server: “Hot Feet” (Enter the Nether) by Tom.',
             'Small accident: someone took a long fall. We will not say who.',
             'For next time: “Copper age”.',
         ], $this->journal());
@@ -120,7 +120,7 @@ class EveningJournalTest extends ProgressionTestCase
             'Journal du samedi 19 décembre',
             '2 fusées parties, une par objectif livré : « First automation FR » et « Water power FR ». Merci à Ines et Tom.',
             'Étape 2 ouverte par Les Boulons, une première sur le serveur.',
-            'Une première sur le serveur : « Les pieds au chaud » (Entre dans le Nether) par Tom.',
+            'Badge gagné pour la première fois sur le serveur : « Les pieds au chaud » (Entre dans le Nether) par Tom.',
             'Petit accident : quelqu’un est tombé de haut. On ne dira pas qui.',
             'Pour la prochaine fois : « Copper age FR ».',
         ]), trim(Artisan::output()));
@@ -194,12 +194,45 @@ class EveningJournalTest extends ProgressionTestCase
         $this->assertSame('A quiet evening, nothing to tell this time.', $this->journal()[1]);
     }
 
-    public function test_an_accident_is_not_told_when_one_player_was_on(): void
+    public function test_an_accident_is_told_only_when_three_players_were_there_that_evening(): void
     {
+        $this->member($this->team, 'Lea');
         $this->wins($this->ines, 'took_stairs');
-        $this->plays($this->ines);
-
+        $this->leavesATrace('Tom');
+        $this->leavesATrace('Lea', '2026-12-20 14:00:00');
         $this->assertStringNotContainsString('accident', implode("\n", $this->journal()));
+
+        $this->leavesATrace('Lea');
+        $this->assertStringContainsString('accident', implode("\n", $this->journal()));
+    }
+
+    public function test_a_team_named_after_a_player_who_hides_their_presence_loses_its_name(): void
+    {
+        $this->team->update(['name' => "Tom's Party"]);
+        $this->tom->forceFill(['show_online' => false])->save();
+        $this->opensStage($this->team->progression_id);
+
+        $this->assertSame('Stage 2 opened by a team, a first on the server.', $this->journal()[1]);
+    }
+
+    public function test_a_first_badge_won_in_the_same_second_names_nobody(): void
+    {
+        $this->wins($this->tom, 'hot_feet');
+        $this->wins($this->ines, 'hot_feet');
+
+        $this->assertSame('Badge won for the first time on the server: “Hot Feet” (Enter the Nether).', $this->journal()[1]);
+    }
+
+    public function test_hours_over_two_days_are_never_a_record(): void
+    {
+        foreach (['water_power' => '2026-12-17 20:00:00', 'first_automation' => '2026-12-19 20:00:00', 'copper_age' => '2026-12-19 21:00:00', 'steel' => '2026-12-20 12:00:00'] as $key => $at) {
+            $this->delivers($this->tom, $key, $at);
+        }
+
+        $text = app(EveningJournal::class)->text(Evening::of('2026-12-19 18:00', '2026-12-20 18:00'), 'en');
+
+        $this->assertStringContainsString('3 rockets', $text);
+        $this->assertStringNotContainsString('record', $text);
     }
 
     public function test_a_first_time_is_not_claimed_when_a_hidden_player_was_first(): void
@@ -234,6 +267,7 @@ class EveningJournalTest extends ProgressionTestCase
             'no day before' => [[], false],
             'two the day before' => [['water_power' => '2026-12-18 20:00:00', 'steel' => '2026-12-18 21:00:00'], true],
             'three over midnight, in a hidden team' => [['water_power' => '2026-12-17 21:00:00', 'steel' => '2026-12-17 22:30:00', 'copper_age' => '2026-12-18 01:00:00'], false],
+            'three goals no longer in the tree' => [['gone_1' => '2026-12-18 20:00:00', 'gone_2' => '2026-12-18 21:00:00', 'gone_3' => '2026-12-18 21:30:00'], false],
             'three over two evenings' => [['water_power' => '2026-12-17 21:00:00', 'steel' => '2026-12-17 22:30:00', 'copper_age' => '2026-12-18 20:00:00'], true],
         ];
     }
@@ -294,6 +328,7 @@ class EveningJournalTest extends ProgressionTestCase
         $this->actingAs($this->admin(), 'web')->withUnencryptedCookie('locale', 'fr')->get($page)->assertOk()
             ->assertSee('Journal du samedi 19 décembre')->assertSee('Journal of Saturday 19 December')->assertSee('data-journal-copy="fr"', false);
         $this->get('/admin/journal?from=2026-12-19T20:00&to=2026-12-19T19:00')->assertOk()->assertSee('La fin doit venir après le début')->assertDontSee('data-journal-copy', false);
+        $this->get('/admin/journal?from=2026-12-19T20:00:00&to[]=1')->assertOk()->assertSee('Écris la date et l’heure ainsi');
     }
 
     public function test_players_cannot_open_the_admin_page(): void

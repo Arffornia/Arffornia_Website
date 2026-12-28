@@ -49,5 +49,5 @@ paths:
 - Evening journal (`App\Recap\EveningJournal`, `php artisan evening:journal --from= --to= --locale=fr`, `/admin/journal`): a few
   fixed sentences about one evening of the whole server, to paste in a chat; it sends nothing. It shares `RecapRules` with the
   login recap. It is read outside the site, so a player is named only with both `show_in_rankings` and `show_online`, badges need
-  `show_badges` too, and an accident never says who. "Rockets launched" is the number of goals delivered (one per flight): a goal
+  `show_badges` too, and an accident never says who (left out unless three players left a dated trace that evening). "Rockets launched" is the number of goals delivered (one per flight): a goal
   given with the mod's admin command counts as one, the site cannot tell them apart.
