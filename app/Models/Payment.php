@@ -11,7 +11,8 @@ use Illuminate\Support\Carbon;
  * A real-money purchase through Stripe Checkout (spec 027).
  *
  * @property int $id
- * @property int $user_id
+ * @property int|null $user_id null once the buyer's account is deleted
+ * @property-read User|null $user
  * @property string $product
  * @property string|null $stripe_checkout_session_id
  * @property string|null $stripe_payment_intent_id
