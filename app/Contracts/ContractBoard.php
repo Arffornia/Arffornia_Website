@@ -48,7 +48,7 @@ class ContractBoard
             'finishesAt' => $contract === null ? null : $this->finishesAt($contract),
             'isExtraWeek' => $contract !== null && $contract->opened_at->lt(ContractCalendar::opening(CarbonImmutable::now())),
             'nextOpening' => ContractCalendar::local(ContractCalendar::nextOpening(CarbonImmutable::now())),
-            'nextName' => $this->engine->nextName(),
+            'nextName' => $this->engine->next()->name,
             'filled' => OrbitalContract::whereNotNull('completed_at')->count(),
         ];
     }
