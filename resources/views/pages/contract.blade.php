@@ -17,7 +17,7 @@
     <section class="ui-sec contract-archive" aria-labelledby="contract-archive" id="archive">
         <div class="ui-wrap">
             <x-ui.section-head id="contract-archive" :eyebrow="__('contract.eyebrow')" :title="__('contract.archive.title')" :lead="__('contract.archive.lead')" />
-            @if ($archive->isEmpty())
+            @if ($archive->total() === 0)
                 <x-ui.panel class="ui-empty"><x-ui.hex as="span"><x-ui.px-icon name="crate" /></x-ui.hex><p>{{ __('contract.archive.empty') }}</p></x-ui.panel>
             @else
                 <ul class="contract-archive__list">

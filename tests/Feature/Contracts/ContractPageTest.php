@@ -47,6 +47,14 @@ class ContractPageTest extends ContractTestCase
         $this->assertSame(1, substr_count($this->page(query: '?page=2')->getContent(), 'data-contract-past='));
     }
 
+    public function test_the_archive_agrees_with_the_count_of_the_block(): void
+    {
+        app(ContractEngine::class)->openNow('crew_bread', 3)->update(['status' => 'completed', 'completed_at' => now()]);
+
+        $this->page()->assertSee('1 contract completed together so far.')->assertSee('data-contract-past=', false)->assertDontSee('No contract completed yet');
+        $this->page(query: '?page=5')->assertDontSee('No contract completed yet');
+    }
+
     public function test_page_and_menu_entry_are_absent_while_the_feature_is_off(): void
     {
         $this->page()->assertSee(route('contract'), false);

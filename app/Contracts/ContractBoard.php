@@ -67,10 +67,10 @@ class ContractBoard
         return $lastLift->min(ContractCalendar::local(ContractCalendar::nextOpening($now)));
     }
 
-    /** @return LengthAwarePaginator<int, OrbitalContract> completed contracts that made way for another, newest first */
+    /** @return LengthAwarePaginator<int, OrbitalContract> completed contracts, newest first */
     public function archive(): LengthAwarePaginator
     {
-        return OrbitalContract::where('status', OrbitalContract::STATUS_CLOSED)->whereNotNull('completed_at')
+        return OrbitalContract::whereNotNull('completed_at')
             ->select('orbital_contracts.*')
             ->selectSub(DB::table('orbital_contract_players')->whereColumn('contract_id', 'orbital_contracts.id')->selectRaw('COUNT(*)'), 'players_count')
             ->orderByDesc('completed_at')->orderByDesc('id')->paginate(self::ARCHIVE_SIZE);
