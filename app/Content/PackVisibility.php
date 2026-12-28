@@ -16,7 +16,10 @@ use Illuminate\Support\Facades\File;
 final class PackVisibility
 {
     /** The mods the guide names in a sentence of their own ("With Oritech, ..."), without a link to one of their items. */
-    private const MODS_NAMED_IN_GUIDE = [
+    public const MODS_NAMED_IN_GUIDE = [
+        'Create' => 'create',
+        'Mekanism' => 'mekanism',
+        'PneumaticCraft' => 'pneumaticcraft',
         'Oritech' => 'oritech',
         'Just Dire Things' => 'justdirethings',
         'Industrial Foregoing' => 'industrialforegoing',

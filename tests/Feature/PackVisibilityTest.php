@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Achievements\AchievementCatalogue;
 use App\Achievements\BadgeService;
+use App\Content\PackVisibility;
 use App\Cosmetics\Wardrobe;
 use App\Models\ServiceAccount;
 use App\Models\ShopItem;
@@ -11,6 +12,7 @@ use App\Models\Stage;
 use App\Models\User;
 use App\Models\UserAchievement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 /** A player of the small pack never sees what that pack makes impossible, on the site nor through the API. */
@@ -145,12 +147,30 @@ class PackVisibilityTest extends TestCase
         $this->get('/wiki/multiblocks/smelter')->assertOk();
         foreach (['en', 'fr'] as $locale) {
             $this->withUnencryptedCookie('locale', $locale)->get('/wiki/components/stage-2')->assertOk()
-                ->assertDontSee('Oritech')->assertDontSee('Industrial Foregoing')->assertDontSee('Just Dire Things')->assertSee('1812');
+                ->assertDontSee('Oritech')->assertDontSee('Industrial Foregoing')->assertSee('1812');
         }
+
+        foreach (['en', 'fr'] as $locale) {
+            $this->withUnencryptedCookie('locale', $locale)->get('/wiki/components/stage-3')->assertOk()->assertDontSee('PneumaticCraft');
+        }
+        $this->get('/wiki/multiblocks/smelter')->assertSee('Avec Create,');
 
         config(['site.pack' => 'launcher']);
 
         $this->get('/wiki/components/stage-2')->assertSee('Oritech');
+    }
+
+    /** A mod the filter does not know would show its recipe on every pack. */
+    public function test_every_mod_that_starts_a_sentence_of_the_guide_is_known_to_the_filter(): void
+    {
+        $named = [];
+        foreach (File::allFiles(resource_path('wiki/guide')) as $page) {
+            preg_match_all('/(?:^|\.\s+)(?:With|Avec) (\p{Lu}[^,.\n]*),/mu', $page->getContents(), $found);
+            $named = [...$named, ...array_merge(...array_map(fn (string $names) => preg_split('/ (?:and|et) /', $names), $found[1]))];
+        }
+
+        $this->assertContains('PneumaticCraft', $named);
+        $this->assertSame([], array_values(array_diff($named, array_keys(PackVisibility::MODS_NAMED_IN_GUIDE))));
     }
 
     private function give(User $user, string $id, int $level = 1): void
