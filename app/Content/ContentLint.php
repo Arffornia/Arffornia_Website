@@ -393,6 +393,9 @@ final class ContentLint
         if (($criteria['distinct_positions'] ?? false) === true && ! in_array($triggerName, Triggers::POSITIONED, true)) {
             $out[] = ['distinct_positions', "trigger {$triggerName} has no position, so the mod skips every event and the quest never moves", null];
         }
+        if (($criteria['distinct_positions'] ?? false) === true && ($criteria['count'] ?? null) === null) {
+            $out[] = ['distinct_positions', 'distinct_positions needs count, or the mod refuses the quest', null];
+        }
         if ($target > 1 && $triggerName === 'item_obtained') {
             $out[] = ['pickup_counter', 'item_obtained cannot count: a dropper, a broken container or a merged stack hides where an item comes from, so one item picked up again and again finishes it', null];
         }
@@ -542,6 +545,9 @@ final class ContentLint
                 $errors[] = "condition {$type} needs {$argument}";
             }
         }
+        foreach (array_keys($condition, null, true) as $argument) {
+            $errors[] = "condition {$type}: {$argument} is null, and the mod refuses the quest";
+        }
         if ($type === 'team_has' && isset($condition['milestone']) === isset($condition['block'])) {
             $errors[] = 'condition team_has needs exactly one of milestone or block';
         }
@@ -549,7 +555,7 @@ final class ContentLint
             $errors[] = 'condition team_has takes min_phase only with block';
         }
         foreach (['tutorial_status' => 'status', 'dimension' => 'dimension'] as $checked => $field) {
-            if ($type === $checked && array_key_exists($field, $condition) && ! in_array($condition[$field], $this->registry['values'][$checked] ?? [], true)) {
+            if ($type === $checked && isset($condition[$field]) && ! in_array($condition[$field], $this->registry['values'][$checked] ?? [], true)) {
                 $errors[] = "condition {$type}: ".json_encode($condition[$field])." is not in the trigger registry (values.{$checked})";
             }
         }
