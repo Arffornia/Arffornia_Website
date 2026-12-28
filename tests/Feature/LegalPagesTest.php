@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Stage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -47,6 +48,35 @@ class LegalPagesTest extends TestCase
             ->assertOk()
             ->assertSee('TheGostsniperfr')
             ->assertSee('Minecraft is a trademark of Mojang AB.');
+    }
+
+    #[DataProvider('locales')]
+    public function test_privacy_page_promises_only_what_is_done(string $locale): void
+    {
+        $page = $this->withUnencryptedCookie('locale', $locale)->get('/privacy')->assertOk();
+
+        foreach (['3 ans', '3 years', 'Google Fonts'] as $gone) {
+            $page->assertDontSee($gone);
+        }
+        $page->assertSee('14')->assertSee('90')
+            ->assertSee('minotar.net')->assertSee('mineskin.eu')->assertSee('mcstatus.io')->assertSee('serveurs-minecraft.org');
+    }
+
+    #[DataProvider('texts')]
+    public function test_both_languages_have_the_same_keys(string $file): void
+    {
+        $this->assertSame(
+            array_keys(Arr::dot(require lang_path("en/{$file}.php"))),
+            array_keys(Arr::dot(require lang_path("fr/{$file}.php"))),
+        );
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function texts(): array
+    {
+        return ['legal' => ['legal'], 'rules' => ['rules'], 'payments' => ['payments']];
     }
 
     public function test_terms_link_to_the_server_rules(): void

@@ -62,26 +62,50 @@ return [
             [
                 'title' => 'What we collect, why, and for how long',
                 'items' => [
-                    'Minecraft UUID, username and the result of your Microsoft sign-in: to create your account and link it to the game (performance of the terms of use). Kept until your account is deleted; an account inactive for 3 years gets a deletion notice.',
+                    'Minecraft UUID, username and the result of your Microsoft sign-in: to create your account and link it to the game (performance of the terms of use). Kept until your account is deleted, which you can ask for at any time. Nothing is deleted on its own because you stopped playing.',
                     'In-game money, purchases, rewards, vote count, progression and team: to run the game features (performance of the terms of use). Kept for the life of your account.',
+                    'Time played each day and time of your last session: to show your activity and the "Online" status on your profile (performance of the terms of use). Kept for the life of your account.',
                     'Achievements and badges: the id, level, date and source of each unlock, counter progress and your showcase, to show your badge wall and score (performance of the terms of use). No position, chat or free text is stored with them. Kept for the life of your account and deleted with it; your profile has a switch to hide your badges.',
                     'Tutorial progress: the tutorial and its version, the step you reached, how long each step took, whether you skipped it and where you quit, with your Minecraft UUID, to find the steps where players give up and fix them (legitimate interest). No chat, position or free text is stored with it. Kept 365 days, then deleted.',
                     'Problem reports you send from inside the game: your sentence, your Minecraft UUID, position, item in hand, the block you look at and its machine state, current goal, versions, game language, FPS, memory, the last error lines of the game and, only if you tick the box, a screenshot, to find and fix the problem (legitimate interest). Tokens, addresses and folder names are removed from the error lines. Only you and the admins read them; the team\'s answer is kept with the report. Kept 90 days, then deleted.',
                     'Crash reports you choose to send from the launcher: the game\'s crash file and the end of its log (they can hold chat messages, player names, server addresses and details of your computer), your comment, the exit code, the launcher version, the server environment (production or staging) and your account, to find and fix the crash (legitimate interest). The launcher removes sign-in tokens, your Minecraft UUID and your home folder path first. Only admins read the files; you can read your comment and the team\'s answer on the site; your name, the error line, your comment, the launcher version, the environment, the date and the report number are also posted on the team\'s Discord, where that message stays. Kept 90 days, then deleted.:older_crash_reports',
-                    'IP address when you vote: to detect vote fraud (legitimate interest). Kept 30 days.',
+                    'IP address when you vote: to check the vote with the voting site and detect fraud (legitimate interest). Kept 30 days.',
                     'IP address and browser user agent of your website session: for security and sign-in (legitimate interest). Kept for the life of the session.',
-                    'IP address in website and game server logs: for security and to fight abuse (legitimate interest). Kept 30 days.',
-                    'Chat messages in game logs and in the Discord bridge: for moderation (legitimate interest). Kept 30 days in the logs.',
+                    'Technical logs of the website and the game servers (IP address, username, UUID, connections, commands and chat messages): for security, troubleshooting and moderation (legitimate interest). They are gathered in an internal search tool that deletes them after 14 days.',
+                    'Log files the game server writes on its own disk, with the same information: nothing deletes them automatically for now. They stay with no fixed duration, until we delete them by hand.',
+                    'Chat messages relayed to our Discord: to talk between the game and Discord (legitimate interest). They stay there until they are deleted on Discord.',
                     'Your position on the public map: only shown live, never stored by the map.',
                     'Launcher sign-in tokens: stored encrypted on your own computer only, under your control.',
                 ],
             ],
             [
-                'title' => 'Who receives it',
+                'title' => 'Backups',
                 'paragraphs' => [
-                    'Your data stays on Arffornia\'s own servers in France, except the crash report summary posted on our Discord. It is never sold or shared for advertising.',
-                    'Microsoft processes your sign-in under its own privacy policy. Discord processes the messages you send on Discord, and that summary, under its own policy.',
-                    'Some pages still load resources from third parties, which then receive your IP address: Google Fonts (font), minotar.net and mineskin.eu (player heads and skins), Discord (server widget), and mod icon hosts (CurseForge, Modrinth). We plan to serve these from our own servers.',
+                    'We keep backup copies to recover from a failure. Data deleted from the website or the game stays in them until the copy itself is deleted:',
+                ],
+                'items' => [
+                    'Website database: one copy a night, the latest 90 are kept, about three months.',
+                    'Game world (inventories, positions and builds, tied to your UUID): the latest 14 daily copies, and one copy a month kept with no time limit for now.',
+                ],
+            ],
+            [
+                'title' => 'What other players see',
+                'paragraphs' => [
+                    'Your profile page is public, even without an account: username, skin, "Online" status and last session, activity per day, progression, team, path and badges. Your username can also appear in the rankings.',
+                    'On your profile, you can hide your online status, your progression, your badges and your place in the rankings. The public map shows your position while you play.',
+                ],
+            ],
+            [
+                'title' => 'Who receives your data',
+                'paragraphs' => [
+                    'Your data stays on Arffornia\'s servers, in France, except for what is listed here. It is never sold or shared for advertising.',
+                    'These services receive your IP address when your browser, the launcher or our website contacts them, and handle it under their own policy:',
+                ],
+                'items' => [
+                    'Everywhere: Cloudflare (DNS and network protection) and Microsoft (sign-in to your account).',
+                    'On the website: minotar.net, to show skins (it also receives the username or UUID of the player shown), and serveurs-minecraft.org, to which we send your IP address to check your vote.',
+                    'In the launcher: Mojang and Microsoft (game and sign-in), Azul (Java), NeoForge (mod loader), GitHub (updates and mod list), CurseForge, api.curse.tools and Modrinth (mods and shaders), minotar.net and mineskin.eu (skins, with your username) and mcstatus.io (server status).',
+                    'Discord: the messages you send there, the relayed game chat and the summary of crash reports.',
                 ],
             ],
             [
@@ -98,7 +122,8 @@ return [
             [
                 'title' => 'Your rights',
                 'paragraphs' => [
-                    'Under the GDPR you can access, correct or delete your data, and object to its processing. To use these rights, or to delete your account, write to arffornia@gmail.com from an address we can link to your account, or contact a staff member on Discord.',
+                    'Under the GDPR you can access, correct or delete your data, and object to its processing. To use these rights, get a copy of your data or delete your account, write to arffornia@gmail.com from an address we can link to your account, or contact a staff member on Discord.',
+                    'When an account is deleted, your data on the website is erased or made anonymous. A team\'s progression stays with its other members, without your name. We delete by hand what is on Discord and in the game world.',
                     'If you think your rights are not respected, you can complain to the CNIL (https://www.cnil.fr).',
                 ],
             ],
