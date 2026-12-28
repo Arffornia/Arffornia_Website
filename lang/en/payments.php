@@ -10,7 +10,6 @@ return [
     'vat_included' => 'VAT included',
     'buy' => 'Buy',
     'login' => 'Sign in to buy',
-    'closed' => 'Sales are not open yet.',
     'cap' => 'Spending is capped at :cap € per account and calendar month.',
     'waiver' => 'I ask for immediate delivery and I understand that I lose my right of withdrawal once the Arffs are delivered.',
     'supporter_note' => 'One-time purchase: the Supporter title, a gold name colour, the gold Station Hard Hat, the Capsule Pup in supporter colours (same ability as the free one), a decoration kit and 1,500 Arffs.',

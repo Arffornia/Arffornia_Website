@@ -10,7 +10,6 @@ const pages: { path: string; role?: Role; status?: number }[] = [
   { path: '/news/1' },
   { path: '/shop' },
   { path: '/shop/1' },
-  { path: '/shop/arffs', role: 'user' },
   { path: '/vote', role: 'user' },
   { path: '/faq' },
   { path: '/reglement' },
