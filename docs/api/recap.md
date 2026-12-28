@@ -24,6 +24,8 @@
 
 `shown` is `false`, with no facts, for a first visit or an absence under 12 hours. An absence over 60 days tells the last 60.
 
+An unknown player answers `404`, a `since` that is not epoch milliseconds between 2020 and 2100 answers `422`.
+
 ## Facts
 
 At most one of each, so at most five, always in this order:
@@ -32,9 +34,9 @@ At most one of each, so at most five, always in this order:
 |---|---|---|
 | `team_milestones` | `milestones`, `players` | What teammates completed, newest first |
 | `team_stage` | `stage` | The highest stage the team opened |
-| `other_stages` | `teams`: `name`, `stage` | Up to three other teams, then a count |
+| `other_stages` | `teams`: `name`, `stage` | Up to three others, then a count. Solo players at the same stage are one line |
 | `contract` | `contract_id`, `status`, `player_crates` | The weekly contract ([contracts.md](contracts.md)), when that feature is on. A share is one crate of that API |
-| `next_step` | `milestone` | The team's target, else the first available milestone |
+| `next_step` | `milestone` | The team's target when it can be done now, else the first available milestone |
 
 ## Privacy
 
@@ -43,7 +45,7 @@ Apply nothing yourself: the answer is already filtered.
 | Setting | Effect |
 |---|---|
 | "Show when I'm online" off | Teammates read the milestone without the name |
-| "Appear in rankings" off | A solo player is left out. A team is left out when every member did it, and loses its name when it is named after such a member |
+| "Appear in rankings" off | A solo player is left out. A team is left out when every member did it, and loses its name when it is named after such a member or founder |
 | Private progression | Left out for everyone outside the team |
 
 A solo player is never named. Team names come from players: show `text` as plain text, never as chat markup.

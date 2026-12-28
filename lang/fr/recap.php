@@ -8,7 +8,7 @@ return [
     'team_milestones' => '{0} Ton équipe a terminé :milestones.|{1} Ton équipe a terminé :milestones et :count autre objectif.|[2,*] Ton équipe a terminé :milestones et :count autres objectifs.',
     'team_stage' => 'Ton équipe a atteint l’étape :stage.',
     'other_stage' => ':name a atteint l’étape :stage',
-    'other_stages' => '{0} :teams.|{1} :teams. :count autre équipe a aussi avancé.|[2,*] :teams. :count autres équipes ont aussi avancé.',
+    'other_stages' => '{0} :teams.|{1} :teams. :count autre groupe a aussi avancé.|[2,*] :teams. :count autres groupes ont aussi avancé.',
     'a_team' => 'une équipe',
     'a_solo_player' => 'un joueur en solo',
     'contract' => [

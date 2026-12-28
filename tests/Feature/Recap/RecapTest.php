@@ -102,6 +102,59 @@ class RecapTest extends ProgressionTestCase
         ], $this->texts($this->recap()));
     }
 
+    public function test_the_data_carries_what_the_game_shows_with_each_fact(): void
+    {
+        $this->everythingHappens();
+
+        $data = array_column($this->recap()->json('facts'), 'data', 'type');
+
+        $this->assertSame(['milestones' => ['main/first_automation', 'main/water_power'], 'players' => ['Tom']], $data['team_milestones']);
+        $this->assertSame(['stage' => 2], $data['team_stage']);
+        $this->assertSame(['teams' => [['name' => 'Les Écrous', 'stage' => 2]]], $data['other_stages']);
+        $this->assertSame(['open', 0], [$data['contract']['status'], $data['contract']['player_crates']]);
+        $this->assertSame(['milestone' => 'main/copper_age'], $data['next_step']);
+    }
+
+    public function test_a_target_that_cannot_be_done_now_gives_way_to_one_that_can(): void
+    {
+        $locked = $this->milestone(['name' => 'Far away', 'key' => 'main/far_away', 'x' => 9, 'stage_id' => $this->stage(3)->id]);
+        $this->publish()->assertCreated();
+        Progression::whereKey($this->team->progression_id)->update(['current_milestone_id' => $locked->id]);
+
+        $this->assertSame('Next for your team: “Water power”.', $this->texts($this->recap())['next_step']);
+    }
+
+    public function test_a_team_named_after_a_hidden_founder_who_left_loses_its_name(): void
+    {
+        $team = $this->team("Zoe's party");
+        $this->member($team, 'Max');
+        $zoe = $this->player(['name' => 'Zoe', 'show_in_rankings' => false]);
+        $team->forceFill(['founder_id' => $zoe->id])->save();
+        $this->opensStage($team->progression_id);
+
+        $this->assertSame('A team reached stage 2.', $this->texts($this->recap())['other_stages']);
+    }
+
+    public function test_solo_players_at_the_same_stage_are_one_line(): void
+    {
+        foreach (['Zoe', 'Max'] as $name) {
+            $this->opensStage($this->player(['name' => $name])->active_progression_id);
+        }
+
+        $this->assertSame('A solo player reached stage 2.', $this->texts($this->recap())['other_stages']);
+    }
+
+    public function test_an_unknown_player_and_a_wrong_date_are_refused(): void
+    {
+        $this->asService('reward_service')->getJson('/api/players/'.str_repeat('f', 32).'/recap')->assertNotFound();
+        $this->asService('reward_service')->getJson("/api/players/{$this->ines->uuid}/recap?since=12")->assertUnprocessable();
+    }
+
+    public function test_a_very_long_absence_tells_the_last_sixty_days(): void
+    {
+        $this->recap(since: '2026-01-01 00:00:00')->assertJsonPath('since', '2026-10-20T12:00:00Z');
+    }
+
     public function test_the_recap_speaks_french(): void
     {
         $this->everythingHappens();
@@ -226,7 +279,7 @@ class RecapTest extends ProgressionTestCase
             $this->opensStage($team->progression_id, at: "2026-12-1{$index} 13:00:00");
         }
 
-        $this->assertSame('Team E reached stage 2, Team D reached stage 2, Team C reached stage 2. So did 2 other teams.', $this->texts($this->recap())['other_stages']);
+        $this->assertSame('Team E reached stage 2, Team D reached stage 2, Team C reached stage 2. 2 other groups moved on too.', $this->texts($this->recap())['other_stages']);
     }
 
     public function test_a_progression_a_team_replaced_is_not_told_twice(): void

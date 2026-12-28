@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class FeatureSwitchConfigTest extends TestCase
 {
-    private const SWITCHES = ['contracts' => 'ORBITAL_CONTRACT_ENABLED', 'payments' => 'PAYMENTS_ENABLED'];
+    private const SWITCHES = ['contracts' => 'ORBITAL_CONTRACT_ENABLED', 'payments' => 'PAYMENTS_ENABLED', 'recap' => 'LOGIN_RECAP_ENABLED'];
 
     protected function tearDown(): void
     {

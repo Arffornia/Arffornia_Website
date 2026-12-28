@@ -102,7 +102,7 @@ class Recap
             ->orderByDesc('stage')->orderByDesc('last_at')->orderBy('progression_id')->get();
         $names = $this->publicNames($opened->pluck('progression_id'));
         $teams = $opened->filter(fn ($row) => isset($names[$row->progression_id]))
-            ->map(fn ($row) => ['name' => $names[$row->progression_id], 'stage' => (int) $row->stage])->values();
+            ->map(fn ($row) => ['name' => $names[$row->progression_id], 'stage' => (int) $row->stage])->unique()->values();
         if ($teams->isEmpty()) {
             return null;
         }
@@ -128,13 +128,13 @@ class Recap
     private function publicNames(Collection $progressionIds): array
     {
         $names = [];
-        foreach (Team::with('members')->whereIn('progression_id', $progressionIds)->get() as $team) {
+        foreach (Team::with(['members', 'founder'])->whereIn('progression_id', $progressionIds)->get() as $team) {
             $hidden = $team->members->where('show_in_rankings', false);
             if ($team->members->isEmpty() || $hidden->count() === $team->members->count()) {
                 continue;
             }
-            // FTB names a party after its founder by default.
-            $isNamedAfterHidden = $hidden->contains(fn (User $member) => str_contains(mb_strtolower($team->name), mb_strtolower($member->name)));
+            // FTB names a party after its founder by default, and keeps the name when they leave.
+            $isNamedAfterHidden = $hidden->push($team->founder)->whereNotNull()->where('show_in_rankings', false)->contains(fn (User $member) => str_contains(mb_strtolower($team->name), mb_strtolower($member->name)));
             $names[$team->progression_id] = $isNamedAfterHidden ? __('recap.a_team') : $team->name;
         }
         $solo = User::whereIn('active_progression_id', $progressionIds)->whereNull('team_id')->where('show_in_rankings', true)->pluck('active_progression_id');
@@ -171,9 +171,7 @@ class Recap
     private function nextStep(Progression $progression, Snapshot $snapshot, bool $inTeam): ?array
     {
         $state = $this->states->state($progression);
-        $done = array_column($state['completed'], 'key');
-        $target = isset($snapshot->milestones[$state['target'] ?? '']) && ! in_array($state['target'], $done, true) ? $state['target'] : null;
-        $key = $target ?? $state['next'][0] ?? null;
+        $key = in_array($state['target'], $state['next'], true) ? $state['target'] : $state['next'][0] ?? null;
         if ($key === null) {
             return null;
         }
