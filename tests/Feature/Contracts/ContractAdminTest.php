@@ -59,7 +59,7 @@ class ContractAdminTest extends ContractTestCase
         $helper = $this->player();
         $this->bring($helper, 1);
 
-        $this->asAdmin()->post('/admin/contracts/open', ['players' => 8])->assertRedirect();
+        $this->asAdmin()->post('/admin/contracts/open', ['players' => 8, 'live' => $this->live()->id])->assertRedirect();
         $this->artisan('contracts:advance');
 
         $this->assertSame(['quiet_nights', 40], [$this->live()->key, $this->live()->goal]);
@@ -70,14 +70,51 @@ class ContractAdminTest extends ContractTestCase
     {
         app(ContractEngine::class)->openNow('crew_bread', 3);
 
-        $this->asAdmin()->post('/admin/contracts/close')->assertRedirect();
+        $this->asAdmin()->post('/admin/contracts/close', ['live' => $this->live()->id])->assertRedirect();
 
         $this->assertNull(app(ContractEngine::class)->live());
     }
 
+    public function test_a_page_opened_before_the_contract_changed_does_nothing(): void
+    {
+        $seen = app(ContractEngine::class)->openNow('crew_bread', 3)->id;
+        $running = app(ContractEngine::class)->openNow('quiet_nights', 3)->id;
+
+        $this->asAdmin()->post('/admin/contracts/close', ['live' => $seen])->assertRedirect();
+        $this->asAdmin()->post('/admin/contracts/open', ['live' => $seen])->assertRedirect();
+        $this->asAdmin()->post('/admin/contracts/open')->assertRedirect();
+
+        $this->assertSame($running, $this->live()->id);
+    }
+
+    public function test_a_picked_contract_can_open_without_waiting(): void
+    {
+        $this->asAdmin()->put('/admin/contracts/next', ['key' => 'spare_gears']);
+
+        $this->asAdmin()->post('/admin/contracts/open')->assertRedirect();
+
+        $this->assertSame(['spare_gears', 1], [$this->live()->key, OrbitalContract::count()]);
+    }
+
+    public function test_the_player_count_has_limits(): void
+    {
+        foreach ([0, 41] as $players) {
+            $this->asAdmin()->post('/admin/contracts/open', ['players' => $players])->assertSessionHasErrors('players');
+        }
+    }
+
+    public function test_the_opening_date_is_conditional_while_the_goal_is_not_reached(): void
+    {
+        app(ContractEngine::class)->openNow('crew_bread', 3);
+
+        $this->asAdmin()->get('/admin/contracts')->assertSee('if the running goal is reached by then');
+    }
+
     public function test_players_cannot_reach_it_and_it_is_absent_while_the_feature_is_off(): void
     {
-        $this->actingAs($this->player())->post('/admin/contracts/open')->assertForbidden();
+        foreach ([['get', ''], ['put', '/next'], ['post', '/open'], ['post', '/close']] as [$method, $path]) {
+            $this->actingAs($this->player())->{$method}('/admin/contracts'.$path)->assertForbidden();
+        }
         config(['contracts.enabled' => false]);
 
         $this->asAdmin()->get('/admin/contracts')->assertNotFound();

@@ -44,23 +44,23 @@ class AdminContractController extends Controller
 
     public function open(Request $request): RedirectResponse
     {
-        $data = $request->validate(['players' => ['nullable', 'integer', 'min:1', 'max:'.(int) config('contracts.max_players')]]);
+        $data = $request->validate(['players' => ['nullable', 'integer', 'min:1', 'max:'.(int) config('contracts.max_players')], 'live' => ['nullable', 'integer']]);
+        $seenId = isset($data['live']) ? (int) $data['live'] : null;
 
-        $this->engine->openNextNow(isset($data['players']) ? (int) $data['players'] : null);
-
-        return $this->back('opened');
+        return $this->back($this->engine->openNextNow($seenId, isset($data['players']) ? (int) $data['players'] : null) ? 'opened' : 'changed');
     }
 
-    public function close(): RedirectResponse
+    public function close(Request $request): RedirectResponse
     {
-        $this->engine->closeNow();
+        $data = $request->validate(['live' => ['required', 'integer']]);
 
-        return $this->back('closed');
+        return $this->back($this->engine->closeNow((int) $data['live']) ? 'closed' : 'changed');
     }
 
     private function back(string $done): RedirectResponse
     {
-        Toast::success(__("contract_admin.{$done}"));
+        $message = __("contract_admin.{$done}");
+        $done === 'changed' ? Toast::error($message) : Toast::success($message);
 
         return redirect()->route('admin.contracts.index');
     }

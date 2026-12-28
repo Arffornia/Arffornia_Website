@@ -13,6 +13,7 @@ return [
     'next_auto' => 'from the catalogue’s order',
     'next_chosen' => 'chosen by an admin',
     'next_when' => 'Opens on :date, with a goal of :goal shares for :active active player(s) today.',
+    'next_when_covered' => 'Opens on :date if the running goal is reached by then, a week later at most. Goal: :goal shares for :active active player(s) today.',
     'pick' => 'Contract',
     'pick_auto' => 'Follow the catalogue’s order',
     'needs_stage' => '(stage :stage)',
@@ -26,5 +27,6 @@ return [
     'open_confirm' => 'Open the next contract now? The running one closes and its players are paid.',
     'planned' => 'Next contract saved.',
     'opened' => 'Contract opened.',
+    'changed' => 'Nothing done: another contract is running since you opened this page. Look again.',
     'closed' => 'Contract closed.',
 ];

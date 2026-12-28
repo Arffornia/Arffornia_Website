@@ -15,14 +15,14 @@
                     <p>{{ __('contract_admin.live_none') }}</p>
                 @else
                     <p><b>{{ $live->text('name') }}</b><br>{{ __('contract_admin.live_state', ['delivered' => min($live->delivered, $live->goal), 'lifted' => min($live->lifted, $live->goal), 'goal' => $live->goal]) }}</p>
-                    <form method="POST" action="{{ route('admin.contracts.close') }}" data-confirm="{{ __('contract_admin.close_confirm') }}">@csrf<x-ui.button type="submit" variant="ghost" size="sm">{{ __('contract_admin.close') }}</x-ui.button></form>
+                    <form method="POST" action="{{ route('admin.contracts.close') }}" data-confirm="{{ __('contract_admin.close_confirm') }}">@csrf<input type="hidden" name="live" value="{{ $live->id }}"><x-ui.button type="submit" variant="ghost" size="sm">{{ __('contract_admin.close') }}</x-ui.button></form>
                 @endif
             </x-ui.panel>
 
             <x-ui.panel as="section" class="ui-admin-form">
                 <h2 class="ui-h3">{{ __('contract_admin.next') }}</h2>
                 <p><b>{{ $next->text('name') }}</b>, {{ __('contract_admin.' . ($next->exists ? 'next_chosen' : 'next_auto')) }}<br>
-                    {{ __('contract_admin.next_when', ['date' => $nextOpening->locale(app()->getLocale())->isoFormat('dddd D MMMM'), 'goal' => $nextGoal, 'active' => $active]) }}</p>
+                    {{ __('contract_admin.next_when' . ($live !== null && ! $live->isCovered() ? '_covered' : ''), ['date' => $nextOpening->locale(app()->getLocale())->isoFormat('dddd D MMMM'), 'goal' => $nextGoal, 'active' => $active]) }}</p>
                 <form method="POST" action="{{ route('admin.contracts.plan') }}" class="ui-field">
                     @csrf
                     @method('PUT')
@@ -41,6 +41,7 @@
 
         <x-ui.panel as="form" class="ui-admin-form" method="POST" action="{{ route('admin.contracts.open') }}" data-confirm="{{ __('contract_admin.open_confirm') }}">
             @csrf
+            <input type="hidden" name="live" value="{{ $live?->id }}">
             <h2 class="ui-h3">{{ __('contract_admin.open_title') }}</h2>
             <p>{{ __('contract_admin.open_hint') }}</p>
             <div class="ui-field">

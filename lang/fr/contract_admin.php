@@ -13,6 +13,7 @@ return [
     'next_auto' => 'dans l’ordre du catalogue',
     'next_chosen' => 'choisi par un admin',
     'next_when' => 'Ouverture le :date, avec un objectif de :goal parts pour :active joueur(s) actif(s) aujourd’hui.',
+    'next_when_covered' => 'Ouverture le :date si l’objectif en cours est atteint d’ici là, une semaine plus tard au plus. Objectif : :goal parts pour :active joueur(s) actif(s) aujourd’hui.',
     'pick' => 'Contrat',
     'pick_auto' => 'Suivre l’ordre du catalogue',
     'needs_stage' => '(étape :stage)',
@@ -26,5 +27,6 @@ return [
     'open_confirm' => 'Ouvrir le prochain contrat maintenant ? Celui en cours se ferme et ses joueurs sont payés.',
     'planned' => 'Prochain contrat enregistré.',
     'opened' => 'Contrat ouvert.',
+    'changed' => 'Rien de fait : un autre contrat est en cours depuis l’ouverture de cette page. Regarde à nouveau.',
     'closed' => 'Contrat fermé.',
 ];

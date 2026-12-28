@@ -69,13 +69,23 @@ class ContractEngine
         }, 3);
     }
 
-    /** The next contract, now instead of on Monday. */
-    public function openNextNow(?int $players = null): OrbitalContract
+    /**
+     * The next contract, now instead of on Monday.
+     *
+     * @param  int|null  $seenId  the running contract the admin saw, null for none
+     * @return bool false when another one runs by now: nothing changed
+     */
+    public function openNextNow(?int $seenId, ?int $players = null): bool
     {
-        return DB::transaction(function () use ($players) {
-            $this->close($this->lockLive(), ContractCalendar::localDate(now()));
+        return DB::transaction(function () use ($seenId, $players) {
+            $live = $this->lockLive();
+            if ($live?->id !== $seenId) {
+                return false;
+            }
+            $this->close($live, ContractCalendar::localDate(now()));
+            $this->open($this->next(isForOpening: true), $players ?? $this->activePlayers());
 
-            return $this->open($this->next(isForOpening: true), $players ?? $this->activePlayers());
+            return true;
         }, 3);
     }
 
@@ -90,9 +100,21 @@ class ContractEngine
         });
     }
 
-    public function closeNow(): void
+    /**
+     * @param  int|null  $seenId  the running contract the admin saw, null to close whichever runs
+     * @return bool false when it no longer runs: nothing changed
+     */
+    public function closeNow(?int $seenId = null): bool
     {
-        DB::transaction(fn () => $this->close($this->lockLive(), ContractCalendar::localDate(now())), 3);
+        return DB::transaction(function () use ($seenId) {
+            $live = $this->lockLive();
+            if ($seenId !== null && $live?->id !== $seenId) {
+                return false;
+            }
+            $this->close($live, ContractCalendar::localDate(now()));
+
+            return true;
+        }, 3);
     }
 
     /** Players with enough playtime over the last days, today included. Playtime days are UTC days. */
