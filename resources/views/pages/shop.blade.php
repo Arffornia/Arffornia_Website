@@ -152,7 +152,7 @@
             isAuth: {{ auth()->check() ? 'true' : 'false' }},
             itemIds: @json($newestItems->pluck('id')),
             initialItemId: {{ $initialItemId ?? 'null' }},
-            i18n: @json(__('shop.js'))
+            i18n: @json([...__('shop.js'), 'arffs' => __('shop.arffs')])
         };
     </script>
     @vite(['resources/js/shop.js'])

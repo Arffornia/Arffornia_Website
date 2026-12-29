@@ -163,7 +163,7 @@ class E2ESeeder extends Seeder
         }
 
         ShopItem::create([
-            'slug' => 'team-cake',
+            'slug' => 'e2e-team-cake',
             'name' => 'E2E Team cake',
             'name_fr' => 'Gâteau d’équipe E2E',
             'description' => 'A cake to share',

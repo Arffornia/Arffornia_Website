@@ -78,7 +78,7 @@
     {
       "slug": "glowing-frames",
       "name": "Glowing frames",
-      "name_fr": "Cadres lumineux",
+      "name_fr": "Cadres luisants",
       "description": "8 glow item frames: what you put in them stays visible at night.",
       "description_fr": "8 cadres luisants : ce que tu y mets reste visible la nuit.",
       "price": 250,
@@ -141,21 +141,21 @@
       ]
     },
     {
-      "slug": "site-radio",
-      "name": "Site radio",
-      "name_fr": "Radio de chantier",
-      "description": "A jukebox and the disc “cat”.",
-      "description_fr": "Un jukebox et le disque « cat ».",
+      "slug": "site-music",
+      "name": "Site music",
+      "name_fr": "Musique de chantier",
+      "description": "The discs “cat” and “blocks” for your jukebox.",
+      "description_fr": "Les disques « cat » et « blocks » pour ton jukebox.",
       "price": 500,
       "contents": [
         {
           "type": "item",
-          "item": "minecraft:jukebox",
+          "item": "minecraft:music_disc_cat",
           "count": 1
         },
         {
           "type": "item",
-          "item": "minecraft:music_disc_cat",
+          "item": "minecraft:music_disc_blocks",
           "count": 1
         }
       ]

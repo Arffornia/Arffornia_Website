@@ -18,6 +18,7 @@ paths:
   - "resources/cosmetics/**"
   - "resources/paths/**"
   - "resources/kits/**"
+  - "resources/shop/**"
   - "resources/content/**"
   - "resources/content-facts/**"
   - "resources/schemas/**"
@@ -42,9 +43,9 @@ paths:
   `users.show_badges` hides a wall; the scoreboard and the home board also need `show_in_rankings`.
   Demo and E2E badges come from `Database\Seeders\DemoAchievements`.
 - Shop items: `resources/shop/catalogue.json`, loaded with `php artisan shop:seed-catalogue`. It creates each `slug` once
-  and leaves an existing item alone, so texts and prices are then edited in `/admin`; an item deleted there comes back on
-  a rerun. It refuses production without `--allow-production`. An item must be decorative, in every pack, and in no goal
-  or recipe of the progression.
+  and leaves an existing item alone, so the names and descriptions edited in `/admin` stay; a row deleted in the database
+  comes back on a rerun. It refuses production without `--allow-production`. An item must be decorative, in every pack, and in no goal
+  or recipe of the progression, and no machine turns it back into materials worth having (a jukebox gives its diamond).
 - Arffs (spec 027, `app/Economy`): `users.money` is a whole-number cache of the append-only `money_ledger`. Every change
   goes through `App\Economy\Wallet` (credit, debit, capped credit) with a unique idempotency key, under a lock on the
   user's row; never write `users.money` directly. Only `refund` and `chargeback` may take a balance below zero.

@@ -9,6 +9,7 @@ let apiToken = null;
 
 const formatPrice = (price) => Number(price).toLocaleString(document.documentElement.lang);
 const { csrfToken, baseUrl, isAuth, itemIds, initialItemId, i18n } = window.AppData;
+const arffs = (price) => t(i18n, 'arffs', { count: formatPrice(price) });
 
 document.addEventListener('DOMContentLoaded', () => {
     let currentItemId = null;
@@ -54,9 +55,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const priceContainer = document.getElementById('details-price');
         if (item.promo_price > 0 && item.promo_price < item.real_price) {
-            priceContainer.innerHTML = `<span class="item-price-sale">${formatPrice(item.real_price)}</span> ${formatPrice(item.promo_price)} Arffs`;
+            priceContainer.innerHTML = `<span class="item-price-sale">${formatPrice(item.real_price)}</span> ${arffs(item.promo_price)}`;
         } else {
-            priceContainer.textContent = `${formatPrice(item.real_price)} Arffs`;
+            priceContainer.textContent = arffs(item.real_price);
         }
 
         const buyButton = document.getElementById('buy-button');
@@ -76,9 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param {MouseEvent} event
      */
     const handleBuy = async (event) => {
-        const token = await getApiToken();
-        if (!token) return;
-
         event.preventDefault();
         const buyButton = event.target;
         const itemId = buyButton.dataset.itemId;
@@ -88,6 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
         buyButton.disabled = true;
 
         try {
+            const token = await getApiToken();
+            if (!token) return;
             const response = await fetch(`${baseUrl}/shop/buy/${itemId}`, {
                 method: 'POST',
                 headers: createApiHeaders(token),

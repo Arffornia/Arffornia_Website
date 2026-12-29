@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\ShopItem;
 use Illuminate\Console\Command;
 
-/** Creates the items of resources/shop/catalogue.json once each, by slug: one that exists keeps the text and price an admin gave it. */
+/** Creates the items of resources/shop/catalogue.json once each, by slug: one that exists keeps its text and price. */
 class SeedShopCatalogue extends Command
 {
     protected $signature = 'shop:seed-catalogue
