@@ -504,3 +504,60 @@ test('typing the whole name of a mod offers the mod before its goals', async ({ 
 
   await expect(page.locator('.arf-pg__result').first().locator('.is-graph')).toHaveCount(1);
 });
+
+test('Escape removes a filter chosen from the search button of the site header', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('[data-progression-search]').click();
+  await page.keyboard.type('mekanism');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.arf-pg__filter')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('.arf-pg__filter')).toBeHidden();
+});
+
+test('Escape is taken from the host page only when it did something', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.evaluate(() => {
+    const seen: boolean[] = ((window as unknown as { seen: boolean[] }).seen = []);
+    window.addEventListener('keydown', (e) => e.key === 'Escape' && seen.push(e.defaultPrevented));
+  });
+  await onlyCreateFromSearch(page);
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen)).toEqual([true, false]);
+});
+
+test('opening a goal outside a tag filter adds its mod and no longer names the tag', async ({ page }) => {
+  await withTags(page);
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const tag = page.locator('.arf-pg__chip--tag').last();
+  await tag.click();
+  const name = await page.locator('.arf-pg__filter b').innerText();
+  const shown = await page.locator('.arf-pg__name').count();
+  await expect(page.locator('.arf-pg__name[data-graph="mekanism"]')).toHaveCount(0);
+
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Mekanism: Advanced Tank');
+  await page.keyboard.press('Enter');
+
+  await expect(page.locator('.arf-pg__name')).toHaveCount(shown + 1);
+  await expect(page.locator('.arf-pg__filter b')).not.toHaveText(name);
+});
+
+test('on a phone the legend covers no mod name', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
+
+  const legend = (await page.locator('.arf-pg__legend').boundingBox())!;
+
+  expect(Math.max(...(await shownNames(page)).map((n) => n.bottom))).toBeLessThanOrEqual(legend.y + 1);
+});

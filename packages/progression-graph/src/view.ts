@@ -485,7 +485,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     syncFilterBar(picked);
   }
   function syncFilterBar(picked: Graph[]) {
-    const names = picked.map((g) => tr.graph(g));
+    // A graph without a goal yet has no row: it is still what was asked for.
+    const names = (picked.length ? picked : snapshot.graphs.filter((g) => !hidden.has(g.key))).map((g) => tr.graph(g));
     filterBar.hidden = !isFiltered();
     filterBar.replaceChildren();
     if (filterBar.hidden) return;
@@ -670,7 +671,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const row = rowBand.get(key)!;
       const top = view.y + row.top * view.k;
       return { top, bottom: top + row.height * view.k, height: nameHeights.get(key)! };
-    }), { top: STAGE_BAND + 4, bottom: v.h - 56 });
+    }), { top: STAGE_BAND + 4, bottom: mapFloor(v.h) });
     keys.forEach((key, i) => {
       const el = names.get(key)!;
       const y = centres[i];
@@ -993,15 +994,20 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const v = viewport();
     zoomAt(factor, v.w / 2, v.h / 2);
   }
+  /** The legend and the map tools cover what is lower than this. */
+  function mapFloor(height: number): number {
+    return legend.offsetHeight ? legend.offsetTop - 6 : height - 56;
+  }
   function fit() {
     flight++;
     const v = viewport();
     const pad = 24;
     const room = v.w - nameColumn(v.w);
-    const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((room - pad) / worldWidth, (v.h - 2 * pad) / Math.max(worldHeight, 1))));
+    const floor = mapFloor(v.h);
+    const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((room - pad) / worldWidth, (floor - pad) / Math.max(worldHeight, 1))));
     view.k = k;
     view.x = v.w - room + (room - worldWidth * k) / 2;
-    view.y = Math.max(pad, (v.h - worldHeight * k) / 2);
+    view.y = Math.max(pad, (floor - worldHeight * k) / 2);
     applyView();
   }
   /**
@@ -1076,8 +1082,10 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   function showGraphOf(m: Milestone) {
     if (hidden.has(m.graph)) {
       hidden.delete(m.graph);
+      activeTag = null;
       syncChips();
       draw();
+      options.onFilterChange?.(currentFilter());
     }
   }
 
@@ -1113,11 +1121,13 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   function hitAt(clientX: number, clientY: number, target: Element | null): PickHit {
     const v = viewport();
     const wx = (clientX - v.left - view.x) / view.k;
+    // Left of the map are the names, not the stage cut off under them.
+    const onNames = clientX - v.left < windowLeft(v.w);
     const wy = (clientY - v.top - view.y) / view.k;
     const node = (target?.closest?.('.arf-pg__node') as SVGGElement | null)?.dataset.key ?? null;
     const edgeEl = target?.closest?.('.arf-pg__edge-hit') as SVGPathElement | null;
     const edge = edgeEl?.dataset.from && edgeEl.dataset.to ? { from: edgeEl.dataset.from, to: edgeEl.dataset.to } : null;
-    const column = layout.columns.find((c) => wx >= c.x && wx < c.x + c.width);
+    const column = onNames ? undefined : layout.columns.find((c) => wx >= c.x && wx < c.x + c.width);
     let graph: string | null = null;
     for (const [key, band] of rowBand) {
       if (wy >= band.top && wy < band.top + band.height) graph = key;
@@ -1226,11 +1236,14 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     } else if (e.key === 'Escape' && !e.defaultPrevented && root.isConnected && palette.hidden) {
       // From the page itself too: after Ctrl+K nothing in the graph has the focus.
       if (e.target !== document.body && !root.contains(e.target as Node)) return;
+      if (menu.hidden && !selected && !isFiltered()) return;
+      // The key did something here: the host must not also leave the page.
+      e.preventDefault();
       if (!menu.hidden) {
         toggleMenu(false);
         modsButton.focus();
       } else if (selected) select(null);
-      else if (isFiltered()) clearFilter();
+      else clearFilter();
     } else if (targeted && e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey && root.isConnected && palette.hidden && !isTyping(e.target)) {
       e.preventDefault();
       focus(targeted);
@@ -1367,6 +1380,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       activeTag = null;
       showOnly([entry.graph]);
       applyFilter(true);
+      // Not back to the button that opened the search: Escape there would be the host page's.
+      canvas.focus({ preventScroll: true });
     } else flyToStage(entry.stage);
   }
 
