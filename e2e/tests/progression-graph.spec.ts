@@ -518,6 +518,22 @@ test('Escape removes a filter chosen from the search button of the site header',
   await expect(page.locator('.arf-pg__filter')).toBeHidden();
 });
 
+test('Escape removes the filter after the header search was opened again and closed', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await onlyMekanism(page);
+  await expect(page.locator('.arf-pg__filter')).toBeVisible();
+  await page.locator('[data-progression-search]').click();
+  await expect(page.locator('.arf-pg__palette')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.arf-pg__palette')).toBeHidden();
+  await expect(page.locator('.arf-pg__filter')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('.arf-pg__filter')).toBeHidden();
+});
+
 test('Escape is taken from the host page only when it did something', async ({ page }) => {
   await page.goto('/progression');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');

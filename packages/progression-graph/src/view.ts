@@ -1397,7 +1397,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   function closePalette() {
     if (palette.hidden) return;
     palette.hidden = true;
-    if (returnFocus instanceof HTMLElement || returnFocus instanceof SVGElement) returnFocus.focus({ preventScroll: true });
+    // Escape must still reach the filter: from a button of the host page it would not.
+    if (isFiltered() && !root.contains(returnFocus)) canvas.focus({ preventScroll: true });
+    else if (returnFocus instanceof HTMLElement || returnFocus instanceof SVGElement) returnFocus.focus({ preventScroll: true });
   }
 
   paletteInput.addEventListener('input', () => {
