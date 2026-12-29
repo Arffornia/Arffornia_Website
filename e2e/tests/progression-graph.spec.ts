@@ -642,6 +642,10 @@ test('a shared link stays on its goal when a font arrives late', async ({ page }
   await page.waitForTimeout(200);
 
   expect(await place()).toBe(linked);
+  const tile = (await page.locator(`.arf-pg__node[data-key="${key}"] .arf-pg__tile`).boundingBox())!;
+  const canvas = (await page.locator('.arf-pg__canvas').boundingBox())!;
+  expect(tile.y).toBeGreaterThan(canvas.y);
+  expect(tile.y + tile.height).toBeLessThan(canvas.y + canvas.height);
 });
 
 test('a tree without any stage opens empty', async ({ page }) => {
