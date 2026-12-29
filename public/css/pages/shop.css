@@ -74,3 +74,5 @@
 @media (prefers-reduced-motion: reduce) {
     #item-details-loader .skeleton-img, #item-details-loader .skeleton-line { animation: none; }
 }
+
+.shop-earn { margin: 0 0 18px; font-weight: 600; color: var(--ui-text); }

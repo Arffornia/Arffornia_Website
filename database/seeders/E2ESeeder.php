@@ -163,17 +163,18 @@ class E2ESeeder extends Seeder
         }
 
         ShopItem::create([
-            'name' => 'E2E Diamond pack',
-            'name_fr' => 'Pack de diamants E2E',
-            'description' => 'Some diamonds',
-            'description_fr' => 'Quelques diamants',
-            'img_url' => 'images/shop_items/meka_icon.png',
+            'slug' => 'team-cake',
+            'name' => 'E2E Team cake',
+            'name_fr' => 'Gâteau d’équipe E2E',
+            'description' => 'A cake to share',
+            'description_fr' => 'Un gâteau à partager',
+            'img_url' => '/icons/128/minecraft/cake.png',
             'category_id' => 1,
             'real_price' => 100,
             'promo_price' => 0,
             'is_unique' => false,
-            'commands' => ['give {player} minecraft:diamond 1'],
-            'contents' => [['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 1]],
+            'commands' => ['give {player} minecraft:cake 1'],
+            'contents' => [['type' => 'item', 'item' => 'minecraft:cake', 'count' => 1]],
         ]);
 
         $keys = $this->profile($stage, $team);
