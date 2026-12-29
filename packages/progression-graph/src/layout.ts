@@ -5,7 +5,7 @@ import type { GraphLayout, LayoutEdge, LayoutGraph, Point, Snapshot } from './ty
 export const NODE = { width: 112, height: 84, tile: 48 } as const;
 /** Links attach to the middle of the icon tile, not of the caption block. */
 export const PORT_Y = NODE.tile / 2;
-/** Row labels sit beside a row's first milestone (the viewer adds a head band when there is no room). */
+/** Clear space above and below the milestones of a row. */
 const ROW_HEAD = 12;
 const ROW_FOOT = 8;
 const COLUMN_PAD = 28;

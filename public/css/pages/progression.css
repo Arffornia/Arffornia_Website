@@ -84,7 +84,7 @@ body > footer {
     }
 }
 
-/* Player view (spec 019): privacy switch and next milestones, floating over the graph bottom left. */
+/* Player view (spec 019): privacy switch and next milestones, floating over the graph bottom right, clear of the mod names. */
 .progression-page {
     position: relative;
 }
@@ -92,8 +92,8 @@ body > footer {
 .progression-side {
     box-sizing: border-box;
     position: absolute;
-    left: 16px;
-    bottom: 56px;
+    right: 12px;
+    bottom: 64px;
     z-index: 10;
     width: min(330px, calc(100% - 32px));
     max-height: 34vh;
@@ -110,8 +110,13 @@ body > footer {
     display: none;
 }
 
+.progression-page:has(.arf-pg__notice) .progression-side {
+    bottom: 128px;
+}
+
 @media (max-width: 640px) {
     .progression-side {
+        right: 16px;
         bottom: 150px;
         width: calc(100% - 32px);
     }
@@ -122,11 +127,9 @@ body > footer {
     }
 }
 
-/* Side by side they do not fit: the open goal wins. */
-@media (max-width: 900px) {
-    .progression-page:has(.arf-pg__panel:not([hidden])) .progression-side {
-        display: none;
-    }
+/* Both sit on the right: the open goal wins. */
+.progression-page:has(.arf-pg__panel:not([hidden])) .progression-side {
+    display: none;
 }
 
 .progression-stats-link {

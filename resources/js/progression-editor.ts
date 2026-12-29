@@ -550,6 +550,10 @@ class Editor {
       draggable: () => this.mode === 'move',
       onDrop: (key, hit) => void this.onDrop(key, hit),
       marks: this.marks ?? undefined,
+      onFilterChange: (filter) => {
+        this.graphFilter = filter.graphs?.length === 1 ? filter.graphs[0] : null;
+        this.renderSidebar();
+      },
     });
     if (this.graphFilter && doc.graphs.some((g) => g.key === this.graphFilter)) this.handle.showGraphs([this.graphFilter]);
     if (this.view) this.handle.setView(this.view);

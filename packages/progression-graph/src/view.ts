@@ -1,6 +1,7 @@
 import { translator, type Translator } from './i18n.ts';
 import { dependents, lineage, moduleProgress, nodeStates, pathTo, splitLinks, stageProgress, targetKey } from './state.ts';
 import { rank } from './search.ts';
+import { nameColumn, nameSize, placeNames } from './names.ts';
 import { contains, edgeBeacon, spread, type Rect } from './beacon.ts';
 import { graphTags, graphsTagged, rowOrder } from './tags.ts';
 import { graphIcon as graphIconOf, milestoneIcon } from './icons.ts';
@@ -41,6 +42,10 @@ export interface ViewOptions {
   marks?: Record<string, string>;
   /** The milestone the player targets: orange ring, and a map tool (key T) that flies to it. */
   target?: string | null;
+  /** False where the host keeps the Escape key for itself (in game it closes the screen): the key is then not shown. */
+  escapeHint?: boolean;
+  /** Called when the viewer's own controls change the filter, not after setFilter() or showGraphs(). */
+  onFilterChange?: (filter: GraphFilter) => void;
 }
 
 /** What is under the pointer: a milestone or a link, and the graph row and stage column of that point. */
@@ -85,9 +90,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 /** World space kept above the first row for the stage band, which stays pinned to the top of the view. */
 const STAGE_HEAD = 36;
 const STAGE_BAND = 30;
-/** A row whose first milestone has no room on its left for the label gets a band above it instead. */
-const ROW_BAND = 26;
-const LABEL_GAP = 12;
+/** Room between a mod's name and the first column of the map. */
+const NAME_GAP = 14;
 const MIN_ZOOM = 0.08;
 const MAX_ZOOM = 2.5;
 const MIN_READABLE_ZOOM = 0.45;
@@ -257,14 +261,23 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     search.addEventListener('click', () => openPalette());
   }
 
+  const filterBar = html('div', 'arf-pg__filter', root);
+  filterBar.hidden = true;
+  filterBar.setAttribute('role', 'status');
+
   const stage = html('div', 'arf-pg__stage', root);
-  const canvas = svg('svg', { class: 'arf-pg__canvas', role: 'img', 'aria-label': tr.t('title') }, stage);
+  const canvas = svg('svg', { class: 'arf-pg__canvas', tabindex: -1, role: 'img', 'aria-label': tr.t('title') }, stage);
   const defs = svg('defs', {}, canvas);
   for (const kind of ['base', 'done', 'in', 'out', 'back']) {
     const m = svg('marker', { id: `${markerPrefix}-${kind}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, defs);
     svg('path', { d: 'M0 1 L9 5 L0 9 z', class: `arf-pg__arrow arf-pg__arrow--${kind}` }, m);
   }
-  const world = svg('g', { class: 'arf-pg__world' }, canvas);
+  // Cut at the names, so the map slides under nothing and a hidden milestone cannot be clicked.
+  const windowId = `${markerPrefix}-window`;
+  const windowRect = svg('rect', { x: 0, y: 0, width: 0, height: 0 }, svg('clipPath', { id: windowId }, defs));
+  const mapWindow = svg('g', { 'clip-path': `url(#${windowId})` }, canvas);
+  const world = svg('g', { class: 'arf-pg__world' }, mapWindow);
+  const namesLayer = html('div', 'arf-pg__names', stage);
 
   const legend = html('div', 'arf-pg__legend', stage);
   const legendItems: [string, string][] = state
@@ -345,7 +358,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const right = panel.hidden ? v.w : Math.max(v.w / 2, v.w - panel.offsetWidth - 24);
     const note = stage.querySelector<HTMLElement>('.arf-pg__notice');
     const bottom = Math.min(v.h - 58, note ? note.offsetTop - 8 : Infinity);
-    return { left: 0, top: STAGE_BAND, right, bottom: Math.max(STAGE_BAND + 1, bottom) };
+    return { left: nameColumn(v.w), top: STAGE_BAND, right, bottom: Math.max(STAGE_BAND + 1, bottom) };
   }
   function placeBeacons() {
     if (!beacons.length) return;
@@ -385,20 +398,30 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   }
   // A graph without a row is never on screen: hiding it filters nothing.
   const isFiltered = () => shownGraphs.some((g) => hidden.has(g.key));
-  function applyFilter() {
+  /** The filtered rows whole when they stay readable, else the start of the page. */
+  function frame() {
+    if (!isFiltered()) return home();
+    fit();
+    if (view.k < MIN_READABLE_ZOOM) home();
+  }
+  function applyFilter(byUser = false) {
+    if (selected && hidden.has(byKey.get(selected)!.graph)) select(null);
     syncChips();
     draw();
-    fit();
-    // Rows that span every stage fit too small to read: start like the page does.
-    if (isFiltered() && view.k < MIN_READABLE_ZOOM) home();
+    userMoved = false;
+    frame();
+    if (byUser) options.onFilterChange?.(currentFilter());
   }
-  const allChip = html('button', 'arf-pg__chip', tagbar, tr.t('all'));
-  allChip.type = 'button';
-  allChip.addEventListener('click', () => {
+  function clearFilter() {
     activeTag = null;
     showOnly(null);
-    applyFilter();
-  });
+    applyFilter(true);
+    canvas.focus({ preventScroll: true });
+  }
+  const currentFilter = (): GraphFilter => ({ tag: activeTag, graphs: isFiltered() ? shownGraphs.filter((g) => !hidden.has(g.key)).map((g) => g.key) : null });
+  const allChip = html('button', 'arf-pg__chip', tagbar, tr.t('all'));
+  allChip.type = 'button';
+  allChip.addEventListener('click', clearFilter);
   const chipByGraph = new Map<string, HTMLButtonElement>();
   html('p', 'arf-pg__menu-hint', menu, tr.t('mods_hint'));
   const menuList = html('div', 'arf-pg__menu-list', menu);
@@ -422,7 +445,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       else hidden.add(g.key);
       if (shownGraphs.every((other) => hidden.has(other.key))) showOnly(null);
       activeTag = null;
-      applyFilter();
+      applyFilter(true);
     });
     chipByGraph.set(g.key, chip);
   }
@@ -435,7 +458,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     chip.addEventListener('click', () => {
       activeTag = activeTag === tag ? null : tag;
       showOnly(activeTag ? graphsTagged(snapshot.graphs, activeTag) : null);
-      applyFilter();
+      applyFilter(true);
     });
     chipByTag.set(tag, chip);
   }
@@ -459,6 +482,29 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     modsButton.title = only ?? '';
     modsButton.setAttribute('aria-label', `${tr.t('mods_label')}, ${name} ${count}`);
     modsButton.append(iconSvg(ICONS.chevron));
+    syncFilterBar(picked);
+  }
+  function syncFilterBar(picked: Graph[]) {
+    const names = picked.map((g) => tr.graph(g));
+    filterBar.hidden = !isFiltered();
+    filterBar.replaceChildren();
+    if (filterBar.hidden) return;
+    html('span', 'arf-pg__filter-label', filterBar, tr.t('filter_on'));
+    const src = picked.length === 1 ? graphIcon(picked[0]) : null;
+    if (src) {
+      const img = html('img', '', filterBar);
+      img.src = src;
+      img.alt = '';
+      onMissing(img);
+    }
+    const name = activeTag ? tr.tag(activeTag) : names.length <= 2 ? names.join(', ') : tr.t('filter_more', { first: names.slice(0, 2).join(', '), n: names.length - 2 });
+    html('b', '', filterBar, name).title = names.join(', ');
+    const clear = html('button', 'arf-pg__filter-clear', filterBar);
+    clear.type = 'button';
+    clear.append(iconSvg(ICONS.close));
+    html('span', '', clear, tr.t('filter_clear'));
+    if (options.escapeHint !== false) html('kbd', '', clear, tr.t('key_escape'));
+    clear.addEventListener('click', clearFilter);
   }
   function toggleMenu(open: boolean) {
     menu.hidden = !open;
@@ -490,8 +536,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   /** Where a row's milestone coordinates start, and the full band of the row (label band included). */
   const rowTop = new Map<string, number>();
   const rowBand = new Map<string, { top: number; height: number }>();
-  /** Band labels follow the view to the left edge, between the row's first and last milestone. */
-  let bandLabels: { el: SVGGElement; y: number; min: number; max: number }[] = [];
+  const names = new Map<string, HTMLElement>();
   const rows = rowOrder(snapshot);
   let worldHeight = 0;
   const worldWidth = layout.columns.reduce((w, c) => Math.max(w, c.x + c.width), 0);
@@ -502,7 +547,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     edgeEls.length = 0;
     rowTop.clear();
     rowBand.clear();
-    bandLabels = [];
+    names.clear();
+    namesLayer.replaceChildren();
+    namesFor = '';
 
     const cols = svg('g', { class: 'arf-pg__cols' }, world);
     const rowsLayer = svg('g', { class: 'arf-pg__rows' }, world);
@@ -515,27 +562,21 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       const lg = layout.graphs[key];
       if (!lg?.height || hidden.has(key)) continue;
       const g = graphByKey.get(key)!;
-      const head = svg('g', { class: 'arf-pg__row-head' }, rowsLayer);
+      const name = html('div', 'arf-pg__name', namesLayer);
+      name.dataset.graph = key;
       const src = graphIcon(g);
-      if (src) onMissing(svg('image', { href: src, x: 0, y: -11, width: 22, height: 22 }, head));
-      const label = svg('text', { x: src ? 28 : 0, y: 5, class: 'arf-pg__row-label' }, head);
-      label.textContent = tr.graph(g);
-      const width = measure(label) + (src ? 28 : 0);
-
-      const points = Object.values(lg.nodes);
-      const first = points.reduce((a, b) => (b.x < a.x || (b.x === a.x && b.y < a.y) ? b : a));
-      const firstTile = first.x + tileX;
-      const inline = firstTile - LABEL_GAP - width >= LABEL_GAP;
-      const extra = inline ? 0 : ROW_BAND;
-      rowBand.set(key, { top: y, height: lg.height + extra });
-      rowTop.set(key, y + extra);
-      svg('line', { class: 'arf-pg__row-rule', x1: 0, x2: worldWidth, y1: y, y2: y }, rowsLayer);
-      if (inline) {
-        head.setAttribute('transform', `translate(${firstTile - LABEL_GAP - width} ${y + extra + first.y + N.tile / 2})`);
-      } else {
-        bandLabels.push({ el: head, y: y + 19, min: firstTile, max: Math.max(firstTile, Math.max(...points.map((p) => p.x)) + tileX + N.tile - width) });
+      if (src) {
+        const img = html('img', '', name);
+        img.src = src;
+        img.alt = '';
+        onMissing(img);
       }
-      y += lg.height + extra;
+      html('span', '', name, tr.graph(g));
+      names.set(key, name);
+      rowBand.set(key, { top: y, height: lg.height });
+      rowTop.set(key, y);
+      svg('line', { class: 'arf-pg__row-rule', x1: 0, x2: worldWidth, y1: y, y2: y }, rowsLayer);
+      y += lg.height;
 
       const top = rowTop.get(key)!;
       for (const e of lg.edges) {
@@ -569,19 +610,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     }
     drawStageBand();
     applyClasses();
-    placeBandLabels();
+    placeNameLabels();
     placeBeacons();
-  }
-
-  /** Text width before layout is known: the browser's measure, or an estimate where there is none (tests, hidden mount). */
-  function measure(text: SVGTextElement): number {
-    try {
-      const w = text.getComputedTextLength();
-      if (w > 0) return w;
-    } catch {
-      // Not rendered: estimate below.
-    }
-    return (text.textContent ?? '').length * 9;
   }
 
   /** Stage names pinned to the top of the view, over the columns they name, whatever the vertical scroll. */
@@ -608,14 +638,45 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       if (!label) continue;
       const left = view.x + c.x * view.k, right = left + c.width * view.k;
       // Centred on the part of the column in view, so a column wider than the view keeps its name on screen.
-      const x = (Math.max(left, 0) + Math.min(right, v.w)) / 2;
+      const from = Math.max(left, windowLeft(v.w));
+      const x = (from + Math.min(right, v.w)) / 2;
       label.setAttribute('x', String(x));
-      label.style.display = right - left < 90 || Math.min(right, v.w) - Math.max(left, 0) < 90 ? 'none' : '';
+      label.style.display = right - left < 90 || Math.min(right, v.w) - from < 90 ? 'none' : '';
     }
   }
-  function placeBandLabels() {
-    const left = (16 - view.x) / view.k;
-    for (const b of bandLabels) b.el.setAttribute('transform', `translate(${Math.min(Math.max(left, b.min), b.max)} ${b.y})`);
+  /** Where the map starts on screen: at the names once it reaches them, else where the first column is. */
+  function windowLeft(width: number): number {
+    return Math.max(nameColumn(width), Math.min(view.x, width));
+  }
+  /** Zoom and width the names were last sized for: reading their height back at every pan step would be slow. */
+  let namesFor = '';
+  const nameHeights = new Map<string, number>();
+  function placeNameLabels() {
+    const v = viewport();
+    const left = windowLeft(v.w);
+    for (const [k, value] of Object.entries({ x: left, width: Math.max(0, v.w - left), height: v.h })) windowRect.setAttribute(k, String(value));
+    const beside = left - NAME_GAP;
+    const sizedFor = `${view.k} ${v.w} ${Math.round(beside)}`;
+    if (sizedFor !== namesFor) {
+      namesFor = sizedFor;
+      for (const [key, el] of names) {
+        el.style.fontSize = `${nameSize(rowBand.get(key)!.height * view.k, v.w)}px`;
+        el.style.maxWidth = `${Math.min(beside - 8, 420)}px`;
+      }
+      for (const [key, el] of names) nameHeights.set(key, el.offsetHeight);
+    }
+    const keys = [...names.keys()];
+    const centres = placeNames(keys.map((key) => {
+      const row = rowBand.get(key)!;
+      const top = view.y + row.top * view.k;
+      return { top, bottom: top + row.height * view.k, height: nameHeights.get(key)! };
+    }), { top: STAGE_BAND + 4, bottom: v.h - 56 });
+    keys.forEach((key, i) => {
+      const el = names.get(key)!;
+      const y = centres[i];
+      el.style.visibility = y === null ? 'hidden' : '';
+      if (y !== null) el.style.transform = `translate(${Math.round(beside)}px, ${Math.round(y)}px) translate(-100%, -50%)`;
+    });
   }
 
   let overlayLayer: SVGGElement | null = null;
@@ -912,7 +973,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   function applyView() {
     world.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
     placeStageBand();
-    placeBandLabels();
+    placeNameLabels();
     placeBeacons();
   }
   function viewport() {
@@ -936,15 +997,16 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     flight++;
     const v = viewport();
     const pad = 24;
-    const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((v.w - 2 * pad) / worldWidth, (v.h - 2 * pad) / Math.max(worldHeight, 1))));
+    const room = v.w - nameColumn(v.w);
+    const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((room - pad) / worldWidth, (v.h - 2 * pad) / Math.max(worldHeight, 1))));
     view.k = k;
-    view.x = (v.w - worldWidth * k) / 2;
+    view.x = v.w - room + (room - worldWidth * k) / 2;
     view.y = Math.max(pad, (v.h - worldHeight * k) / 2);
     applyView();
   }
   /**
    * Readable start: the open stage (or the first stage a shown row reaches) at the left, its first row
-   * at the top, at a zoom where captions are legible. The labels of rows starting there sit just left of it.
+   * at the top, at a zoom where captions are legible.
    */
   function home() {
     flight++;
@@ -954,8 +1016,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const start = shown.some((m) => m.stage === state?.open_stage) ? state!.open_stage : Math.min(...shown.map((m) => m.stage));
     const col = layout.columns.find((c) => c.stage === start) ?? layout.columns[0];
     view.k = 0.85;
-    if (worldWidth * view.k <= v.w) view.x = (v.w - worldWidth * view.k) / 2;
-    else view.x = Math.max(v.w - worldWidth * view.k - 16, 16 - Math.max(0, col.x - 240) * view.k);
+    const left = nameColumn(v.w);
+    if (worldWidth * view.k <= v.w - left) view.x = left + (v.w - left - worldWidth * view.k) / 2;
+    else view.x = Math.max(v.w - worldWidth * view.k - 16, left - Math.max(0, col.x - 150) * view.k);
     const firstRow = rows.find((key) => rowTop.has(key) && shown.some((m) => m.graph === key && m.stage === col.stage));
     const top = firstRow ? rowBand.get(firstRow)!.top : STAGE_HEAD;
     view.y = STAGE_BAND + 6 - top * view.k;
@@ -1007,7 +1070,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const v = viewport();
     const panelSpace = v.w > 900 ? 380 : 0;
     const k = Math.max(view.k, 0.9);
-    return { k, x: (v.w - panelSpace) / 2 - c.x * k, y: v.h / 2 - c.y * k };
+    return { k, x: (nameColumn(v.w) + v.w - panelSpace) / 2 - c.x * k, y: v.h / 2 - c.y * k };
   }
 
   function showGraphOf(m: Milestone) {
@@ -1044,7 +1107,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     if (!col) return;
     const v = viewport();
     const k = Math.max(view.k, 0.75);
-    flyTo({ k, x: v.w / 2 - (col.x + col.width / 2) * k, y: 12 });
+    flyTo({ k, x: (nameColumn(v.w) + v.w) / 2 - (col.x + col.width / 2) * k, y: 12 });
   }
 
   function hitAt(clientX: number, clientY: number, target: Element | null): PickHit {
@@ -1146,11 +1209,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const target = e.target as Element;
     if (target.closest?.('.arf-pg__palette')) return;
     if (e.key.startsWith('Arrow') && menu.contains(target)) return;
-    if (e.key === 'Escape' && !menu.hidden) {
-      toggleMenu(false);
-      modsButton.focus();
-    } else if (e.key === 'Escape') select(null);
-    else if ((e.key === 'Enter' || e.key === ' ') && target.classList?.contains('arf-pg__node')) {
+    if ((e.key === 'Enter' || e.key === ' ') && target.classList?.contains('arf-pg__node')) {
       e.preventDefault();
       select((target as SVGGElement).dataset.key ?? null);
     } else if (selected && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
@@ -1164,6 +1223,14 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       e.preventDefault();
       if (palette.hidden) openPalette();
       else closePalette();
+    } else if (e.key === 'Escape' && !e.defaultPrevented && root.isConnected && palette.hidden) {
+      // From the page itself too: after Ctrl+K nothing in the graph has the focus.
+      if (e.target !== document.body && !root.contains(e.target as Node)) return;
+      if (!menu.hidden) {
+        toggleMenu(false);
+        modsButton.focus();
+      } else if (selected) select(null);
+      else if (isFiltered()) clearFilter();
     } else if (targeted && e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey && root.isConnected && palette.hidden && !isTyping(e.target)) {
       e.preventDefault();
       focus(targeted);
@@ -1298,7 +1365,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     else if (entry.kind === 'graph') {
       activeTag = null;
       showOnly([entry.graph]);
-      applyFilter();
+      applyFilter(true);
     } else flyToStage(entry.stage);
   }
 
@@ -1358,8 +1425,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
 
   let userMoved = false;
   const resize = new ResizeObserver(() => {
-    if (!userMoved) home();
-    else placeBeacons();
+    if (!userMoved) frame();
+    else applyView();
   });
   draw();
   syncChips();
@@ -1387,7 +1454,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
       showOnly(keys);
       applyFilter();
     },
-    getFilter: () => ({ tag: activeTag, graphs: isFiltered() ? shownGraphs.filter((g) => !hidden.has(g.key)).map((g) => g.key) : null }),
+    getFilter: currentFilter,
     setFilter(filter: GraphFilter) {
       activeTag = filter.tag;
       showOnly(filter.graphs);
