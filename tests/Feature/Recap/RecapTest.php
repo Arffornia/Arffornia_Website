@@ -96,8 +96,8 @@ class RecapTest extends ProgressionTestCase
         $this->assertSame([
             'team_milestones' => 'Your team completed “First automation” and “Water power”. Thanks to Tom.',
             'team_stage' => 'Your team reached stage 2.',
-            'other_stages' => 'Les Écrous reached stage 2.',
-            'contract' => 'Contract of the week “Bread for the orbital crew”: 0 of 25 shares. One share earns the whole reward.',
+            'other_stages' => 'Team “Les Écrous” reached stage 2.',
+            'contract' => 'Contract of the week “Bread for the orbital crew”: the server has delivered 0 of 25 shares. Deliver one and the whole reward is yours.',
             'next_step' => 'Next for your team: “Copper age”.',
         ], $this->texts($this->recap()));
     }
@@ -152,7 +152,7 @@ class RecapTest extends ProgressionTestCase
         $this->member($team, 'Max');
         $this->opensStage($team->progression_id);
 
-        $this->assertSame('Les [Staff] Écrous'.str_repeat('!', 22).'... reached stage 2.', $this->texts($this->recap())['other_stages']);
+        $this->assertSame('Team “Les [Staff] Écrous'.str_repeat('!', 22).'...” reached stage 2.', $this->texts($this->recap())['other_stages']);
     }
 
     public function test_solo_players_at_the_same_stage_are_one_line(): void
@@ -182,8 +182,8 @@ class RecapTest extends ProgressionTestCase
         $this->assertSame([
             'team_milestones' => 'Ton équipe a terminé « First automation FR » et « Water power FR ». Merci à Tom.',
             'team_stage' => 'Ton équipe a atteint l’étape 2.',
-            'other_stages' => 'Les Écrous a atteint l’étape 2.',
-            'contract' => 'Contrat de la semaine « Du pain pour l’équipage » : 0 parts sur 25. Une seule part donne toute la récompense.',
+            'other_stages' => 'L’équipe « Les Écrous » a atteint l’étape 2.',
+            'contract' => 'Contrat de la semaine « Du pain pour l’équipage » : le serveur a livré 0 parts sur 25. Livres-en une et toute la récompense est à toi.',
             'next_step' => 'Prochain objectif de ton équipe : « Copper age FR ».',
         ], $this->texts($this->recap(locale: 'fr')));
     }
@@ -281,10 +281,10 @@ class RecapTest extends ProgressionTestCase
         };
 
         return [
-            'a team, never its players' => [$team('Les Écrous', true, [], []), 'Les Écrous reached stage 2.'],
+            'a team, never its players' => [$team('Les Écrous', true, [], []), 'Team “Les Écrous” reached stage 2.'],
             'a private progression is left out' => [$team('Les Écrous', false, []), null],
             'a team whose members all left the rankings is left out' => [$team('Les Écrous', true, ['show_in_rankings' => false]), null],
-            'one member out of two left the rankings' => [$team('Les Écrous', true, ['show_in_rankings' => false], []), 'Les Écrous reached stage 2.'],
+            'one member out of two left the rankings' => [$team('Les Écrous', true, ['show_in_rankings' => false], []), 'Team “Les Écrous” reached stage 2.'],
             'a team named after a member who left the rankings' => [$team("Zoe's party", true, ['show_in_rankings' => false], []), 'A team reached stage 2.'],
             'a player alone is not named' => [$solo([]), 'A solo player reached stage 2.'],
             'a player alone who left the rankings is left out' => [$solo(['show_in_rankings' => false]), null],
@@ -299,7 +299,7 @@ class RecapTest extends ProgressionTestCase
             $this->opensStage($team->progression_id, at: "2026-12-1{$index} 13:00:00");
         }
 
-        $this->assertSame('Team E reached stage 2, Team D reached stage 2, Team C reached stage 2. 2 other groups moved on too.', $this->texts($this->recap())['other_stages']);
+        $this->assertSame('Team “Team E” reached stage 2, team “Team D” reached stage 2, team “Team C” reached stage 2. 2 other groups moved on too.', $this->texts($this->recap())['other_stages']);
     }
 
     public function test_a_progression_a_team_replaced_is_not_told_twice(): void
@@ -312,7 +312,7 @@ class RecapTest extends ProgressionTestCase
         $this->opensStage($unused->id);
         $unused->forceFill(['merged_into_id' => $lea->active_progression_id])->save();
 
-        $this->assertSame('Les Écrous reached stage 2.', $this->texts($this->recap())['other_stages']);
+        $this->assertSame('Team “Les Écrous” reached stage 2.', $this->texts($this->recap())['other_stages']);
     }
 
     public function test_a_disbanded_team_is_left_out(): void

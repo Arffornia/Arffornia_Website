@@ -104,11 +104,9 @@ class Recap
         }
 
         $named = $teams->take(self::TEAMS_NAMED);
-        $lines = $named->map(fn (array $team) => __('recap.other_stage', $team))->all();
-        // Only our own words take a capital; a team name stays as its players wrote it.
-        if (in_array($named[0]['name'], [__('recap.a_team'), __('recap.a_solo_player')], true)) {
-            $lines[0] = Str::ucfirst($lines[0]);
-        }
+        $unnamed = [__('recap.a_team'), __('recap.a_solo_player')];
+        $lines = $named->map(fn (array $team) => __(in_array($team['name'], $unnamed, true) ? 'recap.other_stage' : 'recap.other_team_stage', $team))->all();
+        $lines[0] = Str::ucfirst($lines[0]);
 
         return $this->fact('other_stages', trans_choice('recap.other_stages', $teams->count() - $named->count(), [
             'teams' => implode(', ', $lines),
