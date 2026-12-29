@@ -1,6 +1,6 @@
 import { mountProgressionGraph } from '../../packages/progression-graph/src/index.ts';
 import { computeLayout } from '../../packages/progression-graph/src/layout.ts';
-import type { Graph, Locale, Milestone, PickHit, Snapshot, Stage, Text, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
+import type { Graph, GraphFilter, Locale, Milestone, PickHit, Snapshot, Stage, Text, ViewHandle, ViewTransform } from '../../packages/progression-graph/src/index.ts';
 import { iconResolver, type IconIndex } from './progression-icons.ts';
 import { toast } from './toasts.ts';
 
@@ -157,7 +157,7 @@ class Editor {
   mode: Mode = 'view';
   panelView: PanelView = { kind: 'none' };
   linkFrom: string | null = null;
-  graphFilter: string | null = null;
+  filter: GraphFilter = { tag: null, graphs: null };
   handle: ViewHandle | null = null;
   view: ViewTransform | null = null;
   renderSeq = 0;
@@ -466,7 +466,7 @@ class Editor {
     const fill = () => {
       const q = search.value.trim().toLowerCase();
       list.replaceChildren(
-        h('li', {}, button(t('all_graphs'), () => this.filterGraph(null), { class: this.graphFilter === null ? 'is-on' : '', 'data-graph': '' })),
+        h('li', {}, button(t('all_graphs'), () => this.filterGraph(null), { class: this.filter.graphs === null ? 'is-on' : '', 'data-graph': '' })),
       );
       const byBranch = new Map<string, Graph[]>();
       for (const g of this.doc.graphs) {
@@ -505,8 +505,13 @@ class Editor {
     );
   }
 
+  /** The one graph shown alone, if any: marked in the sidebar, and where a new goal goes. */
+  get graphFilter(): string | null {
+    return this.filter.graphs?.length === 1 ? this.filter.graphs[0] : null;
+  }
+
   filterGraph(key: string | null) {
-    this.graphFilter = key;
+    this.filter = { tag: null, graphs: key ? [key] : null };
     this.renderSidebar();
     this.handle?.showGraphs(key ? [key] : null);
     this.view = this.handle?.getView() ?? null;
@@ -515,7 +520,8 @@ class Editor {
   async deleteGraph(g: Graph) {
     if (!confirm(t('confirm_delete_graph', { name: text(g.name) }))) return;
     if (await this.act('graph.delete', { key: g.key })) {
-      if (this.graphFilter === g.key) this.graphFilter = null;
+      const graphs = this.filter.graphs?.filter((k) => k !== g.key) ?? null;
+      this.filter = graphs?.length ? { ...this.filter, graphs } : { tag: null, graphs: null };
       this.showPanel({ kind: 'none' });
     }
   }
@@ -550,8 +556,12 @@ class Editor {
       draggable: () => this.mode === 'move',
       onDrop: (key, hit) => void this.onDrop(key, hit),
       marks: this.marks ?? undefined,
+      onFilterChange: (filter) => {
+        this.filter = filter;
+        this.renderSidebar();
+      },
     });
-    if (this.graphFilter && doc.graphs.some((g) => g.key === this.graphFilter)) this.handle.showGraphs([this.graphFilter]);
+    if (this.filter.graphs?.some((k) => doc.graphs.some((g) => g.key === k))) this.handle.setFilter(this.filter);
     if (this.view) this.handle.setView(this.view);
     const selected = this.panelView.kind === 'milestone' ? this.panelView.key : this.linkFrom;
     if (selected) this.handle.select(selected);

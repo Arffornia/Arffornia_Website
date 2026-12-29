@@ -26,14 +26,16 @@ handle.focus('mekanism/mekanism_advanced_tank');
 
 - One row per graph, stages as shared columns, the open stage highlighted. Rows start with the tutorial,
   then follow the stage a graph opens at, then its tag group (the most used tag, magic graphs together),
-  then the name. A row is as tall as its milestones; its name sits just left of its first milestone, or
-  in a band above the row when there is no room there (a graph that opens at the first stage).
+  then the name. A row is as tall as its milestones. Its name sits left of the map, centred on the
+  part of the row in view and sized in screen pixels (`src/names.ts`), so it stays readable zoomed out. The left column
+  is kept for the names: the map is cut there, never drawn under them.
 - Stage names stay pinned to the top of the view while scrolling. The view opens on the open stage (or
   the first stage a shown row reaches) and its first row, at a readable zoom.
 - A milestone's tile is its first unlocked item that has a render, else the item it asks for, else the
   title's initials.
-- Done, available and locked milestones; links done in teal.
-- Hovering a milestone highlights its whole lineage: everything it needs (upstream, blue) and
+- Done, available and locked milestones; done is a check mark and a quiet neutral, available a thick orange ring,
+  locked a faded dashed tile: told apart by shape as well as colour. Orange is the only accent, red means an error.
+- Hovering a milestone highlights its whole lineage: everything it needs (upstream, ink) and
   everything it opens (downstream, orange); the rest dims. A click pins it and opens the detail panel.
 - Requirements pointing to a later stage are data errors: a red `!` badge on the milestone, with
   the reason in its tooltip and in the panel; the link is drawn (orthogonal, dashed red) only while
@@ -45,6 +47,8 @@ handle.focus('mekanism/mekanism_advanced_tank');
   left shows all) and tag chips (`graphs[].tags`: tech, magic, farming...) show the graphs with that tag, again to
   show all. A filled orange chip is on; with no filter only "All" is. Pan, wheel zoom, fit, sun/moon theme switch
   bottom right, Escape to close.
+  While a filter is on, a bar above the map names it and removes it, and so does Escape once the panel is closed
+  (`escapeHint: false` hides the key where the host keeps Escape). `onFilterChange` reports the viewer's own changes.
   `getFilter()` and `setFilter()` carry the choice over a new mount.
 - `target` (the milestone the player targets): orange ring, and a map tool (key T) that flies to it and
   opens it. No tool without a target, or when the snapshot no longer has that milestone.

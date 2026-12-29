@@ -45,7 +45,7 @@ return [
         'against_nothing' => 'Comparé à un modèle vide (rien n’est encore publié)',
         'against_version' => 'Comparé à la version publiée :version',
         'no_changes' => 'Aucune modification depuis cette version.',
-        'diff_legend' => 'surlignées sur le graphe : ajouts en turquoise, modifications en orange, déplacements en pointillés',
+        'diff_legend' => 'surlignées sur le graphe : ajouts en vert, modifications en orange, déplacements en pointillés',
         'diff.milestone_added' => 'Objectif ajouté : :title',
         'diff.milestone_removed' => 'Objectif retiré : :key',
         'diff.milestone_moved' => ':title déplacé de l’étape :from à l’étape :to',

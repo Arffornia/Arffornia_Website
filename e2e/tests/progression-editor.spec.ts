@@ -167,6 +167,22 @@ test('move a milestone to another stage by dragging it', async () => {
   await expect(page.locator('form[data-form="milestone"] [name="stage"]')).toHaveValue('2');
 });
 
+test('a milestone dropped on the graph names stays in its stage', async () => {
+  const before = await revision();
+  await mode('move');
+  const node = page.locator('.arf-pg__node[data-key="create_mod/steel_casing"] .arf-pg__tile');
+  const box = (await node.boundingBox())!;
+  const canvas = (await page.locator('.arf-pg__canvas').boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(canvas.x + 30, box.y + 10, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+
+  expect(await revision()).toBe(before);
+  await mode('view');
+});
+
 test('add, edit and delete an unlock with its recipe', async () => {
   await openMilestone('create_mod/steel_casing');
   let before = await revision();

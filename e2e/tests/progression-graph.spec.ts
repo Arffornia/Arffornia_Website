@@ -413,3 +413,167 @@ test('every icon the graph requests loads and every node with an item shows it',
   expect(loaded).toBe(186);
   await proof(page, testInfo, '04-icons-after-local-fixture-1920');
 });
+
+async function onlyCreateFromSearch(page: Page) {
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('create');
+  await page.locator('.arf-pg__result:has(.is-graph)').first().click();
+}
+
+test('a mod chosen in the search names the filter and its button brings every mod back', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.arf-pg__filter')).toBeHidden();
+
+  await onlyCreateFromSearch(page);
+
+  await expect(page.locator('.arf-pg__filter')).toContainText('Showing only');
+  await expect(page.locator('.arf-pg__filter b')).toHaveText('Create');
+  await page.locator('.arf-pg__filter-clear').click();
+  await expect(page.locator('.arf-pg__filter')).toBeHidden();
+  await expect(page.locator('.arf-pg__node')).toHaveCount(194);
+});
+
+test('Escape brings every mod back after a search', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await onlyCreateFromSearch(page);
+  await expect(page.locator('.arf-pg__filter')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('.arf-pg__node')).toHaveCount(194);
+});
+
+test('Escape closes an open goal before it removes the filter', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await onlyMekanism(page);
+  await page.locator('.arf-pg__node[data-key="mekanism/mekanism_advanced_tank"]').click();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('.arf-pg__panel')).toBeHidden();
+  await expect(page.locator('.arf-pg__filter b')).toHaveText('Mekanism');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.arf-pg__filter')).toBeHidden();
+});
+
+const shownNames = (page: Page) => page.locator('.arf-pg__name').evaluateAll((els) => els.filter((el) => (el as HTMLElement).style.visibility !== 'hidden').map((el) => {
+  const r = el.getBoundingClientRect();
+  return { graph: (el as HTMLElement).dataset.graph!, size: parseFloat(getComputedStyle(el).fontSize), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+}));
+
+for (const [width, height] of [[1600, 1000], [390, 844]]) {
+  test(`every mod name is readable, apart and left of its goals with the whole tree on a ${width} px screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/progression');
+    await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+    await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
+
+    const names = await shownNames(page);
+    const firstTile = await page.locator('.arf-pg__tile').evaluateAll((els) => Math.min(...els.map((el) => el.getBoundingClientRect().left)));
+
+    expect(names).toHaveLength(12);
+    expect(Math.min(...names.map((n) => n.size))).toBeGreaterThanOrEqual(12);
+    expect(Math.max(...names.map((n) => n.right))).toBeLessThanOrEqual(firstTile);
+    names.sort((a, b) => a.top - b.top);
+    for (let i = 1; i < names.length; i++) expect(names[i].top).toBeGreaterThanOrEqual(names[i - 1].bottom - 1.5);
+  });
+}
+
+test('zoomed in, a goal under the mod names is cut off and cannot be clicked there', async ({ page }) => {
+  await page.goto('/progression/E2E_Gold');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  const [name] = await shownNames(page);
+  const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)!.closest('.arf-pg__node') !== null, { x: name.left + 2, y: (name.top + name.bottom) / 2 });
+  const under = await page.locator('.arf-pg__tile').evaluateAll((els, right) => els.filter((el) => el.getBoundingClientRect().left < right).length, name.right);
+
+  expect(under).toBeGreaterThan(0);
+  expect(hit).toBe(false);
+  expect(name.size).toBeGreaterThanOrEqual(24);
+});
+
+test('typing the whole name of a mod offers the mod before its goals', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('mekanism');
+
+  await expect(page.locator('.arf-pg__result').first().locator('.is-graph')).toHaveCount(1);
+});
+
+test('Escape removes a filter chosen from the search button of the site header', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('[data-progression-search]').click();
+  await page.keyboard.type('mekanism');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.arf-pg__filter')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('.arf-pg__filter')).toBeHidden();
+});
+
+test('Escape removes the filter after the header search was opened again and closed', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await onlyMekanism(page);
+  await expect(page.locator('.arf-pg__filter')).toBeVisible();
+  await page.locator('[data-progression-search]').click();
+  await expect(page.locator('.arf-pg__palette')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.arf-pg__palette')).toBeHidden();
+  await expect(page.locator('.arf-pg__filter')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('.arf-pg__filter')).toBeHidden();
+});
+
+test('Escape is taken from the host page only when it did something', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.evaluate(() => {
+    const seen: boolean[] = ((window as unknown as { seen: boolean[] }).seen = []);
+    window.addEventListener('keydown', (e) => e.key === 'Escape' && seen.push(e.defaultPrevented));
+  });
+  await onlyCreateFromSearch(page);
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen)).toEqual([true, false]);
+});
+
+test('opening a goal outside a tag filter adds its mod and no longer names the tag', async ({ page }) => {
+  await withTags(page);
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const tag = page.locator('.arf-pg__chip--tag').last();
+  await tag.click();
+  const name = await page.locator('.arf-pg__filter b').innerText();
+  const shown = await page.locator('.arf-pg__name').count();
+  await expect(page.locator('.arf-pg__name[data-graph="mekanism"]')).toHaveCount(0);
+
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Mekanism: Advanced Tank');
+  await page.keyboard.press('Enter');
+
+  await expect(page.locator('.arf-pg__name')).toHaveCount(shown + 1);
+  await expect(page.locator('.arf-pg__filter b')).not.toHaveText(name);
+});
+
+test('on a phone the legend covers no mod name', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
+
+  const legend = (await page.locator('.arf-pg__legend').boundingBox())!;
+
+  expect(Math.max(...(await shownNames(page)).map((n) => n.bottom))).toBeLessThanOrEqual(legend.y + 1);
+});
