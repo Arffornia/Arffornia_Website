@@ -1,6 +1,6 @@
 import { translator, type Translator } from './i18n.ts';
 import { dependents, lineage, moduleProgress, nodeStates, pathTo, splitLinks, stageProgress, targetKey } from './state.ts';
-import { rank } from './search.ts';
+import { fold, rank } from './search.ts';
 import { nameColumn, nameSize, placeNames } from './names.ts';
 import { contains, edgeBeacon, spread, type Rect } from './beacon.ts';
 import { graphTags, graphsTagged, rowOrder } from './tags.ts';
@@ -1311,8 +1311,9 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     // Milestones first on equal footing: they are what the graph is made of.
     const boost: Record<Entry['kind'], number> = { milestone: 12, graph: 8, stage: 4, item: 0 };
     shown = q
-      ? rank(q, entries, (e) => e.label, 40)
-          .map((r) => ({ ...r, score: r.score + boost[r.entry.kind] }))
+      ? rank(q, entries, (e) => e.label, entries.length)
+          // A mod's goals often start with its name: the mod itself comes first when its whole name is typed.
+          .map((r) => ({ ...r, score: r.score + boost[r.entry.kind] + (r.entry.kind === 'graph' && fold(r.entry.label) === fold(q) ? 100 : 0) }))
           .sort((a, b) => b.score - a.score)
           .slice(0, 14)
           .map((r) => r.entry)

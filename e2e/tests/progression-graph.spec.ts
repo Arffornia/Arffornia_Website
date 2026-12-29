@@ -494,3 +494,13 @@ test('zoomed in, a goal under the mod names is cut off and cannot be clicked the
   expect(hit).toBe(false);
   expect(name.size).toBeGreaterThanOrEqual(24);
 });
+
+test('typing the whole name of a mod offers the mod before its goals', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('mekanism');
+
+  await expect(page.locator('.arf-pg__result').first().locator('.is-graph')).toHaveCount(1);
+});

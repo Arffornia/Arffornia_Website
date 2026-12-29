@@ -115,7 +115,8 @@ body > footer {
 }
 
 @media (max-width: 640px) {
-    .progression-side {
+    .progression-side,
+    .progression-page:has(.arf-pg__notice) .progression-side {
         right: 16px;
         bottom: 150px;
         width: calc(100% - 32px);
@@ -127,9 +128,15 @@ body > footer {
     }
 }
 
-/* Both sit on the right: the open goal wins. */
+/* An open goal takes the right side: this box moves next to it, or leaves where there is no room for both. */
 .progression-page:has(.arf-pg__panel:not([hidden])) .progression-side {
-    display: none;
+    right: 422px;
+}
+
+@media (max-width: 900px) {
+    .progression-page:has(.arf-pg__panel:not([hidden])) .progression-side {
+        display: none;
+    }
 }
 
 .progression-stats-link {
