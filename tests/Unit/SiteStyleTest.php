@@ -14,7 +14,7 @@ class SiteStyleTest extends TestCase
     private const COOL_TOKENS = '~var\(\s*--(?:arf-color-brand-teal(?:-deep)?|arf-color-tier-[379]|arf-info[\w-]*|ui-teal|pg-teal[\w-]*)\b~';
 
     /** Colours a one-sided line may have: the neutral dividers between rows and columns. */
-    private const DIVIDER = '~^(?:var\(--(?:ui-b1|ui-b2|ps-track|ps-card-bg|pg-line|pg-line-soft)\)|transparent|0|none)$~';
+    private const DIVIDER = '~^(?:var\(--(?:arf-border|ui-b1|ui-b2|ps-track|ps-card-bg|pg-line|pg-line-soft)\)|transparent|0|none)$~';
 
     /**
      * @return iterable<string, array{string}>
@@ -58,6 +58,12 @@ class SiteStyleTest extends TestCase
             c { box-shadow: 0 1px 2px #000, inset 0 2px 0 var(--ui-gold); } d { border-top: 1px solid var(--ui-orange); } e { border-left-color: red; }'));
         $this->assertSame([], self::oneSidedBorders('a { border-top: 1px solid var(--ui-b1); } b { box-shadow: inset 0 0 0 1px var(--ui-orange); }
             .tab { box-shadow: inset 0 -2px 0 var(--ui-orange); } c { border-left: 0; }'));
+        $this->assertCount(3, self::oneSidedBorders('a { box-shadow: inset 3px 0 var(--ui-orange); } b { border-style: solid; border-width: 0 0 0 3px; }
+            c { box-shadow: inset 0 2px color-mix(in srgb, var(--ui-orange) 60%, transparent); }'));
+        $this->assertSame([], self::oneSidedBorders('a { border-top: 1px solid var(--arf-border); } b { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+            c { box-shadow: inset 0 4px 12px var(--ui-orange); } d { border-width: 7px 0 7px 7px; } i { height: 0; border-width: 3px 0 0; } e { box-shadow: inset 0 1px 0 #fff; }'));
+        $this->assertCount(2, self::coolColours('a { color: hsl(174, 60%, 50%); background: hsla(210deg 80% 40% / 0.5); }'));
+        $this->assertSame([], self::coolColours('a { color: hsl(28, 100%, 50%); background: hsl(220, 6%, 20%); }'));
         $this->assertCount(5, self::coolColours('a { color: #2fd1c1; background: rgba(47, 209, 193, 0.15); fill: #00f; stroke: var(--ui-teal); outline-color: deepskyblue; }'));
         $this->assertSame([], self::coolColours('a { color: #ff7300; background: #17663a; fill: #a99aa6; stroke: #c9a6ff; } .is-blue-print { color: #c9d0d8; }'));
     }
@@ -89,14 +95,33 @@ class SiteStyleTest extends TestCase
                 $found[] = trim($rule);
             }
         }
-        preg_match_all('~inset\s+(?:-?[\d.]+px\s+0|0\s+[\d.]*[1-9]px)\s+0\s+[^,;}]+~', $css, $shadows);
-        foreach ($shadows[0] as $shadow) {
-            if (! preg_match('~^inset\s+0\s+0\s~', $shadow)) {
-                $found[] = trim($shadow);
+        // A box without height is a drawn line, like those of the graph's legend.
+        $boxes = (string) preg_replace('~\{[^{}]*(?<![-\w])height:\s*0\s*[;}][^{}]*\}?~', '{}', $css);
+        preg_match_all('~border-width:\s*([^;}]+)~', $boxes, $widths, PREG_SET_ORDER);
+        foreach ($widths as [$rule, $value]) {
+            $sides = array_map(floatval(...), preg_split('~\s+~', trim($value)) ?: []);
+            $drawn = array_filter($sides);
+            // Two values name two sides each; a 1 px side is a divider.
+            if (count($sides) > 2 && count($drawn) === 1 && max($drawn) >= 2) {
+                $found[] = trim($rule);
+            }
+        }
+        $length = '-?[\d.]+(?:px|rem|em)?';
+        preg_match_all("~inset\s+($length)\s+($length)((?:\s+$length){0,2})\s+([^\s,;}(]+(?:\((?:[^()]|\([^()]*\))*\))?)~", $css, $shadows, PREG_SET_ORDER);
+        foreach ($shadows as [$rule, $x, $y, $soft, $colour]) {
+            $isEdge = ((float) $x === 0.0) !== ((float) $y === 0.0) && (float) $y >= 0 && (float) trim($soft) === 0.0;
+            if ($isEdge && ! preg_match(self::DIVIDER, $colour) && ! self::isNeutral($colour)) {
+                $found[] = trim($rule);
             }
         }
 
         return $found;
+    }
+
+    /** White, black or grey, plain or translucent: a highlight or a shade, not a coloured edge. */
+    private static function isNeutral(string $colour): bool
+    {
+        return (bool) preg_match('~^(?:#([0-9a-f])\1\1[0-9a-f]?|#([0-9a-f]{2})\2\2(?:[0-9a-f]{2})?|rgba?\(\s*(\d+)[\s,]+\3[\s,]+\3\b.*|white|black)$~i', $colour);
     }
 
     /**
@@ -113,6 +138,12 @@ class SiteStyleTest extends TestCase
                 : array_map(fn (string $pair) => (int) hexdec($pair), str_split(strlen($c[1]) < 6 ? (string) preg_replace('~(.)~', '$1$1', substr($c[1], 0, 3)) : substr($c[1], 0, 6), 2));
             if (self::isCool(...$rgb)) {
                 $found[] = $c[0];
+            }
+        }
+        preg_match_all('~hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%~i', $css, $hues, PREG_SET_ORDER);
+        foreach ($hues as [$rule, $hue, $saturation]) {
+            if ($hue > 160 && $hue < 250 && $saturation >= 15) {
+                $found[] = $rule;
             }
         }
 

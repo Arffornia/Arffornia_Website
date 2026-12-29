@@ -525,7 +525,7 @@ body > footer {
 
 .pe-findings li[data-severity="warning"],
 .pe-diff li[data-kind="changed"] {
-    box-shadow: inset 0 0 0 1px var(--ui-gold);
+    box-shadow: inset 0 0 0 1px var(--ui-warning-tone);
 }
 
 .pe-diff li[data-kind="added"] {
@@ -556,7 +556,7 @@ body > footer {
 }
 
 .pe-findings__group[data-severity="warning"] {
-    box-shadow: inset 0 0 0 1px var(--ui-gold);
+    box-shadow: inset 0 0 0 1px var(--ui-warning-tone);
 }
 
 .pe-findings__group summary {
