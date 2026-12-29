@@ -6,8 +6,10 @@ use App\Models\PendingReward;
 use App\Models\ShopItem;
 use App\Models\Stage;
 use App\Models\User;
+use App\Models\UserSale;
 use App\Rewards\RewardCatalog;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\E2ESeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -99,12 +101,12 @@ class ShopCatalogueTest extends TestCase
         Stage::factory()->create();
         $this->artisan('shop:seed-catalogue');
         $buyer = User::factory()->create(['money' => 1000]);
-        $radio = ShopItem::where('slug', 'site-radio')->sole();
+        $discs = ShopItem::where('slug', 'site-music')->sole();
 
-        $this->actingAs($buyer, 'sanctum')->postJson("/shop/buy/{$radio->id}")->assertOk();
+        $this->actingAs($buyer, 'sanctum')->postJson("/shop/buy/{$discs->id}")->assertOk();
 
         $this->assertSame(500, $buyer->fresh()->money);
-        $this->assertSame(['minecraft:jukebox', 'minecraft:music_disc_cat'], array_column(PendingReward::sole()->contents, 'item'));
+        $this->assertSame(['minecraft:music_disc_cat', 'minecraft:music_disc_blocks'], array_column(PendingReward::sole()->contents, 'item'));
     }
 
     public function test_the_default_seed_sells_no_progression_kit(): void
@@ -145,5 +147,19 @@ class ShopCatalogueTest extends TestCase
         $this->artisan('shop:seed-catalogue');
 
         $this->withHeader('Accept-Language', 'en')->get('/shop')->assertOk()->assertDontSee('Best sellers');
+
+        Stage::factory()->create();
+        UserSale::create(['user_id' => User::factory()->create()->id, 'shop_item_id' => ShopItem::firstOrFail()->id]);
+
+        $this->withHeader('Accept-Language', 'en')->get('/shop')->assertOk()->assertSee('Best sellers');
+    }
+
+    public function test_the_e2e_seed_and_the_catalogue_live_in_one_database(): void
+    {
+        $this->artisan('shop:seed-catalogue')->assertSuccessful();
+
+        $this->seed(E2ESeeder::class);
+
+        $this->assertSame(count(self::catalogue()) + 1, ShopItem::count());
     }
 }

@@ -71,7 +71,7 @@ class StagingDemoSeeder extends Seeder
                 'title' => 'The doors are open', 'title_fr' => 'Les portes sont ouvertes',
                 'content' => '<p>Season 5 is live: grab the launcher and come build.</p>', 'content_fr' => '<p>La saison 5 est lancée : prends le launcher et viens construire.</p>',
             ]);
-            DB::table('shop_items')->where('name', 'E2E Team cake')->update(['name' => 'Team cake', 'name_fr' => 'Gâteau d’équipe']);
+            DB::table('shop_items')->where('name', 'E2E Team cake')->update(['name' => 'Welcome cake', 'name_fr' => 'Gâteau de bienvenue']);
         });
 
         cache()->forget(HomeService::RANKINGS_CACHE_KEY);
