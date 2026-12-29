@@ -51,7 +51,7 @@ class ShopController extends Controller
                 'newestItems' => $newestItems,
                 'saleItems' => $this->shopItemsService->getDiscounts(6),
                 // Every item counts as a best seller until one is sold: the list only means something after that.
-                'bestSellerItems' => $this->shopItemsService->getBestSellers(6)->filter(fn (ShopItem $item) => $item->user_sales_count > 0)->values(),
+                'bestSellerItems' => $this->shopItemsService->getBestSellers(6)->where('user_sales_count', '>', 0)->values(),
                 'initialItemId' => $initialItemId,
                 'crates' => $this->crates->all(),
             ]
