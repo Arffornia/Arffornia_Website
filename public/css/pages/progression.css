@@ -84,7 +84,7 @@ body > footer {
     }
 }
 
-/* Player view (spec 019): privacy switch and next milestones, floating over the graph bottom right, clear of the mod names. */
+/* Player view (spec 019): privacy switch and next milestones, floating over the graph bottom right. */
 .progression-page {
     position: relative;
 }

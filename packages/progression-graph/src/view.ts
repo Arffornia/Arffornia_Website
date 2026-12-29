@@ -318,7 +318,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
   };
   tool(ICONS.plus, tr.t('zoom_in'), () => zoomBy(1.25));
   tool(ICONS.minus, tr.t('zoom_out'), () => zoomBy(1 / 1.25));
-  tool(ICONS.fit, tr.t('fit'), () => fit());
+  tool(ICONS.fit, tr.t('fit'), () => fitForUser());
   if (targeted) tool(ICONS.target, tr.t('center_target'), () => focus(targeted)).classList.add('arf-pg__tool--target');
   const themeButton = tool(ICONS.sun, '', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   themeButton.classList.add('arf-pg__tool--theme');
@@ -977,6 +977,11 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     view.y = Math.max(pad, (floor - worldHeight * k) / 2);
     applyView();
   }
+  /** Asked for by the player or the host: a resize or a late font must not go back to the opening view. */
+  function fitForUser() {
+    userMoved = true;
+    fit();
+  }
   /**
    * Readable start: the mod names at the left, the first goals of the open stage (or of the first stage
    * a shown row reaches) in view, its first row at the top. On a map too narrow for both at a readable zoom, the open stage wins.
@@ -987,7 +992,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const shown = snapshot.milestones.filter((m) => rowTop.has(m.graph));
     // A tag filter can leave the open stage empty: then start where the shown rows start.
     const start = shown.some((m) => m.stage === state?.open_stage) ? state!.open_stage : Math.min(...shown.map((m) => m.stage));
-    const col = layout.columns.find((c) => c.stage === start) ?? layout.columns[0];
+    const col = layout.columns.find((c) => c.stage === start) ?? layout.columns[0] ?? { stage: 0, x: 0, width: 0 };
     const zoom = options.openingZoom?.(v.w) ?? 0.85;
     const reach = (v.w - 2 * EDGE) / (col.x + Math.min(col.width, 3 * N.width) - worldLeft);
     view.k = reach < MIN_READABLE_ZOOM ? zoom : Math.min(zoom, reach);
@@ -1077,6 +1082,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const target = viewFor(key);
     if (animate) flyTo(target);
     else {
+      userMoved = true;
       Object.assign(view, target);
       applyView();
     }
@@ -1434,7 +1440,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     reveal,
     setTheme: applyTheme,
     openSearch: openPalette,
-    fit,
+    fit: fitForUser,
     getView: () => ({ ...view }),
     setView(next: ViewTransform) {
       userMoved = true;

@@ -617,6 +617,46 @@ test('no mod name covers a goal, its caption, a link or another name, even a lon
   await expect(page.locator('.arf-pg__name[data-graph="enderio"]')).toHaveText(/^Applied.*Extended$/);
 });
 
+test('the fitted view stays after the window is resized or a font arrives late', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
+  const fitted = await zoomOf(page);
+
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+  await page.waitForTimeout(200);
+
+  expect(await zoomOf(page)).toBeCloseTo(fitted, 5);
+});
+
+test('a shared link stays on its goal when a font arrives late', async ({ page }) => {
+  const key = 'mekanism/mekanism_advanced_tank';
+  await page.goto(`/progression#m=${encodeURIComponent(key)}`);
+  await expect(page.locator('.arf-pg__panel')).toBeVisible();
+  const place = () => page.locator('.arf-pg__world').getAttribute('transform');
+  const linked = await place();
+
+  await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await page.waitForTimeout(200);
+
+  expect(await place()).toBe(linked);
+});
+
+test('a tree without any stage opens empty', async ({ page }) => {
+  await page.route('**/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = await response.json();
+    await route.fulfill({ response, json: { ...model, stages: [], graphs: [], milestones: [], layout: { ...model.layout, columns: [], graphs: {} } } });
+  });
+
+  await page.goto('/progression');
+
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.arf-pg__world')).toHaveAttribute('transform', /^translate\([-\d.]+ [-\d.]+\) scale\([\d.]+\)$/);
+});
+
 test('typing the whole name of a mod offers the mod before its goals', async ({ page }) => {
   await page.goto('/progression');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
