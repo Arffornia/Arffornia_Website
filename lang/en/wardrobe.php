@@ -31,10 +31,11 @@ return [
     'team_title' => 'For your rocket and machines',
     'team_text' => 'These are yours, but nobody wears them.',
     'more' => 'The levels of your Path give more cosmetics. The shop shows the ones on their way.',
+    'see_path' => 'See my Path',
     'see_shop' => 'See the shop',
     'back' => 'Back to my profile',
     'empty_title' => 'Nothing here yet',
     'empty_what' => 'Cosmetics change how you look: a hat, a title beside your name, a pet that follows you. They do not speed up your progress.',
-    'empty_how' => 'You earn them by playing: the levels of your Path give some, and you will find them here.',
+    'empty_how' => 'You earn them by playing. Your Path is the speciality you pick in game: its levels give cosmetics, and you will find them here.',
     'empty_not_drawn' => 'The game does not show them yet.',
 ];

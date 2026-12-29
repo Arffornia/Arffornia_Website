@@ -34,6 +34,7 @@ test('a player who owns nothing learns what cosmetics are and how to earn them',
   await page.goto('/wardrobe');
 
   await expect(page.locator('[data-wardrobe-empty]')).toContainText('You earn them by playing');
+  await expect(page.getByRole('link', { name: 'See my Path' })).toHaveAttribute('href', /\/profile#profile-path-title$/);
   await page.getByRole('link', { name: 'See the shop' }).click();
   await expect(page).toHaveURL(/\/shop$/);
 });

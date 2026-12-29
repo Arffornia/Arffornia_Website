@@ -20,11 +20,12 @@
 }
 .wardrobe-item .shop-cosmetic__foot { align-items: center; margin-bottom: 0; }
 .wardrobe-item__state { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ui-text); }
-.wardrobe-item__state .ui-px { width: 18px; height: 18px; }
+.wardrobe-item__state::before { content: "✓" / ""; color: var(--ui-ok); }
 
 .wardrobe-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 24px; padding: 20px 24px; }
 .wardrobe-more p { max-width: 640px; margin: 0; color: var(--ui-muted); }
 .wardrobe-empty { margin-bottom: 24px; }
+.wardrobe-empty__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .wardrobe-empty p { max-width: 520px; }
 
 @media (max-width: 1000px) {

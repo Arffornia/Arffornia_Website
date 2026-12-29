@@ -20,7 +20,10 @@
                 @unless ($isAnythingDrawn)
                     <p>{{ __('wardrobe.empty_not_drawn') }}</p>
                 @endunless
-                <x-ui.button :href="url('/shop')" size="sm">{{ __('wardrobe.see_shop') }}</x-ui.button>
+                <div class="wardrobe-empty__acts">
+                    <x-ui.button :href="url('/profile') . '#profile-path-title'" size="sm">{{ __('wardrobe.see_path') }}</x-ui.button>
+                    <x-ui.button :href="url('/shop')" variant="ghost" size="sm">{{ __('wardrobe.see_shop') }}</x-ui.button>
+                </div>
             </x-ui.panel>
         @else
             @unless ($isAnythingDrawn)

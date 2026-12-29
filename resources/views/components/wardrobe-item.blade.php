@@ -18,7 +18,7 @@
                 <input type="hidden" name="slot" value="{{ $cosmetic['slot'] }}">
                 <input type="hidden" name="key" value="{{ $cosmetic['chosen'] ? '' : $cosmetic['key'] }}">
                 @if ($cosmetic['chosen'])
-                    <span class="wardrobe-item__state"><x-ui.px-icon name="check" />{{ __('wardrobe.chosen') }}</span>
+                    <span class="wardrobe-item__state">{{ __('wardrobe.chosen') }}</span>
                     <x-ui.button type="submit" variant="ghost" size="sm" :aria-label="__('wardrobe.take_off_item', ['name' => $cosmetic['name']])">{{ __('wardrobe.take_off') }}</x-ui.button>
                 @else
                     <x-ui.button type="submit" size="sm" :aria-label="__('wardrobe.choose_item', ['name' => $cosmetic['name']])">{{ __('wardrobe.choose') }}</x-ui.button>
