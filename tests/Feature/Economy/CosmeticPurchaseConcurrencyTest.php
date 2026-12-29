@@ -5,6 +5,7 @@ namespace Tests\Feature\Economy;
 use App\Cosmetics\CosmeticRefused;
 use App\Cosmetics\Wardrobe;
 use App\Economy\Wallet;
+use App\Models\Cosmetic;
 use App\Models\CosmeticEntitlement;
 use App\Models\MoneyLedgerEntry;
 use App\Models\Stage;
@@ -64,6 +65,8 @@ class CosmeticPurchaseConcurrencyTest extends TestCase
     {
         Stage::factory()->create();
         $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
+        config(['shop.cosmetic_slots_shown_in_game' => ['hat']]);
+        Cosmetic::whereKey(self::HAT)->update(['price' => 4000]);
         $user = User::factory()->create(['money' => 0]);
         app(Wallet::class)->credit($user, 10000, Wallet::REASON_START, 'start:concurrency');
 
