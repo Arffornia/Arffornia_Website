@@ -38,4 +38,5 @@ return [
     'empty_what' => 'Les cosmétiques changent ton allure : un chapeau, un titre à côté de ton pseudo, un animal qui te suit. Ils ne te font pas avancer plus vite.',
     'empty_how' => 'Ils se gagnent en jouant. La Voie est la spécialité que tu choisis en jeu : ses niveaux donnent des cosmétiques, et tu les retrouveras ici.',
     'empty_not_drawn' => 'Le jeu ne les montre pas encore.',
+    'empty_partly_drawn' => 'Le jeu ne les montre pas encore tous.',
 ];

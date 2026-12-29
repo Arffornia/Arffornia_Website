@@ -38,4 +38,5 @@ return [
     'empty_what' => 'Cosmetics change how you look: a hat, a title beside your name, a pet that follows you. They do not speed up your progress.',
     'empty_how' => 'You earn them by playing. Your Path is the speciality you pick in game: its levels give cosmetics, and you will find them here.',
     'empty_not_drawn' => 'The game does not show them yet.',
+    'empty_partly_drawn' => 'The game does not show all of them yet.',
 ];

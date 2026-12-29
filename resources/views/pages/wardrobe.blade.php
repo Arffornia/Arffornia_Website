@@ -17,8 +17,8 @@
                 <h2 class="ui-h3">{{ __('wardrobe.empty_title') }}</h2>
                 <p>{{ __('wardrobe.empty_what') }}</p>
                 <p>{{ __('wardrobe.empty_how') }}</p>
-                @unless ($isAnythingDrawn)
-                    <p>{{ __('wardrobe.empty_not_drawn') }}</p>
+                @unless ($isAllDrawn)
+                    <p>{{ $isAnythingDrawn ? __('wardrobe.empty_partly_drawn') : __('wardrobe.empty_not_drawn') }}</p>
                 @endunless
                 <div class="wardrobe-empty__acts">
                     <x-ui.button :href="url('/profile') . '#profile-path-title'" size="sm">{{ __('wardrobe.see_path') }}</x-ui.button>
@@ -39,12 +39,12 @@
             <div class="wardrobe-slots">
                 @foreach ($closet['slots'] as $group)
                     {{-- The page comes back to this section after a change: it takes the focus, so a screen reader reads the new choice. --}}
-                    <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice">
+                    <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice{{ $group['drawn'] ? '' : ' slot-' . $group['slot'] . '-drawn' }}">
                         <header class="wardrobe-slot__head">
                             <h2 class="ui-h3" id="slot-{{ $group['slot'] }}-title">{{ __('wardrobe.slots.' . $group['slot']) }}</h2>
                             <p id="slot-{{ $group['slot'] }}-choice">{{ $group['chosen'] === null ? __('wardrobe.nothing_chosen') : __('wardrobe.now', ['name' => $group['chosen']]) }}</p>
                             @unless ($group['drawn'])
-                                <span class="ui-tag">{{ __('wardrobe.not_drawn') }}</span>
+                                <span class="ui-tag" id="slot-{{ $group['slot'] }}-drawn">{{ __('wardrobe.not_drawn') }}</span>
                             @endunless
                         </header>
                         <ul class="wardrobe-items">

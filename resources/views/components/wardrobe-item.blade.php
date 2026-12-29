@@ -24,6 +24,8 @@
                     <x-ui.button type="submit" size="sm" :aria-label="__('wardrobe.choose_item', ['name' => $cosmetic['name']])">{{ __('wardrobe.choose') }}</x-ui.button>
                 @endif
             </form>
+        @elseif (! $cosmetic['drawn'])
+            <p class="shop-cosmetic__foot"><span class="ui-tag">{{ __('wardrobe.not_drawn') }}</span></p>
         @endif
     </div>
 </x-ui.panel>

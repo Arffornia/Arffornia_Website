@@ -183,6 +183,16 @@ class WardrobePageTest extends TestCase
             ->assertSee('You earn them by playing')->assertSee('The game does not show them yet.')->assertSee('href="'.url('/shop').'"', false);
     }
 
+    public function test_the_warning_stays_on_team_cosmetics_and_on_an_empty_wardrobe_once_the_game_draws_one_slot(): void
+    {
+        config(['shop.cosmetic_slots_shown_in_game' => ['hat']]);
+        $this->actingAs($this->player)->get('/wardrobe')->assertSee('The game does not show all of them yet.');
+
+        $this->give($this->player, 'arffornia:rocket_livery/flames');
+
+        $this->get('/wardrobe')->assertSeeInOrder(['Flame rocket', 'Not visible in game yet']);
+    }
+
     public function test_a_team_cosmetic_is_shown_without_a_button(): void
     {
         $this->give($this->player, 'arffornia:rocket_livery/flames');

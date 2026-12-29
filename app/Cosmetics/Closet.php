@@ -15,7 +15,7 @@ final class Closet
     /**
      * `slots` has the player slots with something in them; `team` what the player owns for the team slots, which nobody wears.
      *
-     * @return array{slots: list<array{slot: string, drawn: bool, chosen: string|null, items: list<array<string, mixed>>}>, empty: list<string>, team: list<array<string, mixed>>}
+     * @return array{slots: list<array{slot: string, drawn: bool, chosen: string|null, items: list<array<string, mixed>>}>, team: list<array<string, mixed>>}
      */
     public function of(User $player): array
     {
@@ -23,28 +23,25 @@ final class Closet
         $owned = Cosmetic::whereIn('key', $this->wardrobe->owned($player)->pluck('cosmetic_key'))->orderBy('key')->get();
 
         $slots = [];
-        $empty = [];
         foreach (Cosmetic::PLAYER_SLOTS as $slot) {
             $items = $this->items($owned->where('slot', $slot), $loadout[$slot] ?? null);
             if ($items === []) {
-                $empty[] = $slot;
-
                 continue;
             }
             $slots[] = [
                 'slot' => $slot,
-                'drawn' => $owned->firstWhere('slot', $slot)->isDrawnInGame(),
+                'drawn' => $items[0]['drawn'],
                 'chosen' => collect($items)->firstWhere('chosen', true)['name'] ?? null,
                 'items' => $items,
             ];
         }
 
-        return ['slots' => $slots, 'empty' => $empty, 'team' => $this->items($owned->whereIn('slot', Cosmetic::TEAM_SLOTS), null)];
+        return ['slots' => $slots, 'team' => $this->items($owned->whereIn('slot', Cosmetic::TEAM_SLOTS), null)];
     }
 
     /**
      * @param  Collection<int, Cosmetic>  $cosmetics
-     * @return list<array{key: string, id: string, slot: string, name: string, description: string, image: string|null, chosen: bool}>
+     * @return list<array{key: string, id: string, slot: string, name: string, description: string, image: string|null, chosen: bool, drawn: bool}>
      */
     private function items(Collection $cosmetics, ?string $chosen): array
     {
@@ -58,6 +55,7 @@ final class Closet
             'description' => $c->description[$locale],
             'image' => $c->pictureUrl(),
             'chosen' => $c->key === $chosen,
+            'drawn' => $c->isDrawnInGame(),
         ])->values()->all();
     }
 }
