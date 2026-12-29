@@ -64,6 +64,8 @@ paths:
   row follows the file, including price and status edited by hand). Ownership is
   `cosmetic_entitlements` (one row per player and key, a revoke keeps the row), the loadout `cosmetic_loadouts` (one key
   per player slot). Every change goes through `App\Cosmetics\Wardrobe`; a `cosmetic` reward entry grants on creation.
+  Page `/wardrobe` (`App\Cosmetics\Closet`): the signed-in player's own outfit only, a plain form per card; it says
+  "not visible in game yet" for each slot missing from `shop.cosmetic_slots_shown_in_game`.
   Arff purchases: `POST /api/shop/cosmetics/{key}/buy` and `/undo` (24 h, never equipped, once per item). No cape slot.
 - Player paths (spec 027, `app/Paths`): paths, level names, kit ids and level cosmetics are in `resources/paths/paths.json`,
   kits in `resources/kits/<id>.json` (RewardCatalog format), thresholds and the 24 h switch cooldown in `config/paths.php`.

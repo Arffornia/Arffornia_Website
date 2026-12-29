@@ -81,6 +81,9 @@
 
             <div class="profile-banner__acts">
                 <x-ui.button variant="ghost" size="sm" data-profile-share data-copied="{{ __('profile.link_copied') }}" data-url="{{ url('/profile/' . rawurlencode($user->name)) }}">{{ __('profile.share') }}</x-ui.button>
+                @if ($profile['is_owner'])
+                    <x-ui.button :href="route('wardrobe')" variant="ghost" size="sm">{{ __('wardrobe.title') }}</x-ui.button>
+                @endif
                 @if ($profile['progress_visible'])
                     <x-ui.button :href="$progressionUrl" size="sm">{{ $profile['is_owner'] ? __('profile.my_progression') : __('profile.see_progression') }}</x-ui.button>
                 @endif

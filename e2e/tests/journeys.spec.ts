@@ -54,7 +54,7 @@ async function keepScreenshot(page: Page, name: string) {
 
 const slug = (path: string) => (path === '/' ? 'home' : path.slice(1).replace(/[/:]/g, '-'));
 
-for (const [role, pages] of [['guest', publicPages], ['user', publicPages], ['admin', [...publicPages, ...adminPages]]] as [Role, string[]][]) {
+for (const [role, pages] of [['guest', publicPages], ['user', [...publicPages, '/wardrobe']], ['admin', [...publicPages, ...adminPages]]] as [Role, string[]][]) {
   for (const locale of ['fr', 'en'] as const) {
     for (const width of widths) {
       test(`${role} walks ${pages.length} pages in ${locale} at ${width}px`, async ({ page, baseURL }) => {

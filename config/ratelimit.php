@@ -37,6 +37,9 @@ return [
     // POST /shop/buy/{item} (per user)
     'shop_buy' => (int) env('RATE_LIMIT_SHOP_BUY', 10),
 
+    // PUT /wardrobe (per user: dressing up takes several changes in a row)
+    'wardrobe' => (int) env('RATE_LIMIT_WARDROBE', 30),
+
     // POST /vote/verify (per user)
     'vote_verify' => (int) env('RATE_LIMIT_VOTE_VERIFY', 6),
 

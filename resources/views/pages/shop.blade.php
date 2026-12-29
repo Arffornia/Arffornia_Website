@@ -9,7 +9,11 @@
 
 @section('content')
     <div class="ui-wrap ui-page shop-wrapper">
-        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="__('shop.title')" :lead="__('shop.lead')" />
+        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="__('shop.title')" :lead="__('shop.lead')">
+            @auth
+                <x-ui.button :href="route('wardrobe')" variant="ghost" size="sm" class="shop-wardrobe">{{ __('wardrobe.title') }}</x-ui.button>
+            @endauth
+        </x-ui.page-head>
 
         @if ($families !== [])
             <x-ui.panel class="shop-notice" data-shop-notice>

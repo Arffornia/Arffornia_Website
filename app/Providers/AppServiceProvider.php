@@ -90,6 +90,11 @@ class AppServiceProvider extends ServiceProvider
                 ->by('shop-buy|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));
         });
 
+        RateLimiter::for('wardrobe', function (Request $request) {
+            return Limit::perMinute(config('ratelimit.wardrobe'))
+                ->by('wardrobe|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));
+        });
+
         RateLimiter::for('vote-verify', function (Request $request) {
             return Limit::perMinute(config('ratelimit.vote_verify'))
                 ->by('vote-verify|'.($request->user()?->getAuthIdentifier() ?: $request->ip()));

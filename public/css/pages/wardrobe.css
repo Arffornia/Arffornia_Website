@@ -1,0 +1,38 @@
+/* Wardrobe (spec 027): one section per slot, with the cards of the shop (shop.css). */
+.wardrobe-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; margin-bottom: 40px; }
+.wardrobe-slot { scroll-margin-top: 96px; outline: none; }
+.wardrobe-slot:focus-visible { outline: 2px solid var(--arf-focus); outline-offset: 8px; }
+.wardrobe-slot__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 14px; }
+.wardrobe-slot__head p { margin: 0; color: var(--ui-muted); }
+.wardrobe-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+/* Drawn over the card: an inset shadow would hide behind the picture and break at the cut corners. */
+.wardrobe-item--chosen::after {
+    --c: var(--ui-cut);
+    --i: calc(var(--ui-cut) + 0.8px);
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--ui-orange);
+    clip-path: polygon(evenodd,
+        var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0,
+        var(--i) 2px, calc(100% - var(--i)) 2px, calc(100% - 2px) var(--i), calc(100% - 2px) calc(100% - var(--i)), calc(100% - var(--i)) calc(100% - 2px), var(--i) calc(100% - 2px), 2px calc(100% - var(--i)), 2px var(--i), var(--i) 2px);
+}
+.wardrobe-item .shop-cosmetic__foot { align-items: center; margin-bottom: 0; }
+.wardrobe-item__state { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ui-text); }
+.wardrobe-item__state::before { content: "✓" / ""; color: var(--ui-ok); }
+
+.wardrobe-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 24px; padding: 20px 24px; }
+.wardrobe-more p { max-width: 640px; margin: 0; color: var(--ui-muted); }
+.wardrobe-empty { margin-bottom: 24px; }
+.wardrobe-empty__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.wardrobe-empty p { max-width: 520px; }
+
+@media (max-width: 1000px) {
+    .wardrobe-slots { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+    .wardrobe-items { grid-template-columns: minmax(0, 1fr); }
+}

@@ -94,12 +94,31 @@ class Cosmetic extends Model
         return self::whereIn('key', $keys)->whereIn('slot', config('shop.cosmetic_slots_shown_in_game'))->count() === count($keys);
     }
 
+    public function isDrawnInGame(): bool
+    {
+        return in_array($this->slot, config('shop.cosmetic_slots_shown_in_game'), true);
+    }
+
+    /** The key without its namespace and slot. */
+    public function shortId(): string
+    {
+        return substr($this->key, strrpos($this->key, '/') + 1);
+    }
+
+    /** Only a finished model has a picture. */
+    public function pictureUrl(): ?string
+    {
+        $image = "images/cosmetics/{$this->shortId()}.webp";
+
+        return is_file(public_path($image)) ? asset($image) : null;
+    }
+
     /** Sold for Arffs now: published, priced, drawn by the game, not event-only, inside its window. */
     public function isForSale(): bool
     {
         return $this->status === self::STATUS_PUBLISHED
             && $this->price !== null
-            && in_array($this->slot, config('shop.cosmetic_slots_shown_in_game'), true)
+            && $this->isDrawnInGame()
             && ! $this->event_only
             && ($this->available_from === null || $this->available_from->isPast())
             && ($this->available_until === null || $this->available_until->isFuture());
