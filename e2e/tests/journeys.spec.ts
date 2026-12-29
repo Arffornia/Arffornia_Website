@@ -149,7 +149,7 @@ test('a double click on Buy sends one purchase', async ({ page, baseURL }) => {
   });
   await page.goto('/_e2e/login/E2E_Gold');
   await page.goto('/shop');
-  await expect(page.locator('#details-price')).toHaveText('100 Arffs');
+  await expect(page.locator('#details-price')).toHaveText('100 coins');
 
   await page.locator('#buy-button').dblclick();
 

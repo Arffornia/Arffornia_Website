@@ -81,6 +81,7 @@ class E2ESeeder extends Seeder
         }
 
         // A path on one profile. Written directly: picking it through PathProgress would also queue its kits.
+        Artisan::call('cosmetics:seed-catalogue');
         Artisan::call('paths:seed-quests');
         $gold = User::where('name', 'E2E_Gold')->sole();
         $gold->forceFill(['active_path' => 'workshop'])->save();

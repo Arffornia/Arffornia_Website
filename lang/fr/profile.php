@@ -1,5 +1,7 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 return [
     'kicker' => 'Joueur',
     'private' => 'Privé',
@@ -30,7 +32,7 @@ return [
         'joined' => 'Arrivé le',
         'last_seen' => 'Vu en jeu',
         'never_connected' => 'Pas encore vu en jeu',
-        'money' => 'Argent',
+        'money' => ucfirst($currency['name']),
         'progress_points' => 'Points de progression',
     ],
     'tabs' => [
@@ -98,7 +100,7 @@ return [
         'quests' => 'Quêtes à faire',
         'no_quest' => 'Aucune quête pour l’instant. D’autres s’ouvrent à la prochaine étape.',
         'gain' => '+:points points',
-        'gain_arffs' => '+:arffs Arffs',
+        'gain_arffs' => '+:arffs '.$currency['name'],
         'more' => '{1} Une autre quête est ouverte.|[2,*] :count autres quêtes sont ouvertes.',
         'in_game' => 'Ton avancée dans chaque quête se lit en jeu : Échap, puis « Ma voie ».',
     ],

@@ -1,5 +1,7 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 return [
     'kicker' => 'Player',
     'private' => 'Private',
@@ -30,7 +32,7 @@ return [
         'joined' => 'Joined',
         'last_seen' => 'Last seen',
         'never_connected' => 'Not seen in game yet',
-        'money' => 'Money',
+        'money' => ucfirst($currency['name']),
         'progress_points' => 'Progress points',
     ],
     'tabs' => [
@@ -98,7 +100,7 @@ return [
         'quests' => 'Quests to do',
         'no_quest' => 'No quest right now. More open with the next stage.',
         'gain' => '+:points points',
-        'gain_arffs' => '+:arffs Arffs',
+        'gain_arffs' => '+:arffs '.$currency['name'],
         'more' => '{1} One more quest is open.|[2,*] :count more quests are open.',
         'in_game' => 'Your count in each quest is in game: Esc, then “My path”.',
     ],

@@ -1,5 +1,7 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 // Messages returned in API JSON bodies. The API locale comes from App\Http\Middleware\SetApiLocale
 // (`?locale=`, `locale` cookie, Accept-Language, default `en`). The English lines are byte-identical to the
 // former hardcoded strings: clients that send no locale (mod, proxy) see no change.
@@ -101,14 +103,14 @@ return [
         'import_invalid' => 'The file does not follow the progression model schema (:detail).',
     ],
     'wallet' => [
-        'insufficient' => 'Not enough Arffs.',
+        'insufficient' => 'Not enough '.$currency['name'].'.',
         'key_reused' => 'This idempotency key was already used for another change.',
     ],
     'cosmetic' => [
         'not_for_sale' => 'This cosmetic is not for sale.',
         'already_owned' => 'You already own this cosmetic.',
-        'insufficient' => 'Not enough Arffs.',
-        'shop_locked' => 'Your shop is locked while your Arffs balance is negative.',
+        'insufficient' => 'Not enough '.$currency['name'].'.',
+        'shop_locked' => 'Your shop is locked while your '.$currency['name'].' balance is negative.',
         'not_undoable' => 'This purchase can no longer be undone.',
         'not_owned' => 'You do not own this cosmetic.',
         'wrong_slot' => 'This cosmetic does not go in that slot.',

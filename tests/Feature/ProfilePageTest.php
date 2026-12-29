@@ -36,7 +36,7 @@ class ProfilePageTest extends ApiTestCase
             ->assertOk()
             ->assertSee('data-profile-name>Gold<', false)
             ->assertSeeInOrder(['Player', 'Admin', 'Stage 1', 'Solo'])
-            ->assertSeeInOrder(['Team', 'Plays solo', 'Working on', 'No goal picked', 'Joined', 'Money', '1,234', 'Progress points', '4,321']);
+            ->assertSeeInOrder(['Team', 'Plays solo', 'Working on', 'No goal picked', 'Joined', 'Coins', '1,234', 'Progress points', '4,321']);
     }
 
     public function test_a_player_seen_minutes_ago_is_online(): void
@@ -133,9 +133,9 @@ class ProfilePageTest extends ApiTestCase
         };
 
         foreach ([null, User::factory()->create(), User::factory()->create(['role' => 'user,admin'])] as $viewer) {
-            $seenBy($viewer)->assertDontSee('>Money<', false)->assertDontSee('1,234')->assertDontSee('Crate keys')->assertSee('4,321');
+            $seenBy($viewer)->assertDontSee('>Coins<', false)->assertDontSee('1,234')->assertDontSee('Crate keys')->assertSee('4,321');
         }
-        $seenBy($this->player)->assertSee('>Money<', false)->assertSee('1,234')->assertSee('Crate keys');
+        $seenBy($this->player)->assertSee('>Coins<', false)->assertSee('1,234')->assertSee('Crate keys');
     }
 
     public function test_the_heatmap_shows_six_months_of_playtime(): void

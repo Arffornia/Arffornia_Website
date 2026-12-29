@@ -1,7 +1,9 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 return [
-    'arffs' => ':count Arffs',
+    'arffs' => ':count '.$currency['name'],
     'items' => 'Articles',
     'deals' => 'Promos de la semaine',
     'best_sellers' => 'Meilleures ventes',
@@ -24,10 +26,46 @@ return [
         'auth_error' => 'Erreur d\'authentification. Recharge la page et réessaie.',
     ],
     'eyebrow' => 'Boutique',
-    'title' => 'Pour ta base et ton équipe',
-    'earn' => 'Les Arffs se gagnent en jouant, surtout avec les quêtes de ta Voie. Ils ne s’achètent pas.',
-    'lead' => 'Tout ici est pour le style ou le confort : rien n’accélère la progression. Choisis un article pour le voir.',
-    'empty_title' => 'Coffres',
-    'empty_lead' => 'Aucun article en vente pour l’instant. Voici ce que donnent les coffres, ouverts avec des clés gagnées en jouant.',
+    'title' => 'À ton image',
+    'lead' => 'Chapeaux, animaux, traînées, titres et peintures de fusée. Ils restent à toi, et aucun ne te rend plus fort.',
+    'earn' => 'Les '.$currency['name'].' se gagnent en jouant, surtout avec les quêtes de ta Voie.',
+    'soon' => 'Bientôt',
+    'soon_title' => 'Rien n’est encore en vente',
+    'soon_text' => 'Le jeu ne montre pas encore ces objets sur toi. Chacun sera en vente le jour où tu pourras le voir en jeu, pas avant.',
+    'plan_text' => 'Les heures sont une estimation. On ajustera le tout après les premières soirées de jeu.',
+    'effort' => '{1} environ :hours heure de quêtes|[2,*] environ :hours heures de quêtes',
+    'no_picture' => 'Image à venir',
+    'preview_name' => 'Joueur',
+    'families' => [
+        'hat' => 'Chapeaux et équipement',
+        'pet' => 'Animaux de compagnie',
+        'trail' => 'Traînées',
+        'title' => 'Titres et couleurs de pseudo',
+        'rocket' => 'La fusée de ton équipe',
+        'machine' => 'Tes machines',
+    ],
+    'money' => [
+        'title' => 'Où va l’argent',
+        'buy_title' => 'Jouer, ou acheter',
+        'buy_later' => 'Jouer te rapporte des '.$currency['name'].'. Plus tard, tu pourras aussi en acheter : c’est plus rapide, et ça aide à payer le serveur. Aujourd’hui, rien ne s’achète ici avec de l’argent réel.',
+        'buy_open' => 'Jouer te rapporte des '.$currency['name'].'. Tu peux aussi en acheter : c’est plus rapide, et ça aide à payer le serveur.',
+        'use_title' => 'Personne ne s’enrichit ici',
+        'use_text' => 'Faire tourner Arffornia coûte cher. Tout l’argent reçu repart dans le projet.',
+        'never_title' => 'Jamais à vendre',
+        'never' => [
+            'Un avantage en jeu : ressources, machines, kits, objectifs ou étapes.',
+            'La chance : les clés et les coffres se gagnent, c’est tout.',
+            'Les badges et les titres de Voie : ils montrent ce que tu as fait.',
+        ],
+        'report' => 'Les chiffres de :month',
+        'costs' => [
+            'servers' => 'Serveurs',
+            'electricity' => 'Électricité',
+            'domain' => 'Nom de domaine',
+            'tools' => 'Outils et services',
+        ],
+        'received' => 'Reçu des joueurs',
+        'amount' => ':amount €',
+    ],
     'details' => 'Article choisi',
 ];

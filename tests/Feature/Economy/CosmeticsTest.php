@@ -22,6 +22,11 @@ class CosmeticsTest extends ApiTestCase
     {
         parent::setUp();
         $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
+        // The purchase rules, on a day when the game draws these slots and with prices of their own.
+        config(['shop.cosmetic_slots_shown_in_game' => ['hat', 'back', 'name_colour']]);
+        Cosmetic::whereKey(self::HAT)->update(['price' => 4000]);
+        Cosmetic::whereKey('arffornia:back/brass_jetpack')->update(['price' => 9000]);
+        Cosmetic::whereKey('arffornia:pet/robot_fox')->update(['status' => Cosmetic::STATUS_DRAFT]);
     }
 
     private function funded(int $balance): User
@@ -105,6 +110,16 @@ class CosmeticsTest extends ApiTestCase
         foreach (['arffornia:hat/flip_welding_mask', 'arffornia:pet/orbital_jelly', 'arffornia:pet/robot_fox', 'arffornia:hat/nothing'] as $key) {
             $this->actingAs($player)->postJson("/api/shop/cosmetics/{$key}/buy")->assertNotFound();
         }
+        $this->assertSame(50000, $player->fresh()->money);
+    }
+
+    public function test_a_cosmetic_the_game_does_not_draw_cannot_be_bought(): void
+    {
+        config(['shop.cosmetic_slots_shown_in_game' => ['back']]);
+        $player = $this->funded(50000);
+
+        $this->actingAs($player)->postJson('/api/shop/cosmetics/'.self::HAT.'/buy')->assertNotFound()->assertJsonPath('code', 'not_for_sale');
+
         $this->assertSame(50000, $player->fresh()->money);
     }
 

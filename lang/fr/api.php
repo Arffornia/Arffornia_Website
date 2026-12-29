@@ -1,5 +1,7 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 // Messages renvoyés dans les réponses JSON de l'API (voir lang/en/api.php).
 
 return [
@@ -98,14 +100,14 @@ return [
         'import_invalid' => 'Le fichier ne suit pas le schéma du modèle de progression (:detail).',
     ],
     'wallet' => [
-        'insufficient' => 'Pas assez d’Arffs.',
+        'insufficient' => 'Pas assez '.$currency['of_name'].'.',
         'key_reused' => 'Cette clé d’idempotence a déjà servi pour une autre opération.',
     ],
     'cosmetic' => [
         'not_for_sale' => 'Ce cosmétique n’est pas en vente.',
         'already_owned' => 'Tu possèdes déjà ce cosmétique.',
-        'insufficient' => 'Pas assez d’Arffs.',
-        'shop_locked' => 'Ta boutique est bloquée tant que ton solde d’Arffs est négatif.',
+        'insufficient' => 'Pas assez '.$currency['of_name'].'.',
+        'shop_locked' => 'Ta boutique est bloquée tant que ton solde '.$currency['of_name'].' est négatif.',
         'not_undoable' => 'Cet achat ne peut plus être annulé.',
         'not_owned' => 'Tu ne possèdes pas ce cosmétique.',
         'wrong_slot' => 'Ce cosmétique ne va pas dans cet emplacement.',

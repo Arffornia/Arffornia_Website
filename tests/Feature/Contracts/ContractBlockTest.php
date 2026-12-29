@@ -49,7 +49,7 @@ class ContractBlockTest extends ContractTestCase
         $this->bring($this->players[1], 1);
 
         $this->home()->assertSee('Craft 16 loaves of bread')->assertSee('4 of 15')->assertSee('2 players have helped so far.')
-            ->assertSee('150 Arffs')->assertSee('One player counts for 8 shares at most.');
+            ->assertSee('150 coins')->assertSee('One player counts for 8 shares at most.');
         $this->home('fr')->assertSee('Fabriquer 16 pains')->assertSee('4 sur 15')->assertSee('Un joueur compte pour 8 parts au plus.');
     }
 

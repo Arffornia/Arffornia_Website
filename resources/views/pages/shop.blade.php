@@ -9,11 +9,34 @@
 
 @section('content')
     <div class="ui-wrap ui-page shop-wrapper">
-        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="$hasItems ? __('shop.title') : __('shop.empty_title')" :lead="$hasItems ? __('shop.lead') : __('shop.empty_lead')" />
+        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="__('shop.title')" :lead="__('shop.lead')" />
 
-        @unless (config('payments.enabled'))
-            <p class="shop-earn" data-shop-earn>{{ __('shop.earn') }}</p>
-        @endunless
+        @if ($families !== [])
+            <x-ui.panel class="shop-notice" data-shop-notice>
+                <x-ui.px-icon name="clock" />
+                <div>
+                    <h2 class="ui-h3">{{ __('shop.soon_title') }}</h2>
+                    <p>{{ __('shop.soon_text') }}</p>
+                    <p>{{ __('shop.earn') }}</p>
+                </div>
+            </x-ui.panel>
+
+            <div class="shop-families" data-shop-cosmetics>
+                @foreach ($families as $family => $cosmetics)
+                    <section @class(['shop-family', 'shop-family--wide' => collect($cosmetics)->contains(fn ($c) => $c['image'] !== null)])>
+                        <h2 class="ui-h3">{{ __('shop.families.' . $family) }}</h2>
+                        <div class="shop-family__items">
+                            @foreach ($cosmetics as $cosmetic)
+                                <x-shop-cosmetic :cosmetic="$cosmetic" />
+                            @endforeach
+                        </div>
+                    </section>
+                @endforeach
+                <p class="shop-plan">{{ __('shop.plan_text') }}</p>
+            </div>
+        @endif
+
+        <x-shop-money :report="$moneyReport" />
 
         <div @class(['shop-content-container', 'shop-content-container--crates-only' => ! $hasItems])>
             <div class="shop">

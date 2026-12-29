@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class SeedShopCatalogue extends Command
 {
     protected $signature = 'shop:seed-catalogue
+        {--path= : catalogue file, resources/shop/catalogue.json by default}
         {--allow-production : Allow running when APP_ENV is production}';
 
     protected $description = 'Create the missing shop items of resources/shop/catalogue.json; existing ones are left alone';
@@ -21,7 +22,7 @@ class SeedShopCatalogue extends Command
             return self::FAILURE;
         }
 
-        $catalogue = json_decode((string) file_get_contents(resource_path('shop/catalogue.json')), true, flags: JSON_THROW_ON_ERROR);
+        $catalogue = json_decode((string) file_get_contents($this->option('path') ?: resource_path('shop/catalogue.json')), true, flags: JSON_THROW_ON_ERROR);
         $now = now();
 
         foreach ($catalogue['items'] as $position => $entry) {

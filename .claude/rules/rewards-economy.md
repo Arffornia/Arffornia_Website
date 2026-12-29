@@ -42,10 +42,15 @@ paths:
   (scheduler) retires ended seasonal entries and recomputes rarity, shown only from 30 eligible players.
   `users.show_badges` hides a wall; the scoreboard and the home board also need `show_in_rankings`.
   Demo and E2E badges come from `Database\Seeders\DemoAchievements`.
-- Shop items: `resources/shop/catalogue.json`, loaded with `php artisan shop:seed-catalogue`. It creates each `slug` once
-  and leaves an existing item alone, so the names and descriptions edited in `/admin` stay; a row deleted in the database
-  comes back on a rerun. It refuses production without `--allow-production`. An item must be decorative, in every pack, and in no goal
-  or recipe of the progression, and no machine turns it back into materials worth having (a jukebox gives its diamond).
+- The currency's name for players is `lang/{en,fr}/currency.php` and nowhere else (`CurrencyNameTest`): provisional "coins"
+  since 2026-12-29, one line to change. Internal names (`arffs` fields, routes, classes) stay.
+- Shop page (`App\Cosmetics\Showcase`): every published cosmetic with a price, by family, "coming soon" until its slot is in
+  `shop.cosmetic_slots_shown_in_game`. That list is what `Cosmetic::isForSale` and the buy route follow: never add a slot
+  the mod does not draw. A picture is `public/images/cosmetics/<id>.webp`, rendered from the Arffornia_Assets model.
+  `shop.money_report` holds the owner's own figures: never fill or estimate them.
+- Shop items: `resources/shop/catalogue.json`, loaded with `php artisan shop:seed-catalogue` (each `slug` once, an existing
+  item keeps its text and price; refuses production without `--allow-production`). It is empty: the owner refused the
+  decorative items, coins buy cosmetics only (ADR 0018).
 - Arffs (spec 027, `app/Economy`): `users.money` is a whole-number cache of the append-only `money_ledger`. Every change
   goes through `App\Economy\Wallet` (credit, debit, capped credit) with a unique idempotency key, under a lock on the
   user's row; never write `users.money` directly. Only `refund` and `chargeback` may take a balance below zero.

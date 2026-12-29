@@ -86,7 +86,7 @@ class ShopPurchaseTest extends TestCase
 
         $this->actingAs($user)->postJson("/shop/buy/{$item->id}")
             ->assertOk()
-            ->assertJson(['success' => false, 'message' => 'You do not have enough money.']);
+            ->assertJson(['success' => false, 'message' => 'You do not have enough coins.']);
 
         $this->assertEquals(99, $user->fresh()->money);
         $this->assertSame(0, UserSale::count());
@@ -142,7 +142,7 @@ class ShopPurchaseTest extends TestCase
         $result = $service->purchaseItem($second, $item);
 
         $this->assertFalse($result['success']);
-        $this->assertSame('You do not have enough money.', $result['message']);
+        $this->assertSame('You do not have enough coins.', $result['message']);
         $this->assertEquals(50, $user->fresh()->money);
         $this->assertSame(1, UserSale::count());
         $this->assertGreaterThanOrEqual(0, $user->fresh()->money);

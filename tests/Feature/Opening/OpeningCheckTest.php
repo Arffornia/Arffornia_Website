@@ -84,7 +84,7 @@ class OpeningCheckTest extends ApiTestCase
         $this->artisan('opening:check --seed');
         Cosmetic::whereKey('arffornia:title/tinkerer')->update(['price' => 7]);
 
-        $this->artisan('opening:check --seed')->expectsOutputToContain('created 0, updated 0, unchanged 37');
+        $this->artisan('opening:check --seed')->expectsOutputToContain('created 0, updated 0, unchanged 45');
 
         $this->assertSame(7, Cosmetic::find('arffornia:title/tinkerer')->price);
     }

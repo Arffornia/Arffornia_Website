@@ -36,10 +36,10 @@ class Cosmetic extends Model
     /** Statuses a reward may give; a draft is not given. */
     public const GIVABLE = [self::STATUS_PUBLISHED, self::STATUS_RETIRED];
 
-    /** Player slots (one item each); `capsule_livery` and `banner` are team slots, not in a player's loadout. */
+    /** Player slots (one item each); the team slots are not in a player's loadout. */
     public const PLAYER_SLOTS = ['title', 'name_colour', 'hat', 'back', 'outfit', 'trail', 'pet', 'emoji_pack', 'emote'];
 
-    public const TEAM_SLOTS = ['capsule_livery', 'banner'];
+    public const TEAM_SLOTS = ['capsule_livery', 'banner', 'rocket_livery', 'machine_finish'];
 
     public const RARITIES = ['common', 'rare', 'epic', 'legendary'];
 
@@ -82,11 +82,12 @@ class Cosmetic extends Model
         return array_values(array_diff($keys, self::whereIn('key', $keys)->whereIn('status', self::GIVABLE)->pluck('key')->all()));
     }
 
-    /** Sold for Arffs now: published, priced, not event-only, inside its window. */
+    /** Sold for Arffs now: published, priced, drawn by the game, not event-only, inside its window. */
     public function isForSale(): bool
     {
         return $this->status === self::STATUS_PUBLISHED
             && $this->price !== null
+            && in_array($this->slot, config('shop.cosmetic_slots_shown_in_game'), true)
             && ! $this->event_only
             && ($this->available_from === null || $this->available_from->isPast())
             && ($this->available_until === null || $this->available_until->isFuture());
