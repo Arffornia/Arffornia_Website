@@ -53,7 +53,7 @@ return [
         'use_text' => 'Faire tourner Arffornia coûte cher. Tout l’argent reçu repart dans le projet.',
         'never_title' => 'Jamais à vendre',
         'never' => [
-            'Un avantage en jeu : ressources, machines, kits, objectifs ou étapes.',
+            'Un avantage en jeu : ressources, machines, kits de progression, objectifs ou étapes.',
             'La chance : les clés et les coffres se gagnent, c’est tout.',
             'Les badges et les titres de Voie : ils montrent ce que tu as fait.',
         ],

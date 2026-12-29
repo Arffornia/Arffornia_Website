@@ -82,6 +82,18 @@ class Cosmetic extends Model
         return array_values(array_diff($keys, self::whereIn('key', $keys)->whereIn('status', self::GIVABLE)->pluck('key')->all()));
     }
 
+    /**
+     * Whether the game draws every one of these cosmetics. An unknown key is not drawn.
+     *
+     * @param  list<string>  $keys
+     */
+    public static function areAllDrawnInGame(array $keys): bool
+    {
+        $keys = array_unique($keys);
+
+        return self::whereIn('key', $keys)->whereIn('slot', config('shop.cosmetic_slots_shown_in_game'))->count() === count($keys);
+    }
+
     /** Sold for Arffs now: published, priced, drawn by the game, not event-only, inside its window. */
     public function isForSale(): bool
     {

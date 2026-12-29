@@ -3,8 +3,8 @@
 $currency = require __DIR__.'/currency.php';
 
 // Messages returned in API JSON bodies. The API locale comes from App\Http\Middleware\SetApiLocale
-// (`?locale=`, `locale` cookie, Accept-Language, default `en`). The English lines are byte-identical to the
-// former hardcoded strings: clients that send no locale (mod, proxy) see no change.
+// (`?locale=`, `locale` cookie, Accept-Language, default `en`). A client that sends no locale
+// (mod, proxy) gets the English lines.
 // Keys are stable: treat them as message codes (a future `code` field will carry them).
 
 return [

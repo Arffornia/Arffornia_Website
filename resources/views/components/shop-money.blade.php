@@ -6,7 +6,7 @@
     <div class="shop-money__parts">
         <x-ui.panel>
             <h3 class="ui-h3">{{ __('shop.money.buy_title') }}</h3>
-            <p>{{ config('payments.enabled') ? __('shop.money.buy_open') : __('shop.money.buy_later') }}</p>
+            <p>{{ app(\App\Payments\Payments::class)->enabled() ? __('shop.money.buy_open') : __('shop.money.buy_later') }}</p>
         </x-ui.panel>
         <x-ui.panel>
             <h3 class="ui-h3">{{ __('shop.money.use_title') }}</h3>

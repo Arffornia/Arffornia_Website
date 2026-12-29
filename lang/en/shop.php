@@ -53,7 +53,7 @@ return [
         'use_text' => 'Arffornia costs a lot to run. All the money it receives goes back into the project.',
         'never_title' => 'Never for sale',
         'never' => [
-            'An advantage in game: resources, machines, kits, goals or stages.',
+            'An advantage in game: resources, machines, progression kits, goals or stages.',
             'Luck: keys and crates are only earned.',
             'Badges and Path titles: they show what you did.',
         ],

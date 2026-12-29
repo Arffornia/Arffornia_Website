@@ -71,7 +71,7 @@ class ShopCatalogueTest extends TestCase
         $this->assertSame(['minecraft:music_disc_cat', 'minecraft:music_disc_blocks'], array_column(PendingReward::sole()->contents, 'item'));
     }
 
-    public function test_the_default_seed_sells_no_progression_kit(): void
+    public function test_the_default_seed_puts_nothing_on_sale(): void
     {
         if (DB::getDriverName() === 'pgsql') {
             $this->markTestSkipped('DatabaseSeeder writes ids from 1, and the sequences of the shared test database are past that.');
@@ -79,7 +79,7 @@ class ShopCatalogueTest extends TestCase
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(0, ShopItem::where('name', 'like', '%Kit')->count());
+        $this->assertSame(0, ShopItem::count());
     }
 
     public function test_best_sellers_appear_only_after_a_sale(): void

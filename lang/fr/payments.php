@@ -6,7 +6,7 @@ return [
     'eyebrow' => 'Boutique',
     'title' => ucfirst($currency['name']).' et pack soutien',
     'lead' => 'Les '.$currency['name'].' n’achètent que des cosmétiques. Chaque cosmétique peut aussi se gagner en jouant : acheter est un raccourci, jamais une barrière.',
-    'effort' => 'Autant que :hours heures de quêtes',
+    'effort' => 'Environ :hours heures de quêtes (estimation)',
     'arffs' => ':arffs '.$currency['name'],
     'price' => ':price €',
     'vat_included' => 'TVA incluse',

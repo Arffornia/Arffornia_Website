@@ -6,7 +6,7 @@ return [
     'eyebrow' => 'Shop',
     'title' => ucfirst($currency['name']).' and supporter pack',
     'lead' => ucfirst($currency['name']).' buy cosmetics only. Every cosmetic can also be earned by playing: buying is a shortcut, never a gate.',
-    'effort' => 'As much as :hours hours of quests',
+    'effort' => 'About :hours hours of quests (estimate)',
     'arffs' => ':arffs '.$currency['name'],
     'price' => ':price €',
     'vat_included' => 'VAT included',

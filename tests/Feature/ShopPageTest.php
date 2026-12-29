@@ -75,9 +75,16 @@ class ShopPageTest extends TestCase
 
     public function test_the_page_does_not_deny_real_purchases_once_they_are_open(): void
     {
-        config(['payments.enabled' => true]);
+        config(['payments.enabled' => true, 'services.stripe.secret' => 'rk_test_only_not_a_real_key']);
 
         $this->shop()->assertDontSee('Today nothing here can be bought with real money.')->assertSee('You can also buy some');
+    }
+
+    public function test_the_page_does_not_offer_real_purchases_while_the_payment_key_is_missing(): void
+    {
+        config(['payments.enabled' => true, 'services.stripe.secret' => '']);
+
+        $this->shop()->assertSee('Today nothing here can be bought with real money.');
     }
 
     public function test_the_shipped_money_report_is_empty_and_hidden(): void

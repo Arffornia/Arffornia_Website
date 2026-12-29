@@ -4,6 +4,7 @@ namespace App\Payments;
 
 use App\Cosmetics\Wardrobe;
 use App\Economy\Wallet;
+use App\Models\Cosmetic;
 use App\Models\MoneyLedgerEntry;
 use App\Models\Payment;
 use App\Models\PendingReward;
@@ -44,6 +45,16 @@ class Payments
     }
 
     /**
+     * The products on sale now: a pack with a cosmetic the game does not draw waits.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function productsForSale(): array
+    {
+        return array_filter($this->products(), fn (array $product) => Cosmetic::areAllDrawnInGame($product['cosmetics'] ?? []));
+    }
+
+    /**
      * Checks the rules, writes the `created` payment and opens a Checkout Session. Returns the Stripe page URL.
      *
      * @throws PaymentRefused
@@ -53,7 +64,7 @@ class Payments
         if (! $this->enabled()) {
             throw new PaymentRefused('disabled');
         }
-        $product = $this->products()[$productKey] ?? null;
+        $product = $this->productsForSale()[$productKey] ?? null;
         if ($product === null) {
             throw new PaymentRefused('unknown_product');
         }

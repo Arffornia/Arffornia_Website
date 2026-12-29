@@ -24,7 +24,7 @@ class CheckoutController extends Controller
         $user = $request->user();
 
         return view('pages.shop_arffs', [
-            'products' => $this->payments->products(),
+            'products' => $this->payments->productsForSale(),
             'capCents' => (int) config('payments.monthly_cap_cents'),
             'purchases' => $user instanceof User
                 ? Payment::where('user_id', $user->id)->whereNotIn('status', [Payment::STATUS_CREATED, Payment::STATUS_EXPIRED])->latest('id')->get()

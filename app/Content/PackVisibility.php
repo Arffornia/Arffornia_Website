@@ -104,15 +104,24 @@ final class PackVisibility
         return ! $this->hides('cosmetics', $cosmetic->key) && (! $cosmetic->supporter_style || config('payments.enabled'));
     }
 
+    /** Also false for a look the game does not draw: a buyer would not see it (config `shop.cosmetic_slots_shown_in_game`). */
     public function showsShopItem(ShopItem $item): bool
     {
+        $cosmetics = [];
         foreach ($item->contents ?? [] as $entry) {
             if (is_string($entry['item'] ?? null) && ! $this->hasMod($entry['item'])) {
                 return false;
             }
+            // The nodes of a cosmetics mod the pack does not have.
+            if (is_string($entry['node'] ?? null) && str_starts_with($entry['node'], 'cosmetic.')) {
+                return false;
+            }
+            if (($entry['type'] ?? null) === 'cosmetic') {
+                $cosmetics[] = (string) ($entry['key'] ?? '');
+            }
         }
 
-        return true;
+        return $cosmetics === [] || Cosmetic::areAllDrawnInGame($cosmetics);
     }
 
     /** @param list<string>|null $mods */

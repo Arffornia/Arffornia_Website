@@ -21,7 +21,7 @@ return [
     'reward' => 'La récompense',
     'reward_lead' => 'La même pour tout le monde, dès ta première part.',
     'arffs' => ':count '.$currency['name'],
-    'arffs_hint' => 'des pièces pour changer de look à la boutique',
+    'arffs_hint' => 'pour changer de look à la boutique',
     'item' => ':count × :item',
     'item_hint' => 'blocs de décoration',
     'xp' => ':count points',
