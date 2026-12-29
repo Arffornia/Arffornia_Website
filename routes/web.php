@@ -51,7 +51,7 @@ Route::get('/reglement', function () {
 
 // Legal pages (text in lang/{en,fr}/legal.php). Bump the date when the text changes.
 Route::view('/legal', 'pages.legal', ['page' => 'notice', 'updated' => '2026-10-31'])->name('legal.notice');
-Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-12-28'])->name('legal.privacy');
+Route::view('/privacy', 'pages.legal', ['page' => 'privacy', 'updated' => '2026-12-29'])->name('legal.privacy');
 Route::view('/terms', 'pages.legal', ['page' => 'terms', 'updated' => '2026-10-31'])->name('legal.terms');
 
 // First visit: invitation, launcher, first start (text in lang/{en,fr}/play.php)
