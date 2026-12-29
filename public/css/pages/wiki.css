@@ -33,7 +33,7 @@
 .wiki-toc { position: sticky; top: 88px; font-size: 13px; }
 .wiki-toc h6 { margin: 0 0 10px; font: 600 12px var(--ui-body); color: var(--ui-dim); }
 .wiki-toc a { display: block; padding: 4px 0 4px 12px; color: var(--ui-muted); border-left: 2px solid var(--ui-b1); }
-.wiki-toc a:hover { color: var(--ui-text); border-color: var(--ui-orange); }
+.wiki-toc a:hover { color: var(--ui-accent); }
 
 .wiki-article { min-width: 0; }
 .wiki-article > .ui-eyebrow { margin-bottom: 12px; }
@@ -135,7 +135,7 @@ a.wiki-item:hover span { color: var(--ui-accent); }
 .wiki-recipe__body { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 28px; padding: 26px 24px; }
 
 .wiki-arrow { width: 30px; height: 4px; flex: none; position: relative; background: linear-gradient(90deg, transparent, var(--ui-orange)); }
-.wiki-arrow::after { content: ""; position: absolute; right: -6px; top: -5px; border: 7px solid transparent; border-left-color: var(--ui-orange); border-right: 0; }
+.wiki-arrow::after { content: ""; position: absolute; right: -6px; top: -5px; border: solid; border-width: 7px 0 7px 7px; border-color: transparent transparent transparent var(--ui-orange); }
 
 .wiki-out { --s: 84px; display: grid; place-items: center; width: var(--s); height: calc(var(--s) * 0.88); position: relative; isolation: isolate; background: var(--ui-orange); clip-path: var(--ui-hexagon); filter: drop-shadow(0 0 14px rgb(var(--ui-warm) / calc(0.35 * var(--ui-warm-k)))); }
 .wiki-out::before { content: ""; position: absolute; inset: 2px; z-index: -1; background: linear-gradient(180deg, var(--ui-s3), var(--ui-s2)); clip-path: inherit; }

@@ -65,7 +65,7 @@
     color: var(--arf-color-plum-50);
     background:
         radial-gradient(circle at 85% 20%, rgba(255, 115, 0, 0.35), transparent 45%),
-        radial-gradient(circle at 10% 110%, rgba(47, 209, 193, 0.28), transparent 50%),
+        radial-gradient(circle at 10% 110%, rgba(255, 207, 122, 0.16), transparent 50%),
         linear-gradient(135deg, var(--arf-color-plum-900), var(--arf-color-plum-800));
     box-shadow: 0 18px 40px -24px rgba(9, 7, 10, 0.8);
 }
@@ -123,7 +123,7 @@
 }
 
 .ps-button:focus-visible {
-    outline: 3px solid var(--arf-color-brand-teal);
+    outline: 3px solid var(--arf-focus);
     outline-offset: 2px;
 }
 
@@ -307,7 +307,7 @@
 }
 
 .ps-bar--second > span {
-    background: linear-gradient(90deg, var(--arf-color-brand-teal-deep), var(--arf-color-brand-teal));
+    background: var(--arf-second);
 }
 
 .ps-bar--warning > span {
@@ -347,7 +347,7 @@
 }
 
 .ps-stage.is-past .ps-stage__badge {
-    color: var(--arf-color-brand-teal);
+    color: var(--arf-color-plum-50);
 }
 
 .ps-stage__body {
@@ -471,7 +471,7 @@
 }
 
 .ps-columns--dense .ps-columns__bar {
-    background: linear-gradient(0deg, var(--arf-color-brand-teal-deep), var(--arf-color-brand-teal));
+    background: var(--arf-second);
 }
 
 .ps-columns > li.is-zero .ps-columns__bar {

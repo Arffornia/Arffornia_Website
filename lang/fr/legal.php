@@ -34,7 +34,7 @@ return [
             [
                 'title' => 'Minecraft',
                 'paragraphs' => [
-                    'SERVICE MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX.',
+                    'Produit Minecraft non officiel. Non approuvé par Mojang ou Microsoft, et sans lien avec eux.',
                     'Minecraft est une marque de Mojang AB. Arffornia est un serveur communautaire créé par des fans, qui respecte les Minecraft Usage Guidelines et le CLUF de Minecraft.',
                 ],
             ],

@@ -69,7 +69,7 @@
 .profile-banner__tags .profile-tag--hot { color: var(--ui-on-accent); background: linear-gradient(180deg, var(--ui-orange2), var(--ui-orange)); }
 
 .profile-dot { width: 8px; height: 8px; background: var(--ui-dim); clip-path: var(--ui-hexagon); }
-.profile-dot--on { background: var(--ui-teal); box-shadow: 0 0 10px var(--ui-teal); }
+.profile-dot--on { background: var(--ui-ok); box-shadow: 0 0 10px var(--ui-ok); }
 
 .profile-facts {
     display: grid;

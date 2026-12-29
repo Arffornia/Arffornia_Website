@@ -42,8 +42,8 @@
 .badge--silver { --rim: linear-gradient(160deg, #ffffff, #b9c0c8 45%, #5f6872); --rim-glow: rgba(200, 210, 220, 0.3); }
 .badge--gold { --rim: linear-gradient(160deg, #fff2c4, #f2c14e 45%, #8a6418); --rim-glow: rgba(242, 193, 78, 0.4); }
 .badge--diamond {
-    --rim: linear-gradient(115deg, #1aa39a 0%, #5ff0e0 30%, #e6fffc 45%, #5ff0e0 60%, #1aa39a 100%);
-    --rim-glow: rgba(95, 240, 224, 0.45);
+    --rim: linear-gradient(115deg, #b9a48f 0%, #fff1dc 30%, #ffffff 45%, #fff1dc 60%, #b9a48f 100%);
+    --rim-glow: rgba(255, 241, 220, 0.45);
     background-size: 300% 100%;
     animation: badge-shine 4s linear infinite;
 }
@@ -183,7 +183,7 @@
 /* ---- scoreboard */
 .badges-board { margin: 0; padding: 8px; list-style: none; display: grid; gap: 6px; }
 .badges-board__row { display: grid; grid-template-columns: 40px minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; background: var(--ui-s2); }
-.badges-board__row.is-podium { box-shadow: inset 3px 0 0 var(--ui-orange); }
+.badges-board__row.is-podium { box-shadow: inset 0 0 0 1px var(--ui-orange); }
 .badges-board__rank { font: 700 20px var(--ui-display); color: var(--ui-muted); text-align: center; }
 .is-podium .badges-board__rank { color: var(--ui-accent); }
 .badges-board__who { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; }

@@ -36,7 +36,7 @@ return [
             [
                 'title' => 'Minecraft',
                 'paragraphs' => [
-                    'NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.',
+                    'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
                     'Minecraft is a trademark of Mojang AB. Arffornia is a fan-made community server that follows the Minecraft Usage Guidelines and EULA.',
                 ],
             ],

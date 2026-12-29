@@ -36,9 +36,9 @@
     font-size: 12px;
 }
 
-/* The step where most players quit: a warning edge, never the colour alone (the count is printed). */
+/* The step where most players quit: a warning tint, never the colour alone (the count is printed). */
 .tf-worst th {
-    box-shadow: inset 3px 0 0 var(--ps-warning);
+    background: color-mix(in srgb, var(--ps-warning) 22%, transparent);
 }
 
 .tf-retention {

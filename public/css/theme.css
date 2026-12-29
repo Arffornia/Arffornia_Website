@@ -8,6 +8,11 @@
 */
 :root,
 [data-theme="dark"] {
+    /* the teal second colour of tokens.css is not used on the site */
+    --arf-second: #cbbcc6;
+    --arf-second-text: #e6d8e2;
+    --arf-focus: #ffe2a8;
+
     /* surfaces */
     --ui-bg: #161017;
     --ui-void: 22 16 23; /* the page colour as channels, for the shades that melt into it */
@@ -84,16 +89,16 @@
     /* kinds of content */
     --ui-tag-tech: #ffb066;
     --ui-tag-magic: #c9a6ff;
-    --ui-tag-storage: #6fe0d3;
+    --ui-tag-storage: #d8c9b6;
     --ui-tag-farming: #9be07a;
     --ui-tag-building: #f2c77a;
     --ui-tag-combat: #ff8a8a;
     --ui-tier-bronze: #e0905a;
     --ui-tier-silver: #c9d0d8;
     --ui-tier-gold: #f5c75a;
-    --ui-tier-diamond: #62efe0;
+    --ui-tier-diamond: #fff1dc;
     --ui-band-uncommon: #7ed99a;
-    --ui-band-rare: #6fb6ff;
+    --ui-band-rare: #f5d47a;
     --ui-band-epic: #c79bff;
     --ui-band-legendary: #ff9a3c;
     --ui-badge-face: radial-gradient(circle at 50% 35%, #3a2c3e, #1a121c 75%);
@@ -111,14 +116,13 @@
     --ui-pool: rgba(255, 160, 70, 0.22);
     --ui-beam-first: rgba(255, 196, 120, 0.2);
     --ui-pool-first: rgba(255, 160, 70, 0.34);
-    --ui-info-tone: #2fd1c1;
-    --ui-info-ink: #2fd1c1;
+    --ui-info-tone: #cbbcc6;
+    --ui-info-ink: #e6d8e2;
     --ui-warning-tone: #ffcf7a;
     --ui-warning-ink: #ffcf7a;
     --ui-reward-ink: #ffcf7a;
     --ui-toast: #291f2d;
     --ui-toast-tint: 17%;
-    --ui-toast-rim: 32%;
     --ui-toast-shadow: drop-shadow(0 12px 22px rgba(8, 3, 9, 0.5));
     --ui-reward-tint: 0.3;
     --ui-reward-rim: rgba(255, 170, 70, 0.5);
@@ -151,8 +155,9 @@
     --arf-text-muted: #5c4736;
     --arf-on-accent: #1a0900;
     --arf-accent-text: #a13d08;
-    --arf-second-text: #0b655e;
-    --arf-focus: #0b655e;
+    --arf-second: #8a6f52;
+    --arf-second-text: #5c4736;
+    --arf-focus: #2c1e14;
 
     --ui-bg: #f0e4d0;
     --ui-void: 240 228 208;
@@ -219,16 +224,16 @@
 
     --ui-tag-tech: #94390a;
     --ui-tag-magic: #60369f;
-    --ui-tag-storage: #0b5f58;
+    --ui-tag-storage: #5c4736;
     --ui-tag-farming: #37651a;
     --ui-tag-building: #734a00;
     --ui-tag-combat: #a02323;
     --ui-tier-bronze: #8c4118;
     --ui-tier-silver: #4d5660;
     --ui-tier-gold: #735000;
-    --ui-tier-diamond: #0a625b;
+    --ui-tier-diamond: #2c1e14;
     --ui-band-uncommon: #1b6533;
-    --ui-band-rare: #1a5597;
+    --ui-band-rare: #735000;
     --ui-band-epic: #60369f;
     --ui-band-legendary: #a13d08;
     --ui-badge-face: radial-gradient(circle at 50% 35%, #fffaf0, #ecd6b4 80%);
@@ -245,14 +250,13 @@
     --ui-pool: rgba(180, 100, 30, 0.2);
     --ui-beam-first: rgba(255, 170, 80, 0.22);
     --ui-pool-first: rgba(200, 110, 30, 0.3);
-    --ui-info-tone: #0f7f77;
-    --ui-info-ink: #0b655e;
+    --ui-info-tone: #7d6450;
+    --ui-info-ink: #5c4736;
     --ui-warning-tone: #c98300;
     --ui-warning-ink: #734a00;
     --ui-reward-ink: #a13d08;
     --ui-toast: #fffcf6;
     --ui-toast-tint: 14%;
-    --ui-toast-rim: 50%;
     --ui-toast-shadow: drop-shadow(0 1px 2px rgba(92, 52, 18, 0.22)) drop-shadow(0 12px 20px rgba(92, 52, 18, 0.28));
     --ui-reward-tint: 0.24;
     --ui-reward-rim: rgba(180, 80, 0, 0.55);

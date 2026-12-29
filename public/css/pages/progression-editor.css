@@ -236,7 +236,7 @@ body > footer {
 
 .pe-graphs li > button.is-on:first-child {
     background: color-mix(in srgb, var(--ui-orange) 20%, var(--ui-s2));
-    box-shadow: inset 2px 0 0 var(--ui-orange);
+    box-shadow: inset 0 0 0 1px var(--ui-orange);
 }
 
 .pe-stages li,
@@ -479,13 +479,13 @@ body > footer {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 8px 0 8px 14px;
-    border-bottom: 1px solid var(--ui-b1);
-    box-shadow: inset 2px 0 0 var(--ui-b2);
+    margin-bottom: 4px;
+    padding: 8px 12px;
+    box-shadow: inset 0 0 0 1px var(--ui-b2);
 }
 
 .pe-log li[data-type="edit"] {
-    box-shadow: inset 2px 0 0 var(--ui-orange);
+    box-shadow: inset 0 0 0 1px var(--ui-orange);
 }
 
 .pe-log li[data-state="undone"],
@@ -515,21 +515,21 @@ body > footer {
     margin-bottom: 4px;
     padding: 5px 8px 5px 12px;
     background: var(--ui-s2);
-    box-shadow: inset 3px 0 0 var(--ui-dim);
+    box-shadow: inset 0 0 0 1px var(--ui-b2);
 }
 
 .pe-findings li[data-severity="error"],
 .pe-diff li[data-kind="removed"] {
-    box-shadow: inset 3px 0 0 var(--ui-danger);
+    box-shadow: inset 0 0 0 1px var(--ui-danger);
 }
 
 .pe-findings li[data-severity="warning"],
 .pe-diff li[data-kind="changed"] {
-    box-shadow: inset 3px 0 0 var(--ui-gold);
+    box-shadow: inset 0 0 0 1px var(--ui-warning-tone);
 }
 
 .pe-diff li[data-kind="added"] {
-    box-shadow: inset 3px 0 0 var(--ui-teal);
+    box-shadow: inset 0 0 0 1px var(--ui-ok);
 }
 
 .pe-findings ul {
@@ -548,15 +548,15 @@ body > footer {
     padding: 8px 10px 8px 14px;
     background: var(--ui-well);
     clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-    box-shadow: inset 4px 0 0 var(--ui-b2);
+    box-shadow: inset 0 0 0 1px var(--ui-b2);
 }
 
 .pe-findings__group[data-severity="error"] {
-    box-shadow: inset 4px 0 0 var(--ui-danger);
+    box-shadow: inset 0 0 0 1px var(--ui-danger);
 }
 
 .pe-findings__group[data-severity="warning"] {
-    box-shadow: inset 4px 0 0 var(--ui-gold);
+    box-shadow: inset 0 0 0 1px var(--ui-warning-tone);
 }
 
 .pe-findings__group summary {
