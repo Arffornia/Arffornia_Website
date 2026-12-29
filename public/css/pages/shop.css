@@ -59,22 +59,26 @@
 @keyframes shop-pulse { from { opacity: 0.45; } to { opacity: 1; } }
 
 /* Cosmetics on their way (spec 027): families side by side, pictured items larger. */
-.shop-notice { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 34px; padding: 20px 24px; box-shadow: inset 0 0 0 1px var(--ui-orange); }
+.shop-notice { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 34px; padding: 20px 24px; }
 .shop-notice .ui-px { flex: none; width: 40px; height: 40px; }
 .shop-notice p { margin: 6px 0 0; color: var(--ui-muted); }
 
-.shop-families { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 24px; margin-bottom: 48px; }
-.shop-family--wide { grid-column: 1 / -1; }
+.shop-families { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 34px 24px; margin-bottom: 48px; }
+.shop-family { grid-column: span 2; }
+.shop-family--hat, .shop-family--pet { grid-column: span 3; }
+.shop-family--title { grid-column: 1 / -1; }
 .shop-family > h2 { margin-bottom: 14px; }
-.shop-family__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shop-family__items { display: grid; gap: 12px; }
+.shop-family--hat .shop-family__items, .shop-family--pet .shop-family__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shop-family--title .shop-family__items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .shop-plan { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--ui-muted); }
 
-.shop-cosmetic { display: flex; flex-direction: column; }
-.shop-cosmetic__image { display: block; width: 100%; height: auto; background: radial-gradient(ellipse 70% 60% at 50% 60%, var(--ui-sheen-hover), transparent 75%); }
+.shop-cosmetic { display: flex; flex-direction: column; overflow: hidden; }
+.shop-cosmetic__art { display: grid; place-items: center; aspect-ratio: 4 / 3; font-size: 14px; color: var(--ui-muted); background: var(--ui-s2); }
+.shop-cosmetic__image { display: block; width: 100%; height: auto; }
 .shop-cosmetic__body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 18px 20px; }
 .shop-cosmetic h3 { margin: 0; font: 700 18px/1.25 var(--ui-display); }
-.shop-cosmetic__text, .shop-cosmetic__hint { margin: 0; font-size: 14px; color: var(--ui-muted); }
-.shop-cosmetic__hint { font-size: 13px; font-style: italic; }
+.shop-cosmetic__text { margin: 0; font-size: 14px; color: var(--ui-muted); }
 .shop-cosmetic__chat { align-self: flex-start; margin: 0; padding: 6px 12px; font: 600 15px var(--ui-display); color: var(--ui-text); background: var(--ui-bg); }
 .shop-cosmetic__chat b { margin-left: 4px; font-weight: 600; color: var(--ui-accent); }
 .shop-cosmetic__name--copper { color: #e0905a; }
@@ -104,6 +108,8 @@
 
 @media (max-width: 860px) {
     .shop-families, .shop-money__parts { grid-template-columns: minmax(0, 1fr); }
+    .shop-families > .shop-family { grid-column: 1; }
+    .shop-family .shop-family__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .shop-notice { padding: 16px; gap: 14px; }
     .items-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .item-icon { width: 64px; height: 64px; }
@@ -112,7 +118,8 @@
 }
 
 @media (max-width: 520px) {
-    .shop-family__items { grid-template-columns: minmax(0, 1fr); }
+    .shop-family .shop-family__items { grid-template-columns: minmax(0, 1fr); }
+    .shop-cosmetic__art:not(:has(img)) { aspect-ratio: 5 / 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

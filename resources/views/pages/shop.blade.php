@@ -23,7 +23,7 @@
 
             <div class="shop-families" data-shop-cosmetics>
                 @foreach ($families as $family => $cosmetics)
-                    <section @class(['shop-family', 'shop-family--wide' => collect($cosmetics)->contains(fn ($c) => $c['image'] !== null)])>
+                    <section class="shop-family shop-family--{{ $family }}">
                         <h2 class="ui-h3">{{ __('shop.families.' . $family) }}</h2>
                         <div class="shop-family__items">
                             @foreach ($cosmetics as $cosmetic)

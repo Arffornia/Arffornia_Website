@@ -640,7 +640,7 @@
         "fr": "Jetpack en laiton"
       },
       "description": {
-        "en": "A brass jetpack that puffs steam. It looks great and it does not fly.",
+        "en": "A brass jetpack that puffs steam. It looks great, but it does not fly.",
         "fr": "Un jetpack en laiton qui crache de la vapeur. Il a de l’allure, mais il ne vole pas."
       },
       "rarity": "epic",
@@ -716,8 +716,8 @@
         "fr": "Braise, le renard robot"
       },
       "description": {
-        "en": "Trots at your heels and wags its tail when you come back. Good company, no power.",
-        "fr": "Il trotte dans tes pas et remue la queue quand tu reviens. De la compagnie, aucun pouvoir."
+        "en": "Trots at your heels and wags its tail when you come back. Its small ability is not chosen yet.",
+        "fr": "Il trotte dans tes pas et remue la queue quand tu reviens. Sa petite capacité n’est pas encore choisie."
       },
       "rarity": "legendary",
       "price": 1500,
@@ -737,8 +737,8 @@
         "fr": "Pip, le moineau tout rond"
       },
       "description": {
-        "en": "Flutters at your shoulder and does a twirl when it is happy. Good company, no power.",
-        "fr": "Il voltige à ton épaule et fait une pirouette quand il est content. De la compagnie, aucun pouvoir."
+        "en": "Flutters at your shoulder and does a twirl when it is happy. Its small ability is not chosen yet.",
+        "fr": "Il voltige à ton épaule et fait une pirouette quand il est content. Sa petite capacité n’est pas encore choisie."
       },
       "rarity": "legendary",
       "price": 1500,

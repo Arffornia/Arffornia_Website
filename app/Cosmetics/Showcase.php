@@ -13,8 +13,8 @@ final class Showcase
     private const FAMILIES = [
         'hat' => ['hat', 'back', 'outfit'],
         'pet' => ['pet'],
-        'trail' => ['trail'],
         'title' => ['title', 'name_colour'],
+        'trail' => ['trail'],
         'rocket' => ['rocket_livery', 'capsule_livery'],
         'machine' => ['machine_finish'],
     ];

@@ -156,3 +156,13 @@ test('a double click on Buy sends one purchase', async ({ page, baseURL }) => {
   await expect(page.getByText('stopped by the test')).toBeVisible();
   expect(purchases).toBe(1);
 });
+
+test('cosmetics the game does not draw yet are shown without a way to buy them', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'user', 'fr');
+  await page.goto('/shop');
+
+  const cosmetics = page.locator('[data-shop-cosmetics] [data-cosmetic]');
+  await expect(cosmetics.filter({ hasText: 'Casque de chantier' })).toContainText('600 coins');
+  await expect(cosmetics.filter({ hasText: 'Bientôt' })).toHaveCount(await cosmetics.count());
+  await expect(page.locator('[data-shop-cosmetics]').getByRole('button')).toHaveCount(0);
+});
