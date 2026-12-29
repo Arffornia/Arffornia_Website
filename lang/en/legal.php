@@ -72,7 +72,7 @@ return [
                     'IP address when you vote: to check the vote with the voting site and detect fraud (legitimate interest). Kept 30 days.',
                     'IP address and browser user agent of your website session: for security and sign-in (legitimate interest). Kept for the life of the session.',
                     'Technical logs of the website and the game servers (IP address, username, UUID, connections, commands and chat messages): for security, troubleshooting and moderation (legitimate interest). They are gathered in an internal search tool that deletes them after 14 days.',
-                    'Log files the game server writes on its own disk, with the same information: nothing deletes them automatically for now. They stay with no fixed duration, until we delete them by hand.',
+                    'Log files the game server writes on its own disk, with the same information: deleted after 30 days.',
                     'Chat messages relayed to our Discord: to talk between the game and Discord (legitimate interest). They stay there until they are deleted on Discord.',
                     'Your position on the public map: only shown live, never stored by the map.',
                     'Launcher sign-in tokens: stored encrypted on your own computer only, under your control.',
@@ -85,7 +85,7 @@ return [
                 ],
                 'items' => [
                     'Website database: one copy a night, the latest 90 are kept, about three months.',
-                    'Game world (inventories, positions and builds, tied to your UUID): the latest 14 daily copies, and one copy a month kept with no time limit for now.',
+                    'Game world (inventories, positions and builds, tied to your UUID): the latest 14 daily copies, and one copy a month kept for 12 months.',
                 ],
             ],
             [
