@@ -9,10 +9,88 @@
 
 @section('content')
     <div class="ui-wrap ui-page shop-wrapper">
-        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="$hasItems ? __('shop.title') : __('shop.empty_title')" :lead="$hasItems ? __('shop.lead') : __('shop.empty_lead')" />
+        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="__('shop.title')" :lead="__('shop.lead')" />
+
+        @if ($families !== [])
+            <x-ui.panel class="shop-notice" data-shop-notice>
+                <x-ui.px-icon name="clock" />
+                <div>
+                    <h2 class="ui-h3">{{ __('shop.soon_title') }}</h2>
+                    <p>{{ __('shop.soon_text') }}</p>
+                    <p>{{ __('shop.earn') }}</p>
+                </div>
+            </x-ui.panel>
+
+            <div class="shop-families" data-shop-cosmetics>
+                @foreach ($families as $family => $cosmetics)
+                    <section class="shop-family shop-family--{{ $family }}">
+                        <h2 class="ui-h3">{{ __('shop.families.' . $family) }}</h2>
+                        <div class="shop-family__items">
+                            @foreach ($cosmetics as $cosmetic)
+                                <x-shop-cosmetic :cosmetic="$cosmetic" />
+                            @endforeach
+                        </div>
+                    </section>
+                @endforeach
+                <p class="shop-plan">{{ __('shop.plan_text') }}</p>
+            </div>
+        @endif
+
+        <x-shop-money :report="$moneyReport" />
 
         <div @class(['shop-content-container', 'shop-content-container--crates-only' => ! $hasItems])>
             <div class="shop">
+                @if ($newestItems->isNotEmpty())
+                <section class="shop-section">
+                    <h2 class="section-title ui-h3">{{ __('shop.items') }}</h2>
+                    <div class="items-container">
+                        @foreach ($newestItems as $item)
+                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
+                                <span class="item-container">
+                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
+                                    <span class="item-title">{{ $item->name }}</span>
+                                    <span class="item-price"><x-arffs :value="$item->real_price" /></span>
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+                </section>
+                @endif
+
+                @if ($saleItems->isNotEmpty())
+                <section class="shop-section">
+                    <h2 class="section-title ui-h3">{{ __('shop.deals') }}</h2>
+                    <div class="items-container">
+                        @foreach ($saleItems as $item)
+                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
+                                <span class="item-container">
+                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
+                                    <span class="item-title">{{ $item->name }}</span>
+                                    <span class="item-price"><s class="item-price-sale"><x-number :value="$item->real_price" /></s> <x-arffs :value="$item->promo_price" /></span>
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+                </section>
+                @endif
+
+                @if ($bestSellerItems->isNotEmpty())
+                <section class="shop-section">
+                    <h2 class="section-title ui-h3">{{ __('shop.best_sellers') }}</h2>
+                    <div class="items-container">
+                        @foreach ($bestSellerItems as $item)
+                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
+                                <span class="item-container">
+                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
+                                    <span class="item-title">{{ $item->name }}</span>
+                                    <span class="item-price"><x-arffs :value="$item->real_price" /></span>
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+                </section>
+                @endif
+
                 <x-ui.panel as="section" lines class="shop-section crates">
                     <h2 class="section-title ui-h3">{{ __('shop.crates.title') }}</h2>
                     <p class="crates-intro">{{ __('shop.crates.intro') }}</p>
@@ -53,57 +131,6 @@
                         @endforeach
                     </div>
                 </x-ui.panel>
-
-                @if ($newestItems->isNotEmpty())
-                <section class="shop-section">
-                    <h2 class="section-title ui-h3">{{ __('shop.arrivals') }}</h2>
-                    <div class="items-container">
-                        @foreach ($newestItems as $item)
-                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
-                                <span class="item-container">
-                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
-                                    <span class="item-title">{{ $item->name }}</span>
-                                    <span class="item-price"><x-number :value="$item->real_price" /></span>
-                                </span>
-                            </button>
-                        @endforeach
-                    </div>
-                </section>
-                @endif
-
-                @if ($saleItems->isNotEmpty())
-                <section class="shop-section">
-                    <h2 class="section-title ui-h3">{{ __('shop.deals') }}</h2>
-                    <div class="items-container">
-                        @foreach ($saleItems as $item)
-                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
-                                <span class="item-container">
-                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
-                                    <span class="item-title">{{ $item->name }}</span>
-                                    <span class="item-price"><s class="item-price-sale"><x-number :value="$item->real_price" /></s> <x-number :value="$item->promo_price" /></span>
-                                </span>
-                            </button>
-                        @endforeach
-                    </div>
-                </section>
-                @endif
-
-                @if ($bestSellerItems->isNotEmpty())
-                <section class="shop-section">
-                    <h2 class="section-title ui-h3">{{ __('shop.best_sellers') }}</h2>
-                    <div class="items-container">
-                        @foreach ($bestSellerItems as $item)
-                            <button type="button" class="ui-panel shop-item" data-item-id="{{ $item->id }}" title="{{ $item->name }}">
-                                <span class="item-container">
-                                    <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
-                                    <span class="item-title">{{ $item->name }}</span>
-                                    <span class="item-price"><x-number :value="$item->real_price" /></span>
-                                </span>
-                            </button>
-                        @endforeach
-                    </div>
-                </section>
-                @endif
             </div>
 
             @if ($hasItems)
@@ -146,9 +173,9 @@
             csrfToken: "{{ csrf_token() }}",
             baseUrl: "{{ url('/') }}",
             isAuth: {{ auth()->check() ? 'true' : 'false' }},
-            bestSellerItems: @json($bestSellerItems->pluck('id')),
+            itemIds: @json($newestItems->pluck('id')),
             initialItemId: {{ $initialItemId ?? 'null' }},
-            i18n: @json(__('shop.js'))
+            i18n: @json([...__('shop.js'), 'arffs' => __('shop.arffs')])
         };
     </script>
     @vite(['resources/js/shop.js'])

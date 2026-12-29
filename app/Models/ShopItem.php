@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string|null $slug
  * @property string $name
  * @property string $description
  * @property string $img_url
@@ -51,11 +52,12 @@ class ShopItem extends Model
     protected array $frenchText = ['name', 'description'];
 
     // Public API responses keep their pre-#100 shape: `name`/`description` already hold the requested locale.
-    protected $hidden = ['name_fr', 'description_fr'];
+    protected $hidden = ['name_fr', 'description_fr', 'slug'];
 
     protected $table = 'shop_items';
 
     protected $fillable = [
+        'slug',
         'name',
         'name_fr',
         'description',

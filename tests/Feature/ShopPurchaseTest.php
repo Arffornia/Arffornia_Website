@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserSale;
 use App\Services\ShopItemsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ShopPurchaseTest extends TestCase
@@ -86,7 +87,7 @@ class ShopPurchaseTest extends TestCase
 
         $this->actingAs($user)->postJson("/shop/buy/{$item->id}")
             ->assertOk()
-            ->assertJson(['success' => false, 'message' => 'You do not have enough money.']);
+            ->assertJson(['success' => false, 'message' => 'You do not have enough coins.']);
 
         $this->assertEquals(99, $user->fresh()->money);
         $this->assertSame(0, UserSale::count());
@@ -128,6 +129,43 @@ class ShopPurchaseTest extends TestCase
         $this->assertEquals(1000, $user->fresh()->money);
     }
 
+    /** @return array<string, array{array<string, mixed>}> */
+    public static function looksTheGameDoesNotDraw(): array
+    {
+        return [
+            'a cosmetic whose slot is not drawn' => [['type' => 'cosmetic', 'key' => 'arffornia:hat/hard_hat']],
+            'a cosmetic missing from the catalogue' => [['type' => 'cosmetic', 'key' => 'arffornia:title/unknown']],
+            'a permission of the old cosmetics mod' => [['type' => 'permission', 'node' => 'cosmetic.pet.kitten', 'value' => true]],
+        ];
+    }
+
+    /** @param array<string, mixed> $look */
+    #[DataProvider('looksTheGameDoesNotDraw')]
+    public function test_a_look_the_game_does_not_draw_is_neither_listed_nor_sold(array $look): void
+    {
+        $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
+        config(['shop.cosmetic_slots_shown_in_game' => ['title']]);
+        $user = $this->makeUser(500);
+        $item = $this->makeItem(['name' => 'Unseen look', 'contents' => [$look]]);
+
+        $response = $this->actingAs($user)->postJson("/shop/buy/{$item->id}");
+
+        $response->assertJson(['success' => false]);
+        $this->assertEquals(500, $user->fresh()->money);
+        $this->assertSame([0, 0], [UserSale::count(), PendingReward::count()]);
+        $this->get('/shop')->assertOk()->assertDontSee('Unseen look');
+    }
+
+    public function test_a_shop_item_with_a_drawn_cosmetic_is_sold(): void
+    {
+        $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
+        config(['shop.cosmetic_slots_shown_in_game' => ['hat']]);
+        $user = $this->makeUser(500);
+        $item = $this->makeItem(['contents' => [['type' => 'cosmetic', 'key' => 'arffornia:hat/hard_hat']]]);
+
+        $this->actingAs($user)->postJson("/shop/buy/{$item->id}")->assertOk()->assertJson(['success' => true]);
+    }
+
     public function test_balance_is_read_from_the_database_not_from_a_stale_model(): void
     {
         $user = $this->makeUser(150);
@@ -142,7 +180,7 @@ class ShopPurchaseTest extends TestCase
         $result = $service->purchaseItem($second, $item);
 
         $this->assertFalse($result['success']);
-        $this->assertSame('You do not have enough money.', $result['message']);
+        $this->assertSame('You do not have enough coins.', $result['message']);
         $this->assertEquals(50, $user->fresh()->money);
         $this->assertSame(1, UserSale::count());
         $this->assertGreaterThanOrEqual(0, $user->fresh()->money);

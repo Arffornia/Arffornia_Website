@@ -113,7 +113,7 @@ test('switching language on the home page translates it and the choice follows t
   await expect(page.getByText('E2E news title')).toBeVisible();
   await page.goto('/shop');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.item-title', { hasText: 'E2E Diamond pack' }).first()).toBeVisible();
+  await expect(page.locator('.item-title', { hasText: 'E2E Team cake' }).first()).toBeVisible();
 });
 
 test('a news card opens its post in the visitor language', async ({ page, baseURL }) => {
@@ -138,4 +138,31 @@ test('a guide page names the items in the visitor language', async ({ page, base
   await expect(page).toHaveURL(/\/wiki\/multiblocks\/smelter/);
   await expect(page.locator('main')).toContainText('Smelter Controller');
   await expect(page.locator('main')).not.toContainText('Contrôleur de fonderie');
+});
+
+test('a double click on Buy sends one purchase', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'guest', 'en');
+  let purchases = 0;
+  await page.route('**/shop/buy/*', (route) => {
+    purchases++;
+    return route.fulfill({ json: { success: false, message: 'stopped by the test' } });
+  });
+  await page.goto('/_e2e/login/E2E_Gold');
+  await page.goto('/shop');
+  await expect(page.locator('#details-price')).toHaveText('100 coins');
+
+  await page.locator('#buy-button').dblclick();
+
+  await expect(page.getByText('stopped by the test')).toBeVisible();
+  expect(purchases).toBe(1);
+});
+
+test('cosmetics the game does not draw yet are shown without a way to buy them', async ({ page, baseURL }) => {
+  await signIn(page, baseURL!, 'user', 'fr');
+  await page.goto('/shop');
+
+  const cosmetics = page.locator('[data-shop-cosmetics] [data-cosmetic]');
+  await expect(cosmetics.filter({ hasText: 'Casque de chantier' })).toContainText('600 coins');
+  await expect(cosmetics.filter({ hasText: 'Bientôt' })).toHaveCount(await cosmetics.count());
+  await expect(page.locator('[data-shop-cosmetics]').getByRole('button')).toHaveCount(0);
 });

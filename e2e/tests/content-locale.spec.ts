@@ -3,8 +3,8 @@ import { proof, signIn } from './proof';
 
 // Database text in the visitor's locale (Arffornia_Website#100); E2ESeeder writes the news and the item in both.
 const text = {
-  en: { news: 'E2E news title', item: 'E2E Diamond pack' },
-  fr: { news: "Titre de l'actualité E2E", item: 'Pack de diamants E2E' },
+  en: { news: 'E2E news title', item: 'E2E Team cake' },
+  fr: { news: "Titre de l'actualité E2E", item: 'Gâteau d’équipe E2E' },
 } as const;
 
 for (const locale of ['en', 'fr'] as const) {
@@ -28,7 +28,7 @@ for (const locale of ['en', 'fr'] as const) {
     // The details panel reads /api/shop/item/{id}, which takes the locale from the site cookie.
     await page.locator('.shop-item').first().click();
     await expect(page.locator('#details-name')).toHaveText(text[locale].item);
-    await expect(page.locator('#details-description')).toHaveText(locale === 'fr' ? 'Quelques diamants' : 'Some diamonds');
+    await expect(page.locator('#details-description')).toHaveText(locale === 'fr' ? 'Un gâteau à partager' : 'A cake to share');
     await proof(page, testInfo, `shop-${locale}`, true);
   });
 

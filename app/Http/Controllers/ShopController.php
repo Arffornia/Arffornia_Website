@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Content\PackVisibility;
+use App\Cosmetics\Showcase;
 use App\Models\ShopItem;
 use App\Rewards\CrateCatalog;
 use App\Services\ShopItemsService;
@@ -10,9 +11,11 @@ use Illuminate\Contracts\View\View;
 
 class ShopController extends Controller
 {
+    private const ITEMS_SHOWN = 24;
+
     private ShopItemsService $shopItemsService;
 
-    public function __construct(ShopItemsService $shopItemsService, private readonly CrateCatalog $crates, private readonly PackVisibility $visibility)
+    public function __construct(ShopItemsService $shopItemsService, private readonly CrateCatalog $crates, private readonly PackVisibility $visibility, private readonly Showcase $showcase)
     {
         $this->shopItemsService = $shopItemsService;
     }
@@ -40,7 +43,7 @@ class ShopController extends Controller
      */
     private function loadShop(?int $initialItemId = null): View
     {
-        $newestItems = $this->shopItemsService->getNewest(6);
+        $newestItems = $this->shopItemsService->getNewest(self::ITEMS_SHOWN);
 
         return view(
             'pages.shop',
@@ -48,10 +51,29 @@ class ShopController extends Controller
                 'hasItems' => $newestItems->isNotEmpty(),
                 'newestItems' => $newestItems,
                 'saleItems' => $this->shopItemsService->getDiscounts(6),
-                'bestSellerItems' => $this->shopItemsService->getBestSellers(6),
+                // Every item counts as a best seller until one is sold: the list only means something after that.
+                'bestSellerItems' => $this->shopItemsService->getBestSellers(6)->where('user_sales_count', '>', 0)->values(),
+                'families' => $this->showcase->families(),
+                'moneyReport' => $this->moneyReport(),
                 'initialItemId' => $initialItemId,
                 'crates' => $this->crates->all(),
             ]
         );
+    }
+
+    /**
+     * The owner's figures of config/shop.php: nothing until they set the month, then only the lines they filled.
+     *
+     * @return array{month: string, costs: array<string, int|float>, received: int|float|null}|null
+     */
+    private function moneyReport(): ?array
+    {
+        $report = config('shop.money_report');
+        $costs = array_filter($report['costs'], fn ($amount) => $amount !== null);
+        if ($report['month'] === null || $costs === []) {
+            return null;
+        }
+
+        return ['month' => $report['month'], 'costs' => $costs, 'received' => $report['received']];
     }
 }

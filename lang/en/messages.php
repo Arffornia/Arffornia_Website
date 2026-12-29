@@ -1,5 +1,7 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 // Flash and JSON messages shown to players. API routes run in `en` (config app.locale); the shop and vote
 // English strings are kept identical to the previous hardcoded ones so API responses do not change.
 
@@ -11,7 +13,7 @@ return [
     ],
     'shop' => [
         'already_owned' => 'You already own this item.',
-        'not_enough_money' => 'You do not have enough money.',
+        'not_enough_money' => 'You do not have enough '.$currency['name'].'.',
         'not_deliverable' => 'This item is not configured for delivery.',
         'transaction_error' => 'An error occurred during the transaction. Please try again.',
         'purchased' => 'You have successfully purchased :item! Your items will be delivered in-game shortly.',

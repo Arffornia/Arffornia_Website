@@ -1,5 +1,7 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 // Weekly contract (spec 033): reward label and home page block, public page.
 
 return [
@@ -18,8 +20,8 @@ return [
     'done_text' => 'No share yet? One is still enough for the reward, until the next contract.',
     'reward' => 'The reward',
     'reward_lead' => 'The same for everyone, from your first share.',
-    'arffs' => ':count Arffs',
-    'arffs_hint' => 'coins for looks in the shop',
+    'arffs' => ':count '.$currency['name'],
+    'arffs_hint' => $currency['name'].' for looks in the shop',
     'item' => ':count × :item',
     'item_hint' => 'decoration blocks',
     'xp' => ':count points',

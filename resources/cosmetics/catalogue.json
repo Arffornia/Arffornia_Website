@@ -624,12 +624,12 @@
         "fr": "Le casque de chantier de l’équipe de la Station."
       },
       "rarity": "rare",
-      "price": 4000,
+      "price": 600,
       "earn": {
-        "en": "Buy it with Arffs earned by playing.",
-        "fr": "Achète-le avec des Arffs gagnés en jouant."
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -640,16 +640,16 @@
         "fr": "Jetpack en laiton"
       },
       "description": {
-        "en": "A brass jetpack that puffs steam. Looks only: it does not fly.",
-        "fr": "Un jetpack en laiton qui crache de la vapeur. Purement décoratif : il ne vole pas."
+        "en": "A brass jetpack that puffs steam. It looks great, but it does not fly.",
+        "fr": "Un jetpack en laiton qui crache de la vapeur. Il a de l’allure, mais il ne vole pas."
       },
       "rarity": "epic",
-      "price": 9000,
+      "price": 900,
       "earn": {
-        "en": "Buy it with Arffs earned by playing.",
-        "fr": "Achète-le avec des Arffs gagnés en jouant."
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
       },
-      "asset_version": 2,
+      "asset_version": 3,
       "status": "published"
     },
     {
@@ -660,16 +660,16 @@
         "fr": "Nom cuivre"
       },
       "description": {
-        "en": "A copper name colour.",
-        "fr": "Une couleur de nom cuivre."
+        "en": "Your name in copper, in the chat and the player list.",
+        "fr": "Ton pseudo couleur cuivre, dans le chat et la liste des joueurs."
       },
       "rarity": "common",
-      "price": 1500,
+      "price": 300,
       "earn": {
-        "en": "Buy it with Arffs earned by playing.",
-        "fr": "Achète-la avec des Arffs gagnés en jouant."
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
@@ -684,13 +684,9 @@
         "fr": "Une couleur de nom sarcelle."
       },
       "rarity": "common",
-      "price": 1500,
-      "earn": {
-        "en": "Buy it with Arffs earned by playing.",
-        "fr": "Achète-la avec des Arffs gagnés en jouant."
-      },
-      "asset_version": 1,
-      "status": "published"
+      "price": null,
+      "asset_version": 2,
+      "status": "retired"
     },
     {
       "key": "arffornia:name_colour/lavender",
@@ -700,51 +696,219 @@
         "fr": "Nom lavande"
       },
       "description": {
-        "en": "A lavender name colour.",
-        "fr": "Une couleur de nom lavande."
+        "en": "Your name in lavender, in the chat and the player list.",
+        "fr": "Ton pseudo couleur lavande, dans le chat et la liste des joueurs."
       },
       "rarity": "common",
-      "price": 1500,
+      "price": 300,
       "earn": {
-        "en": "Buy it with Arffs earned by playing.",
-        "fr": "Achète-la avec des Arffs gagnés en jouant."
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
       },
-      "asset_version": 1,
+      "asset_version": 2,
       "status": "published"
     },
     {
       "key": "arffornia:pet/robot_fox",
       "slot": "pet",
       "name": {
-        "en": "Robot Fox",
-        "fr": "Renard robot"
+        "en": "Ember, the robot fox",
+        "fr": "Braise, le renard robot"
       },
       "description": {
-        "en": "A small robot fox. Its ability is not chosen yet.",
-        "fr": "Un petit renard robot. Sa capacité n’est pas encore choisie."
+        "en": "Trots at your heels and wags its tail when you come back. Bought for its company: it has no ability.",
+        "fr": "Il trotte dans tes pas et remue la queue quand tu reviens. Tu l’achètes pour sa compagnie : il n’a aucune capacité."
       },
       "rarity": "legendary",
-      "price": null,
+      "price": 1500,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
       "species": "robot_fox",
-      "asset_version": 1,
-      "status": "draft"
+      "asset_version": 2,
+      "status": "published"
     },
     {
       "key": "arffornia:pet/puff_sparrow",
       "slot": "pet",
       "name": {
-        "en": "Puff Sparrow",
-        "fr": "Moineau dodu"
+        "en": "Pip, the round sparrow",
+        "fr": "Pip, le moineau tout rond"
       },
       "description": {
-        "en": "A round sparrow. Its ability is not chosen yet.",
-        "fr": "Un moineau tout rond. Sa capacité n’est pas encore choisie."
+        "en": "Flutters at your shoulder and does a twirl when it is happy. Bought for its company: it has no ability.",
+        "fr": "Il voltige à ton épaule et fait une pirouette quand il est content. Tu l’achètes pour sa compagnie : il n’a aucune capacité."
       },
       "rarity": "legendary",
-      "price": null,
+      "price": 1500,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
       "species": "puff_sparrow",
+      "asset_version": 2,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/night_owl",
+      "slot": "title",
+      "name": {
+        "en": "Night Owl",
+        "fr": "Oiseau de nuit"
+      },
+      "description": {
+        "en": "For those who say \"one last machine\" at 2 a.m.",
+        "fr": "Pour ceux qui disent « une dernière machine » à 2 h du matin."
+      },
+      "rarity": "common",
+      "price": 300,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
       "asset_version": 1,
-      "status": "draft"
+      "status": "published"
+    },
+    {
+      "key": "arffornia:title/button_pusher",
+      "slot": "title",
+      "name": {
+        "en": "Button Pusher",
+        "fr": "Touche-à-tout"
+      },
+      "description": {
+        "en": "What does this lever do? You always find out first.",
+        "fr": "À quoi sert ce levier ? Tu es toujours le premier à le savoir."
+      },
+      "rarity": "common",
+      "price": 300,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:trail/steam",
+      "slot": "trail",
+      "name": {
+        "en": "Steam trail",
+        "fr": "Traînée de vapeur"
+      },
+      "description": {
+        "en": "Small square puffs of steam behind you when you run.",
+        "fr": "De petites bouffées de vapeur carrées derrière toi quand tu cours."
+      },
+      "rarity": "rare",
+      "price": 600,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:trail/loose_bolts",
+      "slot": "trail",
+      "name": {
+        "en": "Loose bolts",
+        "fr": "Boulons perdus"
+      },
+      "description": {
+        "en": "You drop bolts as you walk. Nobody knows where they come from.",
+        "fr": "Tu sèmes des boulons en marchant. Personne ne sait d’où ils viennent."
+      },
+      "rarity": "rare",
+      "price": 600,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:rocket_livery/checker",
+      "slot": "rocket_livery",
+      "name": {
+        "en": "Checkered rocket",
+        "fr": "Fusée à damier"
+      },
+      "description": {
+        "en": "A checkered band around your team’s rocket, in the team’s colour.",
+        "fr": "Une bande à damier autour de la fusée de ton équipe, à sa couleur."
+      },
+      "rarity": "epic",
+      "price": 1200,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:rocket_livery/flames",
+      "slot": "rocket_livery",
+      "name": {
+        "en": "Flame rocket",
+        "fr": "Fusée à flammes"
+      },
+      "description": {
+        "en": "Painted flames that climb from the engines.",
+        "fr": "Des flammes peintes qui montent depuis les moteurs."
+      },
+      "rarity": "epic",
+      "price": 1200,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:machine_finish/brass",
+      "slot": "machine_finish",
+      "name": {
+        "en": "Brass finish",
+        "fr": "Finition laiton"
+      },
+      "description": {
+        "en": "Polished brass on the frames and pipes of your machines.",
+        "fr": "Du laiton poli sur le châssis et les tuyaux de tes machines."
+      },
+      "rarity": "epic",
+      "price": 900,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
+      "asset_version": 1,
+      "status": "published"
+    },
+    {
+      "key": "arffornia:machine_finish/cream",
+      "slot": "machine_finish",
+      "name": {
+        "en": "Cream finish",
+        "fr": "Finition crème"
+      },
+      "description": {
+        "en": "Cream enamel with worn edges, like an old kitchen stove.",
+        "fr": "Un émail crème aux bords usés, comme une vieille cuisinière."
+      },
+      "rarity": "epic",
+      "price": 900,
+      "earn": {
+        "en": "In the shop, with what your quests pay.",
+        "fr": "À la boutique, avec ce que rapportent tes quêtes."
+      },
+      "asset_version": 1,
+      "status": "published"
     }
   ]
 }

@@ -1,5 +1,7 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 // Flash and JSON messages shown to players. Keep the keys in sync with en/messages.php.
 
 return [
@@ -10,7 +12,7 @@ return [
     ],
     'shop' => [
         'already_owned' => 'Tu possèdes déjà cet article.',
-        'not_enough_money' => 'Tu n\'as pas assez d\'argent.',
+        'not_enough_money' => 'Tu n’as pas assez '.$currency['of_name'].'.',
         'not_deliverable' => 'Cet article n\'est pas encore configuré pour la livraison.',
         'transaction_error' => 'Une erreur est survenue pendant la transaction. Réessaie.',
         'purchased' => 'Tu as acheté :item ! Tes objets seront livrés en jeu d\'ici peu.',

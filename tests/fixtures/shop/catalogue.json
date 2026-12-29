@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "slug": "team-bell",
+      "name": "Team bell",
+      "name_fr": "Cloche d’équipe",
+      "description": "Rings.",
+      "description_fr": "Sonne.",
+      "price": 300,
+      "contents": [
+        {
+          "type": "item",
+          "item": "minecraft:bell",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "slug": "site-music",
+      "name": "Site music",
+      "name_fr": "Musique de chantier",
+      "description": "Two discs.",
+      "description_fr": "Deux disques.",
+      "price": 500,
+      "contents": [
+        {
+          "type": "item",
+          "item": "minecraft:music_disc_cat",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "minecraft:music_disc_blocks",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

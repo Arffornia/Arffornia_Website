@@ -1,7 +1,10 @@
 <?php
 
+$currency = require __DIR__.'/currency.php';
+
 return [
-    'arrivals' => 'New arrivals',
+    'arffs' => ':count '.$currency['name'],
+    'items' => 'Items',
     'deals' => 'This week\'s deals',
     'best_sellers' => 'Best sellers',
     'item_image' => 'Item image',
@@ -18,15 +21,51 @@ return [
     'js' => [
         'login_required' => 'You need to be logged in to buy this item.',
         'load_failed' => 'Could not load the item details.',
-        'no_items' => 'No items to show.',
         'processing' => 'Processing...',
         'unexpected_error' => 'Something unexpected went wrong.',
         'auth_error' => 'Authentication error. Please refresh the page and try again.',
     ],
     'eyebrow' => 'Shop',
-    'title' => 'Cosmetics and crates',
-    'lead' => 'Everything here is for looks or comfort: nothing speeds up the progression. Pick an item to see it.',
-    'empty_title' => 'Crates',
-    'empty_lead' => 'Nothing on sale for now. Here is what the crates give, opened with keys you earn by playing.',
+    'title' => 'Make it yours',
+    'lead' => 'Hats, pets, trails, titles and paint for your rocket. They stay yours, and none of them speeds up your progress.',
+    'earn' => 'You earn '.$currency['name'].' by playing, mostly with the quests of your Path.',
+    'soon' => 'Coming soon',
+    'soon_title' => 'Not on sale yet',
+    'soon_text' => 'The game does not show these items yet. Each one goes on sale the day you can see it in game, not before.',
+    'plan_text' => 'The hours are an estimate. We will adjust both after the first evenings of play.',
+    'effort' => '{1} about :hours hour of quests|[2,*] about :hours hours of quests',
+    'no_picture' => 'Picture to come',
+    'preview_name' => 'Player',
+    'families' => [
+        'hat' => 'Hats and gear',
+        'pet' => 'Pets',
+        'trail' => 'Trails',
+        'title' => 'Titles and name colours',
+        'rocket' => 'Your team’s rocket',
+        'machine' => 'Your machines',
+    ],
+    'money' => [
+        'title' => 'Where the money goes',
+        'buy_title' => 'Play, or buy',
+        'buy_later' => 'Playing pays '.$currency['name'].'. Later you will also be able to buy some: it is quicker, and it helps pay for the server. Today nothing here can be bought with real money.',
+        'buy_open' => 'Playing pays '.$currency['name'].'. You can also buy some: it is quicker, and it helps pay for the server.',
+        'use_title' => 'Nobody gets rich here',
+        'use_text' => 'Arffornia costs a lot to run. All the money it receives goes back into the project.',
+        'never_title' => 'Never for sale',
+        'never' => [
+            'An advantage in game: resources, machines, progression kits, goals or stages.',
+            'Luck: keys and crates are only earned.',
+            'Badges and Path titles: they show what you did.',
+        ],
+        'report' => 'The figures for :month',
+        'costs' => [
+            'servers' => 'Servers',
+            'electricity' => 'Electricity',
+            'domain' => 'Domain name',
+            'tools' => 'Tools and services',
+        ],
+        'received' => 'Received from players',
+        'amount' => '€:amount',
+    ],
     'details' => 'Selected item',
 ];

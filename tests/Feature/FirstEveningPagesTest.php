@@ -24,9 +24,9 @@ class FirstEveningPagesTest extends TestCase
     public function test_the_shop_without_items_presents_the_crates_and_no_empty_item_panel(): void
     {
         $this->withUnencryptedCookie('locale', 'en')->get('/shop')->assertOk()
-            ->assertSee('Nothing on sale for now')
             ->assertSee('Streak crate')
-            ->assertDontSee('Pick an item')
+            ->assertSee('Where the money goes')
+            ->assertDontSee('data-shop-cosmetics', false)
             ->assertDontSee('item-details-panel', false);
     }
 
@@ -35,9 +35,7 @@ class FirstEveningPagesTest extends TestCase
         ShopItem::factory()->create();
 
         $this->withUnencryptedCookie('locale', 'en')->get('/shop')->assertOk()
-            ->assertSee('Pick an item')
-            ->assertSee('item-details-panel', false)
-            ->assertDontSee('Nothing on sale for now');
+            ->assertSee('item-details-panel', false);
     }
 
     public function test_the_closed_vote_page_shows_no_empty_leaderboard(): void

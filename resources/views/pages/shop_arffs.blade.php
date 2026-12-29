@@ -16,7 +16,7 @@
                     <h2 class="ui-h3">{{ __('payments.products.' . $key) }}</h2>
                     <p class="arffs-pack__arffs">{{ __('payments.arffs', ['arffs' => number_format($product['arffs'], 0, __('common.number.decimal'), __('common.number.thousands'))]) }}</p>
                     <p class="arffs-pack__price">{{ __('payments.price', ['price' => number_format($product['price_cents'] / 100, 2, __('common.number.decimal'), __('common.number.thousands'))]) }} <span>{{ __('payments.vat_included') }}</span></p>
-                    <p class="arffs-pack__days">{{ __('payments.per_day', ['days' => max(1, (int) round($product['arffs'] / 450))]) }}</p>
+                    <p class="arffs-pack__days">{{ __('payments.effort', ['hours' => \App\Economy\QuestEffort::hours($product['arffs'])]) }}</p>
                     @if ($product['type'] === 'supporter')
                         <p class="arffs-pack__note">{{ __('payments.supporter_note') }}</p>
                     @endif
