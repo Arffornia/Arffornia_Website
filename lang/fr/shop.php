@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'arffs' => ':count Arffs',
     'items' => 'Articles',
     'deals' => 'Promos de la semaine',
     'best_sellers' => 'Meilleures ventes',

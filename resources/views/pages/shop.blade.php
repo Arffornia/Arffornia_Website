@@ -26,7 +26,7 @@
                                 <span class="item-container">
                                     <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
                                     <span class="item-title">{{ $item->name }}</span>
-                                    <span class="item-price"><x-number :value="$item->real_price" /> Arffs</span>
+                                    <span class="item-price"><x-arffs :value="$item->real_price" /></span>
                                 </span>
                             </button>
                         @endforeach
@@ -43,7 +43,7 @@
                                 <span class="item-container">
                                     <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
                                     <span class="item-title">{{ $item->name }}</span>
-                                    <span class="item-price"><s class="item-price-sale"><x-number :value="$item->real_price" /></s> <x-number :value="$item->promo_price" /> Arffs</span>
+                                    <span class="item-price"><s class="item-price-sale"><x-number :value="$item->real_price" /></s> <x-arffs :value="$item->promo_price" /></span>
                                 </span>
                             </button>
                         @endforeach
@@ -60,7 +60,7 @@
                                 <span class="item-container">
                                     <img class="item-icon" src="{{ $item->img_url }}" alt="" loading="lazy" />
                                     <span class="item-title">{{ $item->name }}</span>
-                                    <span class="item-price"><x-number :value="$item->real_price" /> Arffs</span>
+                                    <span class="item-price"><x-arffs :value="$item->real_price" /></span>
                                 </span>
                             </button>
                         @endforeach
