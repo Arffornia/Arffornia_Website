@@ -3,7 +3,7 @@
 return [
     'copyright' => '© Arffornia - Tous droits réservés',
     // Required by the Minecraft Usage Guidelines; keep it visible on every page.
-    'minecraft_disclaimer' => 'SERVICE MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX.',
+    'minecraft_disclaimer' => 'Produit Minecraft non officiel. Non approuvé par Mojang ou Microsoft, et sans lien avec eux.',
     'apply' => 'Appliquer',
     'language' => 'Langue',
     'footer_links' => 'Mentions et aide',

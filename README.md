@@ -194,4 +194,4 @@ Code: [MIT](LICENSE), © Brian Perret and Arffornia contributors.
 Original art assets: [CC BY 4.0](LICENSE-ASSETS); credit "Brian Perret and Arffornia contributors".
 Minecraft textures, skins, screenshots and mod logos in `public/images/` stay with their owners (listed in `LICENSE-ASSETS`).
 
-NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

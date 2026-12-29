@@ -25,6 +25,9 @@ paths:
   themes: add new pages to its list. The progression graph is a package of its own, also used by the launcher and the
   game: its light colours are in `packages/progression-graph/src/style.css` and repeat the values of `theme.css`. After a change, run `tools/sync-site-theme.sh` in Arffornia_Launcher. The day loops
   of the hero end on `--ui-bg` (`PAGE` in the Assets `build.sh`, `THEMES.day` in `factory.js`): change them together.
+- Owner's style rules (2026-12-29), held by `tests/Unit/SiteStyleTest.php`: no card or notification with a coloured border
+  on one side (a thin orange border all round instead), and no blue, cyan or teal. Orange is the accent, red means danger,
+  green only says "online" or "done", the rest is neutral. The teal of `tokens.css` is overridden in `theme.css`.
 - Site design (direction 6): `public/css/ui.css` holds the base, navbar,
   footer and the shared pieces; `resources/views/components/ui/*` are their Blade components (`x-ui.button`,
   `x-ui.hex`, `x-ui.chip`, `x-ui.tag`, `x-ui.panel`, `x-ui.stat-tile`, `x-ui.eyebrow`, `x-ui.progress`,

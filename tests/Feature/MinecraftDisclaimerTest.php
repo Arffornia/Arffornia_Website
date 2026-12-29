@@ -20,8 +20,8 @@ class MinecraftDisclaimerTest extends TestCase
     public static function locales(): array
     {
         return [
-            'en' => ['en', 'NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.'],
-            'fr' => ['fr', 'SERVICE MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX.'],
+            'en' => ['en', 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.'],
+            'fr' => ['fr', 'Produit Minecraft non officiel. Non approuvé par Mojang ou Microsoft, et sans lien avec eux.'],
         ];
     }
 
