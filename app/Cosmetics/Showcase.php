@@ -31,17 +31,14 @@ final class Showcase
         $families = [];
         foreach (self::FAMILIES as $family => $slots) {
             $families[$family] = $priced->whereIn('slot', $slots)->map(function (Cosmetic $c) use ($locale) {
-                $id = substr($c->key, strrpos($c->key, '/') + 1);
-                $image = "images/cosmetics/{$id}.webp";
-
                 return [
-                    'id' => $id,
+                    'id' => $c->shortId(),
                     'slot' => $c->slot,
                     'name' => $c->name[$locale],
                     'description' => $c->description[$locale],
                     'price' => (int) $c->price,
                     'hours' => QuestEffort::hours((int) $c->price),
-                    'image' => is_file(public_path($image)) ? asset($image) : null,
+                    'image' => $c->pictureUrl(),
                     'for_sale' => $c->isForSale(),
                 ];
             })->values()->all();

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Cosmetics\Wardrobe;
 use App\Models\CrashReport;
 use App\Models\LauncherImage;
 use App\Models\Milestone;
@@ -86,6 +87,13 @@ class E2ESeeder extends Seeder
         $gold = User::where('name', 'E2E_Gold')->sole();
         $gold->forceFill(['active_path' => 'workshop'])->save();
         DB::table('player_paths')->insert(['user_id' => $gold->id, 'path' => 'workshop', 'xp' => 250, 'level' => 2, 'created_at' => now(), 'updated_at' => now()]);
+
+        // A wardrobe with the two cosmetics of those levels, and looks with a picture or a second choice. E2E_Bronze owns nothing.
+        $wardrobe = app(Wardrobe::class);
+        foreach (['title/tinkerer', 'hat/flip_welding_mask', 'title/night_owl', 'name_colour/copper', 'hat/hard_hat', 'pet/robot_fox'] as $cosmetic) {
+            $wardrobe->grant($gold, "arffornia:$cosmetic", 'admin');
+        }
+        $wardrobe->equip($gold, 'title', 'arffornia:title/tinkerer');
 
         // Admin for the editor journeys; logs in through the testing-only route (routes/web.php, E2E_LOGIN).
         $adminProgression = Progression::create(['max_stage_id' => $stage->id, 'completed_milestones' => []]);

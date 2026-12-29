@@ -25,6 +25,7 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ShopItemsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
+use App\Http\Controllers\WardrobeController;
 use App\Http\Controllers\WikiController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -109,6 +110,8 @@ Route::get('/login', [UserController::class, 'msAuth'])->name('login');
 Route::middleware(['auth', 'anyRole:user'])->group(callback: function () {
     Route::get('/reports', [PlayerReportController::class, 'index'])->name('reports');
     Route::post('/profile/logout', [UserController::class, 'logoutUser']);
+    Route::get('/wardrobe', [WardrobeController::class, 'show'])->name('wardrobe');
+    Route::put('/wardrobe', [WardrobeController::class, 'update'])->middleware('throttle:wardrobe')->name('wardrobe.update');
     Route::put('/profile/rankings', [UserController::class, 'updateRankings'])->name('profile.rankings');
     Route::put('/profile/online', [UserController::class, 'updateOnline'])->name('profile.online');
     Route::put('/profile/badges', [BadgeController::class, 'updateVisibility'])->name('profile.badges');

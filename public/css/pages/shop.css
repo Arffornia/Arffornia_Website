@@ -59,6 +59,7 @@
 @keyframes shop-pulse { from { opacity: 0.45; } to { opacity: 1; } }
 
 /* Cosmetics on their way (spec 027): families side by side, pictured items larger. */
+.shop-wardrobe { margin-top: 18px; }
 .shop-notice { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 34px; padding: 20px 24px; }
 .shop-notice .ui-px { flex: none; width: 40px; height: 40px; }
 .shop-notice p { margin: 6px 0 0; color: var(--ui-muted); }

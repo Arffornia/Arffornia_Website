@@ -1,16 +1,8 @@
-{{-- A cosmetic of the shop. Without a finished model it says so instead of showing something else. --}}
+{{-- A cosmetic of the shop. --}}
 @props(['cosmetic'])
 
 <x-ui.panel as="article" class="shop-cosmetic" data-cosmetic="{{ $cosmetic['slot'] }}/{{ $cosmetic['id'] }}">
-    @if (in_array($cosmetic['slot'], ['hat', 'back', 'outfit', 'pet'], true))
-        <div class="shop-cosmetic__art">
-            @if ($cosmetic['image'] !== null)
-                <img class="shop-cosmetic__image" src="{{ $cosmetic['image'] }}" alt="" width="800" height="600" loading="lazy" />
-            @else
-                {{ __('shop.no_picture') }}
-            @endif
-        </div>
-    @endif
+    <x-cosmetic-art :cosmetic="$cosmetic" />
     <div class="shop-cosmetic__body">
         <h3>{{ $cosmetic['name'] }}</h3>
         @if ($cosmetic['slot'] === 'title')
