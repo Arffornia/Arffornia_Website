@@ -45,7 +45,7 @@ return [
         'against_nothing' => 'Compared with an empty model (nothing is published yet)',
         'against_version' => 'Compared with published version :version',
         'no_changes' => 'No change since that version.',
-        'diff_legend' => 'highlighted on the graph: added in teal, changed in orange, moved dashed',
+        'diff_legend' => 'highlighted on the graph: added in green, changed in orange, moved dashed',
         'diff.milestone_added' => 'Goal added: :title',
         'diff.milestone_removed' => 'Goal removed: :key',
         'diff.milestone_moved' => ':title moved from stage :from to stage :to',

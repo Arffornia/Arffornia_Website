@@ -39,6 +39,7 @@
   --pg-faint: #7d6e93;
   --pg-edge: #6f6087;
   --pg-done: #b3a7c6;
+  --pg-added: #6fd08c;
   --pg-tile-line: #6e5c8a;
   --pg-col: rgba(255, 255, 255, .025);
   --pg-col-current: rgba(255, 115, 0, .07);
@@ -59,6 +60,7 @@
   --pg-faint: #6a5340;
   --pg-edge: #ae9578;
   --pg-done: #6d5440;
+  --pg-added: #17663a;
   --pg-tile-line: #937859;
   --pg-col: rgba(120, 78, 38, .05);
   --pg-col-current: rgba(255, 140, 40, .14);
@@ -162,7 +164,7 @@
 .arf-pg__edge.is-faded { opacity: .18; }
 .arf-pg__edge-hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
 .arf-pg__node.is-dragging { opacity: .75; pointer-events: none; }
-.arf-pg__node.is-mark-added .arf-pg__glow { stroke: var(--pg-text); stroke-width: 3; }
+.arf-pg__node.is-mark-added .arf-pg__glow { stroke: var(--pg-added); stroke-width: 3; }
 .arf-pg__node.is-mark-changed .arf-pg__glow { stroke: var(--pg-orange); stroke-width: 3; }
 .arf-pg__node.is-mark-moved .arf-pg__glow { stroke: var(--pg-in); stroke-width: 3; stroke-dasharray: 5 3; }
 .arf-pg__edge--back { stroke: var(--pg-danger); stroke-width: 2.5; stroke-dasharray: 7 5; pointer-events: none; }
