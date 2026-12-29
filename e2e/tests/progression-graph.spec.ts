@@ -459,40 +459,206 @@ test('Escape closes an open goal before it removes the filter', async ({ page })
   await expect(page.locator('.arf-pg__filter')).toBeHidden();
 });
 
-const shownNames = (page: Page) => page.locator('.arf-pg__name').evaluateAll((els) => els.filter((el) => (el as HTMLElement).style.visibility !== 'hidden').map((el) => {
-  const r = el.getBoundingClientRect();
-  return { graph: (el as HTMLElement).dataset.graph!, size: parseFloat(getComputedStyle(el).fontSize), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-}));
+interface NameOnScreen { graph: string; left: number; right: number; top: number; bottom: number; tileLeft: number; tileTop: number; tileSize: number }
 
-for (const [width, height] of [[1600, 1000], [390, 844]]) {
-  test(`every mod name is readable, apart and left of its goals with the whole tree on a ${width} px screen`, async ({ page }) => {
+/** Each mod name with the tile of its row's first goal, as drawn on screen. */
+const shownNames = (page: Page): Promise<NameOnScreen[]> => page.evaluate(() => {
+  const tiles = [...document.querySelectorAll<SVGGElement>('.arf-pg__node')].map((n) => ({ graph: n.dataset.key!.split('/')[0], box: n.querySelector('.arf-pg__tile')!.getBoundingClientRect() }));
+  return [...document.querySelectorAll<SVGTextElement>('.arf-pg__name')].map((el) => {
+    const r = el.getBoundingClientRect();
+    const first = tiles.filter((t) => t.graph === el.dataset.graph).reduce((a, b) => (b.box.left < a.box.left ? b : a)).box;
+    return { graph: el.dataset.graph!, left: r.left, right: r.right, top: r.top, bottom: r.bottom, tileLeft: first.left, tileTop: first.top, tileSize: first.width };
+  });
+});
+
+const zoomOf = (page: Page) => page.locator('.arf-pg__world').evaluate((el) => (el as SVGGElement).transform.baseVal.consolidate()!.matrix.a);
+
+async function dragMap(page: Page, dx: number, dy: number) {
+  const box = (await page.locator('.arf-pg__canvas').boundingBox())!;
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  await page.mouse.up();
+}
+
+test('a mod name keeps its place and size beside its first goal through pans and zooms', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const inMapUnits = async () => {
+    const k = await zoomOf(page);
+    return (await shownNames(page)).map((n) => [(n.tileLeft - n.right) / k, (n.tileTop - n.top) / k, (n.bottom - n.top) / k, n.tileSize / k]);
+  };
+  const before = await inMapUnits();
+  const zooms = new Set([await zoomOf(page)]);
+
+  for (const [dx, dy, wheel] of [[-300, 0, 0], [120, -250, 400], [-80, 60, 500], [200, 90, -1300]]) {
+    await dragMap(page, dx, dy);
+    if (wheel) await page.mouse.wheel(0, wheel);
+    zooms.add(await zoomOf(page));
+    const after = await inMapUnits();
+    after.forEach((row, i) => row.forEach((value, j) => expect(Math.abs(value - before[i][j])).toBeLessThan(1.5)));
+  }
+
+  expect(zooms.size).toBe(4);
+});
+
+test('panned to the right, a mod name leaves the screen just before its first goal', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const canvas = (await page.locator('.arf-pg__canvas').boundingBox())!;
+  const [start] = await shownNames(page);
+  expect(start.left).toBeGreaterThanOrEqual(canvas.x);
+
+  await dragMap(page, -(start.right + 10 - canvas.x), 0);
+  const [nameGone] = await shownNames(page);
+  await dragMap(page, -(nameGone.tileLeft + nameGone.tileSize + 10 - canvas.x), 0);
+  const [bothGone] = await shownNames(page);
+
+  expect(nameGone.right).toBeLessThan(canvas.x);
+  expect(nameGone.tileLeft).toBeGreaterThan(canvas.x);
+  expect(bothGone.tileLeft + bothGone.tileSize).toBeLessThan(canvas.x);
+  expect(bothGone.right).toBeLessThan(nameGone.right);
+});
+
+for (const [width, height] of [[1600, 1000], [854, 480], [390, 844]]) {
+  test(`the page opens with the first mod name whole, and fit cuts none at the sides, on a ${width} x ${height} screen`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/progression');
     await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+    const canvas = (await page.locator('.arf-pg__canvas').boundingBox())!;
+    const inside = (n: NameOnScreen) => n.left >= canvas.x && n.right <= canvas.x + canvas.width && n.top >= canvas.y && n.bottom <= canvas.y + canvas.height;
+
+    const [first] = await shownNames(page);
     await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
+    const fitted = await shownNames(page);
 
-    const names = await shownNames(page);
-    const firstTile = await page.locator('.arf-pg__tile').evaluateAll((els) => Math.min(...els.map((el) => el.getBoundingClientRect().left)));
-
-    expect(names).toHaveLength(12);
-    expect(Math.min(...names.map((n) => n.size))).toBeGreaterThanOrEqual(12);
-    expect(Math.max(...names.map((n) => n.right))).toBeLessThanOrEqual(firstTile);
-    names.sort((a, b) => a.top - b.top);
-    for (let i = 1; i < names.length; i++) expect(names[i].top).toBeGreaterThanOrEqual(names[i - 1].bottom - 1.5);
+    expect(inside(first)).toBe(true);
+    expect(fitted).toHaveLength(12);
+    // The smallest zoom is still too tall for twelve rows in a 480 px window: there, only the width is fitted.
+    const cut = fitted.filter((n) => (height === 480 ? n.left < canvas.x || n.right > canvas.x + canvas.width : !inside(n)));
+    expect(cut).toEqual([]);
   });
 }
 
-test('zoomed in, a goal under the mod names is cut off and cannot be clicked there', async ({ page }) => {
+test('a player at a later stage opens on the mod names and that stage together', async ({ page }) => {
   await page.goto('/progression/E2E_Gold');
   await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  const canvas = (await page.locator('.arf-pg__canvas').boundingBox())!;
 
-  const [name] = await shownNames(page);
-  const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)!.closest('.arf-pg__node') !== null, { x: name.left + 2, y: (name.top + name.bottom) / 2 });
-  const under = await page.locator('.arf-pg__tile').evaluateAll((els, right) => els.filter((el) => el.getBoundingClientRect().left < right).length, name.right);
+  const names = await shownNames(page);
+  const stage = (await page.locator('.arf-pg__col.is-current').boundingBox())!;
 
-  expect(under).toBeGreaterThan(0);
-  expect(hit).toBe(false);
-  expect(name.size).toBeGreaterThanOrEqual(24);
+  expect(Math.min(...names.map((n) => n.left))).toBeGreaterThanOrEqual(canvas.x);
+  expect(stage.x + 100).toBeLessThan(canvas.x + canvas.width);
+});
+
+test('a first stage wider than a phone still opens on the whole mod name', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = await response.json();
+    model.layout.columns[0].width += 840;
+    for (const c of model.layout.columns.slice(1)) c.x += 840;
+    await route.fulfill({ response, json: model });
+  });
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  const [first] = await shownNames(page);
+
+  expect(first.left).toBeGreaterThanOrEqual(0);
+  expect(first.tileLeft + first.tileSize).toBeLessThan(390);
+});
+
+test('no mod name covers a goal, its caption, a link or another name, even a long name of a mod that starts late', async ({ page }) => {
+  await page.route('**/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = await response.json();
+    for (const g of model.graphs) if (g.key === 'enderio') g.name = { en: 'Applied Energistics 2 Extended' };
+    // This mod now starts at the fourth stage: its name sits over the columns before it.
+    const shift = model.layout.columns[3].x;
+    const lane = model.layout.graphs.enderio;
+    for (const p of Object.values(lane.nodes) as { x: number }[]) p.x += shift;
+    for (const e of lane.edges) for (const p of [...e.points, ...(e.junctions ?? [])]) p.x += shift;
+    await route.fulfill({ response, json: model });
+  });
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  const covered = await page.evaluate(() => {
+    const names = [...document.querySelectorAll<SVGTextElement>('.arf-pg__name')];
+    const hits: string[] = [];
+    for (const name of names) {
+      const n = name.getBoundingClientRect();
+      const others = [...document.querySelectorAll('.arf-pg__tile, .arf-pg__caption, .arf-pg__name')].filter((el) => el !== name);
+      for (const el of others) {
+        const r = el.getBoundingClientRect();
+        if (r.left < n.right && r.right > n.left && r.top < n.bottom && r.bottom > n.top) hits.push(`${name.dataset.graph} on ${el.getAttribute('class')}`);
+      }
+      const box = name.getBBox();
+      for (const edge of document.querySelectorAll<SVGPathElement>('.arf-pg__edge')) {
+        for (let at = 0; at <= edge.getTotalLength(); at += 6) {
+          const p = edge.getPointAtLength(at);
+          if (p.x > box.x && p.x < box.x + box.width && p.y > box.y && p.y < box.y + box.height) {
+            hits.push(`${name.dataset.graph} on a link of ${edge.dataset.from}`);
+            break;
+          }
+        }
+      }
+    }
+    return hits;
+  });
+
+  const late = (await shownNames(page)).find((n) => n.graph === 'enderio')!;
+  const secondStage = await page.locator('.arf-pg__col').nth(1).boundingBox();
+  expect(covered).toEqual([]);
+  expect(late.left).toBeGreaterThan(secondStage!.x);
+  await expect(page.locator('.arf-pg__name[data-graph="enderio"]')).toHaveText(/^Applied.*Extended$/);
+});
+
+test('the fitted view stays after the window is resized or a font arrives late', async ({ page }) => {
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await page.locator('.arf-pg__tool[aria-label="Fit to screen"]').click();
+  const fitted = await zoomOf(page);
+
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+  await page.waitForTimeout(200);
+
+  expect(await zoomOf(page)).toBeCloseTo(fitted, 5);
+});
+
+test('a shared link stays on its goal when a font arrives late', async ({ page }) => {
+  const key = 'mekanism/mekanism_advanced_tank';
+  await page.goto(`/progression#m=${encodeURIComponent(key)}`);
+  await expect(page.locator('.arf-pg__panel')).toBeVisible();
+  const place = () => page.locator('.arf-pg__world').getAttribute('transform');
+  const linked = await place();
+
+  await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await page.waitForTimeout(200);
+
+  expect(await place()).toBe(linked);
+  const tile = (await page.locator(`.arf-pg__node[data-key="${key}"] .arf-pg__tile`).boundingBox())!;
+  const canvas = (await page.locator('.arf-pg__canvas').boundingBox())!;
+  expect(tile.y).toBeGreaterThan(canvas.y);
+  expect(tile.y + tile.height).toBeLessThan(canvas.y + canvas.height);
+});
+
+test('a tree without any stage opens empty', async ({ page }) => {
+  await page.route('**/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = await response.json();
+    await route.fulfill({ response, json: { ...model, stages: [], graphs: [], milestones: [], layout: { ...model.layout, columns: [], graphs: {} } } });
+  });
+
+  await page.goto('/progression');
+
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.arf-pg__world')).toHaveAttribute('transform', /^translate\([-\d.]+ [-\d.]+\) scale\([\d.]+\)$/);
 });
 
 test('typing the whole name of a mod offers the mod before its goals', async ({ page }) => {

@@ -26,11 +26,12 @@ handle.focus('mekanism/mekanism_advanced_tank');
 
 - One row per graph, stages as shared columns, the open stage highlighted. Rows start with the tutorial,
   then follow the stage a graph opens at, then its tag group (the most used tag, magic graphs together),
-  then the name. A row is as tall as its milestones. Its name sits left of the map, centred on the
-  part of the row in view and sized in screen pixels (`src/names.ts`), so it stays readable zoomed out. The left column
-  is kept for the names: the map is cut there, never drawn under them.
-- Stage names stay pinned to the top of the view while scrolling. The view opens on the open stage (or
-  the first stage a shown row reaches) and its first row, at a readable zoom.
+  then the name. A row is as tall as its milestones. Its name is part of the drawing
+  (`src/names.ts`): left of the row's first milestone, centred on the row, in the map's own units, so it pans, zooms
+  and leaves the view with the milestones. No link passes there: links only run right of a row's first milestone.
+- Stage names stay pinned to the top of the view while scrolling. The view opens on the names, the first goals of
+  the open stage (or the first stage a shown row reaches) and its first row, at a readable zoom (`openingZoom`). When the map is
+  too narrow for the names and the open stage together, it opens on the open stage. Fit includes the names.
 - A milestone's tile is its first unlocked item that has a render, else the item it asks for, else the
   title's initials.
 - Done, available and locked milestones; done is a check mark and a quiet neutral, available a thick orange ring,
