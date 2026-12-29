@@ -978,8 +978,8 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     applyView();
   }
   /**
-   * Readable start: the mod names at the left, the open stage (or the first stage a shown row reaches) in view, its
-   * first row at the top. On a map too narrow for both at a readable zoom, the open stage wins.
+   * Readable start: the mod names at the left, the first goals of the open stage (or of the first stage
+   * a shown row reaches) in view, its first row at the top. On a map too narrow for both at a readable zoom, the open stage wins.
    */
   function home() {
     flight++;
@@ -989,7 +989,7 @@ export function mountProgressionGraph(container: HTMLElement, options: ViewOptio
     const start = shown.some((m) => m.stage === state?.open_stage) ? state!.open_stage : Math.min(...shown.map((m) => m.stage));
     const col = layout.columns.find((c) => c.stage === start) ?? layout.columns[0];
     const zoom = options.openingZoom?.(v.w) ?? 0.85;
-    const reach = (v.w - 2 * EDGE) / (col.x + col.width - worldLeft);
+    const reach = (v.w - 2 * EDGE) / (col.x + Math.min(col.width, 3 * N.width) - worldLeft);
     view.k = reach < MIN_READABLE_ZOOM ? zoom : Math.min(zoom, reach);
     if ((worldWidth - worldLeft) * view.k <= v.w) view.x = (v.w - (worldLeft + worldWidth) * view.k) / 2;
     else if (reach >= MIN_READABLE_ZOOM) view.x = EDGE - worldLeft * view.k;

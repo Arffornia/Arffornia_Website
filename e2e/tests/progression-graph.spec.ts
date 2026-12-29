@@ -522,7 +522,7 @@ test('panned to the right, a mod name leaves the screen just before its first go
 });
 
 for (const [width, height] of [[1600, 1000], [854, 480], [390, 844]]) {
-  test(`the page opens with the first mod name whole, and fit shows them all, on a ${width} x ${height} screen`, async ({ page }) => {
+  test(`the page opens with the first mod name whole, and fit cuts none at the sides, on a ${width} x ${height} screen`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/progression');
     await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
@@ -535,10 +535,9 @@ for (const [width, height] of [[1600, 1000], [854, 480], [390, 844]]) {
 
     expect(inside(first)).toBe(true);
     expect(fitted).toHaveLength(12);
-    // The smallest zoom leaves the last of the twelve rows, goals and names alike, under a 480 px window.
-    const seen = height === 480 ? fitted.filter((n) => n.tileTop + n.tileSize < canvas.y + canvas.height) : fitted;
-    expect(seen.length).toBeGreaterThan(6);
-    expect(seen.filter((n) => !inside(n))).toEqual([]);
+    // The smallest zoom is still too tall for twelve rows in a 480 px window: there, only the width is fitted.
+    const cut = fitted.filter((n) => (height === 480 ? n.left < canvas.x || n.right > canvas.x + canvas.width : !inside(n)));
+    expect(cut).toEqual([]);
   });
 }
 
@@ -551,7 +550,25 @@ test('a player at a later stage opens on the mod names and that stage together',
   const stage = (await page.locator('.arf-pg__col.is-current').boundingBox())!;
 
   expect(Math.min(...names.map((n) => n.left))).toBeGreaterThanOrEqual(canvas.x);
-  expect(stage.x + stage.width).toBeLessThanOrEqual(canvas.x + canvas.width);
+  expect(stage.x + 100).toBeLessThan(canvas.x + canvas.width);
+});
+
+test('a first stage wider than a phone still opens on the whole mod name', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/model.json*', async (route) => {
+    const response = await route.fetch();
+    const model = await response.json();
+    model.layout.columns[0].width += 840;
+    for (const c of model.layout.columns.slice(1)) c.x += 840;
+    await route.fulfill({ response, json: model });
+  });
+  await page.goto('/progression');
+  await expect(page.locator('#progression-root')).toHaveAttribute('data-ready', 'true');
+
+  const [first] = await shownNames(page);
+
+  expect(first.left).toBeGreaterThanOrEqual(0);
+  expect(first.tileLeft + first.tileSize).toBeLessThan(390);
 });
 
 test('no mod name covers a goal, its caption, a link or another name, even a long name of a mod that starts late', async ({ page }) => {

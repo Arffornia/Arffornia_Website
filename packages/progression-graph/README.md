@@ -29,8 +29,8 @@ handle.focus('mekanism/mekanism_advanced_tank');
   then the name. A row is as tall as its milestones. Its name is part of the drawing
   (`src/names.ts`): left of the row's first milestone, centred on the row, in the map's own units, so it pans, zooms
   and leaves the view with the milestones. No link passes there: links only run right of a row's first milestone.
-- Stage names stay pinned to the top of the view while scrolling. The view opens on the names, the open
-  stage (or the first stage a shown row reaches) and its first row, at a readable zoom (`openingZoom`). When the map is
+- Stage names stay pinned to the top of the view while scrolling. The view opens on the names, the first goals of
+  the open stage (or the first stage a shown row reaches) and its first row, at a readable zoom (`openingZoom`). When the map is
   too narrow for the names and the open stage together, it opens on the open stage. Fit includes the names.
 - A milestone's tile is its first unlocked item that has a render, else the item it asks for, else the
   title's initials.
