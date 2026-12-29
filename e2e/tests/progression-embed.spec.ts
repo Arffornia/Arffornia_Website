@@ -60,9 +60,7 @@ async function offCentre(page: Page, key: string): Promise<number> {
   const canvas = (await page.locator('.arf-pg__canvas').boundingBox())!;
   const tile = (await page.locator(`.arf-pg__node[data-key="${key}"] .arf-pg__tile`).boundingBox())!;
   const panelSpace = canvas.width > 900 ? 380 : 0;
-  // The map starts right of the mod names (nameColumn in packages/progression-graph/src/names.ts).
-  const names = canvas.width >= 1000 ? 232 : canvas.width >= 640 ? 160 : 88;
-  return Math.hypot(tile.x + tile.width / 2 - (canvas.x + (names + canvas.width - panelSpace) / 2), tile.y + tile.height / 2 - (canvas.y + canvas.height / 2));
+  return Math.hypot(tile.x + tile.width / 2 - (canvas.x + (canvas.width - panelSpace) / 2), tile.y + tile.height / 2 - (canvas.y + canvas.height / 2));
 }
 
 test.beforeEach(async ({ page }) => {
