@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'arrivals' => 'Nouveautés',
+    'items' => 'Articles',
     'deals' => 'Promos de la semaine',
     'best_sellers' => 'Meilleures ventes',
     'item_image' => 'Image de l\'article',
@@ -18,13 +18,13 @@ return [
     'js' => [
         'login_required' => 'Tu dois être connecté pour acheter cet article.',
         'load_failed' => 'Impossible de charger les détails de l\'article.',
-        'no_items' => 'Aucun article à afficher.',
         'processing' => 'Traitement...',
         'unexpected_error' => 'Une erreur inattendue est survenue.',
         'auth_error' => 'Erreur d\'authentification. Recharge la page et réessaie.',
     ],
     'eyebrow' => 'Boutique',
-    'title' => 'Cosmétiques et coffres',
+    'title' => 'Pour ta base et ton équipe',
+    'earn' => 'Les Arffs se gagnent en jouant, surtout avec les quêtes de ta Voie. Ils ne s’achètent pas.',
     'lead' => 'Tout ici est pour le style ou le confort : rien n’accélère la progression. Choisis un article pour le voir.',
     'empty_title' => 'Coffres',
     'empty_lead' => 'Aucun article en vente pour l’instant. Voici ce que donnent les coffres, ouverts avec des clés gagnées en jouant.',

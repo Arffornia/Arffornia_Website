@@ -245,51 +245,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         ShopItem::create([
-            'name' => 'AE2 Kit',
-            'name_fr' => 'Kit AE2',
-            'description' => 'Make your brain great again !',
-            'description_fr' => 'Rends sa grandeur à ton cerveau !',
-            'img_url' => 'images/shop_items/ae2_icon.png',
-            'category_id' => 0,
-            'real_price' => 1250,
-            'promo_price' => 0,
-            'commands' => [
-                'give {player} minecraft:iron_ingot 64',
-                'give {player} minecraft:gold_ingot 32',
-                'give {player} minecraft:diamond 8',
-                'give {player} minecraft:quartz 64',
-            ],
-            'contents' => [
-                ['type' => 'item', 'item' => 'minecraft:iron_ingot', 'count' => 64],
-                ['type' => 'item', 'item' => 'minecraft:gold_ingot', 'count' => 32],
-                ['type' => 'item', 'item' => 'minecraft:diamond', 'count' => 8],
-                ['type' => 'item', 'item' => 'minecraft:quartz', 'count' => 64],
-            ],
-        ]);
-
-        ShopItem::create([
-            'name' => 'Meka Kit',
-            'name_fr' => 'Kit Meka',
-            'description' => "Let's unlock the nuclear power !",
-            'description_fr' => "Débloque l'énergie nucléaire !",
-            'img_url' => 'images/shop_items/meka_icon.png',
-            'category_id' => 0,
-            'real_price' => 1250,
-            'promo_price' => 0,
-            'commands' => [
-                'give {player} minecraft:iron_block 16',
-                'give {player} minecraft:redstone_block 32',
-                'give {player} minecraft:netherite_ingot 2',
-                'xp add {player} 500 levels',
-            ],
-            'contents' => [
-                ['type' => 'item', 'item' => 'minecraft:iron_block', 'count' => 16],
-                ['type' => 'item', 'item' => 'minecraft:redstone_block', 'count' => 32],
-                ['type' => 'item', 'item' => 'minecraft:netherite_ingot', 'count' => 2],
-            ],
-        ]);
-
-        ShopItem::create([
             'name' => 'Kitten Pet',
             'name_fr' => 'Chaton de compagnie',
             'description' => 'Let this kawaii kitten seduce you.',

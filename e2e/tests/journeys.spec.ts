@@ -113,7 +113,7 @@ test('switching language on the home page translates it and the choice follows t
   await expect(page.getByText('E2E news title')).toBeVisible();
   await page.goto('/shop');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.item-title', { hasText: 'E2E Diamond pack' }).first()).toBeVisible();
+  await expect(page.locator('.item-title', { hasText: 'E2E Team cake' }).first()).toBeVisible();
 });
 
 test('a news card opens its post in the visitor language', async ({ page, baseURL }) => {

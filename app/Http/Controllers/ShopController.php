@@ -10,6 +10,8 @@ use Illuminate\Contracts\View\View;
 
 class ShopController extends Controller
 {
+    private const ITEMS_SHOWN = 24;
+
     private ShopItemsService $shopItemsService;
 
     public function __construct(ShopItemsService $shopItemsService, private readonly CrateCatalog $crates, private readonly PackVisibility $visibility)
@@ -40,7 +42,7 @@ class ShopController extends Controller
      */
     private function loadShop(?int $initialItemId = null): View
     {
-        $newestItems = $this->shopItemsService->getNewest(6);
+        $newestItems = $this->shopItemsService->getNewest(self::ITEMS_SHOWN);
 
         return view(
             'pages.shop',
@@ -48,7 +50,8 @@ class ShopController extends Controller
                 'hasItems' => $newestItems->isNotEmpty(),
                 'newestItems' => $newestItems,
                 'saleItems' => $this->shopItemsService->getDiscounts(6),
-                'bestSellerItems' => $this->shopItemsService->getBestSellers(6),
+                // Every item counts as a best seller until one is sold: the list only means something after that.
+                'bestSellerItems' => $this->shopItemsService->getBestSellers(6)->filter(fn (ShopItem $item) => $item->user_sales_count > 0)->values(),
                 'initialItemId' => $initialItemId,
                 'crates' => $this->crates->all(),
             ]

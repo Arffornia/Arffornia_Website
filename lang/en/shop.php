@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'arrivals' => 'New arrivals',
+    'items' => 'Items',
     'deals' => 'This week\'s deals',
     'best_sellers' => 'Best sellers',
     'item_image' => 'Item image',
@@ -18,13 +18,13 @@ return [
     'js' => [
         'login_required' => 'You need to be logged in to buy this item.',
         'load_failed' => 'Could not load the item details.',
-        'no_items' => 'No items to show.',
         'processing' => 'Processing...',
         'unexpected_error' => 'Something unexpected went wrong.',
         'auth_error' => 'Authentication error. Please refresh the page and try again.',
     ],
     'eyebrow' => 'Shop',
-    'title' => 'Cosmetics and crates',
+    'title' => 'For your base and your team',
+    'earn' => 'You earn Arffs by playing, mostly with the quests of your Path. They cannot be bought.',
     'lead' => 'Everything here is for looks or comfort: nothing speeds up the progression. Pick an item to see it.',
     'empty_title' => 'Crates',
     'empty_lead' => 'Nothing on sale for now. Here is what the crates give, opened with keys you earn by playing.',

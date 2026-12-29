@@ -7,12 +7,12 @@ import { t } from "./i18n.js";
  */
 let apiToken = null;
 
-const { csrfToken, baseUrl, isAuth, bestSellerItems, initialItemId, i18n } = window.AppData;
+const formatPrice = (price) => Number(price).toLocaleString(document.documentElement.lang);
+const { csrfToken, baseUrl, isAuth, itemIds, initialItemId, i18n } = window.AppData;
 
 document.addEventListener('DOMContentLoaded', () => {
     let currentItemId = null;
 
-    const shopWrapper = document.querySelector('.shop-wrapper');
     const shopItems = document.querySelectorAll('.shop-item');
     const detailsContent = document.getElementById('item-details-content');
     const detailsLoader = document.getElementById('item-details-loader');
@@ -54,9 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const priceContainer = document.getElementById('details-price');
         if (item.promo_price > 0 && item.promo_price < item.real_price) {
-            priceContainer.innerHTML = `<span class="item-price-sale">${item.real_price}</span> ${item.promo_price}`;
+            priceContainer.innerHTML = `<span class="item-price-sale">${formatPrice(item.real_price)}</span> ${formatPrice(item.promo_price)} Arffs`;
         } else {
-            priceContainer.innerHTML = item.real_price;
+            priceContainer.textContent = `${formatPrice(item.real_price)} Arffs`;
         }
 
         const buyButton = document.getElementById('buy-button');
@@ -67,20 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    /**
-     * Loads a random item from the best sellers list.
-     */
-    const loadRandomBestSeller = () => {
-        if (bestSellerItems && bestSellerItems.length > 0) {
-            const randomIndex = Math.floor(Math.random() * bestSellerItems.length);
-            const randomItemId = bestSellerItems[ randomIndex ];
-            showDetails(randomItemId);
-        } else {
-            console.warn('No best seller items available to display by default.');
-            detailsLoader.style.display = 'none';
-            detailsContent.innerHTML = `<p>${t(i18n, 'no_items')}</p>`;
-            detailsContent.style.display = 'flex';
-        }
+    const showFirstItem = () => {
+        if (itemIds.length > 0) showDetails(itemIds[0]);
     };
 
     /**
@@ -128,12 +116,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    shopWrapper.addEventListener('click', (e) => {
-        if (!e.target.closest('.shop-item') && !e.target.closest('#item-details-panel')) {
-            loadRandomBestSeller();
-        }
-    });
-
     const buyButton = document.getElementById('buy-button');
     if (buyButton) {
         buyButton.addEventListener('click', handleBuy);
@@ -142,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (initialItemId) {
         showDetails(initialItemId);
     } else {
-        loadRandomBestSeller();
+        showFirstItem();
     }
 });
 
