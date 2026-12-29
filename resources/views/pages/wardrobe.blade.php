@@ -33,37 +33,39 @@
                 </x-ui.panel>
             @endunless
 
-            @foreach ($closet['slots'] as $group)
-                {{-- The page comes back to this section after a change: it takes the focus, so a screen reader reads the new choice. --}}
-                <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice">
-                    <header class="wardrobe-slot__head">
-                        <h2 class="ui-h3" id="slot-{{ $group['slot'] }}-title">{{ __('wardrobe.slots.' . $group['slot']) }}</h2>
-                        <p id="slot-{{ $group['slot'] }}-choice">{{ $group['chosen'] === null ? __('wardrobe.nothing_chosen') : __('wardrobe.now', ['name' => $group['chosen']]) }}</p>
-                        @unless ($group['drawn'])
-                            <span class="ui-tag">{{ __('wardrobe.not_drawn') }}</span>
-                        @endunless
-                    </header>
-                    <ul class="wardrobe-items">
-                        @foreach ($group['items'] as $cosmetic)
-                            <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" />
-                        @endforeach
-                    </ul>
-                </section>
-            @endforeach
+            <div class="wardrobe-slots">
+                @foreach ($closet['slots'] as $group)
+                    {{-- The page comes back to this section after a change: it takes the focus, so a screen reader reads the new choice. --}}
+                    <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice">
+                        <header class="wardrobe-slot__head">
+                            <h2 class="ui-h3" id="slot-{{ $group['slot'] }}-title">{{ __('wardrobe.slots.' . $group['slot']) }}</h2>
+                            <p id="slot-{{ $group['slot'] }}-choice">{{ $group['chosen'] === null ? __('wardrobe.nothing_chosen') : __('wardrobe.now', ['name' => $group['chosen']]) }}</p>
+                            @unless ($group['drawn'])
+                                <span class="ui-tag">{{ __('wardrobe.not_drawn') }}</span>
+                            @endunless
+                        </header>
+                        <ul class="wardrobe-items">
+                            @foreach ($group['items'] as $cosmetic)
+                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" />
+                            @endforeach
+                        </ul>
+                    </section>
+                @endforeach
 
-            @if ($closet['team'] !== [])
-                <section class="wardrobe-slot" data-wardrobe-team aria-labelledby="wardrobe-team-title">
-                    <header class="wardrobe-slot__head">
-                        <h2 class="ui-h3" id="wardrobe-team-title">{{ __('wardrobe.team_title') }}</h2>
-                        <p>{{ __('wardrobe.team_text') }}</p>
-                    </header>
-                    <ul class="wardrobe-items">
-                        @foreach ($closet['team'] as $cosmetic)
-                            <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :choosable="false" />
-                        @endforeach
-                    </ul>
-                </section>
-            @endif
+                @if ($closet['team'] !== [])
+                    <section class="wardrobe-slot" data-wardrobe-team aria-labelledby="wardrobe-team-title">
+                        <header class="wardrobe-slot__head">
+                            <h2 class="ui-h3" id="wardrobe-team-title">{{ __('wardrobe.team_title') }}</h2>
+                            <p>{{ __('wardrobe.team_text') }}</p>
+                        </header>
+                        <ul class="wardrobe-items">
+                            @foreach ($closet['team'] as $cosmetic)
+                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :choosable="false" />
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            </div>
 
             <x-ui.panel class="wardrobe-more">
                 <p>{{ __('wardrobe.more') }}</p>

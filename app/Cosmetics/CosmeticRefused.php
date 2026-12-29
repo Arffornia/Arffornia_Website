@@ -11,4 +11,18 @@ final class CosmeticRefused extends RuntimeException
     {
         parent::__construct($reason);
     }
+
+    public function playerMessage(): string
+    {
+        return match ($this->reason) {
+            'not_for_sale' => __('api.cosmetic.not_for_sale'),
+            'already_owned' => __('api.cosmetic.already_owned'),
+            'insufficient' => __('api.cosmetic.insufficient'),
+            'shop_locked' => __('api.cosmetic.shop_locked'),
+            'not_undoable' => __('api.cosmetic.not_undoable'),
+            'not_owned' => __('api.cosmetic.not_owned'),
+            'wrong_slot' => __('api.cosmetic.wrong_slot'),
+            default => __('api.cosmetic.unknown_slot'),
+        };
+    }
 }

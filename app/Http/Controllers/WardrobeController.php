@@ -32,7 +32,7 @@ class WardrobeController extends Controller
             $wardrobe->equip($request->user(), $slot, $key);
             Toast::success($key === null ? __('wardrobe.saved_nothing', ['slot' => __("wardrobe.slots.$slot")]) : $this->chosenMessage($key));
         } catch (CosmeticRefused $e) {
-            Toast::error(__('api.cosmetic.'.$e->reason));
+            Toast::error($e->playerMessage());
         }
 
         return redirect()->to(route('wardrobe').'#slot-'.$slot);
