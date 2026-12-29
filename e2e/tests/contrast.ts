@@ -42,6 +42,11 @@ function collectTexts(within: string): Found[] {
     return false;
   };
 
+  // The graph slides under its floating panels: there the photo shows the panel, not what is behind the caption.
+  const panels = [...document.querySelectorAll('.arf-pg__legend, .arf-pg__tools, .arf-pg__notice')].map((panel) => panel.getBoundingClientRect());
+  const isUnderPanel = (element: Element, [x, y, width, height]: number[]): boolean =>
+    !!element.closest('.arf-pg__world') && panels.some((p) => x < p.right && x + width > p.left && y < p.bottom && y + height > p.top);
+
   const found: Found[] = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -76,7 +81,7 @@ function collectTexts(within: string): Found[] {
     const range = document.createRange();
     range.selectNodeContents(node);
     const boxes = [...range.getClientRects()].filter((box) => box.width > 2 && box.height > 4).map((box) => [box.x, box.y, box.width, box.height]);
-    if (!boxes.length || isCutOff(element, boxes[0])) continue;
+    if (!boxes.length || isCutOff(element, boxes[0]) || isUnderPanel(element, boxes[0])) continue;
 
     const size = parseFloat(style.fontSize);
     const isLarge = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
