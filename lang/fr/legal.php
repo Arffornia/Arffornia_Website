@@ -70,7 +70,7 @@ return [
                     'Adresse IP lors d\'un vote : pour vérifier le vote auprès du site de vote et détecter la fraude (intérêt légitime). Conservée 30 jours.',
                     'Adresse IP et navigateur de ta session sur le site : pour la sécurité et la connexion (intérêt légitime). Conservés pendant la durée de la session.',
                     'Journaux techniques du site et des serveurs de jeu (adresse IP, pseudo, UUID, connexions, commandes et messages du chat) : pour la sécurité, le dépannage et la modération (intérêt légitime). Ils sont réunis dans un outil de recherche interne qui les efface au bout de 14 jours.',
-                    'Fichiers de journal que le serveur de jeu écrit sur son propre disque, avec les mêmes informations : rien ne les efface automatiquement pour l\'instant. Ils restent donc sans durée fixe, jusqu\'à ce que nous les supprimions à la main.',
+                    'Fichiers de journal que le serveur de jeu écrit sur son propre disque, avec les mêmes informations : effacés au bout de 30 jours.',
                     'Messages du chat relayés sur notre Discord : pour discuter entre le jeu et Discord (intérêt légitime). Ils y restent tant qu\'ils ne sont pas supprimés sur Discord.',
                     'Ta position sur la carte publique : affichée en direct uniquement, jamais enregistrée par la carte.',
                     'Jetons de connexion du launcher : stockés chiffrés sur ton ordinateur uniquement, sous ton contrôle.',
@@ -83,7 +83,7 @@ return [
                 ],
                 'items' => [
                     'Base de données du site : une copie par nuit, les 90 dernières sont gardées, soit environ trois mois.',
-                    'Monde du jeu (inventaires, positions et constructions, liés à ton UUID) : les 14 dernières copies quotidiennes, et une copie par mois gardée sans limite de durée pour l\'instant.',
+                    'Monde du jeu (inventaires, positions et constructions, liés à ton UUID) : les 14 dernières copies quotidiennes, et une copie par mois gardée 12 mois.',
                 ],
             ],
             [
