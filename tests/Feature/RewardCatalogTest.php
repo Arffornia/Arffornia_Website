@@ -28,6 +28,17 @@ class RewardCatalogTest extends TestCase
         ], $entries);
     }
 
+    public static function lowercaseRanks(): array
+    {
+        return array_map(fn (string $group) => [$group], ['vip', 'ingénieur', 'maître-d’atelier', "chef-d'atelier", 'éminence']);
+    }
+
+    #[DataProvider('lowercaseRanks')]
+    public function test_a_rank_keeps_the_accents_and_apostrophes_of_its_luckperms_group(string $group): void
+    {
+        $this->assertSame([['type' => 'rank', 'group' => $group]], RewardCatalog::validate([['type' => 'rank', 'group' => $group]]));
+    }
+
     public static function invalid(): array
     {
         return [
@@ -40,6 +51,8 @@ class RewardCatalogTest extends TestCase
             'permission wildcard' => [[['type' => 'permission', 'node' => '*']]],
             'permission with spaces' => [[['type' => 'permission', 'node' => 'a b']]],
             'rank with uppercase' => [[['type' => 'rank', 'group' => 'Admin; op']]],
+            'rank with an uppercase accent' => [[['type' => 'rank', 'group' => 'Éminence']]],
+            'rank with a space' => [[['type' => 'rank', 'group' => 'maître atelier']]],
             'not a list' => [['a' => ['type' => 'rank', 'group' => 'vip']]],
             'key without crate' => [[['type' => 'key', 'count' => 1]]],
             'key with a bad crate id' => [[['type' => 'key', 'crate' => 'Streak', 'count' => 1]]],

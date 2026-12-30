@@ -18,6 +18,7 @@ class LegacyCommandConverterTest extends TestCase
             'lp permission' => ['lp user {player} permission set cosmetic.pet.kitten true', ['type' => 'permission', 'node' => 'cosmetic.pet.kitten', 'value' => true]],
             'lp permission without value' => ['lp user {player} permission set cosmetic.hat', ['type' => 'permission', 'node' => 'cosmetic.hat', 'value' => true]],
             'lp parent add' => ['lp user {player} parent add vip', ['type' => 'rank', 'group' => 'vip']],
+            'lp parent add with accents' => ['lp user {player} parent add Éminence', ['type' => 'rank', 'group' => 'éminence']],
         ];
     }
 
