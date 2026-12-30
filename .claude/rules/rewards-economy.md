@@ -102,7 +102,7 @@ paths:
   A new table fails `PlayersResetTest` until someone decides what a reset does with it.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`
-  rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` lists them publicly, and is a 404 while payments are off; `POST
+  rows, so paid packs never appear in the Arff shop or `shop/buy`). `/shop/arffs` publicly lists those whose cosmetics the game all draws (`Payments::productsForSale`, so not the supporter pack today), and is a 404 while payments are off; `POST
   /shop/checkout/{product}` checks the waiver box, the 50 € monthly cap (under a lock on the user) and the shop lock,
   writes a `created` payment and opens a Checkout Session. `Payments::fulfil` is the one fulfilment, run by the webhook
   and the return page, idempotent on the Session id: it queues one `pending_rewards` row (`grant_key payment:<id>`) with
