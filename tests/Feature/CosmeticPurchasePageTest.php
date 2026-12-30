@@ -170,6 +170,16 @@ class CosmeticPurchasePageTest extends TestCase
         $this->assertCoins(1000);
     }
 
+    public function test_a_dispute_is_named_even_when_the_balance_is_negative_and_a_negative_balance_alone_says_so(): void
+    {
+        app(Wallet::class)->debit($this->player, 1500, Wallet::REASON_REFUND, 'refund:test');
+        $this->actingAs($this->player)->get('/shop/cosmetics/'.self::HAT)->assertSee('balance is negative');
+
+        $this->player->forceFill(['shop_locked_at' => now()])->save();
+
+        $this->get('/shop/cosmetics/'.self::HAT)->assertSee('locked because of a payment dispute')->assertDontSee('balance is negative');
+    }
+
     public function test_an_item_the_player_earned_cannot_be_bought(): void
     {
         app(Wardrobe::class)->grant($this->player, self::HAT, 'admin');

@@ -112,7 +112,7 @@ class CosmeticPurchaseController extends Controller
     /** A payment dispute locks the shop too, whatever the balance. */
     private function lockedReason(User $player): string
     {
-        return $this->wallet->balance($player) < 0 ? __('api.cosmetic.shop_locked') : __('shop.buy.locked_dispute');
+        return $player->getAttribute('shop_locked_at') !== null ? __('shop.buy.locked_dispute') : __('api.cosmetic.shop_locked');
     }
 
     private function withdrawn(): RedirectResponse
