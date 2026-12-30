@@ -111,6 +111,11 @@ class Wallet
         return MoneyLedgerEntry::where('user_id', $user->id)->orderByDesc('id')->limit($limit)->get();
     }
 
+    public function countEntries(User $user, string $reason, string $ref): int
+    {
+        return MoneyLedgerEntry::where('user_id', $user->id)->where('reason', $reason)->where('ref', $ref)->count();
+    }
+
     public function entryFor(string $key): ?MoneyLedgerEntry
     {
         return MoneyLedgerEntry::where('idempotency_key', $key)->first();

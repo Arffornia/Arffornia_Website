@@ -70,7 +70,8 @@ paths:
   Arff purchases: `POST /api/shop/cosmetics/{key}/buy` and `/undo` (24 h, never equipped, once per item). No cape slot.
   On the site, `CosmeticPurchaseController`: one confirmation page each (`/shop/cosmetics/{key}`, `/wardrobe/refund/{key}`),
   same `Wardrobe` methods. Their forms send back the offer shown (`PurchaseOffer`: price and purchase number), so a repeated
-  form changes nothing and an old one never buys again. Buying never equips: wearing would end the refund.
+  form changes nothing and an old one never buys again. The number counts the player's `cosmetic_buy` ledger rows for the
+  item (`ref`), which survive `players:reset`: never take it from the entitlement. Buying never equips: wearing would end the refund.
 - Player paths (spec 027, `app/Paths`): paths, level names, kit ids and level cosmetics are in `resources/paths/paths.json`,
   kits in `resources/kits/<id>.json` (RewardCatalog format), thresholds and the 24 h switch cooldown in `config/paths.php`.
   Quests are the `path_quests` table, loaded from `resources/paths/quests.json` by `php artisan paths:seed-quests` (also
