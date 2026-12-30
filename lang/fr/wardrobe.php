@@ -7,6 +7,7 @@ return [
     'not_drawn' => 'Pas encore visible en jeu',
     'not_drawn_title' => 'Pas encore visible en jeu',
     'not_drawn_text' => 'Tu peux déjà choisir ta tenue et on la garde. Pour l’instant, elle ne change rien en jeu et personne ne la voit.',
+    'ends_refund' => 'Acheté il y a moins de :hours h. Dès que tu le choisis, il n’est plus remboursable.',
     'choose' => 'Choisir',
     'choose_item' => 'Choisir : :name',
     'take_off' => 'Enlever',

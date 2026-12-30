@@ -91,12 +91,12 @@ class Cosmetic extends Model
     {
         $keys = array_unique($keys);
 
-        return self::whereIn('key', $keys)->whereIn('slot', config('shop.cosmetic_slots_shown_in_game'))->count() === count($keys);
+        return self::whereIn('key', $keys)->whereIn('key', config('shop.cosmetics_shown_in_game'))->count() === count($keys);
     }
 
     public function isDrawnInGame(): bool
     {
-        return in_array($this->slot, config('shop.cosmetic_slots_shown_in_game'), true);
+        return in_array($this->key, config('shop.cosmetics_shown_in_game'), true);
     }
 
     /** The key without its namespace and slot. */

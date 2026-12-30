@@ -716,8 +716,8 @@
         "fr": "Braise, le renard robot"
       },
       "description": {
-        "en": "Trots at your heels and wags its tail when you come back. Bought for its company: it has no ability.",
-        "fr": "Il trotte dans tes pas et remue la queue quand tu reviens. Tu l’achètes pour sa compagnie : il n’a aucune capacité."
+        "en": "Trots at your heels and wags its tail when you come back. It is here to keep you company: it has no ability.",
+        "fr": "Il trotte dans tes pas et remue la queue quand tu reviens. Il est là pour te tenir compagnie : il n’a aucune capacité."
       },
       "rarity": "legendary",
       "price": 1500,
@@ -726,7 +726,7 @@
         "fr": "À la boutique, avec ce que rapportent tes quêtes."
       },
       "species": "robot_fox",
-      "asset_version": 2,
+      "asset_version": 3,
       "status": "published"
     },
     {

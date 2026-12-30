@@ -133,7 +133,7 @@ class ShopPurchaseTest extends TestCase
     public static function looksTheGameDoesNotDraw(): array
     {
         return [
-            'a cosmetic whose slot is not drawn' => [['type' => 'cosmetic', 'key' => 'arffornia:hat/hard_hat']],
+            'a hat the game does not draw, while it draws another' => [['type' => 'cosmetic', 'key' => 'arffornia:hat/hard_hat']],
             'a cosmetic missing from the catalogue' => [['type' => 'cosmetic', 'key' => 'arffornia:title/unknown']],
             'a permission of the old cosmetics mod' => [['type' => 'permission', 'node' => 'cosmetic.pet.kitten', 'value' => true]],
         ];
@@ -144,7 +144,7 @@ class ShopPurchaseTest extends TestCase
     public function test_a_look_the_game_does_not_draw_is_neither_listed_nor_sold(array $look): void
     {
         $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
-        config(['shop.cosmetic_slots_shown_in_game' => ['title']]);
+        config(['shop.cosmetics_shown_in_game' => ['arffornia:hat/straw_hat']]);
         $user = $this->makeUser(500);
         $item = $this->makeItem(['name' => 'Unseen look', 'contents' => [$look]]);
 
@@ -159,7 +159,7 @@ class ShopPurchaseTest extends TestCase
     public function test_a_shop_item_with_a_drawn_cosmetic_is_sold(): void
     {
         $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
-        config(['shop.cosmetic_slots_shown_in_game' => ['hat']]);
+        config(['shop.cosmetics_shown_in_game' => ['arffornia:hat/hard_hat']]);
         $user = $this->makeUser(500);
         $item = $this->makeItem(['contents' => [['type' => 'cosmetic', 'key' => 'arffornia:hat/hard_hat']]]);
 

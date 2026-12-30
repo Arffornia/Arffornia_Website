@@ -32,6 +32,8 @@ return [
     'soon' => 'Bientôt',
     'soon_title' => 'Pas encore en vente',
     'soon_text' => 'Le jeu ne montre pas encore ces objets. Chacun sera en vente le jour où tu pourras le voir en jeu, pas avant.',
+    'partly_soon_title' => 'Pas encore tous en vente',
+    'partly_soon_text' => 'Les objets marqués « Bientôt » ne sont pas encore en vente. Chacun le sera le jour où tu pourras le voir en jeu, pas avant.',
     'plan_text' => 'Les heures sont une estimation. On ajustera le tout après les premières soirées de jeu.',
     'effort' => '{1} environ :hours heure de quêtes|[2,*] environ :hours heures de quêtes',
     'no_picture' => 'Image à venir',

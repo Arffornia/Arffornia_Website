@@ -165,9 +165,56 @@ class WardrobePageTest extends TestCase
         $this->followingRedirects()->choose('hat', self::HAT)->assertSee('It does not show in game yet.');
     }
 
+    public function test_a_hat_the_game_does_not_draw_says_so_beside_one_it_draws(): void
+    {
+        config(['shop.cosmetics_shown_in_game' => [self::HAT]]);
+        $this->give($this->player, self::HAT, self::OTHER_HAT);
+
+        $page = $this->actingAs($this->player)->get('/wardrobe')->assertDontSee('data-wardrobe-notice', false);
+
+        $this->assertSame(1, substr_count((string) $page->getContent(), 'Not visible in game yet'));
+        $page->assertSeeInOrder(['Station Hard Hat', 'data-owned="hat/straw_hat"', 'Not visible in game yet', 'Choose: Straw Hat'], false);
+        $this->followingRedirects()->choose('hat', self::HAT)->assertDontSee('It does not show in game yet.');
+        $this->followingRedirects()->choose('hat', self::OTHER_HAT)->assertSee('It does not show in game yet.');
+    }
+
+    public function test_a_player_who_owns_nothing_the_game_draws_is_told_that_nobody_sees_the_outfit(): void
+    {
+        config(['shop.cosmetics_shown_in_game' => [self::HAT]]);
+        $this->give($this->player, self::OTHER_HAT);
+
+        $this->actingAs($this->player)->get('/wardrobe')->assertSee('nobody sees it');
+    }
+
+    public function test_a_purchase_open_to_undo_says_before_the_choice_that_wearing_it_ends_the_refund(): void
+    {
+        config(['shop.cosmetics_shown_in_game' => [self::HAT]]);
+        $this->give($this->player, self::OTHER_HAT);
+        $this->player->forceFill(['money' => 5000])->save();
+        app(Wardrobe::class)->buy($this->player, self::HAT);
+        $warning = 'Once you choose it, it can no longer be refunded.';
+
+        $page = $this->actingAs($this->player)->get('/wardrobe')->assertSeeInOrder(['data-owned="hat/hard_hat"', $warning, 'Choose: Station Hard Hat', 'data-owned="hat/straw_hat"'], false);
+        $this->assertSame(1, substr_count((string) $page->getContent(), $warning), 'an earned cosmetic has no refund');
+
+        $this->followingRedirects()->choose('hat', self::HAT)->assertDontSee($warning);
+        $this->postJson('/api/shop/cosmetics/'.self::HAT.'/undo')->assertStatus(409)->assertJsonPath('code', 'not_undoable');
+    }
+
+    public function test_the_refund_warning_is_gone_after_24_hours(): void
+    {
+        config(['shop.cosmetics_shown_in_game' => [self::HAT]]);
+        $this->player->forceFill(['money' => 5000])->save();
+        app(Wardrobe::class)->buy($this->player, self::HAT);
+
+        $this->travel(25)->hours();
+
+        $this->actingAs($this->player)->get('/wardrobe')->assertSee('Choose: Station Hard Hat')->assertDontSee('can no longer be refunded');
+    }
+
     public function test_only_the_slots_the_game_does_not_draw_carry_the_warning_once_it_draws_one(): void
     {
-        config(['shop.cosmetic_slots_shown_in_game' => ['hat']]);
+        config(['shop.cosmetics_shown_in_game' => [self::HAT]]);
         $this->give($this->player, self::HAT, self::TITLE);
 
         $page = $this->actingAs($this->player)->get('/wardrobe')->assertDontSee('data-wardrobe-notice', false);
@@ -183,9 +230,9 @@ class WardrobePageTest extends TestCase
             ->assertSee('You earn them by playing')->assertSee('The game does not show them yet.')->assertSee('href="'.url('/shop').'"', false);
     }
 
-    public function test_the_warning_stays_on_team_cosmetics_and_on_an_empty_wardrobe_once_the_game_draws_one_slot(): void
+    public function test_the_warning_stays_on_team_cosmetics_and_on_an_empty_wardrobe_once_the_game_draws_one_hat(): void
     {
-        config(['shop.cosmetic_slots_shown_in_game' => ['hat']]);
+        config(['shop.cosmetics_shown_in_game' => [self::HAT]]);
         $this->actingAs($this->player)->get('/wardrobe')->assertSee('The game does not show all of them yet.');
 
         $this->give($this->player, 'arffornia:rocket_livery/flames');

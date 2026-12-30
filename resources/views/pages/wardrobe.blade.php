@@ -26,7 +26,7 @@
                 </div>
             </x-ui.panel>
         @else
-            @unless ($isAnythingDrawn)
+            @if ($closet['slots'] !== [] && ! in_array(true, array_column($closet['slots'], 'drawn'), true))
                 <x-ui.panel class="shop-notice" data-wardrobe-notice>
                     <x-ui.px-icon name="clock" />
                     <div>
@@ -34,7 +34,7 @@
                         <p>{{ __('wardrobe.not_drawn_text') }}</p>
                     </div>
                 </x-ui.panel>
-            @endunless
+            @endif
 
             <div class="wardrobe-slots">
                 @foreach ($closet['slots'] as $group)
@@ -49,7 +49,7 @@
                         </header>
                         <ul class="wardrobe-items">
                             @foreach ($group['items'] as $cosmetic)
-                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" />
+                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :tagged="$group['drawn'] && ! $cosmetic['drawn']" />
                             @endforeach
                         </ul>
                     </section>
@@ -63,7 +63,7 @@
                         </header>
                         <ul class="wardrobe-items">
                             @foreach ($closet['team'] as $cosmetic)
-                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :choosable="false" />
+                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :choosable="false" :tagged="! $cosmetic['drawn']" />
                             @endforeach
                         </ul>
                     </section>
