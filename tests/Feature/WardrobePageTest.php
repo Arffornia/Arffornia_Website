@@ -175,7 +175,8 @@ class WardrobePageTest extends TestCase
         $this->assertSame(1, substr_count((string) $page->getContent(), 'Not visible in game yet'));
         $page->assertSeeInOrder(['Station Hard Hat', 'data-owned="hat/straw_hat"', 'Not visible in game yet', 'Choose: Straw Hat'], false);
         $this->followingRedirects()->choose('hat', self::HAT)->assertDontSee('It does not show in game yet.');
-        $this->followingRedirects()->choose('hat', self::OTHER_HAT)->assertSee('It does not show in game yet.');
+        $this->followingRedirects()->choose('hat', self::OTHER_HAT)->assertSee('It does not show in game yet.')
+            ->assertSee('aria-labelledby="slot-hat-title slot-hat-choice note-hat-straw_hat"', false);
     }
 
     public function test_a_player_who_owns_nothing_the_game_draws_is_told_that_nobody_sees_the_outfit(): void

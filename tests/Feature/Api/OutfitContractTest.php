@@ -83,7 +83,8 @@ class OutfitContractTest extends ApiTestCase
             ->assertOk()->assertExactJsonStructure(['owned' => [['key', 'source', 'granted_at']], 'equipped' => ['hat']])
             ->assertJsonPath('equipped.hat', 'arffornia:hat/straw_hat');
 
-        $this->assertFalse(Cosmetic::findOrFail('arffornia:hat/straw_hat')->isDrawnInGame());
+        $this->app['auth']->forgetGuards();
+        $this->withoutToken()->withUnencryptedCookie('locale', 'en')->actingAs($this->wearer)->get('/wardrobe')->assertOk()->assertSee('nobody sees it');
     }
 
     /** @return array<string, array{string|null, string, int}> */
@@ -107,7 +108,7 @@ class OutfitContractTest extends ApiTestCase
 
     public function test_the_cosmetics_the_mod_draws_are_published_and_no_other_is_said_to_show_in_game(): void
     {
-        $this->assertSame([], Cosmetic::notGivable(self::DRAWN_BY_THE_MOD));
+        $this->assertEqualsCanonicalizing(self::DRAWN_BY_THE_MOD, Cosmetic::published()->whereIn('key', self::DRAWN_BY_THE_MOD)->pluck('key')->all());
         $this->assertSame([], array_diff(config('shop.cosmetics_shown_in_game'), self::DRAWN_BY_THE_MOD));
     }
 }

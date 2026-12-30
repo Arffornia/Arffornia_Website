@@ -38,8 +38,9 @@
 
             <div class="wardrobe-slots">
                 @foreach ($closet['slots'] as $group)
+                    @php($unseenChoice = $group['drawn'] ? collect($group['items'])->first(fn (array $item) => $item['chosen'] && ! $item['drawn']) : null)
                     {{-- The page comes back to this section after a change: it takes the focus, so a screen reader reads the new choice. --}}
-                    <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice{{ $group['drawn'] ? '' : ' slot-' . $group['slot'] . '-drawn' }}">
+                    <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice{{ $group['drawn'] ? '' : ' slot-' . $group['slot'] . '-drawn' }}{{ $unseenChoice ? ' note-' . $group['slot'] . '-' . $unseenChoice['id'] : '' }}">
                         <header class="wardrobe-slot__head">
                             <h2 class="ui-h3" id="slot-{{ $group['slot'] }}-title">{{ __('wardrobe.slots.' . $group['slot']) }}</h2>
                             <p id="slot-{{ $group['slot'] }}-choice">{{ $group['chosen'] === null ? __('wardrobe.nothing_chosen') : __('wardrobe.now', ['name' => $group['chosen']]) }}</p>
