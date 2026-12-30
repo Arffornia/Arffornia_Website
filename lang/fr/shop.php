@@ -47,6 +47,7 @@ return [
         'refundable' => 'Si tu changes d’avis, tu as :hours h pour te faire rembourser, tant que tu ne l’as pas porté.',
         'refundable_team' => 'Si tu changes d’avis, tu as :hours h pour te faire rembourser.',
         'final' => 'Tu as déjà été remboursé une fois pour cet objet : cette fois, il n’y aura plus de remboursement.',
+        'locked_dispute' => 'Ta boutique est bloquée à cause d’un litige de paiement. Contacte l’équipe.',
         'confirm' => 'Confirmer l’achat',
         'back' => 'Retour à la boutique',
         'done' => 'C’est à toi : :name. Il te reste :balance.',

@@ -9,7 +9,7 @@ return [
     'not_drawn_text' => 'Tu peux déjà choisir ta tenue et on la garde. Pour l’instant, elle ne change rien en jeu et personne ne la voit.',
     'refund' => [
         'until' => 'Remboursable jusqu’au :until.',
-        'until_format' => 'D MMMM [à] HH:mm [(heure de Paris)]',
+        'until_format' => 'Do MMMM [à] HH:mm [(heure de Paris)]',
         'ends' => 'Dès que tu le choisis, il n’est plus remboursable.',
         'ask' => 'Me faire rembourser',
         'item' => 'Me faire rembourser : :name',
@@ -44,7 +44,7 @@ return [
     ],
     'team_title' => 'Pour ta fusée et tes machines',
     'team_text' => 'C’est à toi, mais ça ne se porte pas.',
-    'more' => 'Les niveaux de ta Voie donnent d’autres cosmétiques. La boutique montre ceux qui arrivent.',
+    'more' => 'Les niveaux de ta Voie donnent d’autres cosmétiques. La boutique montre les autres.',
     'see_path' => 'Voir ma Voie',
     'see_shop' => 'Voir la boutique',
     'back' => 'Retour à mon profil',

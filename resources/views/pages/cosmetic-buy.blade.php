@@ -10,7 +10,7 @@
     $left = $balance - $offer->price;
     $rows = [__('shop.buy.price') => $offer->price, __('shop.buy.balance') => $balance];
     $rows[$left < 0 ? __('shop.buy.missing') : __('shop.buy.left')] = abs($left);
-    $isPayable = ! $isLocked && $left >= 0;
+    $isPayable = $lockedReason === null && $left >= 0;
     $isWearable = in_array($cosmetic->slot, \App\Models\Cosmetic::PLAYER_SLOTS, true);
     $hours = ['hours' => \App\Cosmetics\Wardrobe::UNDO_WINDOW_HOURS];
 @endphp
@@ -20,8 +20,8 @@
         <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="$isPayable ? __('shop.buy.title') : __('shop.buy.title_refused')" />
 
         <x-cosmetic-confirm :cosmetic="$cosmetic" :rows="$rows">
-            @if ($isLocked)
-                <p class="shop-confirm__note" data-buy-refused>{{ __('api.cosmetic.shop_locked') }}</p>
+            @if ($lockedReason !== null)
+                <p class="shop-confirm__note" data-buy-refused>{{ $lockedReason }}</p>
             @elseif ($left < 0)
                 <p class="shop-confirm__note" data-buy-refused>{{ __('shop.buy.insufficient') }} {{ __('shop.earn') }}</p>
             @else

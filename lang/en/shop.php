@@ -47,6 +47,7 @@ return [
         'refundable' => 'If you change your mind, you have :hours hours to get a refund, as long as you have not worn it.',
         'refundable_team' => 'If you change your mind, you have :hours hours to get a refund.',
         'final' => 'You already got one refund for this item: this time there will be no refund.',
+        'locked_dispute' => 'Your shop is locked because of a payment dispute. Contact the team.',
         'confirm' => 'Confirm the purchase',
         'back' => 'Back to the shop',
         'done' => 'It is yours: :name. You have :balance left.',

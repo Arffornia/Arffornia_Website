@@ -10,6 +10,7 @@ use App\Economy\Wallet;
 use App\Http\Requests\BuyCosmeticRequest;
 use App\Http\Requests\RefundCosmeticRequest;
 use App\Models\Cosmetic;
+use App\Models\User;
 use App\Support\Toast;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -23,44 +24,48 @@ class CosmeticPurchaseController extends Controller
     public function confirmBuy(Request $request, string $key): View|RedirectResponse
     {
         $player = $request->user();
-        $cosmetic = $this->onSale($key);
-        if ($cosmetic === null) {
-            return $this->withdrawn();
-        }
         $owned = $this->wardrobe->entitlement($player, $key);
         if ($owned !== null && $owned->revoked_at === null) {
             Toast::info(__('api.cosmetic.already_owned'));
 
-            return $this->toWardrobe($cosmetic);
+            return $this->toWardrobe(Cosmetic::findOrFail($key));
+        }
+        $cosmetic = $this->onSale($key);
+        if ($cosmetic === null) {
+            return $this->withdrawn();
         }
 
         return view('pages.cosmetic-buy', [
             'cosmetic' => $cosmetic,
             'offer' => $this->wardrobe->offer($player, $cosmetic),
             'balance' => $this->wallet->balance($player),
-            'isLocked' => $this->wardrobe->isShopLocked($player),
+            'lockedReason' => $this->wardrobe->isShopLocked($player) ? $this->lockedReason($player) : null,
             'isRefundUsed' => $owned?->undone_at !== null,
         ]);
     }
 
     public function buy(BuyCosmeticRequest $request, string $key): RedirectResponse
     {
-        $cosmetic = $this->onSale($key);
+        $player = $request->user();
+        $owned = $this->wardrobe->entitlement($player, $key);
+        // A repeated order may come after the item left the shop, but it was paid: the service answers it.
+        $isOwned = $owned !== null && $owned->revoked_at === null;
+        $cosmetic = $isOwned ? Cosmetic::findOrFail($key) : $this->onSale($key);
         if ($cosmetic === null) {
             return $this->withdrawn();
         }
 
         try {
-            $this->wardrobe->buy($request->user(), $key, new PurchaseOffer($request->integer('price'), $request->integer('purchase')));
+            $this->wardrobe->buy($player, $key, new PurchaseOffer($request->integer('price'), $request->integer('purchase')));
         } catch (CosmeticRefused $e) {
             if ($e->reason === 'not_for_sale') {
                 return $this->withdrawn();
             }
-            Toast::error($e->playerMessage());
+            Toast::error($e->reason === 'shop_locked' ? $this->lockedReason($player) : $e->playerMessage());
 
             return $e->reason === 'already_owned' ? $this->toWardrobe($cosmetic) : redirect()->route('shop.cosmetic', $key);
         }
-        Toast::success(__('shop.buy.done', ['name' => $cosmetic->localizedName(), 'balance' => $this->coins($this->wallet->balance($request->user()))]));
+        Toast::success(__('shop.buy.done', ['name' => $cosmetic->localizedName(), 'balance' => $this->coins($this->wallet->balance($player))]));
 
         return $this->toWardrobe($cosmetic);
     }
@@ -102,6 +107,12 @@ class CosmeticPurchaseController extends Controller
         $cosmetic = Cosmetic::find($key);
 
         return $cosmetic !== null && $cosmetic->isForSale() && $this->visibility->showsCosmetic($cosmetic) ? $cosmetic : null;
+    }
+
+    /** A payment dispute locks the shop too, whatever the balance. */
+    private function lockedReason(User $player): string
+    {
+        return $this->wallet->balance($player) < 0 ? __('api.cosmetic.shop_locked') : __('shop.buy.locked_dispute');
     }
 
     private function withdrawn(): RedirectResponse

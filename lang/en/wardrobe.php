@@ -44,7 +44,7 @@ return [
     ],
     'team_title' => 'For your rocket and machines',
     'team_text' => 'These are yours, but nobody wears them.',
-    'more' => 'The levels of your Path give more cosmetics. The shop shows the ones on their way.',
+    'more' => 'The levels of your Path give more cosmetics. The shop shows the others.',
     'see_path' => 'See my Path',
     'see_shop' => 'See the shop',
     'back' => 'Back to my profile',

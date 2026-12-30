@@ -164,8 +164,8 @@ class CosmeticPurchasePageTest extends TestCase
     {
         $this->player->forceFill(['shop_locked_at' => now()])->save();
 
-        $this->actingAs($this->player)->get('/shop/cosmetics/'.self::HAT)->assertSee('Your shop is locked')->assertDontSee('Confirm the purchase');
-        $this->buy();
+        $this->actingAs($this->player)->get('/shop/cosmetics/'.self::HAT)->assertSee('locked because of a payment dispute')->assertDontSee('balance is negative')->assertDontSee('Confirm the purchase');
+        $this->followingRedirects()->buy()->assertSee('locked because of a payment dispute');
 
         $this->assertCoins(1000);
     }
@@ -188,6 +188,16 @@ class CosmeticPurchasePageTest extends TestCase
         $this->followingRedirects()->buy()->assertSee('This item is not for sale right now. Nothing was paid.');
 
         $this->assertCoins(1000);
+    }
+
+    public function test_a_repeated_order_of_an_item_withdrawn_since_still_says_it_was_bought(): void
+    {
+        $this->buy();
+        Cosmetic::whereKey(self::HAT)->update(['status' => Cosmetic::STATUS_RETIRED]);
+
+        $this->followingRedirects()->buy()->assertSee('It is yours: Station Hard Hat.')->assertDontSee('Nothing was paid');
+
+        $this->assertCoins(400);
     }
 
     public function test_an_unknown_item_or_one_hidden_from_the_shop_is_not_sold(): void
@@ -285,6 +295,28 @@ class CosmeticPurchasePageTest extends TestCase
 
         $this->assertCoins(400);
         $this->assertTrue($this->owns());
+    }
+
+    public function test_an_old_refund_form_does_not_refund_a_later_purchase(): void
+    {
+        $this->buy();
+        app(Wardrobe::class)->revoke($this->player, self::HAT, 'admin');
+        app(Wallet::class)->credit($this->player, 600, Wallet::REASON_ADMIN, 'test:more');
+        $this->buy(2);
+
+        $this->refund(1);
+
+        $this->assertCoins(400);
+        $this->assertTrue($this->owns());
+    }
+
+    public function test_the_first_of_a_month_is_written_the_french_way(): void
+    {
+        Carbon::setTestNow('2026-12-31 13:05:00');
+        $this->withUnencryptedCookie('locale', 'fr');
+        $this->buy();
+
+        $this->get('/wardrobe')->assertSee('jusqu’au 1er janvier à 14:05')->assertSee('La boutique montre les autres.');
     }
 
     public function test_the_purchase_of_another_player_cannot_be_refunded(): void
