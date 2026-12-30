@@ -5,8 +5,8 @@ namespace App\Cosmetics;
 use App\Models\Cosmetic;
 use App\Models\CosmeticEntitlement;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\App;
 
 /** What the wardrobe page shows: the cosmetics a player owns, by slot, and the one chosen in each slot. */
 final class Closet
@@ -22,12 +22,12 @@ final class Closet
     {
         $loadout = $this->wardrobe->loadout($player);
         $entitlements = $this->wardrobe->owned($player);
-        $refundable = $entitlements->filter(fn (CosmeticEntitlement $e) => $this->wardrobe->isUndoable($e))->pluck('cosmetic_key')->all();
+        $refundableUntil = $entitlements->mapWithKeys(fn (CosmeticEntitlement $e) => [$e->cosmetic_key => $this->wardrobe->undoableUntil($e)])->filter()->all();
         $owned = Cosmetic::whereIn('key', $entitlements->pluck('cosmetic_key'))->orderBy('key')->get();
 
         $slots = [];
         foreach (Cosmetic::PLAYER_SLOTS as $slot) {
-            $items = $this->items($owned->where('slot', $slot), $loadout[$slot] ?? null, $refundable);
+            $items = $this->items($owned->where('slot', $slot), $loadout[$slot] ?? null, $refundableUntil);
             if ($items === []) {
                 continue;
             }
@@ -39,28 +39,26 @@ final class Closet
             ];
         }
 
-        return ['slots' => $slots, 'team' => $this->items($owned->whereIn('slot', Cosmetic::TEAM_SLOTS), null, [])];
+        return ['slots' => $slots, 'team' => $this->items($owned->whereIn('slot', Cosmetic::TEAM_SLOTS), null, $refundableUntil)];
     }
 
     /**
      * @param  Collection<int, Cosmetic>  $cosmetics
-     * @param  list<string>  $refundable  keys whose purchase can still be undone
-     * @return list<array{key: string, id: string, slot: string, name: string, description: string, image: string|null, chosen: bool, drawn: bool, refundable: bool}>
+     * @param  array<string, Carbon>  $refundableUntil  by key, the purchases that can still be undone
+     * @return list<array{key: string, id: string, slot: string, name: string, description: string, image: string|null, chosen: bool, drawn: bool, refundable_until: Carbon|null}>
      */
-    private function items(Collection $cosmetics, ?string $chosen, array $refundable): array
+    private function items(Collection $cosmetics, ?string $chosen, array $refundableUntil): array
     {
-        $locale = App::getLocale() === 'fr' ? 'fr' : 'en';
-
         return $cosmetics->map(fn (Cosmetic $c) => [
             'key' => $c->key,
             'id' => $c->shortId(),
             'slot' => $c->slot,
-            'name' => $c->name[$locale],
-            'description' => $c->description[$locale],
+            'name' => $c->localizedName(),
+            'description' => $c->localizedDescription(),
             'image' => $c->pictureUrl(),
             'chosen' => $c->key === $chosen,
             'drawn' => $c->isDrawnInGame(),
-            'refundable' => in_array($c->key, $refundable, true),
+            'refundable_until' => $refundableUntil[$c->key] ?? null,
         ])->values()->all();
     }
 }

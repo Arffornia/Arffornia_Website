@@ -57,7 +57,7 @@
                 @endforeach
 
                 @if ($closet['team'] !== [])
-                    <section class="wardrobe-slot" data-wardrobe-team aria-labelledby="wardrobe-team-title">
+                    <section class="wardrobe-slot" id="slot-team" tabindex="-1" data-wardrobe-team aria-labelledby="wardrobe-team-title">
                         <header class="wardrobe-slot__head">
                             <h2 class="ui-h3" id="wardrobe-team-title">{{ __('wardrobe.team_title') }}</h2>
                             <p>{{ __('wardrobe.team_text') }}</p>

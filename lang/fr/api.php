@@ -107,6 +107,8 @@ return [
         'not_for_sale' => 'Ce cosmétique n’est pas en vente.',
         'already_owned' => 'Tu possèdes déjà ce cosmétique.',
         'insufficient' => 'Pas assez '.$currency['of_name'].'.',
+        'offer_used' => 'Cette demande d’achat a déjà servi. Rien n’a été payé. Regarde l’offre ci-dessous avant de confirmer.',
+        'price_changed' => 'Le prix a changé. Rien n’a été payé. Regarde le nouveau prix avant de confirmer.',
         'shop_locked' => 'Ta boutique est bloquée tant que ton solde '.$currency['of_name'].' est négatif.',
         'not_undoable' => 'Cet achat ne peut plus être annulé.',
         'not_owned' => 'Tu ne possèdes pas ce cosmétique.',

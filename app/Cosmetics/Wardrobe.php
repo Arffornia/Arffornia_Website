@@ -8,6 +8,7 @@ use App\Models\Cosmetic;
 use App\Models\CosmeticEntitlement;
 use App\Models\PendingReward;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -19,6 +20,8 @@ use LogicException;
 class Wardrobe
 {
     public const UNDO_WINDOW_HOURS = 24;
+
+    private const REVOKED_BY_UNDO = 'undo';
 
     public function __construct(private readonly Wallet $wallet) {}
 
@@ -77,11 +80,18 @@ class Wardrobe
     /**
      * Buys a cosmetic with Arffs: the debit, the entitlement and the ledger row in one transaction. Refused when the
      * shop is locked (negative balance), the cosmetic is not for sale or already owned, or the balance is too low.
+     * With the offer the player confirmed, repeating the order returns the same purchase, and an order that no longer
+     * matches (older purchase, other price) is refused.
      */
-    public function buy(User $user, string $key): CosmeticEntitlement
+    public function buy(User $user, string $key, ?PurchaseOffer $offer = null): CosmeticEntitlement
     {
-        return DB::transaction(function () use ($user, $key) {
+        return DB::transaction(function () use ($user, $key, $offer) {
             $buyer = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $owned = $this->entitlement($buyer, $key);
+            $isOwned = $owned !== null && $owned->revoked_at === null;
+            if ($offer !== null && $isOwned && $owned->source === CosmeticEntitlement::SOURCE_SHOP && $owned->purchase_count === $offer->purchase) {
+                return $owned;
+            }
             if ($this->isShopLocked($buyer)) {
                 throw new CosmeticRefused('shop_locked', 403);
             }
@@ -89,12 +99,17 @@ class Wardrobe
             if ($cosmetic === null || ! $cosmetic->isForSale()) {
                 throw new CosmeticRefused('not_for_sale', 404);
             }
-            $owned = $this->entitlement($buyer, $key);
-            if ($owned !== null && $owned->revoked_at === null) {
+            if ($isOwned) {
                 throw new CosmeticRefused('already_owned');
             }
 
-            $purchase = $owned === null ? 1 : $owned->purchase_count + 1;
+            $purchase = $this->nextPurchase($owned);
+            if ($offer !== null && $offer->purchase !== $purchase) {
+                throw new CosmeticRefused('offer_used');
+            }
+            if ($offer !== null && $offer->price !== (int) $cosmetic->price) {
+                throw new CosmeticRefused('price_changed');
+            }
             try {
                 $debit = $this->wallet->debit($buyer, (int) $cosmetic->price, Wallet::REASON_COSMETIC_BUY, "cosmetic_buy:{$buyer->id}:{$key}:{$purchase}", $key);
             } catch (InsufficientArffs) {
@@ -113,12 +128,27 @@ class Wardrobe
         });
     }
 
-    /** Spec 027 Refunds: within 24 hours of an Arff purchase, never equipped, once per item. The Arffs paid come back. */
-    public function undo(User $user, string $key): int
+    /** What buying this cosmetic now would cost the player, to confirm and send back to `buy`. */
+    public function offer(User $user, Cosmetic $cosmetic): PurchaseOffer
     {
-        return DB::transaction(function () use ($user, $key) {
+        return new PurchaseOffer((int) $cosmetic->price, $this->nextPurchase($this->entitlement($user, $cosmetic->key)));
+    }
+
+    /**
+     * Spec 027 Refunds: within 24 hours of an Arff purchase, never equipped, once per item. The Arffs paid come back.
+     * With the purchase the player confirmed, repeating the request answers the balance and changes nothing.
+     */
+    public function undo(User $user, string $key, ?int $purchase = null): int
+    {
+        return DB::transaction(function () use ($user, $key, $purchase) {
             $buyer = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $owned = $this->entitlement($buyer, $key);
+            if ($purchase !== null && $owned !== null && $owned->purchase_count !== $purchase) {
+                throw new CosmeticRefused('not_undoable');
+            }
+            if ($purchase !== null && $owned?->revoked_at !== null && $owned->revoke_reason === self::REVOKED_BY_UNDO) {
+                return $this->wallet->balance($buyer);
+            }
             if ($owned === null || $owned->revoked_at !== null || $owned->source !== CosmeticEntitlement::SOURCE_SHOP || $owned->price_paid === null) {
                 throw new CosmeticRefused('not_undoable', 404);
             }
@@ -127,7 +157,7 @@ class Wardrobe
             }
 
             $this->refundPurchase($buyer, $owned);
-            $owned->forceFill(['revoked_at' => now(), 'revoke_reason' => 'undo'])->save();
+            $owned->forceFill(['revoked_at' => now(), 'revoke_reason' => self::REVOKED_BY_UNDO])->save();
 
             return $this->wallet->balance($buyer);
         });
@@ -202,6 +232,12 @@ class Wardrobe
             && $owned->granted_at->gte(now()->subHours(self::UNDO_WINDOW_HOURS));
     }
 
+    /** The last moment the purchase can be undone, or null when it no longer can. */
+    public function undoableUntil(CosmeticEntitlement $owned): ?Carbon
+    {
+        return $this->isUndoable($owned) ? $owned->granted_at->copy()->addHours(self::UNDO_WINDOW_HOURS) : null;
+    }
+
     /** Gives the Arffs of the current purchase back and uses up its undo. */
     private function refundPurchase(User $buyer, CosmeticEntitlement $owned): void
     {
@@ -213,9 +249,15 @@ class Wardrobe
         $owned->forceFill(['undone_at' => now()])->save();
     }
 
-    private function entitlement(User $user, string $key): ?CosmeticEntitlement
+    /** The player's row for this cosmetic, revoked or not. */
+    public function entitlement(User $user, string $key): ?CosmeticEntitlement
     {
         return CosmeticEntitlement::where('user_id', $user->id)->where('cosmetic_key', $key)->first();
+    }
+
+    private function nextPurchase(?CosmeticEntitlement $owned): int
+    {
+        return $owned === null ? 1 : $owned->purchase_count + 1;
     }
 
     /** @param array<string, mixed> $attributes */

@@ -44,7 +44,7 @@ class WardrobeController extends Controller
     private function chosenMessage(string $key): string
     {
         $cosmetic = Cosmetic::findOrFail($key);
-        $name = $cosmetic->name[app()->getLocale() === 'fr' ? 'fr' : 'en'];
+        $name = $cosmetic->localizedName();
 
         return __($cosmetic->isDrawnInGame() ? 'wardrobe.saved' : 'wardrobe.saved_not_drawn', ['name' => $name]);
     }

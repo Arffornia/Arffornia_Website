@@ -16,8 +16,8 @@ return [
 
     // The cosmetics the game draws on screen, by key ('arffornia:hat/hard_hat'). Only these can be bought: a player never
     // pays for something nobody sees. One key at a time, not a whole slot: the mod has a model for some hats only
-    // (Arffornia_Mods `Outfit.MODELLED`, pinned in OutfitContractTest). Empty until the game server turns them on; the
-    // shop page has no Buy button for cosmetics before that, nor any page the 24 h undo: add both with the first key.
+    // (Arffornia_Mods `Outfit.MODELLED`, pinned in OutfitContractTest). Empty until the game server turns them on: a
+    // key added here opens its Buy button in the shop at once.
     'cosmetics_shown_in_game' => [],
 
     // Estimate behind "about 8 h of quests": an early quest pays 30, a mid one 80, a late one 150. Not measured yet.

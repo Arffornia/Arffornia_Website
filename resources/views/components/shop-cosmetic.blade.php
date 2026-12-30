@@ -1,5 +1,5 @@
 {{-- A cosmetic of the shop. --}}
-@props(['cosmetic'])
+@props(['cosmetic', 'owned' => false])
 
 <x-ui.panel as="article" class="shop-cosmetic" data-cosmetic="{{ $cosmetic['slot'] }}/{{ $cosmetic['id'] }}">
     <x-cosmetic-art :cosmetic="$cosmetic" />
@@ -13,9 +13,13 @@
         <p class="shop-cosmetic__text">{{ $cosmetic['description'] }}</p>
         <div class="shop-cosmetic__foot">
             <p class="shop-cosmetic__price"><b><x-arffs :value="$cosmetic['price']" /></b><small>{{ trans_choice('shop.effort', $cosmetic['hours'], ['hours' => $cosmetic['hours']]) }}</small></p>
-            @unless ($cosmetic['for_sale'])
+            @if (! $cosmetic['for_sale'])
                 <span class="ui-tag">{{ __('shop.soon') }}</span>
-            @endunless
+            @elseif ($owned)
+                <span class="ui-tag">{{ __('shop.owned') }}</span>
+            @else
+                <x-ui.button :href="route('shop.cosmetic', $cosmetic['key'])" size="sm" :aria-label="auth()->check() ? __('shop.buy.item', ['name' => $cosmetic['name']]) : __('shop.buy.sign_in_item', ['name' => $cosmetic['name']])">{{ auth()->check() ? __('shop.purchase') : __('shop.buy.sign_in') }}</x-ui.button>
+            @endif
         </div>
     </div>
 </x-ui.panel>

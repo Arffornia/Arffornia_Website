@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Content\PackVisibility;
 use App\Cosmetics\Showcase;
+use App\Cosmetics\Wardrobe;
 use App\Models\ShopItem;
 use App\Rewards\CrateCatalog;
 use App\Services\ShopItemsService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 
 class ShopController extends Controller
 {
@@ -15,7 +17,7 @@ class ShopController extends Controller
 
     private ShopItemsService $shopItemsService;
 
-    public function __construct(ShopItemsService $shopItemsService, private readonly CrateCatalog $crates, private readonly PackVisibility $visibility, private readonly Showcase $showcase)
+    public function __construct(ShopItemsService $shopItemsService, private readonly CrateCatalog $crates, private readonly PackVisibility $visibility, private readonly Showcase $showcase, private readonly Wardrobe $wardrobe)
     {
         $this->shopItemsService = $shopItemsService;
     }
@@ -43,6 +45,7 @@ class ShopController extends Controller
      */
     private function loadShop(?int $initialItemId = null): View
     {
+        $player = Auth::user();
         $newestItems = $this->shopItemsService->getNewest(self::ITEMS_SHOWN);
 
         return view(
@@ -54,6 +57,7 @@ class ShopController extends Controller
                 // Every item counts as a best seller until one is sold: the list only means something after that.
                 'bestSellerItems' => $this->shopItemsService->getBestSellers(6)->where('user_sales_count', '>', 0)->values(),
                 'families' => $this->showcase->families(),
+                'ownedKeys' => $player === null ? [] : $this->wardrobe->owned($player)->pluck('cosmetic_key')->all(),
                 'moneyReport' => $this->moneyReport(),
                 'initialItemId' => $initialItemId,
                 'crates' => $this->crates->all(),

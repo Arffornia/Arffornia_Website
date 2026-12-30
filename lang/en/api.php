@@ -110,6 +110,8 @@ return [
         'not_for_sale' => 'This cosmetic is not for sale.',
         'already_owned' => 'You already own this cosmetic.',
         'insufficient' => 'Not enough '.$currency['name'].'.',
+        'offer_used' => 'This order was already used. Nothing was paid. Check the offer below before you confirm.',
+        'price_changed' => 'The price has changed. Nothing was paid. Check the new price before you confirm.',
         'shop_locked' => 'Your shop is locked while your '.$currency['name'].' balance is negative.',
         'not_undoable' => 'This purchase can no longer be undone.',
         'not_owned' => 'You do not own this cosmetic.',
