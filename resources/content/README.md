@@ -31,7 +31,7 @@ php artisan content:check
 
 The committed facts come from the 2026-12-16 dump, the published staging model (version 6), and for the core mods the
 2026-12-22 dump of the demo pack, which holds those mods and their libraries. The checker is `recipe_graph.py` of
-docs@bbbc55b: an item no recipe makes counts as found only with a proof, in the docs' `world-sources.json` or in ours.
+docs@f50486a: an item no recipe makes counts as found only with a proof, in the docs' `world-sources.json` or in ours.
 Use the same model for both commands: `content:check` refuses facts from two models.
 
 `tests/fixtures/content/demo-slice.json` is the same for the progression of the private demo, which is another model:
