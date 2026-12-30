@@ -16,6 +16,8 @@ Architecture docs: https://arffornia.github.io/docs/components/website/
 - PostgreSQL in production; SQLite is enough for local work and tests
 - Docker (optional, for the compose setups and image builds)
 
+With Nix, `nix develop` opens a shell with the same PHP, Composer and Node versions as CI.
+
 ## Quickstart
 
 ```bash

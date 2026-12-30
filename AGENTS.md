@@ -35,6 +35,7 @@ progression, teams, shop, votes). Consumers: the NeoForge mod (`Arffornia_Mods`)
 
 ```bash
 make check     # composer validate + i18n lint + npm run build + JS typecheck and tests + phpunit
+nix develop -c make check   # same, with the PHP and Node versions of CI
 make test      # vendor/bin/phpunit (sqlite :memory:)
 make build     # npm run build
 make lint      # composer validate + i18n lint (scripts/lint-i18n.php)
