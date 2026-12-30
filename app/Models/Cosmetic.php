@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\App;
 
 /**
  * A catalogue entry (spec 027). `name`, `description` and `earn` are `{en, fr}`. Retired cosmetics stay owned and
@@ -103,6 +104,16 @@ class Cosmetic extends Model
     public function shortId(): string
     {
         return substr($this->key, strrpos($this->key, '/') + 1);
+    }
+
+    public function localizedName(): string
+    {
+        return $this->name[App::getLocale() === 'fr' ? 'fr' : 'en'];
+    }
+
+    public function localizedDescription(): string
+    {
+        return $this->description[App::getLocale() === 'fr' ? 'fr' : 'en'];
     }
 
     /** Only a finished model has a picture. */

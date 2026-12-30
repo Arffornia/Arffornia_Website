@@ -34,7 +34,7 @@
                         <h2 class="ui-h3">{{ __('shop.families.' . $family) }}</h2>
                         <div class="shop-family__items">
                             @foreach ($cosmetics as $cosmetic)
-                                <x-shop-cosmetic :cosmetic="$cosmetic" />
+                                <x-shop-cosmetic :cosmetic="$cosmetic" :owned="in_array($cosmetic['key'], $ownedKeys, true)" />
                             @endforeach
                         </div>
                     </section>

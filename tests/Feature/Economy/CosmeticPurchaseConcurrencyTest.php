@@ -61,7 +61,7 @@ class CosmeticPurchaseConcurrencyTest extends TestCase
         DB::reconnect();
     }
 
-    public function test_parallel_buys_and_undos_charge_and_refund_once(): void
+    private function funded(): User
     {
         Stage::factory()->create();
         $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
@@ -69,6 +69,19 @@ class CosmeticPurchaseConcurrencyTest extends TestCase
         Cosmetic::whereKey(self::HAT)->update(['price' => 4000]);
         $user = User::factory()->create(['money' => 0]);
         app(Wallet::class)->credit($user, 10000, Wallet::REASON_START, 'start:concurrency');
+
+        return $user;
+    }
+
+    private function assertCoins(User $user, int $coins): void
+    {
+        $this->assertSame($coins, (int) $user->fresh()->money);
+        $this->assertSame($coins, (int) MoneyLedgerEntry::where('user_id', $user->id)->sum('delta'));
+    }
+
+    public function test_parallel_buys_and_undos_charge_and_refund_once(): void
+    {
+        $user = $this->funded();
 
         $this->inParallel($user, 4, fn (Wardrobe $w, User $u) => $w->buy($u, self::HAT));
 
@@ -80,5 +93,33 @@ class CosmeticPurchaseConcurrencyTest extends TestCase
         $this->assertSame(10000, (int) $user->fresh()->money);
         $this->assertSame(10000, (int) MoneyLedgerEntry::where('user_id', $user->id)->sum('delta'));
         $this->assertNotNull(CosmeticEntitlement::where('user_id', $user->id)->value('revoked_at'));
+    }
+
+    public function test_a_double_click_on_both_confirmations_charges_and_refunds_once(): void
+    {
+        $user = $this->funded();
+        $offer = app(Wardrobe::class)->offer($user, Cosmetic::findOrFail(self::HAT));
+
+        $this->inParallel($user, 4, fn (Wardrobe $w, User $u) => $w->buy($u, self::HAT, $offer));
+        $this->assertCoins($user, 6000);
+
+        $this->inParallel($user, 4, fn (Wardrobe $w, User $u) => $w->undo($u, self::HAT, $offer->purchase));
+        $this->assertCoins($user, 10000);
+
+        $this->inParallel($user, 4, fn (Wardrobe $w, User $u) => $w->buy($u, self::HAT, $offer));
+        $this->assertCoins($user, 10000);
+    }
+
+    public function test_wearing_and_refunding_at_the_same_time_never_gives_both(): void
+    {
+        $user = $this->funded();
+        $wardrobe = app(Wardrobe::class);
+        $wardrobe->buy($user, self::HAT);
+
+        $this->inParallel($user, 6, fn (Wardrobe $w, User $u) => getmypid() % 2 === 0 ? $w->equip($u, 'hat', self::HAT) : $w->undo($u, self::HAT, 1));
+
+        $isWorn = $wardrobe->loadout($user) !== [];
+        $this->assertSame($isWorn, $wardrobe->owned($user)->isNotEmpty());
+        $this->assertCoins($user, $isWorn ? 6000 : 10000);
     }
 }

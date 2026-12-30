@@ -58,6 +58,19 @@
 
 @keyframes shop-pulse { from { opacity: 0.45; } to { opacity: 1; } }
 
+/* The confirmation of a purchase or a refund. */
+.shop-confirm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 920px; overflow: hidden; }
+.shop-confirm:not(:has(.shop-cosmetic__art)) { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+.shop-confirm .shop-cosmetic__art { aspect-ratio: auto; min-height: 120px; }
+.shop-confirm__body { display: grid; align-content: start; gap: 14px; padding: 26px 28px 28px; }
+.shop-confirm dl { display: grid; gap: 8px; margin: 0; }
+.shop-confirm dl > div { display: flex; justify-content: space-between; gap: 16px; padding-top: 8px; border-top: 1px solid var(--ui-b1); }
+.shop-confirm dt { color: var(--ui-muted); }
+.shop-confirm dd { margin: 0; font-weight: 600; }
+.shop-confirm dl > div:last-child dd { font: 700 18px var(--ui-display); color: var(--ui-accent); }
+.shop-confirm__note { margin: 0; font-size: 14px; color: var(--ui-text); }
+.shop-confirm__acts { display: flex; flex-wrap: wrap; gap: 10px; }
+
 /* Cosmetics on their way (spec 027): families side by side, pictured items larger. */
 .shop-wardrobe { margin-top: 18px; }
 .shop-notice { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 34px; padding: 20px 24px; }
@@ -84,8 +97,9 @@
 .shop-cosmetic__chat b { margin-left: 4px; font-weight: 600; color: var(--ui-accent); }
 .shop-cosmetic__name--copper { color: #e0905a; }
 .shop-cosmetic__name--lavender { color: #c9a6ff; }
-.shop-cosmetic__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; }
+.shop-cosmetic__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; }
 .shop-cosmetic__foot .ui-tag { flex: none; }
+.shop-cosmetic__foot .ui-btn { max-width: 100%; }
 .shop-cosmetic__price { display: grid; margin: 0; }
 .shop-cosmetic__price b { font: 700 18px var(--ui-display); color: var(--ui-accent); }
 .shop-cosmetic__price small { font-size: 13px; color: var(--ui-muted); }
@@ -108,6 +122,7 @@
 }
 
 @media (max-width: 860px) {
+    .shop-confirm { grid-template-columns: minmax(0, 1fr); }
     .shop-families, .shop-money__parts { grid-template-columns: minmax(0, 1fr); }
     .shop-families > .shop-family { grid-column: 1; }
     .shop-family .shop-family__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }

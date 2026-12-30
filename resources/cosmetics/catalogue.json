@@ -737,8 +737,8 @@
         "fr": "Pip, le moineau tout rond"
       },
       "description": {
-        "en": "Flutters at your shoulder and does a twirl when it is happy. Bought for its company: it has no ability.",
-        "fr": "Il voltige à ton épaule et fait une pirouette quand il est content. Tu l’achètes pour sa compagnie : il n’a aucune capacité."
+        "en": "Flutters at your shoulder and does a twirl when it is happy. It is here to keep you company: it has no ability.",
+        "fr": "Il voltige à ton épaule et fait une pirouette quand il est content. Il est là pour te tenir compagnie : il n’a aucune capacité."
       },
       "rarity": "legendary",
       "price": 1500,
@@ -747,7 +747,7 @@
         "fr": "À la boutique, avec ce que rapportent tes quêtes."
       },
       "species": "puff_sparrow",
-      "asset_version": 2,
+      "asset_version": 3,
       "status": "published"
     },
     {
