@@ -103,7 +103,7 @@ class Wardrobe
                 throw new CosmeticRefused('already_owned');
             }
 
-            $purchase = $this->nextPurchase($owned);
+            $purchase = $this->nextPurchase($buyer, $key);
             if ($offer !== null && $offer->purchase !== $purchase) {
                 throw new CosmeticRefused('offer_used');
             }
@@ -131,7 +131,7 @@ class Wardrobe
     /** What buying this cosmetic now would cost the player, to confirm and send back to `buy`. */
     public function offer(User $user, Cosmetic $cosmetic): PurchaseOffer
     {
-        return new PurchaseOffer((int) $cosmetic->price, $this->nextPurchase($this->entitlement($user, $cosmetic->key)));
+        return new PurchaseOffer((int) $cosmetic->price, $this->nextPurchase($user, $cosmetic->key));
     }
 
     /**
@@ -255,9 +255,10 @@ class Wardrobe
         return CosmeticEntitlement::where('user_id', $user->id)->where('cosmetic_key', $key)->first();
     }
 
-    private function nextPurchase(?CosmeticEntitlement $owned): int
+    /** Counted in the ledger, not on the entitlement: `players:reset` erases entitlements, and a number must never come back. */
+    private function nextPurchase(User $user, string $key): int
     {
-        return $owned === null ? 1 : $owned->purchase_count + 1;
+        return $this->wallet->countEntries($user, Wallet::REASON_COSMETIC_BUY, $key) + 1;
     }
 
     /** @param array<string, mixed> $attributes */

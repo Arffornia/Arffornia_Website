@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $revoked_at
  * @property string|null $revoke_reason
  * @property int|null $price_paid
- * @property int $purchase_count
+ * @property int $purchase_count number of the last purchase, from the ledger; not a count of this row's purchases
  * @property Carbon|null $undone_at
  * @property Carbon|null $first_equipped_at
  */

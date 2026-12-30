@@ -222,7 +222,7 @@ class PlayersResetService
     {
         // A quest pays its Arffs once per ledger key: the old rows stay as history under another key, so quests pay again.
         $run = now()->format('YmdHisv');
-        // Same for cosmetics: an erased one counts its purchases from 1 again.
+        // Same for cosmetics; purchase numbers count these rows by reason and ref, so keep both (Wardrobe::nextPurchase).
         MoneyLedgerEntry::whereIn('reason', [Wallet::REASON_QUEST, Wallet::REASON_COSMETIC_BUY, Wallet::REASON_COSMETIC_UNDO])
             ->where(fn ($keys) => $keys->where('idempotency_key', 'like', 'quest:%')->orWhere('idempotency_key', 'like', 'cosmetic_%'))
             ->update(['idempotency_key' => DB::raw("'reset:{$run}:entry:' || id")]);

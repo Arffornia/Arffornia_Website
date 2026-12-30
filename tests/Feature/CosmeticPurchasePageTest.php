@@ -6,6 +6,7 @@ use App\Cosmetics\Wardrobe;
 use App\Economy\Wallet;
 use App\Models\Cosmetic;
 use App\Models\MoneyLedgerEntry;
+use App\Models\PendingReward;
 use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,7 +30,7 @@ class CosmeticPurchasePageTest extends TestCase
     {
         parent::setUp();
         $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
-        Stage::factory()->create();
+        Stage::factory()->create(['number' => 1]);
         config(['shop.cosmetics_shown_in_game' => [self::HAT, self::FLAMES], 'ratelimit.shop_buy' => 100]);
         Cosmetic::whereKey([self::HAT, self::FLAMES])->update(['price' => 600]);
         $this->player = $this->funded(1000);
@@ -129,6 +130,69 @@ class CosmeticPurchasePageTest extends TestCase
 
         $this->assertCoins(1000);
         $this->assertFalse($this->owns());
+    }
+
+    public function test_a_confirmation_page_from_before_a_players_reset_is_refused_after_it(): void
+    {
+        $this->buy();
+        app(Wardrobe::class)->grant($this->player, self::HAT, PendingReward::SOURCE_STREAK);
+        $this->artisan('players:reset', ['--write' => true])->assertSuccessful();
+        $start = (int) config('shop.starting_money');
+        Cosmetic::whereKey(self::HAT)->update(['price' => $start]);
+
+        $this->followingRedirects()->buy(price: $start)->assertSee('This order was already used.');
+
+        $this->assertCoins($start);
+        $this->assertFalse($this->owns());
+    }
+
+    public function test_the_page_shown_after_a_players_reset_buys_and_refunds_under_a_new_number(): void
+    {
+        $this->buy();
+        app(Wardrobe::class)->grant($this->player, self::HAT, PendingReward::SOURCE_STREAK);
+        $this->artisan('players:reset', ['--write' => true])->assertSuccessful();
+        $start = (int) config('shop.starting_money');
+        Cosmetic::whereKey(self::HAT)->update(['price' => $start]);
+
+        $this->actingAs($this->player)->get('/shop/cosmetics/'.self::HAT)->assertOk()->assertSee('name="purchase" value="2"', false);
+        $this->buy(2, $start);
+        $this->assertCoins(0);
+
+        $this->refund(2);
+        $this->assertCoins($start);
+        $this->assertFalse($this->owns());
+        $this->assertSame(3, $this->nextPurchase());
+    }
+
+    public function test_a_purchase_numbered_before_the_ledger_rule_keeps_its_number_and_the_next_one_is_new(): void
+    {
+        $this->buy();
+        MoneyLedgerEntry::create([
+            'user_id' => $this->player->id, 'delta' => 0, 'reason' => Wallet::REASON_COSMETIC_BUY, 'ref' => self::HAT,
+            'idempotency_key' => 'reset:20261230000000000:entry:1',
+        ]);
+
+        $this->buy();
+        $this->assertCoins(400);
+        $this->refund();
+        $this->assertCoins(1000);
+
+        $this->assertSame(3, $this->nextPurchase());
+        $this->buy(3);
+        $this->assertCoins(400);
+    }
+
+    public function test_purchases_of_another_item_or_by_another_player_do_not_change_the_number(): void
+    {
+        app(Wardrobe::class)->buy($this->funded(1000), self::HAT);
+        $this->buy(key: self::FLAMES);
+
+        $this->assertSame(1, $this->nextPurchase());
+    }
+
+    private function nextPurchase(): int
+    {
+        return app(Wardrobe::class)->offer($this->player, Cosmetic::findOrFail(self::HAT))->purchase;
     }
 
     public function test_a_price_that_changed_since_the_confirmation_is_never_charged(): void
