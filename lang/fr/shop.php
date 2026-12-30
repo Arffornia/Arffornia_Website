@@ -36,6 +36,7 @@ return [
         'sign_in' => 'Se connecter pour acheter',
         'sign_in_item' => 'Se connecter pour acheter : :name',
         'title' => 'Confirmer ton achat',
+        'title_refused' => 'Pas encore possible',
         'price' => 'Prix',
         'balance' => 'Tu as',
         'left' => 'Il te restera',

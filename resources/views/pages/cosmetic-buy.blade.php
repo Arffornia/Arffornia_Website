@@ -10,13 +10,14 @@
     $left = $balance - $offer->price;
     $rows = [__('shop.buy.price') => $offer->price, __('shop.buy.balance') => $balance];
     $rows[$left < 0 ? __('shop.buy.missing') : __('shop.buy.left')] = abs($left);
+    $isPayable = ! $isLocked && $left >= 0;
     $isWearable = in_array($cosmetic->slot, \App\Models\Cosmetic::PLAYER_SLOTS, true);
     $hours = ['hours' => \App\Cosmetics\Wardrobe::UNDO_WINDOW_HOURS];
 @endphp
 
 @section('content')
     <div class="ui-wrap ui-page">
-        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="__('shop.buy.title')" />
+        <x-ui.page-head :eyebrow="__('shop.eyebrow')" :title="$isPayable ? __('shop.buy.title') : __('shop.buy.title_refused')" />
 
         <x-cosmetic-confirm :cosmetic="$cosmetic" :rows="$rows">
             @if ($isLocked)
@@ -33,7 +34,7 @@
                 </p>
             @endif
             <div class="shop-confirm__acts">
-                @if (! $isLocked && $left >= 0)
+                @if ($isPayable)
                     <form action="{{ route('shop.cosmetic.buy', $cosmetic->key) }}" method="POST">
                         @csrf
                         <input type="hidden" name="price" value="{{ $offer->price }}">
