@@ -44,9 +44,9 @@ paths:
   Demo and E2E badges come from `Database\Seeders\DemoAchievements`.
 - The currency's name for players is `lang/{en,fr}/currency.php` and nowhere else (`CurrencyNameTest`): provisional "coins"
   since 2026-12-29, one line to change. Internal names (`arffs` fields, routes, classes) stay.
-- Shop page (`App\Cosmetics\Showcase`): every published cosmetic with a price, by family, "coming soon" until its slot is in
-  `shop.cosmetic_slots_shown_in_game`. That list is what `Cosmetic::isForSale` and the buy route follow: never add a slot
-  the mod does not draw. A picture is `public/images/cosmetics/<id>.webp`, rendered from the Arffornia_Assets model.
+- Shop page (`App\Cosmetics\Showcase`): every published cosmetic with a price, by family, "coming soon" until its key is in
+  `shop.cosmetics_shown_in_game`. That list is what `Cosmetic::isForSale` and the buy route follow: never add a cosmetic
+  the mod does not draw (`OutfitContractTest` has the mod's list, and the JSON it reads from `GET /players/{uuid}/cosmetics`). A picture is `public/images/cosmetics/<id>.webp`, rendered from the Arffornia_Assets model.
   `shop.money_report` holds the owner's own figures: never fill or estimate them.
 - Shop items: `resources/shop/catalogue.json`, loaded with `php artisan shop:seed-catalogue` (each `slug` once, an existing
   item keeps its text and price; refuses production without `--allow-production`). It is empty: the owner refused the
@@ -65,7 +65,8 @@ paths:
   `cosmetic_entitlements` (one row per player and key, a revoke keeps the row), the loadout `cosmetic_loadouts` (one key
   per player slot). Every change goes through `App\Cosmetics\Wardrobe`; a `cosmetic` reward entry grants on creation.
   Page `/wardrobe` (`App\Cosmetics\Closet`): the signed-in player's own outfit only, a plain form per card; it says
-  "not visible in game yet" for each slot missing from `shop.cosmetic_slots_shown_in_game`.
+  "not visible in game yet" for each cosmetic missing from `shop.cosmetics_shown_in_game` (once for a whole slot), and that choosing a
+  purchase still open to undo ends its refund.
   Arff purchases: `POST /api/shop/cosmetics/{key}/buy` and `/undo` (24 h, never equipped, once per item). No cape slot.
 - Player paths (spec 027, `app/Paths`): paths, level names, kit ids and level cosmetics are in `resources/paths/paths.json`,
   kits in `resources/kits/<id>.json` (RewardCatalog format), thresholds and the 24 h switch cooldown in `config/paths.php`.

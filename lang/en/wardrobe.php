@@ -7,6 +7,7 @@ return [
     'not_drawn' => 'Not visible in game yet',
     'not_drawn_title' => 'Not visible in game yet',
     'not_drawn_text' => 'You can already choose your outfit and we will keep it. For now it changes nothing in game and nobody sees it.',
+    'ends_refund' => 'Bought less than :hours hours ago. Once you choose it, it can no longer be refunded.',
     'choose' => 'Choose',
     'choose_item' => 'Choose: :name',
     'take_off' => 'Take off',

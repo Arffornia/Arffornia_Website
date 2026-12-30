@@ -191,7 +191,8 @@ class Wardrobe
         return (int) $user->money < 0 || $user->getAttribute('shop_locked_at') !== null;
     }
 
-    private function isUndoable(CosmeticEntitlement $owned): bool
+    /** Spec 027 Refunds: whether the purchase can still be undone. Wearing the cosmetic once ends it. */
+    public function isUndoable(CosmeticEntitlement $owned): bool
     {
         return $owned->revoked_at === null
             && $owned->source === CosmeticEntitlement::SOURCE_SHOP

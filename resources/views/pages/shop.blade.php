@@ -16,11 +16,14 @@
         </x-ui.page-head>
 
         @if ($families !== [])
+            @php($onSale = collect($families)->flatten(1)->countBy(fn (array $cosmetic) => $cosmetic['for_sale'] ? 'yes' : 'no'))
             <x-ui.panel class="shop-notice" data-shop-notice>
                 <x-ui.px-icon name="clock" />
                 <div>
-                    <h2 class="ui-h3">{{ __('shop.soon_title') }}</h2>
-                    <p>{{ __('shop.soon_text') }}</p>
+                    @if ($onSale->has('no'))
+                        <h2 class="ui-h3">{{ $onSale->has('yes') ? __('shop.partly_soon_title') : __('shop.soon_title') }}</h2>
+                        <p>{{ $onSale->has('yes') ? __('shop.partly_soon_text') : __('shop.soon_text') }}</p>
+                    @endif
                     <p>{{ __('shop.earn') }}</p>
                 </div>
             </x-ui.panel>

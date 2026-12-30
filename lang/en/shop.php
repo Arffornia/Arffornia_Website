@@ -32,6 +32,8 @@ return [
     'soon' => 'Coming soon',
     'soon_title' => 'Not on sale yet',
     'soon_text' => 'The game does not show these items yet. Each one goes on sale the day you can see it in game, not before.',
+    'partly_soon_title' => 'Not all on sale yet',
+    'partly_soon_text' => 'Items marked “Coming soon” are not on sale yet. Each one will be on the day you can see it in game, not before.',
     'plan_text' => 'The hours are an estimate. We will adjust both after the first evenings of play.',
     'effort' => '{1} about :hours hour of quests|[2,*] about :hours hours of quests',
     'no_picture' => 'Picture to come',

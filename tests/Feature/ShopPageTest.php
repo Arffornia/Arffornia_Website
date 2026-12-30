@@ -44,10 +44,23 @@ class ShopPageTest extends TestCase
 
     public function test_nothing_the_game_does_not_draw_is_for_sale(): void
     {
-        $this->assertSame([], config('shop.cosmetic_slots_shown_in_game'));
+        $this->assertSame([], config('shop.cosmetics_shown_in_game'));
         $this->assertCount(0, Cosmetic::all()->filter->isForSale());
 
         $this->shop()->assertSee('Coming soon')->assertDontSee('id="buy-button"', false);
+    }
+
+    public function test_once_the_game_draws_one_hat_only_that_hat_is_for_sale(): void
+    {
+        config(['shop.cosmetics_shown_in_game' => ['arffornia:hat/hard_hat']]);
+
+        $page = $this->shop()->assertSee('Not all on sale yet')->assertDontSee('The game does not show these items yet');
+
+        $this->assertSame(['arffornia:hat/hard_hat'], Cosmetic::all()->filter->isForSale()->pluck('key')->all());
+        $cards = explode('data-cosmetic="', (string) $page->getContent());
+        $onSale = array_values(array_filter(array_slice($cards, 1), fn (string $card) => ! str_contains(strstr($card, '</article>', true), 'Coming soon')));
+        $this->assertCount(1, $onSale);
+        $this->assertStringStartsWith('hat/hard_hat"', $onSale[0]);
     }
 
     public function test_only_a_finished_model_has_a_picture(): void

@@ -26,7 +26,7 @@
                 </div>
             </x-ui.panel>
         @else
-            @unless ($isAnythingDrawn)
+            @if ($closet['slots'] !== [] && ! in_array(true, array_column($closet['slots'], 'drawn'), true))
                 <x-ui.panel class="shop-notice" data-wardrobe-notice>
                     <x-ui.px-icon name="clock" />
                     <div>
@@ -34,12 +34,13 @@
                         <p>{{ __('wardrobe.not_drawn_text') }}</p>
                     </div>
                 </x-ui.panel>
-            @endunless
+            @endif
 
             <div class="wardrobe-slots">
                 @foreach ($closet['slots'] as $group)
+                    @php($unseenChoice = $group['drawn'] ? collect($group['items'])->first(fn (array $item) => $item['chosen'] && ! $item['drawn']) : null)
                     {{-- The page comes back to this section after a change: it takes the focus, so a screen reader reads the new choice. --}}
-                    <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice{{ $group['drawn'] ? '' : ' slot-' . $group['slot'] . '-drawn' }}">
+                    <section class="wardrobe-slot" id="slot-{{ $group['slot'] }}" tabindex="-1" aria-labelledby="slot-{{ $group['slot'] }}-title slot-{{ $group['slot'] }}-choice{{ $group['drawn'] ? '' : ' slot-' . $group['slot'] . '-drawn' }}{{ $unseenChoice ? ' note-' . $group['slot'] . '-' . $unseenChoice['id'] : '' }}">
                         <header class="wardrobe-slot__head">
                             <h2 class="ui-h3" id="slot-{{ $group['slot'] }}-title">{{ __('wardrobe.slots.' . $group['slot']) }}</h2>
                             <p id="slot-{{ $group['slot'] }}-choice">{{ $group['chosen'] === null ? __('wardrobe.nothing_chosen') : __('wardrobe.now', ['name' => $group['chosen']]) }}</p>
@@ -49,7 +50,7 @@
                         </header>
                         <ul class="wardrobe-items">
                             @foreach ($group['items'] as $cosmetic)
-                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" />
+                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :tagged="$group['drawn'] && ! $cosmetic['drawn']" />
                             @endforeach
                         </ul>
                     </section>
@@ -63,7 +64,7 @@
                         </header>
                         <ul class="wardrobe-items">
                             @foreach ($closet['team'] as $cosmetic)
-                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :choosable="false" />
+                                <x-wardrobe-item :cosmetic="$cosmetic" :player="$player" :choosable="false" :tagged="! $cosmetic['drawn']" />
                             @endforeach
                         </ul>
                     </section>

@@ -19,6 +19,9 @@
         var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0,
         var(--i) 2px, calc(100% - var(--i)) 2px, calc(100% - 2px) var(--i), calc(100% - 2px) calc(100% - var(--i)), calc(100% - var(--i)) calc(100% - 2px), var(--i) calc(100% - 2px), 2px calc(100% - var(--i)), 2px var(--i), var(--i) 2px);
 }
+.wardrobe-item__notes { display: grid; justify-items: start; gap: 8px; margin-top: auto; }
+.wardrobe-item__notes p { margin: 0; font-size: 14px; color: var(--ui-text); }
+.wardrobe-item__notes + .shop-cosmetic__foot { margin-top: 0; }
 .wardrobe-item .shop-cosmetic__foot { align-items: center; margin-bottom: 0; }
 .wardrobe-item__state { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ui-text); }
 .wardrobe-item__state::before { content: "✓" / ""; color: var(--ui-ok); }

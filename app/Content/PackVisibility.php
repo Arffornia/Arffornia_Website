@@ -104,7 +104,7 @@ final class PackVisibility
         return ! $this->hides('cosmetics', $cosmetic->key) && (! $cosmetic->supporter_style || config('payments.enabled'));
     }
 
-    /** Also false for a look the game does not draw: a buyer would not see it (config `shop.cosmetic_slots_shown_in_game`). */
+    /** Also false for a look the game does not draw: a buyer would not see it (config `shop.cosmetics_shown_in_game`). */
     public function showsShopItem(ShopItem $item): bool
     {
         $cosmetics = [];

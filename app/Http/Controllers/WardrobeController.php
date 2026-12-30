@@ -17,13 +17,13 @@ class WardrobeController extends Controller
 {
     public function show(Request $request, Closet $closet): View
     {
-        $notDrawn = array_diff(Cosmetic::PLAYER_SLOTS, config('shop.cosmetic_slots_shown_in_game'));
+        $drawn = config('shop.cosmetics_shown_in_game');
 
         return view('pages.wardrobe', [
             'player' => $request->user(),
             'closet' => $closet->of($request->user()),
-            'isAnythingDrawn' => count($notDrawn) < count(Cosmetic::PLAYER_SLOTS),
-            'isAllDrawn' => $notDrawn === [],
+            'isAnythingDrawn' => $drawn !== [],
+            'isAllDrawn' => Cosmetic::published()->whereNotIn('key', $drawn)->doesntExist(),
         ]);
     }
 

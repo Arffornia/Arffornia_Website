@@ -30,7 +30,7 @@ class StripePaymentsTest extends ApiTestCase
             'payments.enabled' => true,
             'services.stripe.secret' => 'rk_test_only_not_a_real_key',
             'services.stripe.webhook_secret' => self::WEBHOOK_SECRET,
-            'shop.cosmetic_slots_shown_in_game' => ['title', 'name_colour', 'hat', 'pet'],
+            'shop.cosmetics_shown_in_game' => ['arffornia:title/supporter', 'arffornia:name_colour/supporter_gold', 'arffornia:hat/hard_hat_gold', 'arffornia:pet/capsule_pup_supporter'],
         ]);
         $this->artisan('cosmetics:seed-catalogue')->assertSuccessful();
         $this->stripe = new FakeStripeHttpClient;
@@ -423,7 +423,7 @@ class StripePaymentsTest extends ApiTestCase
 
     public function test_the_supporter_pack_is_not_sold_until_the_game_draws_all_its_cosmetics(): void
     {
-        config(['shop.cosmetic_slots_shown_in_game' => ['title', 'name_colour', 'hat']]);
+        config(['shop.cosmetics_shown_in_game' => ['arffornia:title/supporter', 'arffornia:name_colour/supporter_gold', 'arffornia:hat/hard_hat_gold']]);
 
         $this->get('/shop/arffs')->assertOk()->assertSee('5.00 €')->assertDontSee('15.00 €');
         $this->checkout($this->buyer(), 'supporter')->assertRedirect(route('shop.arffs'));
@@ -435,7 +435,7 @@ class StripePaymentsTest extends ApiTestCase
     public function test_a_supporter_pack_already_paid_is_delivered_even_if_it_is_no_longer_sold(): void
     {
         $session = $this->paidSession($this->buyer(), 'supporter');
-        config(['shop.cosmetic_slots_shown_in_game' => []]);
+        config(['shop.cosmetics_shown_in_game' => []]);
 
         $this->webhook('checkout.session.completed', ['id' => $session])->assertOk();
 
