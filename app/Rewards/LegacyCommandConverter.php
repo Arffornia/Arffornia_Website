@@ -70,7 +70,7 @@ final class LegacyCommandConverter
         }
 
         if (preg_match('/^lp\s+user\s+'.self::TARGET.'\s+parent\s+add\s+(\S+)$/i', $line, $m)) {
-            $group = strtolower($m[2]);
+            $group = mb_strtolower($m[2]);
             if (! $this->isOwnTarget($m[1], $playerName) || ! preg_match(RankReward::GROUP_PATTERN, $group)) {
                 return null;
             }

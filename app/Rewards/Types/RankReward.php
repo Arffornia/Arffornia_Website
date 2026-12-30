@@ -5,7 +5,8 @@ namespace App\Rewards\Types;
 /** A LuckPerms group added to the player's parents. */
 final class RankReward implements RewardType
 {
-    public const GROUP_PATTERN = '/^[a-z0-9_-]{1,36}$/';
+    /** Same rule as RewardEntry.GROUP in the mod: the ranks of the pack have accents and apostrophes. */
+    public const GROUP_PATTERN = '/^[\p{Ll}0-9_’\'-]{1,36}$/uD';
 
     public static function rules(): array
     {
