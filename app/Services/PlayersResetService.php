@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Achievements\ScoreService;
+use App\Cosmetics\Wardrobe;
 use App\Economy\Wallet;
 use App\Models\CosmeticEntitlement;
 use App\Models\MoneyLedgerEntry;
@@ -37,7 +38,7 @@ class PlayersResetService
         Wallet::REASON_PURCHASE, Wallet::REASON_REFUND, Wallet::REASON_CHARGEBACK, Wallet::REASON_CHARGEBACK_REVERSED,
     ];
 
-    public function __construct(private readonly Wallet $wallet, private readonly ScoreService $scores) {}
+    public function __construct(private readonly Wallet $wallet, private readonly ScoreService $scores, private readonly Wardrobe $wardrobe) {}
 
     /** @return array<string, int> what a reset would change, without writing anything */
     public function preview(): array
@@ -48,6 +49,7 @@ class PlayersResetService
         return array_map(fn (Builder $rows) => $rows->count(), $this->erased(array_keys($paid))) + [
             'progressions back to stage 1' => Progression::count(),
             'accounts back to zero (streaks, score, path)' => User::count(),
+            'cosmetic purchases closed to undo' => count($this->undoablePurchases()),
             'balances without a matching ledger, repaired' => count($this->ledgerGaps()),
             'balances changed' => count($this->balanceChanges()),
         ];
@@ -98,6 +100,7 @@ class PlayersResetService
                 'path_switched_at' => null,
                 'path_xp_banked' => 0,
             ]);
+            $changed['cosmetic purchases closed to undo'] = CosmeticEntitlement::whereKey($this->undoablePurchases())->update(['undone_at' => now()]);
             $changed += $this->resetBalances();
             UserAchievement::query()->distinct()->pluck('user_id')->each(fn (int $userId) => $this->scores->refresh($userId));
 
@@ -182,6 +185,17 @@ class PlayersResetService
         return $paid;
     }
 
+    /**
+     * The item stays and the balance starts over, so the price is no longer part of it: nothing is left to give back.
+     *
+     * @return list<int> entitlement ids
+     */
+    private function undoablePurchases(): array
+    {
+        return CosmeticEntitlement::where('source', CosmeticEntitlement::SOURCE_SHOP)->whereNull('undone_at')->get()
+            ->filter($this->wardrobe->isUndoable(...))->pluck('id')->values()->all();
+    }
+
     /** @return array<int, int> user id => Arffs to add or take: a new balance is the starting one plus the Arffs paid in euros */
     private function balanceChanges(): array
     {
@@ -208,7 +222,9 @@ class PlayersResetService
     {
         // A quest pays its Arffs once per ledger key: the old rows stay as history under another key, so quests pay again.
         $run = now()->format('YmdHisv');
-        MoneyLedgerEntry::where('reason', Wallet::REASON_QUEST)->where('idempotency_key', 'like', 'quest:%')
+        // Same for cosmetics: an erased one counts its purchases from 1 again.
+        MoneyLedgerEntry::whereIn('reason', [Wallet::REASON_QUEST, Wallet::REASON_COSMETIC_BUY, Wallet::REASON_COSMETIC_UNDO])
+            ->where(fn ($keys) => $keys->where('idempotency_key', 'like', 'quest:%')->orWhere('idempotency_key', 'like', 'cosmetic_%'))
             ->update(['idempotency_key' => DB::raw("'reset:{$run}:entry:' || id")]);
 
         // The balance is already there and only its row is missing, so this one does not go through the wallet.
