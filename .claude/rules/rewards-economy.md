@@ -102,7 +102,8 @@ paths:
 - `php artisan players:reset` (`App\Services\PlayersResetService`) brings every player back to a first join: a dry run that
   only counts, unless `--write` is given, then one transaction. What was won by playing goes; accounts, `grade`, `role`,
   payments, shop purchases and staff gifts stay, and Arffs paid in euros come back on top of the starting balance. The
-  ledger keeps its rows: quest keys are renamed so quests pay again, and one `admin` row per account sets the balance.
+  ledger keeps its rows: quest and cosmetic keys are renamed so quests pay and cosmetics sell again, and one `admin` row
+  per account sets the balance. A cosmetic bought before the reset stays, but its purchase can no longer be undone.
   A new table fails `PlayersResetTest` until someone decides what a reset does with it.
 - Stripe payments (spec 027, `app/Payments`): off unless `PAYMENTS_ENABLED=true` and `STRIPE_SECRET` is set; never put a
   key in the repo or in staging/prod config files (Vault only). Products are `config/payments.php` (not `shop_items`

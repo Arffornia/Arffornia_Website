@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Achievements\ScoreService;
+use App\Cosmetics\CosmeticRefused;
+use App\Cosmetics\Wardrobe;
 use App\Economy\Wallet;
+use App\Models\Cosmetic;
 use App\Models\CosmeticEntitlement;
 use App\Models\Milestone;
 use App\Models\MoneyLedgerEntry;
@@ -33,6 +36,8 @@ class PlayersResetTest extends TestCase
     private const QUEST = 'arffornia:workshop/alloy_run';
 
     private const SUPPORTER_TITLE = 'arffornia:title/supporter';
+
+    private const HAT = 'arffornia:hat/hard_hat';
 
     /** Emptied completely when nobody bought or was given anything. */
     private const ERASED = [
@@ -152,6 +157,7 @@ class PlayersResetTest extends TestCase
     public function test_the_dry_run_announces_exactly_what_the_reset_does(): void
     {
         $this->paySupporterPack($this->veteran());
+        $this->buyerOf(self::HAT);
 
         $announced = $this->countsPrintedBy('players:reset');
         $done = $this->countsPrintedBy('players:reset --write');
@@ -249,6 +255,56 @@ class PlayersResetTest extends TestCase
 
         $this->assertFalse($answer['replayed']);
         $this->assertGreaterThan(0, $answer['arffs']);
+    }
+
+    public function test_a_cosmetic_bought_before_a_reset_stays_and_its_purchase_can_no_longer_be_undone(): void
+    {
+        $player = $this->buyerOf(self::HAT);
+        $this->artisan('players:reset', ['--write' => true])->assertSuccessful();
+        $start = (int) config('shop.starting_money');
+
+        try {
+            app(Wardrobe::class)->undo($player, self::HAT);
+            $this->fail('The purchase was undone.');
+        } catch (CosmeticRefused $e) {
+            $this->assertSame('not_undoable', $e->reason);
+        }
+        app(Wardrobe::class)->grant($player, self::HAT, PendingReward::SOURCE_STREAK);
+
+        $this->assertBalance($start, $player);
+        $this->assertCount(1, app(Wardrobe::class)->owned($player));
+    }
+
+    public function test_a_cosmetic_bought_then_earned_can_be_bought_and_undone_again_after_a_reset(): void
+    {
+        $player = $this->buyerOf(self::HAT);
+        $wardrobe = app(Wardrobe::class);
+        $wardrobe->grant($player, self::HAT, PendingReward::SOURCE_STREAK);
+        $this->artisan('players:reset', ['--write' => true])->assertSuccessful();
+        $start = (int) config('shop.starting_money');
+        $this->assertCount(0, $wardrobe->owned($player));
+
+        $wardrobe->buy($player, self::HAT);
+        $this->assertBalance($start - 100, $player);
+
+        $wardrobe->undo($player, self::HAT);
+        $this->assertBalance($start, $player);
+    }
+
+    private function buyerOf(string $key): User
+    {
+        config(['shop.cosmetics_shown_in_game' => [$key]]);
+        Cosmetic::whereKey($key)->update(['price' => 100]);
+        $player = $this->account('Buyer');
+        app(Wardrobe::class)->buy($player, $key);
+
+        return $player;
+    }
+
+    private function assertBalance(int $expected, User $player): void
+    {
+        $this->assertSame($expected, (int) $player->fresh()->money);
+        $this->assertSame($expected, (int) MoneyLedgerEntry::where('user_id', $player->id)->sum('delta'));
     }
 
     public function test_the_ledger_keeps_its_history_and_matches_every_balance(): void
